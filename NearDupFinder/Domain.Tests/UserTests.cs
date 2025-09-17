@@ -17,4 +17,17 @@ public class UserTests
         Assert.IsNotNull(user);
     }
     
+    [TestMethod]
+    public void CreateUser_WhenNameIsValid_ShouldSetName()
+    {
+        // Arrange
+        string name = "Juan";
+
+        // Act
+        User user = new User(name);
+
+        // Assert
+        Assert.AreEqual(name, user.Name);
+    }
+
 }

@@ -10,7 +10,7 @@ public class User
         get => _name;
         set
         {
-            if (string.IsNullOrEmpty(value))
+            if (string.IsNullOrWhiteSpace(value))
             {
                 throw new ArgumentException("El nombre no puede ser vacio");
             }

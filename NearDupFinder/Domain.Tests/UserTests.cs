@@ -29,5 +29,19 @@ public class UserTests
         // Assert
         Assert.AreEqual(name, user.Name);
     }
+    
+    [TestMethod]
+    public void CreateUser_WhenNameIsInValid_ShouldThrowException()
+    {
 
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => new User(""));
+       
+        
+        // Arrange
+        
+        // Act
+
+        // Assert
+        Assert.AreEqual("El nombre no puede ser vacio", ex.Message);
+    }
 }

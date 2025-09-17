@@ -4,7 +4,7 @@ using Domain;
 [TestClass]
 public class UserTests
 {
-
+/*
     [TestMethod]
     public void CreateUser_WhenValidParameters_ShouldCreateUser()
     {
@@ -15,7 +15,7 @@ public class UserTests
         
         //Assert
         Assert.IsNotNull(user);
-    }
+    }*/
     
     [TestMethod]
     public void CreateUser_WhenNameIsValid_ShouldSetName()

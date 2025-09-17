@@ -2,10 +2,25 @@ namespace Domain;
 
 public class User
 {
-    public string Name { get; }
 
+    private string _name;
+    
+    public string Name
+    {
+        get => _name;
+        set
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                throw new ArgumentException("El nombre no puede ser vacio");
+            }
+
+            _name = value;
+        }
+    }
     public User(string name)
     {
-        Name = name;
+        this.Name = name; 
     }
+
 }

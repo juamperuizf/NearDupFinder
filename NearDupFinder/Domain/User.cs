@@ -1,4 +1,6 @@
 namespace Domain;
+using System.Text.RegularExpressions;
+
 
 public class User
 {
@@ -10,11 +12,11 @@ public class User
         get => _name;
         set
         {
-            if (string.IsNullOrWhiteSpace(value))
+            if (string.IsNullOrWhiteSpace(value)) // Validacion si es vacio 
             {
                 throw new ArgumentException("El nombre no puede ser vacio");
             }
-
+            
             _name = value;
         }
     }

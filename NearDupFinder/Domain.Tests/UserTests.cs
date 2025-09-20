@@ -60,4 +60,35 @@ public class UserTests
         Assert.AreEqual("El nombre no puede tener numeros", ex.Message);
     }
     
+    [DataTestMethod]
+   
+    [DataRow("María!")]        // con signo de exclamación
+    [DataRow("Pepe@Casa")]     // con arroba
+    [DataRow("Ana#")]         // con numeral
+    [DataRow("Luis$Perez")]    // con signo pesos
+    [DataRow("Pedro%")]        // con porcentaje
+    [DataRow("José&María")]    // con ampersand
+    [DataRow("Carlos*")]       // con asterisco
+    [DataRow("Mario(")]        // con paréntesis
+    [DataRow("Lucía)")]        // con paréntesis
+    [DataRow("Nico-")]      // guion
+    [DataRow("Manuel+")]      // con +
+    [DataRow("Alma/Flor")]     // con slash
+    [DataRow("Rosa\\Azul")]    // con backslash
+    [DataRow("Tomi?")]         // con interrogación
+    [DataRow("Leo.")]          // con punto
+    [DataRow("Vale,")]         // con coma
+    public void CreateUser_WhenNameHasInvalidCharacters_ShouldThrowException(string name)
+    {
+
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => new User(name));
+       
+        
+        // Arrange
+        
+        // Act
+
+        // Assert
+        Assert.AreEqual("El nombre no puede tener caracteres especiales", ex.Message);
+    }
 }

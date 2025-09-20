@@ -17,6 +17,11 @@ public class User
                 throw new ArgumentException("El nombre no puede ser vacio");
             }
             
+            if (Regex.IsMatch(value, @"\d")) // Validacion si contiene un numero 
+            {
+                throw new ArgumentException("El nombre no puede tener numeros");
+            }
+            
             _name = value;
         }
     }

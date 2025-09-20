@@ -5,5 +5,6 @@
     &lt;TestId&gt;MSTest::277A552F-9D4C-4B4E-814A-7EBF941ECB15::net8.0::Domain.Tests.UserTests.CreateUser_WhenNameIsInValid_ShouldThrowException&lt;/TestId&gt;&#xD;
     &lt;TestId&gt;MSTest::277A552F-9D4C-4B4E-814A-7EBF941ECB15::net8.0::Domain.Tests.UserTests.CreateUser_WhenNameHasNumber_ShouldThrowException&lt;/TestId&gt;&#xD;
     &lt;TestId&gt;MSTest::277A552F-9D4C-4B4E-814A-7EBF941ECB15::net8.0::Domain.Tests.UserTests.CreateUser_henNameHasInvalidCharacters_ShouldThrowException&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;MSTest::277A552F-9D4C-4B4E-814A-7EBF941ECB15::net8.0::Domain.Tests.UserTests.CreateUser_WhenNameHasInvalidCharacters_ShouldThrowException&lt;/TestId&gt;&#xD;
   &lt;/TestAncestor&gt;&#xD;
 &lt;/SessionState&gt;</s:String></wpf:ResourceDictionary>

@@ -115,13 +115,16 @@ public class UserTests
         Assert.AreEqual(email, user.Email);
     }
     
-    [TestMethod]
-    public void CreateUser_WhenEmailIsNullOrWhiteSpace_ShouldThrowException()
+    [DataTestMethod]
+    [DataRow(null)]
+    [DataRow("")]
+    [DataRow(" ")]
+    [DataRow("   ")]
+    public void CreateUser_WhenEmailIsNullOrWhiteSpace_ShouldThrowException(string email)
     {
         
         // Arrange
         string name = "Juan";
-        string email = "";
         // Act
         Exception ex = Assert.ThrowsException<ArgumentException>(() => new User(name, email));
         // Assert

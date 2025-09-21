@@ -7,6 +7,7 @@
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=b3f286f3_002Dfbe1_002D4f52_002D8d28_002Def23ea4ee0e6/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="CreateCatalogue_WhenValidParameters_ShouldCreateCatalogue #2" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
   &lt;TestAncestor&gt;&#xD;
     &lt;TestId&gt;MSTest::277A552F-9D4C-4B4E-814A-7EBF941ECB15::net8.0::Domain.Tests.CatalogueTests.CreateCatalogue_WhenValidParameters_ShouldCreateCatalogue&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;MSTest::277A552F-9D4C-4B4E-814A-7EBF941ECB15::net8.0::Domain.Tests.CatalogueTests.CreateCatalogue_WhenEmptyTitle_ShouldFail&lt;/TestId&gt;&#xD;
   &lt;/TestAncestor&gt;&#xD;
 &lt;/SessionState&gt;</s:String>
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=d84d56d1_002D46e2_002D411c_002D8313_002Dca9460c263ce/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="CreateCatalogue_WhenValidParameters_ShouldCreateCatalogue" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;

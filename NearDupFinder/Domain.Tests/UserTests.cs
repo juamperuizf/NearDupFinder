@@ -131,4 +131,17 @@ public class UserTests
         Assert.AreEqual("El email no puede ser vacio", ex.Message);
     }
     
+    [TestMethod]
+    public void CreateUser_WhenEmailDoesNotHaveOnlyOneArroba_ShouldThrowException()
+    {
+        
+        // Arrange
+        string name = "Juan";
+        string email = "testmail.com";
+        // Act
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => new User(name, email));
+        // Assert
+        Assert.AreEqual("El email debe contener un @", ex.Message);
+    }
+    
 }

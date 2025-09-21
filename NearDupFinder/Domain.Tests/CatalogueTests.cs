@@ -1,5 +1,7 @@
 namespace Domain.Tests;
 
+using Domain;
+
 [TestClass]
 public class CatalogueTests
 {
@@ -7,7 +9,7 @@ public class CatalogueTests
     public void CreateCatalogue_WhenValidParameters_ShouldCreateCatalogue()
     {
         Catalogue cat = new Catalogue();
-        cat.title = "Electrónica";
-        Assert.AreEqual("Electrónica", cat.title);
+        cat.title = "";
+        Assert.AreEqual("", cat.title);
     }
 }

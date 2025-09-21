@@ -22,6 +22,7 @@ public class UserTests
     {
         // Arrange
         string name = "Juan";
+        //string email = "test@mail.com";
 
         // Act
         User user = new User(name);
@@ -37,14 +38,10 @@ public class UserTests
     [DataRow("   ")]
     public void CreateUser_WhenNameIsNullOrWhiteSpace_ShouldThrowException(string name)
     {
-
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => new User(name));
-       
         
         // Arrange
-        
         // Act
-
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => new User(name));
         // Assert
         Assert.AreEqual("El nombre no puede ser vacio", ex.Message);
     }
@@ -52,14 +49,11 @@ public class UserTests
     [TestMethod]
     public void CreateUser_WhenNameHasNumber_ShouldThrowException()
     {
-
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => new User("1"));
-       
         
         // Arrange
         
         // Act
-
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => new User("1"));
         // Assert
         Assert.AreEqual("El nombre no puede tener numeros", ex.Message);
     }
@@ -85,13 +79,10 @@ public class UserTests
     public void CreateUser_WhenNameHasInvalidCharacters_ShouldThrowException(string name)
     {
 
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => new User(name));
-       
-        
         // Arrange
         
         // Act
-
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => new User(name));
         // Assert
         Assert.AreEqual("El nombre no puede tener caracteres especiales", ex.Message);
     }
@@ -100,17 +91,27 @@ public class UserTests
     public void CreateUser_WhenNameHasAmountOfCharactersInvalid_ShouldThrowException()
     {
 
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => new User("abcdefghijklmnoprstuvwxyzabcdef")); //31 caracteres
-       
-        
         // Arrange
         
         // Act
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => new User("abcdefghijklmnoprstuvwxyzabcdef")); //31 caracteres
 
         // Assert
         Assert.AreEqual("El nombre no puede tener mas de 30 caracteres", ex.Message);
     }
     
+    [TestMethod]
+    public void CreateUser_WhenEmailIsValid_ShouldSetEmail()
+    {
+        // Arrange
+        string name = "Juan";
+        string email = "test@mail.com";
 
+        // Act
+        User user = new User(name, email);
+
+        // Assert
+        Assert.AreEqual(email, user.Email);
+    }
     
 }

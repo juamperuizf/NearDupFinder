@@ -37,8 +37,19 @@ public class User
             _name = value;
         }
     }
-    
-    public string Email { get; set; }
+
+    public string Email
+    {
+        get => _email;
+        set
+        {
+            if (string.IsNullOrWhiteSpace(value)) // Validacion si es vacio 
+            {
+                throw new ArgumentException("El email no puede ser vacio");
+            }
+            _email = value;
+        }
+    }
     
     public User(string name, string email)
     {

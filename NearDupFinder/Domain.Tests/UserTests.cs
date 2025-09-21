@@ -30,11 +30,15 @@ public class UserTests
         Assert.AreEqual(name, user.Name);
     }
     
-    [TestMethod]
-    public void CreateUser_WhenNameIsNullOrWhiteSpace_ShouldThrowException()
+    [DataTestMethod]
+    [DataRow(null)]
+    [DataRow("")]
+    [DataRow(" ")]
+    [DataRow("   ")]
+    public void CreateUser_WhenNameIsNullOrWhiteSpace_ShouldThrowException(string name)
     {
 
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => new User(""));
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => new User(name));
        
         
         // Arrange
@@ -107,6 +111,6 @@ public class UserTests
         Assert.AreEqual("El nombre no puede tener mas de 30 caracteres", ex.Message);
     }
     
-    
+
     
 }

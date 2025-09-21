@@ -28,4 +28,12 @@ public class CatalogueTests
         cat.title = new string('A', 121); // title = AAAAAAAAA...A
         Assert.IsTrue(cat.title.Length > 120);
     }
+    
+    [TestMethod]
+    public void CreateCatalogue_WhenDescriptionHasMoreThan400Characters_ShouldFail()
+    {
+        Catalogue cat = new Catalogue();
+        cat.description = new string('A', 401); // description = AAAAAAAAA...A
+        Assert.IsTrue(cat.description.Length > 400);
+    }
 }

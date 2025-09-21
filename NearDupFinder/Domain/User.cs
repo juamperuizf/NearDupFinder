@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Domain;
 using System.Text.RegularExpressions;
 
@@ -6,6 +8,7 @@ public class User
 {
 
     private string _name;
+    private string _email;
     
     public string Name
     {
@@ -34,9 +37,13 @@ public class User
             _name = value;
         }
     }
-    public User(string name)
+    
+    public string Email { get; set; }
+    
+    public User(string name, string email)
     {
-        this.Name = name; 
+        this.Name = name;
+        this.Email = email;
     }
 
 }

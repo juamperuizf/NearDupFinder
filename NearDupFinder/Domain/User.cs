@@ -26,6 +26,10 @@ public class User
             {
                 throw new ArgumentException("El nombre no puede tener caracteres especiales");
             }
+            if (value.Length >30) // Validacion si contiene mas de 30 caracteres   
+            {
+                throw new ArgumentException("El nombre no puede tener mas de 30 caracteres");
+            }
             
             _name = value;
         }

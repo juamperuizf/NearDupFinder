@@ -96,7 +96,7 @@ public class UserTests
     public void CreateUser_WhenNameHasAmountOfCharactersInvalid_ShouldThrowException()
     {
 
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => new User("0123456789012345678901234567890"));
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => new User("abcdefghijklmnoprstuvwxyzabcdef")); //31 caracteres
        
         
         // Arrange
@@ -106,5 +106,7 @@ public class UserTests
         // Assert
         Assert.AreEqual("El nombre no puede tener mas de 30 caracteres", ex.Message);
     }
+    
+    
     
 }

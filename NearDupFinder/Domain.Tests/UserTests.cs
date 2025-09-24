@@ -154,7 +154,7 @@ public class UserTests
     
     [TestMethod]
     
-    public void CreateUser_WhenEmailDoesNotHaveDomain_ShouldThrowException(string email)
+    public void CreateUser_WhenEmailDoesNotHaveDomain_ShouldThrowException()
     {
         // Arrange
         User user = new User();

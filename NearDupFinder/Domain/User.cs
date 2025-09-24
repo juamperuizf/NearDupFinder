@@ -51,6 +51,10 @@ public class User
             {
                 throw new ArgumentException("El email debe contener un solo @");
             }
+            if (string.IsNullOrWhiteSpace(value.Split('@')[1])) // Validacion si tiene dominio
+            {
+                throw new ArgumentException("El email debe contener dominio");
+            }
             _email = value;
         }
     }

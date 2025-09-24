@@ -59,6 +59,7 @@ public class User
             {
                 throw new ArgumentException("El email debe contener punto");
             }
+            //VALIDACION EMAIL REPETIDO EN SISTEMA
             _email = value;
         }
     }

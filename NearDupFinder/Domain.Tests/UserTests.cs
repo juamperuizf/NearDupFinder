@@ -185,4 +185,18 @@ public class UserTests
         // Assert
         Assert.AreEqual("El email debe contener punto", ex.Message);
     }
+    [TestMethod]
+    public void CreateUser_WhenEmailHasAmountOfCharactersInvalid_ShouldThrowException()
+    {
+
+        // Arrange
+        User user = new User();
+        
+        // Act
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Email = "123456789012345678901234567890123456789012@mail.com"); //51 caracteres
+
+        // Assert
+        Assert.AreEqual("El mail no puede tener mas de 50 caracteres", ex.Message);
+    }
+    
 }

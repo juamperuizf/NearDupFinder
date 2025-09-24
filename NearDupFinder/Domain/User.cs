@@ -55,6 +55,7 @@ public class User
             {
                 throw new ArgumentException("El email debe contener dominio");
             }
+            
             _email = value;
         }
     }

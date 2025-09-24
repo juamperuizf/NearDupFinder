@@ -165,4 +165,17 @@ public class UserTests
         Assert.AreEqual("El email debe contener dominio", ex.Message);
     }
     
+    
+    [TestMethod]
+    
+    public void CreateUser_WhenEmailDoesNotHaveDot_ShouldThrowException()
+    {
+        // Arrange
+        User user = new User();
+        
+        // Act
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Email = "luis@mail");
+        // Assert
+        Assert.AreEqual("El email debe contener punto", ex.Message);
+    }
 }

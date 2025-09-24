@@ -57,4 +57,7 @@ public class User
         this.Email = email;
     }
 
+    public User()
+    {
+    }
 }

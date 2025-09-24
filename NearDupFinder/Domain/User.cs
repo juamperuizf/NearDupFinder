@@ -47,6 +47,10 @@ public class User
             {
                 throw new ArgumentException("El email no puede ser vacio");
             }
+            if (value.Split('@').Length != 2) // Validacion si tiene una sola arroba
+            {
+                throw new ArgumentException("El email debe contener un solo @");
+            }
             _email = value;
         }
     }

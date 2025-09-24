@@ -41,9 +41,9 @@ public class UserTests
         
         // Arrange
           User user = new User();
-          user.Name = name;
+          
         // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => user );
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Name = name);
         // Assert
         Assert.AreEqual("El nombre no puede ser vacio", ex.Message);
     }
@@ -54,9 +54,9 @@ public class UserTests
         
         // Arrange
         User user = new User();
-        user.Name = "1";
+        
         // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => user);
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Name = "1");
         // Assert
         Assert.AreEqual("El nombre no puede tener numeros", ex.Message);
     }
@@ -84,9 +84,9 @@ public class UserTests
 
         // Arrange
         User user = new User();
-        user.Name = name;
+       
         // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => user);
+        Exception ex = Assert.ThrowsException<ArgumentException>(() =>  user.Name = name);
         // Assert
         Assert.AreEqual("El nombre no puede tener caracteres especiales", ex.Message);
     }
@@ -97,9 +97,9 @@ public class UserTests
 
         // Arrange
         User user = new User();
-        user.Name = "abcdefghijklmnoprstuvwxyzabcdef";
+        
         // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => user); //31 caracteres
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Name = "abcdefghijklmnoprstuvwxyzabcdef"); //31 caracteres
 
         // Assert
         Assert.AreEqual("El nombre no puede tener mas de 30 caracteres", ex.Message);
@@ -129,9 +129,9 @@ public class UserTests
         
         // Arrange
         User user = new User();
-        user.Email = email;
+        
         // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => user);
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Email = email);
         // Assert
         Assert.AreEqual("El email no puede ser vacio", ex.Message);
     }
@@ -139,16 +139,17 @@ public class UserTests
     [DataTestMethod]
     [DataRow("test@@mail.com")]
     [DataRow("testmail.com")]
-    public void CreateUser_WhenEmailDoesNotHaveOnlyOneArroba_ShouldThrowException()
+    [DataRow("a@@@a")]
+    [DataRow("a@a@a@a")]
+    public void CreateUser_WhenEmailDoesNotHaveOnlyOneArroba_ShouldThrowException(string email)
     {
-        
         // Arrange
         User user = new User();
-        string email = email;
+        
         // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => user);
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Email = email);
         // Assert
-        Assert.AreEqual("El email debe contener un @", ex.Message);
+        Assert.AreEqual("El email debe contener un solo @", ex.Message);
     }
     
 }

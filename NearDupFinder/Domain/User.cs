@@ -59,6 +59,10 @@ public class User
             {
                 throw new ArgumentException("El email debe contener punto");
             }
+            if (value.Length >50) // Validacion si contiene mas de 30 caracteres   
+            {
+                throw new ArgumentException("El email no puede tener mas de 50 caracteres");
+            }
             //VALIDACION EMAIL REPETIDO EN SISTEMA
             _email = value;
         }

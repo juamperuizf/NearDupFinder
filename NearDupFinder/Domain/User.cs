@@ -55,7 +55,7 @@ public class User
             {
                 throw new ArgumentException("El email debe contener dominio");
             }
-            if (value.Split('.').Length != 2) // Validacion si tiene punto
+            if (value.Split('.').Length != 2  || (string.IsNullOrWhiteSpace(value.Split('@')[1].Split('.')[0])||string.IsNullOrWhiteSpace(value.Split('@')[1].Split('.')[1]))) // Validacion si tiene punto
             {
                 throw new ArgumentException("El email debe contener punto");
             }

@@ -152,8 +152,9 @@ public class UserTests
         Assert.AreEqual("El email debe contener un solo @", ex.Message);
     }
     
-    [TestMethod]
     
+        
+    [TestMethod]
     public void CreateUser_WhenEmailDoesNotHaveDomain_ShouldThrowException()
     {
         // Arrange
@@ -165,16 +166,22 @@ public class UserTests
         Assert.AreEqual("El email debe contener dominio", ex.Message);
     }
     
+
+    [DataTestMethod]
+    [DataRow("test@mailcom")]
+    [DataRow("tes.t@mail.com")]
+    [DataRow("test@mail.com.")]
+    [DataRow("test@mail..com")]
+    [DataRow("test@.mailcom")]
+    [DataRow("test@mailcom.")]
     
-    [TestMethod]
-    
-    public void CreateUser_WhenEmailDoesNotHaveDot_ShouldThrowException()
+    public void CreateUser_WhenEmailDoesNotHaveDot_ShouldThrowException(string email)
     {
         // Arrange
         User user = new User();
         
         // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Email = "luis@mail");
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Email = email);
         // Assert
         Assert.AreEqual("El email debe contener punto", ex.Message);
     }

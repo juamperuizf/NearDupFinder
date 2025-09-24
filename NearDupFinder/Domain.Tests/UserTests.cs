@@ -152,4 +152,17 @@ public class UserTests
         Assert.AreEqual("El email debe contener un solo @", ex.Message);
     }
     
+    [TestMethod]
+    
+    public void CreateUser_WhenEmailDoesNotHaveDomain_ShouldThrowException(string email)
+    {
+        // Arrange
+        User user = new User();
+        
+        // Act
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Email = "luis@");
+        // Assert
+        Assert.AreEqual("El email debe contener dominio", ex.Message);
+    }
+    
 }

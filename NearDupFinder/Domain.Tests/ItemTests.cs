@@ -1,4 +1,3 @@
-using System.Xml.XPath;
 
 namespace Domain.Tests;
 using Domain;
@@ -25,5 +24,19 @@ public class ItemTests
         
         //Assert
         Assert.IsNotNull(item);
+    }
+    
+    [TestMethod]
+    public void CreateItem_WhenTituloIsValid_ShouldSetTitulo()
+    {
+        // Arrange
+        string titulo = "Luis";
+        
+        // Act
+        Item item = new Item();
+        item.Titulo = titulo;
+
+        // Assert
+        Assert.AreEqual(titulo, item.Titulo);
     }
 }

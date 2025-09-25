@@ -56,4 +56,17 @@ public class ItemTests
         // Assert
         Assert.AreEqual("El titulo no puede ser vacio", ex.Message);
     }
+    
+    [TestMethod]
+    public void CreateItem_WhenTitleHasAmountOfCharactersInvalid_ShouldThrowException()
+    {
+        // Arrange
+        Item item = new Item();
+        
+        // Act
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => item.Title = "12345678901234567890123456789012345678901234567890123456789012345678901"); //71 caracteres
+
+        // Assert
+        Assert.AreEqual("El titulo no puede tener mas de 70 caracteres", ex.Message);
+    }
 }

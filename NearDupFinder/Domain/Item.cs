@@ -14,6 +14,11 @@ public class Item
             {
                 throw new ArgumentException("El titulo no puede ser vacio");
             }
+
+            if (value.Length > 70) //validacion largo de titulo
+            {
+                throw new ArgumentException("El titulo no puede tener mas de 70 caracteres");
+            }
             _title = value;
         }
     }

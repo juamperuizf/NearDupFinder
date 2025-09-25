@@ -25,8 +25,15 @@ public class Item
     }
     public string? Brand
     {
-        get;
-        set;
+        get => _brand;
+        set
+        {
+            if (value.Length > 60) //validacion largo de marca
+            {
+                throw new ArgumentException("La marca no puede tener mas de 60 caracteres");
+            }
+            _brand = value;
+        }
     }
 
     public Item(string title, string brand = null)

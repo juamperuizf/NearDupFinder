@@ -1,4 +1,6 @@
 
+using NuGet.Frameworks;
+
 namespace Domain.Tests;
 using Domain;
 
@@ -82,5 +84,33 @@ public class ItemTests
 
         // Assert
         Assert.AreEqual(brand, item.Brand);
+    }
+    /*
+    [TestMethod]
+    public void CreateItem_WhenBrandIsNotSet_ShouldSetNotBrand()
+    {
+        // Arrange
+        string title = "aaaa";
+        
+        // Act
+        Item item = new Item(title);
+
+        // Assert
+        Assert.AreEqual(title, item.Title);
+        Assert.IsNull(item.Brand);
+    }
+    */
+    
+    [TestMethod]
+    public void CreateItem_WhenBrandHasAmountOfCharactersInvalid_ShouldThrowException()
+    {
+        // Arrange
+        Item item = new Item();
+        
+        // Act
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => item.Brand = new string('a', 61)); //61 caracteres
+
+        // Assert
+        Assert.AreEqual("La marca no puede tener mas de 60 caracteres", ex.Message);
     }
 }

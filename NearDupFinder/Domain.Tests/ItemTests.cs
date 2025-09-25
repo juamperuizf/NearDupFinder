@@ -228,4 +228,18 @@ public class ItemTests
         Assert.IsNull(item.Category);
     }
 
+    [TestMethod]
+    public void CreateItem_WhenCategoryHasAmountOfCharactersInvalid_ShouldThrowException()
+    {
+        // Arrange
+        Item item = new Item();
+
+        // Act
+        Exception ex =
+            Assert.ThrowsException<ArgumentException>(() => item.Category = new string('a', 41)); //41 caracteres
+
+        // Assert
+        Assert.AreEqual("La categoria no puede tener mas de 40 caracteres", ex.Message);
+    }
+    
 }

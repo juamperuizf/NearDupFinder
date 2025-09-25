@@ -74,7 +74,17 @@ public class Item
         }
     }
     
-    public string? Category { get; set; }
+    public string? Category {
+        get => _category;
+        set
+        {
+            if (value != null && value.Length > 40)
+            {
+                throw new ArgumentException("La categoria no puede tener mas de 40 caracteres");
+            }
+
+            _category = value;
+        }}
 
     
 

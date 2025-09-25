@@ -9,6 +9,11 @@ public class Item
         get => _title;
         set
         {
+
+            if (string.IsNullOrWhiteSpace(value)) //validacion para titulo vacio
+            {
+                throw new ArgumentException("El titulo no puede ser vacio");
+            }
             _title = value;
         }
     }

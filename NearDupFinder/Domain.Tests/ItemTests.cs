@@ -64,9 +64,9 @@ public class ItemTests
         Item item = new Item();
         
         // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => item.Title = "12345678901234567890123456789012345678901234567890123456789012345678901"); //71 caracteres
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => item.Title = new string('a', 121)); //121 caracteres
 
         // Assert
-        Assert.AreEqual("El titulo no puede tener mas de 70 caracteres", ex.Message);
+        Assert.AreEqual("El titulo no puede tener mas de 120 caracteres", ex.Message);
     }
 }

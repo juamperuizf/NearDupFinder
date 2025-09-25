@@ -28,6 +28,20 @@ public class Item
             _title = value;
         }
     }
+    
+    public string Description
+    {
+        get => _description;
+        set
+        {
+            if (string.IsNullOrWhiteSpace(value)) //validacion para descripcion vacia
+            {
+                throw new ArgumentException("La descripcion no puede ser vacia");
+            }
+            _description = value;
+        }
+    }
+    
     public string? Brand
     {
         get => _brand;
@@ -54,7 +68,7 @@ public class Item
         }
     }
 
-    public string Description { get; set; }
+    
 
     public Item(string title,  string description, string brand = null, string model = null)
     {

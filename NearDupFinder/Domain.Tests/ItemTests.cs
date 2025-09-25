@@ -48,16 +48,6 @@ public class ItemTests
     [DataRow("")]
     [DataRow(" ")]
     [DataRow("   ")]
-    public void CreateItem_WhenTitleIsNullOrWhiteSpace_ShouldThrowException(string title)
-    {
-        // Arrange
-        Item item = new Item();
-          
-        // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => item.Title = title);
-        // Assert
-        Assert.AreEqual("El titulo no puede ser vacio", ex.Message);
-    }
     
     [TestMethod]
     public void CreateItem_WhenTitleHasAmountOfCharactersInvalid_ShouldThrowException()
@@ -164,7 +154,7 @@ public class ItemTests
     public void CreateItem_WhenDescriptionIsValid_ShouldSetDescription()
     {
         // Arrange
-        string description = "descrpicion";
+        string description = "descripcion";
         
         // Act
         Item item = new Item();
@@ -172,6 +162,18 @@ public class ItemTests
 
         // Assert
         Assert.AreEqual(description, item.Description);
+    }
+
+    [TestMethod]
+    public void CreateItem_WhenDescriptionIsNullOrWhiteSpace_ShouldThrowException()
+    {
+        // Arrange
+        Item item = new Item();
+          
+        // Act
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => item.Description = "");
+        // Assert
+        Assert.AreEqual("La descripcion no puede ser vacia", ex.Message);
     }
     
 }

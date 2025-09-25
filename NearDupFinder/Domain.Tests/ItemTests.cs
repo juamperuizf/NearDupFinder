@@ -180,4 +180,17 @@ public class ItemTests
         Assert.AreEqual("La descripcion no puede ser vacia", ex.Message);
     }
     
+    [TestMethod]
+    public void CreateItem_WhenDescriptionHasAmountOfCharactersInvalid_ShouldThrowException()
+    {
+        // Arrange
+        Item item = new Item();
+        
+        // Act
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => item.Description = new string('a', 401)); //401 caracteres
+
+        // Assert
+        Assert.AreEqual("La descripcion no puede tener mas de 400 caracteres", ex.Message);
+    }
+    
 }

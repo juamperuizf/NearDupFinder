@@ -38,6 +38,10 @@ public class Item
             {
                 throw new ArgumentException("La descripcion no puede ser vacia");
             }
+            if (value.Length > 400) //validacion largo de descripcion
+            {
+                throw new ArgumentException("La descripcion no puede tener mas de 400 caracteres");
+            }
             _description = value;
         }
     }

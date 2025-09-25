@@ -41,14 +41,18 @@ public class ItemTests
     }
     
     
-    [TestMethod]
-    public void CreateItem_WhenTitleIsNullOrWhiteSpace_ShouldThrowException()
+    [DataTestMethod]
+    [DataRow(null)]
+    [DataRow("")]
+    [DataRow(" ")]
+    [DataRow("   ")]
+    public void CreateItem_WhenTitleIsNullOrWhiteSpace_ShouldThrowException(string title)
     {
         // Arrange
         Item item = new Item();
           
         // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => item.Title = "");
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => item.Title = title);
         // Assert
         Assert.AreEqual("El titulo no puede ser vacio", ex.Message);
     }

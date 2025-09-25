@@ -33,7 +33,7 @@ public class Item
         get => _brand;
         set
         {
-            if (value.Length > 60) //validacion largo de marca
+            if (value != null && value.Length > 60) //validacion largo de marca
             {
                 throw new ArgumentException("La marca no puede tener mas de 60 caracteres");
             }
@@ -46,7 +46,7 @@ public class Item
         get => _model;
         set
         {
-            if (value.Length > 60)
+            if (value != null && value.Length > 60)
             {
                 throw new ArgumentException("El modelo no puede tener mas de 60 caracteres");
             }

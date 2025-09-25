@@ -129,7 +129,7 @@ public class ItemTests
         // Assert
         Assert.AreEqual(model, item.Model);
     }
-    /*
+    
     [TestMethod]
     public void CreateItem_WhenModelIsNotSet_ShouldNotSetModel()
     {
@@ -145,7 +145,7 @@ public class ItemTests
         Assert.AreEqual(description, item.Description);
         Assert.IsNull(item.Model);
     }
-    */
+    
     
     [TestMethod]
     public void CreateItem_WhenModelHasAmountOfCharactersInvalid_ShouldThrowException()

@@ -164,14 +164,18 @@ public class ItemTests
         Assert.AreEqual(description, item.Description);
     }
 
-    [TestMethod]
-    public void CreateItem_WhenDescriptionIsNullOrWhiteSpace_ShouldThrowException()
+    [DataTestMethod]
+    [DataRow(null)]
+    [DataRow("")]
+    [DataRow(" ")]
+    [DataRow("   ")]
+    public void CreateItem_WhenDescriptionIsNullOrWhiteSpace_ShouldThrowException(string description)
     {
         // Arrange
         Item item = new Item();
           
         // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => item.Description = "");
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => item.Description = description);
         // Assert
         Assert.AreEqual("La descripcion no puede ser vacia", ex.Message);
     }

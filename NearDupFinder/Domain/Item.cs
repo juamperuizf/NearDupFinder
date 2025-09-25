@@ -2,12 +2,20 @@
 
 public class Item
 {
-    public string Titulo { get; set; }
     
-
-    public Item(string titulo)
+    private string _title;
+    public string Title 
     {
-        this.Titulo = titulo;
+        get => _title;
+        set
+        {
+            _title = value;
+        }
+    }
+
+    public Item(string title)
+    {
+        this.Title = title;
     }
     public Item()
     {

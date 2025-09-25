@@ -7,7 +7,7 @@ public class ItemTests
 {
     
     //id
-    //Titulo
+    //Title
     //Marca
     //Modelo
     //Descripcion
@@ -27,16 +27,16 @@ public class ItemTests
     }
     
     [TestMethod]
-    public void CreateItem_WhenTituloIsValid_ShouldSetTitulo()
+    public void CreateItem_WhenTitleIsValid_ShouldSetTitle()
     {
         // Arrange
-        string titulo = "Luis";
+        string title = "Luis";
         
         // Act
         Item item = new Item();
-        item.Titulo = titulo;
+        item.Title = title;
 
         // Assert
-        Assert.AreEqual(titulo, item.Titulo);
+        Assert.AreEqual(title, item.Title);
     }
 }

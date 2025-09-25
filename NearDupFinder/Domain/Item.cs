@@ -10,6 +10,7 @@ public class Item
     private string _brand;
     private string _model;
     private string _description;
+    private string _category;
     public string Title 
     {
         get => _title;
@@ -68,13 +69,16 @@ public class Item
             {
                 throw new ArgumentException("El modelo no puede tener mas de 60 caracteres");
             }
+
             _model = value;
         }
     }
+    
+    public string? Category { get; set; }
 
     
 
-    public Item(string title,  string description, string brand = null, string model = null)
+    public Item(string title,  string description, string brand = null, string model = null, string  category = null)
     {
         this.Title = title;
         this.Description = description;
@@ -82,6 +86,7 @@ public class Item
         //opcionales
         this.Brand = brand;
         this.Model = model;
+        this.Category = category;
         
     }
     public Item() { }

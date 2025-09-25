@@ -1,10 +1,13 @@
-﻿namespace Domain;
+﻿using System.Xml.Schema;
+
+namespace Domain;
 
 public class Item
 {
     
     private string _title;
     private string _brand;
+    private string _model;
     public string Title 
     {
         get => _title;
@@ -36,10 +39,24 @@ public class Item
         }
     }
 
-    public Item(string title, string brand = null)
+    public string? Model
+    {
+        get => _model;
+        set
+        {
+            if (value.Length > 60)
+            {
+                throw new ArgumentException("El modelo no puede tener mas de 60 caracteres");
+            }
+            _model = value;
+        }
+    }
+
+    public Item(string title, string brand = null, string model = null)
     {
         this.Title = title;
         this.Brand = brand;
+        this.Model = model;
     }
     internal Item() { }
 }

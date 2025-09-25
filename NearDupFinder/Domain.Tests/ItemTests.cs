@@ -242,4 +242,43 @@ public class ItemTests
         Assert.AreEqual("La categoria no puede tener mas de 40 caracteres", ex.Message);
     }
     
+    [TestMethod]
+    public void CreateItem_WhenCatalogIsValid_ShouldSetCatalog()
+    {
+        // Arrange
+        Catalog catalog = new Catalog("titulo", "descripcion");
+
+        // Act
+        Item item = new Item();
+        item.Catalog = catalog;
+
+        // Assert
+        Assert.AreEqual(catalog, item.Catalog);
+    }
+    
+    [TestMethod]
+    public void Item_ShouldRequireCatalog()
+    {
+        Catalog catalog = null;
+
+        Assert.ThrowsException<ArgumentNullException>(() =>
+        {
+            Item item = new Item("Notebook", catalog);
+        });
+    }
+    /*
+    [TestMethod]
+    public void CreateItem_WhenCatalogIsNull_ShouldThrowException()
+    {
+        // Arrange
+        Item item = new Item();
+
+        // Act
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => item.Catalog = null);
+        // Assert
+        Assert.AreEqual("El item debe estar asociado a un catalogo", ex.Message);
+    }
+    */
+    
+    
 }

@@ -85,7 +85,7 @@ public class ItemTests
         // Assert
         Assert.AreEqual(brand, item.Brand);
     }
-    /*
+    
     [TestMethod]
     public void CreateItem_WhenBrandIsNotSet_ShouldNotSetBrand()
     {
@@ -101,7 +101,7 @@ public class ItemTests
         Assert.AreEqual(description, item.Description);
         Assert.IsNull(item.Brand);
     }
-    */
+    
     
     [TestMethod]
     public void CreateItem_WhenBrandHasAmountOfCharactersInvalid_ShouldThrowException()

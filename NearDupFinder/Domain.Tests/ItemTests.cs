@@ -212,5 +212,20 @@ public class ItemTests
         Assert.AreEqual(category, item.Category);
     }
     
+    [TestMethod]
+    public void CreateItem_WhenCategoryIsNotSet_ShouldNotSetCategory()
+    {
+        // Arrange
+        string title = "aaaa";
+        string description = "bbbb";
+
+        // Act
+        Item item = new Item(title, description);
+
+        // Assert
+        Assert.AreEqual(title, item.Title);
+        Assert.AreEqual(description, item.Description);
+        Assert.IsNull(item.Category);
+    }
 
 }

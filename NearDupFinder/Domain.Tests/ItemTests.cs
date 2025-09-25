@@ -87,16 +87,18 @@ public class ItemTests
     }
     /*
     [TestMethod]
-    public void CreateItem_WhenBrandIsNotSet_ShouldSetNotBrand()
+    public void CreateItem_WhenBrandIsNotSet_ShouldNotSetBrand()
     {
         // Arrange
         string title = "aaaa";
-        
+        string description = "bbbb";
+
         // Act
-        Item item = new Item(title);
+        Item item = new Item(title, description);
 
         // Assert
         Assert.AreEqual(title, item.Title);
+        Assert.AreEqual(description, item.Description);
         Assert.IsNull(item.Brand);
     }
     */
@@ -129,20 +131,21 @@ public class ItemTests
     }
     /*
     [TestMethod]
-    public void CreateItem_WhenModelIsNotSet_ShouldSetNotModel()
+    public void CreateItem_WhenModelIsNotSet_ShouldNotSetModel()
     {
         // Arrange
         string title = "aaaa";
+        string description = "bbbb";
 
         // Act
-        Item item = new Item(title);
+        Item item = new Item(title,  description);
 
         // Assert
         Assert.AreEqual(title, item.Title);
+        Assert.AreEqual(description, item.Description);
         Assert.IsNull(item.Model);
     }
     */
-    
     
     [TestMethod]
     public void CreateItem_WhenModelHasAmountOfCharactersInvalid_ShouldThrowException()
@@ -157,5 +160,18 @@ public class ItemTests
         Assert.AreEqual("El modelo no puede tener mas de 60 caracteres", ex.Message);
     }
 
+    [TestMethod]
+    public void CreateItem_WhenDescriptionIsValid_ShouldSetDescription()
+    {
+        // Arrange
+        string description = "descrpicion";
+        
+        // Act
+        Item item = new Item();
+        item.Description = description;
+
+        // Assert
+        Assert.AreEqual(description, item.Description);
+    }
     
 }

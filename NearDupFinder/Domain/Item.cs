@@ -1,4 +1,5 @@
-﻿using System.Xml.Schema;
+﻿using System.ComponentModel;
+using System.Xml.Schema;
 
 namespace Domain;
 
@@ -8,6 +9,7 @@ public class Item
     private string _title;
     private string _brand;
     private string _model;
+    private string _description;
     public string Title 
     {
         get => _title;
@@ -52,11 +54,17 @@ public class Item
         }
     }
 
-    public Item(string title, string brand = null, string model = null)
+    public string Description { get; set; }
+
+    public Item(string title,  string description, string brand = null, string model = null)
     {
         this.Title = title;
+        this.Description = description;
+        
+        //opcionales
         this.Brand = brand;
         this.Model = model;
+        
     }
-    internal Item() { }
+    public Item() { }
 }

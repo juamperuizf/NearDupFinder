@@ -4,6 +4,7 @@ public class Item
 {
     
     private string _title;
+    private string _brand;
     public string Title 
     {
         get => _title;
@@ -22,13 +23,16 @@ public class Item
             _title = value;
         }
     }
+    public string? Brand
+    {
+        get;
+        set;
+    }
 
-    public Item(string title)
+    public Item(string title, string brand = null)
     {
         this.Title = title;
+        this.Brand = brand;
     }
-    public Item()
-    {
-        
-    }
+    internal Item() { }
 }

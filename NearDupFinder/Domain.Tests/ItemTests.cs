@@ -69,4 +69,18 @@ public class ItemTests
         // Assert
         Assert.AreEqual("El titulo no puede tener mas de 120 caracteres", ex.Message);
     }
+    
+    [TestMethod]
+    public void CreateItem_WhenBrandIsSet_ShouldSetBrand()
+    {
+        // Arrange
+        string brand = "Marca";
+        
+        // Act
+        Item item = new Item();
+        item.Brand = brand;
+
+        // Assert
+        Assert.AreEqual(brand, item.Brand);
+    }
 }

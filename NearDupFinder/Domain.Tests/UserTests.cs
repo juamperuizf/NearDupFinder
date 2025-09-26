@@ -106,7 +106,7 @@ public class UserTests
     }
     
     
-    // Surname tests
+    // Surname tests ---------------------------------------------------------------------------------------------------------
     [TestMethod]
     public void CreateUser_WhenSurnameIsValid_ShouldSetSurname()
     {
@@ -179,7 +179,19 @@ public class UserTests
         Assert.AreEqual("El apellido no puede tener caracteres especiales", ex.Message);
     }
     
-    
+    [TestMethod]
+    public void CreateUser_WhenSurnameHasAmountOfCharactersInvalid_ShouldThrowException()
+    {
+
+        // Arrange
+        User user = new User();
+        
+        // Act
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Surname = "abcdefghijklmnoprstuvwxyzabcdef"); //31 caracteres
+
+        // Assert
+        Assert.AreEqual("El apellido no puede tener mas de 30 caracteres", ex.Message);
+    }
     
     
     [TestMethod]

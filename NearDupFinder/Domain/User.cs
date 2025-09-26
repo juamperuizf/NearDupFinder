@@ -57,7 +57,7 @@ public class User
                 throw new ArgumentException("El apellido no puede tener caracteres especiales");
             }
             
-            _surname = "Perez";
+            _surname = value;
         } 
     }
 

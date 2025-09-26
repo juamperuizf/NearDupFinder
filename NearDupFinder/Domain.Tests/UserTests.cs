@@ -150,6 +150,38 @@ public class UserTests
         Assert.AreEqual("El apellido no puede tener numeros", ex.Message);
     }
     
+    [DataTestMethod]
+    [DataRow("Perez!")]           // con signo de exclamación
+    [DataRow("Alv@rez")]          // con arroba
+    [DataRow("Rami#rez")]         // con numeral
+    [DataRow("$Perez")]           // con signo pesos
+    [DataRow("Pedroso%")]         // con porcentaje
+    [DataRow("José&Martinez")]    // con ampersand
+    [DataRow("Cardozo*")]         // con asterisco
+    [DataRow("Mario(")]           // con paréntesis
+    [DataRow("Gonzalez)")]        // con paréntesis
+    [DataRow("Hobbins-")]         // guion
+    [DataRow("Malvarez+")]        // con +
+    [DataRow("Fer/nandez")]       // con slash
+    [DataRow("GIm\\enez")]        // con backslash
+    [DataRow("alvez?")]           // con interrogación
+    [DataRow("Leo.")]             // con punto
+    [DataRow("Baldo,")]           // con coma
+    public void CreateUser_WhenSurnameHasInvalidCharacters_ShouldThrowException(string surname)
+    {
+        // Arrange
+        User user = new User();
+       
+        // Act
+        Exception ex = Assert.ThrowsException<ArgumentException>(() =>  user.Surname = surname);
+        
+        // Assert
+        Assert.AreEqual("El apellido no puede tener caracteres especiales", ex.Message);
+    }
+    
+    
+    
+    
     [TestMethod]
     public void CreateUser_WhenEmailIsValid_ShouldSetEmail()
     {

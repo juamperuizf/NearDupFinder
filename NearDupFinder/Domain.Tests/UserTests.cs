@@ -289,11 +289,11 @@ public class UserTests
     
     //BirthDate tests---------------------------------------------------------------------------------------------------
     [TestMethod]
-    public void SetBirthDate_WhenValidInRange_ShouldAssign()
+    public void CreateUser_WhenBirthDateIsValid_ShouldSetBirthDate()
     {
         // Arrange
         var user = new User();
-        var birth = new DateTime(2000, 1, 1);
+        DateTime birth = new DateTime(2000, 1, 1);
 
         // Act
         user.BirthDate = birth;
@@ -301,5 +301,20 @@ public class UserTests
         // Assert
         Assert.AreEqual(birth.Date, user.BirthDate);
     }
+    [TestMethod]
+    public void CreateUser_WhenBirthDateIsNull_ShouldThrowException()
+    {
+        // Arrange
+        var user = new User();
+
+        // Act
+        var ex = Assert.ThrowsException<ArgumentException>(() => user.BirthDate = default);
+
+        // Assert
+        Assert.AreEqual("La fecha de nacimiento es obligatoria", ex.Message);
+    }
+
+
+    
 
 }

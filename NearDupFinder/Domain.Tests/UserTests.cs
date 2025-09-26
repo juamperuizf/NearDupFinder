@@ -105,6 +105,24 @@ public class UserTests
         Assert.AreEqual("El nombre no puede tener mas de 30 caracteres", ex.Message);
     }
     
+    
+    // Surname tests
+    [TestMethod]
+    public void CreateUser_WhenSurnameIsValid_ShouldSetSurname()
+    {
+        // Arrange
+        string surname = "Perez";
+        
+        // Act
+        User user = new User();
+        user.Surname = surname;
+
+        // Assert
+        Assert.AreEqual(surname, user.Name);
+    }
+    
+    
+    
     [TestMethod]
     public void CreateUser_WhenEmailIsValid_ShouldSetEmail()
     {

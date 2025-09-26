@@ -42,7 +42,15 @@ public class User
     public string Surname
     {
         get => _surname;
-        set => _surname = "Perez";
+        set
+        {
+            if (string.IsNullOrWhiteSpace(value)) // Validacion si es vacio 
+            {
+                throw new ArgumentException("El apellido no puede ser vacío");
+            }
+            
+            _surname = "Perez";
+        } 
     }
 
     public string Email

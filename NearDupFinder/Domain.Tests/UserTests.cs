@@ -314,6 +314,20 @@ public class UserTests
         Assert.AreEqual("La fecha de nacimiento es obligatoria", ex.Message);
     }
 
+    [TestMethod]
+    public void SetBirthDate_WhenFuture_ShouldThrowException()
+    {
+        // Arrange
+        var user = new User();
+        var futureDate = DateTime.Today.AddDays(1);
+
+        // Act
+        var ex = Assert.ThrowsException<ArgumentException>(() => user.BirthDate = futureDate);
+
+        // Assert
+        Assert.AreEqual("La fecha de nacimiento no es válida", ex.Message);
+    }
+
 
     
 

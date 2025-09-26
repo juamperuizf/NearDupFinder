@@ -11,6 +11,7 @@ public class User
     private string _surname;
     private string _email;
     private DateTime _birthDate;
+    private string _password;
     
     public string Name
     {
@@ -106,6 +107,15 @@ public class User
             if(value > DateTime.Today)
                 throw new ArgumentException("La fecha de nacimiento no es válida");
             _birthDate = value;
+        }
+    }
+
+    public string Password
+    {
+        get  => _password;
+        set
+        {
+            _password = value;
         }
     }
     

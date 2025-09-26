@@ -99,7 +99,12 @@ public class User
     public DateTime BirthDate
     {
         get => _birthDate;
-        set => _birthDate = value;
+        set
+        {
+            if (value == default)
+                throw new ArgumentException("La fecha de nacimiento es obligatoria");
+            _birthDate = value;
+        }
     }
     
     public User(string name, string email)

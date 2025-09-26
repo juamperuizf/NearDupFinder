@@ -103,6 +103,8 @@ public class User
         {
             if (value == default)
                 throw new ArgumentException("La fecha de nacimiento es obligatoria");
+            if(value > DateTime.Today)
+                throw new ArgumentException("La fecha de nacimiento no es válida");
             _birthDate = value;
         }
     }

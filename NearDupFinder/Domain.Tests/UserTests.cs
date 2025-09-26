@@ -315,7 +315,7 @@ public class UserTests
     }
 
     [TestMethod]
-    public void SetBirthDate_WhenFuture_ShouldThrowException()
+    public void CreateUser_WhenBirthDateIsFuture_ShouldThrowException()
     {
         // Arrange
         var user = new User();

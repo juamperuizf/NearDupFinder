@@ -106,7 +106,7 @@ public class UserTests
     }
     
     
-    // Surname tests ---------------------------------------------------------------------------------------------------------
+    // Surname tests ---------------------------------------------------------------------------------------------------
     [TestMethod]
     public void CreateUser_WhenSurnameIsValid_ShouldSetSurname()
     {
@@ -193,7 +193,7 @@ public class UserTests
         Assert.AreEqual("El apellido no puede tener mas de 30 caracteres", ex.Message);
     }
     
-    
+    //Email tests ------------------------------------------------------------------------------------------------------
     [TestMethod]
     public void CreateUser_WhenEmailIsValid_ShouldSetEmail()
     {
@@ -286,4 +286,20 @@ public class UserTests
         Assert.AreEqual("El email no puede tener mas de 50 caracteres", ex.Message);
     }
     
+    
+    //BirthDate tests---------------------------------------------------------------------------------------------------
+    [TestMethod]
+    public void SetBirthDate_WhenValidInRange_ShouldAssign()
+    {
+        // Arrange
+        var user = new User();
+        var birth = new DateTime(2000, 1, 1);
+
+        // Act
+        user.BirthDate = birth;
+
+        // Assert
+        Assert.AreEqual(birth.Date, user.BirthDate);
+    }
+
 }

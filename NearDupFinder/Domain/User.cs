@@ -52,6 +52,10 @@ public class User
             {
                 throw new ArgumentException("El apellido no puede tener numeros");
             }
+            if (!Regex.IsMatch(value, @"^[\p{L}\s]+$")) // Validacion si contiene caracteres especiales. /p{L} es caracteres permitidos y /s los espacios  
+            {
+                throw new ArgumentException("El apellido no puede tener caracteres especiales");
+            }
             
             _surname = "Perez";
         } 

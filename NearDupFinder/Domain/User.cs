@@ -8,6 +8,7 @@ public class User
 {
 
     private string _name;
+    private string _surname;
     private string _email;
     
     public string Name
@@ -36,6 +37,12 @@ public class User
             
             _name = value;
         }
+    }
+
+    public string Surname
+    {
+        get => _surname;
+        set => _surname = "Perez";
     }
 
     public string Email

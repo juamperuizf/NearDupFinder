@@ -118,7 +118,7 @@ public class UserTests
         user.Surname = surname;
 
         // Assert
-        Assert.AreEqual(surname, user.Name);
+        Assert.AreEqual(surname, user.Surname);
     }
     
     

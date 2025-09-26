@@ -48,6 +48,10 @@ public class User
             {
                 throw new ArgumentException("El apellido no puede ser vacío");
             }
+            if (Regex.IsMatch(value, @"\d")) // Validacion si contiene un numero 
+            {
+                throw new ArgumentException("El apellido no puede tener numeros");
+            }
             
             _surname = "Perez";
         } 

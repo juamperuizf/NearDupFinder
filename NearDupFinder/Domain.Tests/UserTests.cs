@@ -137,7 +137,18 @@ public class UserTests
         // Assert
         Assert.AreEqual("El apellido no puede ser vacío", ex.Message);
     }
-
+    
+    [TestMethod]
+    public void CreateUser_WhenSurnameHasNumber_ShouldThrowException()
+    {
+        // Arrange
+        User user = new User();
+        
+        // Act
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Surname = "1");
+        // Assert
+        Assert.AreEqual("El apellido no puede tener numeros", ex.Message);
+    }
     
     [TestMethod]
     public void CreateUser_WhenEmailIsValid_ShouldSetEmail()
@@ -185,8 +196,6 @@ public class UserTests
         // Assert
         Assert.AreEqual("El email debe contener un solo @", ex.Message);
     }
-    
-    
         
     [TestMethod]
     public void CreateUser_WhenEmailDoesNotHaveDomain_ShouldThrowException()
@@ -200,7 +209,6 @@ public class UserTests
         Assert.AreEqual("El email debe contener dominio", ex.Message);
     }
     
-
     [DataTestMethod]
     [DataRow("test@mailcom")]
     [DataRow("tes.t@mail.com")]
@@ -219,6 +227,7 @@ public class UserTests
         // Assert
         Assert.AreEqual("El email debe contener punto", ex.Message);
     }
+    
     [TestMethod]
     public void CreateUser_WhenEmailHasAmountOfCharactersInvalid_ShouldThrowException()
     {

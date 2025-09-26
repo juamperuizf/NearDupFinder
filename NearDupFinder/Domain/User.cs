@@ -95,6 +95,12 @@ public class User
             _email = value;
         }
     }
+
+    public DateTime BirthDate
+    {
+        get => _birthDate;
+        set => _birthDate = value;
+    }
     
     public User(string name, string email)
     {

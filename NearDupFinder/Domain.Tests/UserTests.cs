@@ -292,7 +292,7 @@ public class UserTests
     public void CreateUser_WhenBirthDateIsValid_ShouldSetBirthDate()
     {
         // Arrange
-        var user = new User();
+        User user = new User();
         DateTime birth = new DateTime(2000, 1, 1);
 
         // Act
@@ -305,10 +305,10 @@ public class UserTests
     public void CreateUser_WhenBirthDateIsNull_ShouldThrowException()
     {
         // Arrange
-        var user = new User();
+        User user = new User();
 
         // Act
-        var ex = Assert.ThrowsException<ArgumentException>(() => user.BirthDate = default);
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => user.BirthDate = default);
 
         // Assert
         Assert.AreEqual("La fecha de nacimiento es obligatoria", ex.Message);
@@ -318,16 +318,34 @@ public class UserTests
     public void CreateUser_WhenBirthDateIsFuture_ShouldThrowException()
     {
         // Arrange
-        var user = new User();
-        var futureDate = DateTime.Today.AddDays(1);
+        User user = new User();
+        DateTime futureDate = DateTime.Today.AddDays(1);
 
         // Act
-        var ex = Assert.ThrowsException<ArgumentException>(() => user.BirthDate = futureDate);
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => user.BirthDate = futureDate);
 
         // Assert
         Assert.AreEqual("La fecha de nacimiento no es válida", ex.Message);
     }
 
+    //Password tests
+    
+    [TestMethod]
+    public void CreateUser_WhenPasswordIsValid_ShouldSetPassword()
+    {
+        //Arrange
+        User user = new User();
+        string password = "ABab12@#%";
+        
+        //Act
+        user.Password = password;
+        
+        //Assert
+        Assert.AreEqual(password, user.Password);
+        
+        
+        
+    }
 
     
 

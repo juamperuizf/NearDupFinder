@@ -121,7 +121,23 @@ public class UserTests
         Assert.AreEqual(surname, user.Surname);
     }
     
-    
+    [DataTestMethod]
+    [DataRow(null)]
+    [DataRow("")]
+    [DataRow(" ")]
+    [DataRow("   ")]
+    public void CreateUser_WhenSurnameIsNullOrWhiteSpace_ShouldThrowException(string surname)
+    {
+        // Arrange
+        User user = new User();
+
+        // Act
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Surname = surname);
+
+        // Assert
+        Assert.AreEqual("El apellido no puede ser vacío", ex.Message);
+    }
+
     
     [TestMethod]
     public void CreateUser_WhenEmailIsValid_ShouldSetEmail()

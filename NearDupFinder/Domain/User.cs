@@ -119,6 +119,9 @@ public class User
         {
             if (value.Length < 8)
                 throw new ArgumentException("La contraseña debe contener al menos 8 caracteres");
+            if (!value.Any(char.IsUpper))
+                throw new ArgumentException("La contraseña debe contener al menos una mayúscula");
+            
             _password = HashPassword(value); // guardamos hash, no texto plano
 
         }

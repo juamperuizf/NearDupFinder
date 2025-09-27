@@ -115,6 +115,8 @@ public class User
         get  => _password;
         set
         {
+            if (value.Length < 8)
+                throw new ArgumentException("La contraseña debe contener al menos 8 caracteres");
             _password = value;
         }
     }

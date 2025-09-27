@@ -413,7 +413,7 @@ public class UserTests
         Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Password = password);
 
         //Assert
-        Assert.AreEqual("La contraseña debe contener al menos un caracter espacial", ex.Message);
+        Assert.AreEqual("La contraseña debe contener al menos un caracter especial", ex.Message);
     }
 
 }

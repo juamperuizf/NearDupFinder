@@ -125,6 +125,8 @@ public class User
                 throw new ArgumentException("La contraseña debe contener al menos una minúscula");
             if (!value.Any(char.IsNumber))
                 throw new ArgumentException("La contraseña debe contener al menos un número");
+            if (!value.Any(ch => !char.IsLetterOrDigit(ch)))
+                throw new ArgumentException("La contraseña debe contener al menos un caracter especial");
 
             _password = HashPassword(value); // guardamos hash, no texto plano
 

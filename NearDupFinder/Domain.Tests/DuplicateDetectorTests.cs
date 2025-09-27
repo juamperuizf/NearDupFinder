@@ -1,5 +1,3 @@
-namespace Domain.Tests;
-
 
 /*
  * CASOS A PROBAR:
@@ -37,24 +35,24 @@ Classify_WhenScoreAboveDuplicateThreshold_ShouldReturnDuplicate
 SortPairs_WhenScoresEqual_ShouldOrderById
 ExplainResult_ShouldIncludeTokensAndDetails
  */
-public class DuplicateDetector_Tests
+
+namespace Domain.Tests;
+using Domain;
+
+[TestClass]
+public class DuplicateDetectorTests
 {
-    [TestClass]
-    public class DuplicateDetectorTests
+    [TestMethod]
+    public void Normalize_WhenHasUppercase_ShouldConvertToLowercase()
     {
-        [TestMethod]
-        public void Normalize_WhenHasUppercase_ShouldConvertToLowercase()
-        {
-            //Arrange
-            DuplicateDetector detector = new DuplicateDetector();
-            string input = "ARBOL";
-            
-            //Act
-            string result = detector.Normalizate(input);
-            
-            //Assert
-            Assert.AreEqual("arbol", result);
-        }
+        //Arrange
+        DuplicateDetector detector = new DuplicateDetector();
+        string input = "ARBOL";
+        
+        //Act
+        string result = detector.Normalizate(input);
+        
+        //Assert
+        Assert.AreEqual("arbol", result);
     }
-    
 }

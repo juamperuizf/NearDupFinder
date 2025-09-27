@@ -123,6 +123,8 @@ public class User
 
         }
     }
+    
+    //Generado por la IA
     private string HashPassword(string password)
     {
         using var sha256 = SHA256.Create();

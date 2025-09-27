@@ -359,5 +359,20 @@ public class UserTests
         Assert.AreEqual("La contraseña debe contener al menos 8 caracteres", ex.Message);
     }
 
+    [TestMethod]
+    public void CreateUser_WhenPasswordDoesNotContainUppercase_ShouldThrowException()
+    {
+        //Arrange
+        User user = new User();
+        string password = "daab12@#%%";
+        
+        //Act
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Password = password);
+        
+        //Assert
+        Assert.AreEqual("La contraseña debe contener al menos un caracter mayúscula", ex.Message);
+        
+    }
+
 
 }

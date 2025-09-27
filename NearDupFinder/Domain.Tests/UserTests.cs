@@ -342,11 +342,20 @@ public class UserTests
         
         //Assert
         Assert.AreEqual(password, user.Password);
-        
-        
-        
     }
 
-    
+    [TestMethod]
+    public void CreateUser_WhenPasswordLength_ShouldThrowException()
+    {
+        //Arrange
+        User user = new User();
+        string password = "Aa1%";
+        
+        // Act
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Password = password);
+
+        // Assert
+        Assert.AreEqual("La contraseña debe contener al menos 8 caracteres", ex.Message);
+    }
 
 }

@@ -387,5 +387,19 @@ public class UserTests
         //Assert
         Assert.AreEqual("La contraseña debe contener al menos una minúscula", ex.Message);
     }
+    
+    [TestMethod]
+    public void CreateUser_WhenPasswordDoesNotContainNumber_ShouldThrowException()
+    {
+        //Arrange
+        User user = new User();
+        string password = "DAabUnDoS@#%%";
+
+        //Act
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Password = password);
+
+        //Assert
+        Assert.AreEqual("La contraseña debe contener al menos un número", ex.Message);
+    }
 
 }

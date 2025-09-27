@@ -333,15 +333,16 @@ public class UserTests
     [TestMethod]
     public void CreateUser_WhenPasswordIsValid_ShouldSetPassword()
     {
-        //Arrange
-        User user = new User();
-        string password = "ABab12@#%";
-        
-        //Act
-        user.Password = password;
-        
-        //Assert
-        Assert.AreEqual(password, user.Password);
+        // Arrange
+        var user = new User();
+        string plainPassword = "ABab12@#%";
+
+        // Act
+        user.Password = plainPassword;
+
+        // Assert
+        Assert.AreNotEqual(plainPassword, user.Password);
+
     }
 
     [TestMethod]
@@ -357,5 +358,6 @@ public class UserTests
         // Assert
         Assert.AreEqual("La contraseña debe contener al menos 8 caracteres", ex.Message);
     }
+
 
 }

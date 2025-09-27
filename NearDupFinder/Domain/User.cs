@@ -1,4 +1,6 @@
 using System.ComponentModel.DataAnnotations;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace Domain;
 using System.Text.RegularExpressions;
@@ -117,8 +119,16 @@ public class User
         {
             if (value.Length < 8)
                 throw new ArgumentException("La contraseña debe contener al menos 8 caracteres");
-            _password = value;
+            _password = HashPassword(value); // guardamos hash, no texto plano
+
         }
+    }
+    private string HashPassword(string password)
+    {
+        using var sha256 = SHA256.Create();
+        var bytes = Encoding.UTF8.GetBytes(password);
+        var hash = sha256.ComputeHash(bytes);
+        return Convert.ToBase64String(hash);
     }
     
     public User(string name, string email)

@@ -127,4 +127,19 @@ public class DuplicateDetectorTests
         //Assert
         CollectionAssert.AreEqual(new List<string> { "rb", "ll" }, result);
     }
+
+    [TestMethod]
+    public void CalculateJaccard_WhenTokensShareSome_ShouldReturnFraction()
+    {
+        DuplicateDetector detector = new DuplicateDetector();
+        List<string> inputA = new List<string> { "arb", "ol" ,"ito" };
+        List<string> inputB = new List<string> { "ar", "ol", "ote" ,"arb" };
+        
+        //Act
+        double result = detector.CalculateJaccard(inputA, inputB);
+        
+        //Assert
+        Assert.AreEqual(0.4, result);
+    }
+
 }

@@ -41,6 +41,10 @@ public class DuplicateDetector
             .Where(token => token.Length > 1)
             .ToList();
     }
-
+    
+    public double CalculateJaccard(List<string> tokensA, List<string> tokensB)
+    {
+        return 0;
+    }
 
 }

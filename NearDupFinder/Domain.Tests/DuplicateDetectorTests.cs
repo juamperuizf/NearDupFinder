@@ -83,5 +83,18 @@ public class DuplicateDetectorTests
         //Arrange
         Assert.AreEqual("arb l", result);
     }
-    
+
+    [TestMethod]
+    public void Normalizate_WhenHasMultipleSpaces_ShouldCollapseAndTrim()
+    {
+        //Arrange
+        DuplicateDetector detector = new DuplicateDetector();
+        string input = "    Á    rb = (ol     ";
+        
+        //Act
+        string result = detector.Normalizate(input);
+        
+        //Assert
+        Assert.AreEqual("a rb ol", result);
+    }
 }

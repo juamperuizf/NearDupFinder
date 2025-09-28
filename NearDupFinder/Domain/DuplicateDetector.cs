@@ -46,7 +46,8 @@ public class DuplicateDetector
     {
         double inter = tokensA.Intersect(tokensB).Count(); 
         double union = tokensA.Union(tokensB).Count();
-
+        if (union == 0)
+            return 0;
         return inter / union;
 
     }

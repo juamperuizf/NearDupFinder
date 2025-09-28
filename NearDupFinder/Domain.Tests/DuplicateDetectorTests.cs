@@ -69,4 +69,19 @@ public class DuplicateDetectorTests
         //Assert
         Assert.AreEqual("arbol", result);
     }
+
+    [TestMethod]
+    public void Normalizate_WhenContainsSpecialChar_ShouldReplaceWithSpace()
+    {
+        //Arrange
+        DuplicateDetector detector = new DuplicateDetector();
+        string input = "áRb@L";
+        
+        //Act
+        string result = detector.Normalizate(input);
+        
+        //Arrange
+        Assert.AreEqual("arb l", result);
+    }
+    
 }

@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Text;
+
 namespace Domain;
 
 public class DuplicateDetector
@@ -5,6 +8,18 @@ public class DuplicateDetector
     
     public string Normalizate(string input)
     {
-        return input.ToLower();
+        string ret = input.ToLower();
+        ret = ret.Normalize(NormalizationForm.FormD);
+        
+        var sb = new StringBuilder();
+        foreach (char c in ret)
+        {
+            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
+            {
+                sb.Append(c);
+            }
+        }
+        ret = sb.ToString();
+        return ret;
     }
 }

@@ -97,4 +97,19 @@ public class DuplicateDetectorTests
         //Assert
         Assert.AreEqual("a rb ol", result);
     }
+
+    [TestMethod]
+    public void Tokenization_WhenContainSpaces_ShouldSplit()
+    {
+        // Arrange
+        var detector = new DuplicateDetector();
+        string input = " arb   ol";
+        input = detector.Normalizate(input);
+    
+        // Act
+        var result = detector.Tokenize(input);
+    
+        // Assert
+        CollectionAssert.AreEqual(new List<string> { "arb", "ol" }, result);
+    }
 }

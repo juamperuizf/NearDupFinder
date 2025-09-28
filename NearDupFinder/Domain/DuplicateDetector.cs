@@ -16,10 +16,18 @@ public class DuplicateDetector
         {
             if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
             {
-                sb.Append(c);
+                if (!char.IsAsciiLetterOrDigit(c))
+                {
+                    sb.Append(" ");
+                }
+                else
+                {
+                    sb.Append(c);
+                }
             }
         }
         ret = sb.ToString();
+
         return ret;
     }
 }

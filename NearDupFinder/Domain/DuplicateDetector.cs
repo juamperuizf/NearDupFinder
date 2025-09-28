@@ -33,6 +33,11 @@ public class DuplicateDetector
 
         return ret;
     }
-    
-    
+
+    public List<string> Tokenize(string input)
+    {
+        string[] ret = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return ret.ToList();
+    }
+
 }

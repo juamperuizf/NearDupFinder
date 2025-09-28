@@ -44,7 +44,11 @@ public class DuplicateDetector
     
     public double CalculateJaccard(List<string> tokensA, List<string> tokensB)
     {
-        return 0;
+        double inter = tokensA.Intersect(tokensB).Count(); 
+        double union = tokensA.Union(tokensB).Count();
+
+        return inter / union;
+
     }
 
 }

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace Domain;
 
@@ -27,6 +28,8 @@ public class DuplicateDetector
             }
         }
         ret = sb.ToString();
+        
+        ret = Regex.Replace(ret, @"\s+", " ").Trim();
 
         return ret;
     }

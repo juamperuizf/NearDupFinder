@@ -55,4 +55,18 @@ public class DuplicateDetectorTests
         //Assert
         Assert.AreEqual("arbol", result);
     }
+
+    [TestMethod]
+    public void Normalize_WhenHasAccents_ShouldRemoveAccents()
+    {
+        //Arrange
+        DuplicateDetector detector = new DuplicateDetector();
+        string input = "Árbol";
+        
+        //Act
+        string result = detector.Normalizate(input);
+        
+        //Assert
+        Assert.AreEqual("arbol", result);
+    }
 }

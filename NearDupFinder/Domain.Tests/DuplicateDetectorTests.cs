@@ -112,4 +112,19 @@ public class DuplicateDetectorTests
         // Assert
         CollectionAssert.AreEqual(new List<string> { "arb", "ol" }, result);
     }
+
+    [TestMethod]
+    public void Tokenize_WhenTokensHaveLengthOne_ShouldRemoveThem()
+    {
+        //Arrange
+        DuplicateDetector detector = new DuplicateDetector();
+        string input = "a rb o ll ";
+        
+        //Act
+        input = detector.Normalizate(input);
+        List<string> result = detector.Tokenize(input);
+        
+        //Assert
+        CollectionAssert.AreEqual(new List<string> { "rb", "ll" }, result);
+    }
 }

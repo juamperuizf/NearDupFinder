@@ -131,15 +131,30 @@ public class DuplicateDetectorTests
     [TestMethod]
     public void CalculateJaccard_WhenTokensShareSome_ShouldReturnFraction()
     {
+        //Arrange
         DuplicateDetector detector = new DuplicateDetector();
-        List<string> inputA = new List<string> { "arb", "ol" ,"ito" };
-        List<string> inputB = new List<string> { "ar", "ol", "ote" ,"arb" };
+        List<string> tokensA = new List<string> { "arb", "ol" ,"ito" };
+        List<string> tokensB = new List<string> { "ar", "ol", "ote" ,"arb" };
         
         //Act
-        double result = detector.CalculateJaccard(inputA, inputB);
+        double result = detector.CalculateJaccard(tokensA, tokensB);
         
         //Assert
         Assert.AreEqual(0.4, result);
     }
 
+    [TestMethod]
+    public void CalculateJaccard_WhenOneListIsEmpty_ShouldReturnZero()
+    {
+        //Arrange
+        DuplicateDetector detector = new DuplicateDetector();
+        List<string> tokensA = new List<string> {};
+        List<string> tokensB = new List<string> { "arb", "ol", };
+        
+        //Act
+        double result = detector.CalculateJaccard(tokensA, tokensB);
+        
+        //Assert
+        Assert.AreEqual(0, result);
+    }
 }

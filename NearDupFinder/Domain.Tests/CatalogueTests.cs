@@ -34,15 +34,21 @@ public void CreateCatalogue_WhenEmptyTitle_ShouldThrowException(string title)
     // Assert
     Assert.AreEqual("El título no puede ser vacío", ex.Message);
 }
- /*
+ 
 [TestMethod]
-public void CreateCatalogue_WhenTitleHasMoreThan120Characters_ShouldFail()
+public void CreateCatalogue_WhenTitleHasMoreThan120Characters_ShouldThrowException()
 {
-    Catalogue cat = new Catalogue();
-    cat.title = new string('A', 121); // title = AAAAAAAAA...A
-    Assert.IsTrue(cat.title.Length > 120);
+    // Arrange
+    Catalogue catalogue = new Catalogue();
+    string title = new string('A', 121); // title = AAAAAAAAA...A
+    
+    // Act
+    Exception ex = Assert.ThrowsException<ArgumentException>(() => catalogue.Title = title);
+    
+    //Assert
+    Assert.AreEqual("El título no puede tener más de 120 caracteres",ex.Message);
 }
-
+/*
 [TestMethod]
 public void CreateCatalogue_WhenDescriptionHasMoreThan400Characters_ShouldFail()
 {

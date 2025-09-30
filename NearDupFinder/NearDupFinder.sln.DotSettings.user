@@ -4,5 +4,6 @@
     &lt;TestId&gt;MSTest::277A552F-9D4C-4B4E-814A-7EBF941ECB15::net8.0::Domain.Tests.CatalogueTests.CreateCatalogue_WhenTitleIsValid_ShouldSetName&lt;/TestId&gt;&#xD;
     &lt;TestId&gt;MSTest::277A552F-9D4C-4B4E-814A-7EBF941ECB15::net8.0::Domain.Tests.CatalogueTests.CreateCatalogue_WhenEmptyTitle_ShouldThrowException&lt;/TestId&gt;&#xD;
     &lt;TestId&gt;MSTest::277A552F-9D4C-4B4E-814A-7EBF941ECB15::net8.0::Domain.Tests.CatalogueTests.CreateCatalogue_WhenTitleHasMoreThan120Characters_ShouldThrowException&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;MSTest::277A552F-9D4C-4B4E-814A-7EBF941ECB15::net8.0::Domain.Tests.CatalogueTests.CreateCatalogue_WhenDescriptionHasMoreThan400Characters_ShouldThrowException&lt;/TestId&gt;&#xD;
   &lt;/TestAncestor&gt;&#xD;
 &lt;/SessionState&gt;</s:String></wpf:ResourceDictionary>

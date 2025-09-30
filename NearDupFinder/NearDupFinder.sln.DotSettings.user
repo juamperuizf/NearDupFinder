@@ -2,5 +2,6 @@
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=28618e5e_002De1eb_002D42b8_002Da774_002D5b839b94a63d/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="CreateCatalogue_WhenTitleIsValid_ShouldSetName" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
   &lt;TestAncestor&gt;&#xD;
     &lt;TestId&gt;MSTest::277A552F-9D4C-4B4E-814A-7EBF941ECB15::net8.0::Domain.Tests.CatalogueTests.CreateCatalogue_WhenTitleIsValid_ShouldSetName&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;MSTest::277A552F-9D4C-4B4E-814A-7EBF941ECB15::net8.0::Domain.Tests.CatalogueTests.CreateCatalogue_WhenEmptyTitle_ShouldThrowException&lt;/TestId&gt;&#xD;
   &lt;/TestAncestor&gt;&#xD;
 &lt;/SessionState&gt;</s:String></wpf:ResourceDictionary>

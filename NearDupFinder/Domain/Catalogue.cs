@@ -13,7 +13,7 @@ public class Catalogue
         {
             if (string.IsNullOrWhiteSpace(value))
             {
-                throw new ArgumentException("El nombre no puede ser vacío");
+                throw new ArgumentException("El título no puede ser vacío");
             }
 
             if (value.Length > 120)

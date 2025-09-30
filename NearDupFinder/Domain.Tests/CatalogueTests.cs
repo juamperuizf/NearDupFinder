@@ -9,14 +9,14 @@ public class CatalogueTests
     public void CreateCatalogue_WhenTitleIsValid_ShouldSetName()
     {
         // Arrange
-        string name = "Celulares";
+        string title = "Celulares";
         
         // Act
         Catalogue catalogue = new Catalogue();
-        catalogue.title = name;
+        catalogue.Title = title;
         
         // Assert
-        Assert.AreEqual(name, catalogue.title);
+        Assert.AreEqual(title, catalogue.Title);
     }
     
     [TestMethod]

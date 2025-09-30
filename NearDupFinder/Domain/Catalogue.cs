@@ -24,4 +24,18 @@ public class Catalogue
             _title = value;
         }
     }
+
+    public string Description
+    {
+        get => _description;
+        set
+        {
+            if (value.Length > 400)
+            {
+                throw new ArgumentException("La descripción no puede tener más de 400 caracteres");
+            }
+
+            _description = value;
+        }
+    }
 }

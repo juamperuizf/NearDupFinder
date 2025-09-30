@@ -48,12 +48,19 @@ public void CreateCatalogue_WhenTitleHasMoreThan120Characters_ShouldThrowExcepti
     //Assert
     Assert.AreEqual("El título no puede tener más de 120 caracteres",ex.Message);
 }
-/*
+
 [TestMethod]
-public void CreateCatalogue_WhenDescriptionHasMoreThan400Characters_ShouldFail()
+public void CreateCatalogue_WhenDescriptionHasMoreThan400Characters_ShouldThrowException()
 {
-    Catalogue cat = new Catalogue();
-    cat.description = new string('A', 401); // description = AAAAAAAAA...A
-    Assert.IsTrue(cat.description.Length > 400);
-}*/
+    // Arrange
+    Catalogue catalogue = new Catalogue();
+    string description = new string('A', 401); // title = AAAAAAAAA...A
+    
+    // Act
+    Exception ex = Assert.ThrowsException<ArgumentException>(() => catalogue.Description = description);
+    
+    //Assert
+    Assert.AreEqual("La descripción no puede tener más de 400 caracteres",ex.Message);
+}
+
 }

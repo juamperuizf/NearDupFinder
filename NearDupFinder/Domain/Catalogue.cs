@@ -38,4 +38,14 @@ public class Catalogue
             _description = value;
         }
     }
+
+    public Catalogue(string title, string description)
+    {
+        this.Title = title;
+        this.Description = description;
+    }
+
+    public Catalogue()
+    {
+    }
 }

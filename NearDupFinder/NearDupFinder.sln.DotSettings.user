@@ -1,6 +1,6 @@
 ﻿<wpf:ResourceDictionary xml:space="preserve" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="clr-namespace:System;assembly=mscorlib" xmlns:ss="urn:shemas-jetbrains-com:settings-storage-xaml" xmlns:wpf="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
-	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=b72c1024_002D591f_002D4334_002D9df4_002Dcbcd9fc10df9/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="CreateCatalogue_WhenDescriptionHasMoreThan400Characters_ShouldFail" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=28618e5e_002De1eb_002D42b8_002Da774_002D5b839b94a63d/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="CreateCatalogue_WhenTitleIsValid_ShouldSetName" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
   &lt;TestAncestor&gt;&#xD;
-    &lt;TestId&gt;MSTest::277A552F-9D4C-4B4E-814A-7EBF941ECB15::net8.0::Domain.Tests.CatalogueTests.CreateCatalogue_WhenDescriptionHasMoreThan400Characters_ShouldFail&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;MSTest::277A552F-9D4C-4B4E-814A-7EBF941ECB15::net8.0::Domain.Tests.CatalogueTests.CreateCatalogue_WhenTitleIsValid_ShouldSetName&lt;/TestId&gt;&#xD;
   &lt;/TestAncestor&gt;&#xD;
 &lt;/SessionState&gt;</s:String></wpf:ResourceDictionary>

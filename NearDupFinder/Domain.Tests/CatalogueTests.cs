@@ -6,11 +6,17 @@ using Domain;
 public class CatalogueTests
 {
     [TestMethod]
-    public void CreateCatalogue_WhenValidParameters_ShouldCreateCatalogue()
+    public void CreateCatalogue_WhenTitleIsValid_ShouldSetName()
     {
-        Catalogue cat = new Catalogue();
-        cat.title = "";
-        Assert.AreEqual("", cat.title);
+        // Arrange
+        string name = "Celulares";
+        
+        // Act
+        Catalogue catalogue = new Catalogue();
+        catalogue.title = name;
+        
+        // Assert
+        Assert.AreEqual(name, catalogue.title);
     }
     
     [TestMethod]

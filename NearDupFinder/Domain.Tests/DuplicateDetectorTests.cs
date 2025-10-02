@@ -166,16 +166,16 @@ public class DuplicateDetectorTests
         Assert.AreEqual(expected, result, 0.0001);
     }
 
-    [TestMethod]
-    public void CalculateJaccard_WhenOneListIsEmpty_ShouldReturnZero()
+    [DataTestMethod]
+    [DataRow(new string[] { }, new[] { "arb", "ol" })]   
+    [DataRow(new[] { "arb" }, new string[] { })]         
+    [DataRow(new string[] { }, new string[] { })]        
+    public void CalculateJaccard_WhenOneListIsEmpty_ShouldReturnZero(string[] tokensA, string[] tokensB)
     {
         //Arrange
         DuplicateDetector detector = new DuplicateDetector();
-        List<string> tokensA = new List<string> {};
-        List<string> tokensB = new List<string> { "arb", "ol", };
-        
         //Act
-        double result = detector.CalculateJaccard(tokensA, tokensB);
+        double result = detector.CalculateJaccard(tokensA.ToList(), tokensB.ToList());
         
         //Assert
         Assert.AreEqual(0, result);

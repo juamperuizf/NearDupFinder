@@ -250,13 +250,13 @@ public class DuplicateDetectorTests
     {
         //Arrange
         DuplicateDetector detector = new DuplicateDetector();
-        double scoreTitle = 0;
-        double scoreDescription = 0;
-        double scoreBrand = 0;
-        double scoreModel = 0;
+        double jaccardTitle = 0;
+        double jaccardDescription = 0;
+        double brandEq = 0;
+        double modelEq = 0;
         
         //Act
-        double score = detector.CalculateScore(scoreTitle, scoreDescription, scoreBrand, scoreModel);
+        double score = detector.CalculateScore(jaccardTitle, jaccardDescription, brandEq, modelEq);
         
         //Assert
         Assert.AreEqual(0, score);
@@ -267,13 +267,13 @@ public class DuplicateDetectorTests
     {
         //Arrange
         DuplicateDetector detector = new DuplicateDetector();
-        double scoreTitle = 1;
-        double scoreDescription = 1;
-        double scoreBrand = 1;
-        double scoreModel = 1;
+        double jaccardTitle = 1;
+        double jaccardDescription = 1;
+        double brandEq = 1;
+        double modelEq = 1;
         
         //Act
-        double score = detector.CalculateScore(scoreTitle, scoreDescription, scoreBrand, scoreModel);
+        double score = detector.CalculateScore(jaccardTitle, jaccardDescription, brandEq, modelEq);
         
         //Assert
         Assert.AreEqual(1, score);
@@ -287,13 +287,13 @@ public class DuplicateDetectorTests
     [DataRow(1.0, 0.4, 1.0, 0.0)]
     [DataRow(0.3, 1.0, 0.0, 1.0)]
     [DataRow(0.0, 0.2, 1.0, 0.0)]
-    public void CalculateScore_WhenPartialMatch_ShouldReturnWeightedScore(double scoreTitle, double scoreDescription, double scoreBrand, double scoreModel)
+    public void CalculateScore_WhenPartialMatch_ShouldReturnWeightedScore(double jaccardTitle, double jaccardDescription, double brandEq, double modelEq)
     {
         // Arrange
-        var detector = new DuplicateDetector();
+        DuplicateDetector detector = new DuplicateDetector();
 
         // Act
-        double score = detector.CalculateScore(scoreTitle, scoreDescription, scoreBrand, scoreModel);
+        double score = detector.CalculateScore(jaccardTitle, jaccardDescription, brandEq, modelEq);
 
         // Assert
         Assert.IsTrue(score > 0 && score < 1);

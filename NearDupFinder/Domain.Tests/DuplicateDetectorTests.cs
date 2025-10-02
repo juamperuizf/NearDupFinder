@@ -77,18 +77,21 @@ public class DuplicateDetectorTests
         Assert.AreEqual(expected, result);
     }
 
-    [TestMethod]
-    public void Normalizate_WhenContainsSpecialChar_ShouldReplaceWithSpace()
+    [DataTestMethod]
+    [DataRow("áRb@L", "arb l")]  
+    [DataRow("c#sa", "c sa")]     
+    [DataRow("pe!rro", "pe rro")]
+    [DataRow("ga?to", "ga to")]
+    public void Normalizate_WhenContainsSpecialChar_ShouldReplaceWithSpace(string input, string expected)
     {
         //Arrange
         DuplicateDetector detector = new DuplicateDetector();
-        string input = "áRb@L";
         
         //Act
         string result = detector.Normalizate(input);
         
         //Arrange
-        Assert.AreEqual("arb l", result);
+        Assert.AreEqual(expected, result);
     }
 
     [TestMethod]

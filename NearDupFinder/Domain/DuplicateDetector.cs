@@ -42,7 +42,7 @@ public class DuplicateDetector
             .ToList();
     }
     
-    public double CalculateJaccard(List<string> tokensA, List<string> tokensB) // calcular jaccard de dos textos
+    public double CalculateJaccard(List<string> tokensA, List<string> tokensB) // calcular jaccard de dos textos Paso 3
     {
         double inter = tokensA.Intersect(tokensB).Count(); 
         double union = tokensA.Union(tokensB).Count();
@@ -92,7 +92,7 @@ public class DuplicateDetector
 
     }
 
-    public double CalculateScore(double scoreTitle, double scoreDescription, double scoreBrand, double scoreModel)
+    public double CalculateScore(double scoreTitle, double scoreDescription, double scoreBrand, double scoreModel) //Paso 4
     {
         return scoreTitle * 0.45 + scoreDescription * 0.35 + scoreBrand * 0.1 + scoreModel * 0.1;
     }

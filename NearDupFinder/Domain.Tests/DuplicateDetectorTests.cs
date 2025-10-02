@@ -212,6 +212,22 @@ public class DuplicateDetectorTests
         //Assert
         Assert.AreEqual(0, result);
     }
+ 
+    [DataTestMethod]
+    [DataRow("Ikea", "ikea")]   
+    [DataRow("ikéA", "ikeA@")]         
+    [DataRow("ikea", "ikea")]        
+    public void CalculateModelEq_WhenModelAreEqualNormalized_ShouldReturnOne(string modelA, string modelB)
+    {
+        //Arrange
+        DuplicateDetector detector = new DuplicateDetector();
+        
+        //Act
+        int result = detector.CalculateModelEq(modelA, modelB);
+        
+        //Assert
+        Assert.AreEqual(1, result);
+    }
     
 }
 

@@ -72,5 +72,24 @@ public class DuplicateDetector
 
     }
     
+    public bool ExistsModel(string model) // A IMPLEMENTAR
+    {
+        return true;
+    }
+    
+    public int CalculateModelEq(string modelA, string modelB) // calcular si dos modelos existen y son iguales
+    {
+        string model1 = Normalizate(modelA);
+        string model2 = Normalizate(modelB);
+        if (ExistsModel(model1) && ExistsModel(model2))
+        {
+            if (model1 == model2)
+            {
+                return 1;
+            }
+        }
+        return 0;// no existe una o no son iguales
+
+    }
 
 }

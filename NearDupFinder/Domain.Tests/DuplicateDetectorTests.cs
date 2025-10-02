@@ -42,18 +42,20 @@ using Domain;
 [TestClass]
 public class DuplicateDetectorTests
 {
-    [TestMethod]
-    public void Normalize_WhenHasUppercase_ShouldConvertToLowercase()
+    [DataTestMethod]
+    [DataRow("ARBOL", "arbol")]
+    [DataRow("PeRRo", "perro")]
+    [DataRow("gato", "gato")]
+    public void Normalize_WhenHasUppercase_ShouldConvertToLowercase(string input, string expected)
     {
         //Arrange
         DuplicateDetector detector = new DuplicateDetector();
-        string input = "ARBOL";
         
         //Act
         string result = detector.Normalizate(input);
         
         //Assert
-        Assert.AreEqual("arbol", result);
+        Assert.AreEqual(expected, result);
     }
 
     [TestMethod]

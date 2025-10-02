@@ -115,7 +115,7 @@ public class DuplicateDetectorTests
 
     [DataTestMethod]
     [DataRow("arb ol", new[] { "arb", "ol" })]         
-    [DataRow("arb   o l", new[] { "arb"})]       
+    [DataRow("arb   ol", new[] { "arb" , "ol"})]       
     [DataRow("  arb   ol  ", new[] { "arb", "ol" })]    
     [DataRow("uno dos tres", new[] { "uno", "dos", "tres" })]
     public void Tokenization_WhenContainSpaces_ShouldSplit(string input, string[] expected)
@@ -131,19 +131,22 @@ public class DuplicateDetectorTests
         CollectionAssert.AreEqual(expected, result);
     }
 
-    [TestMethod]
-    public void Tokenize_WhenTokensHaveLengthOne_ShouldRemoveThem()
+    [DataTestMethod]
+    [DataRow("a rb o ll", new[] { "rb", "ll" })]                 
+    [DataRow("x casa y perro", new[] { "casa", "perro" })]       
+    [DataRow("a e i o u", new string[] { })]                     
+    [DataRow("sol mar", new[] { "sol", "mar" })]
+    public void Tokenize_WhenTokensHaveLengthOne_ShouldRemoveThem(string input, string[] expected)
     {
         //Arrange
         DuplicateDetector detector = new DuplicateDetector();
-        string input = "a rb o ll ";
         
         //Act
         input = detector.Normalizate(input);
         List<string> result = detector.Tokenize(input);
         
         //Assert
-        CollectionAssert.AreEqual(new List<string> { "rb", "ll" }, result);
+        CollectionAssert.AreEqual(expected, result);
     }
 
     [TestMethod]

@@ -228,6 +228,40 @@ public class DuplicateDetectorTests
         //Assert
         Assert.AreEqual(1, result);
     }
+ 
+    [DataTestMethod]
+    [DataRow("noExiste", "noExistee")]   //las pongo diferentes porque no esta implementado el noexiste
+    [DataRow("ikéA", "sodimac")]         
+    [DataRow("ikea", "ikeza")]        
+    public void CalculateModelEq_WhenOneModelIsMissingOrDifferent_ShouldReturnZero(string modelA, string modelB)
+    {
+        //Arrange
+        DuplicateDetector detector = new DuplicateDetector();
+        
+        //Act
+        int result = detector.CalculateModelEq(modelA, modelB);
+        
+        //Assert
+        Assert.AreEqual(0, result);
+    }
     
-}
+    [TestMethod]     
+    public void CalculateScore_WhenAllFieldsZero_ShouldReturnZero()
+    {
+        //Arrange
+        DuplicateDetector detector = new DuplicateDetector();
+        double scoreTitle = 0;
+        double scoreDescription = 0;
+        double scoreBrand = 0;
+        double scoreModel = 0;
+        
+        //Act
+        double score = detector.CalculateScore(scoreTitle, scoreDescription, scoreBrand, scoreModel);
+        
+        //Assert
+        Assert.AreEqual(0, score);
+    }
+    
+} 
+
 

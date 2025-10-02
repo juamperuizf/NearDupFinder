@@ -92,4 +92,8 @@ public class DuplicateDetector
 
     }
 
+    public double CalculateScore(double scoreTitle, double scoreDescription, double scoreBrand, double scoreModel)
+    {
+        return scoreTitle * 0.45 + scoreDescription * 0.35 + scoreBrand * 0.1 + scoreModel * 0.1;
+    }
 }

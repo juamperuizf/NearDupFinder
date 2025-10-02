@@ -7,18 +7,18 @@ namespace Domain;
 public class DuplicateDetector
 {
     
-    public string Normalizate(string input)
+    public string Normalizate(string input) // Paso 1
     {
-        string ret = input.ToLower();
-        ret = ret.Normalize(NormalizationForm.FormD);
+        string ret = input.ToLower(); //toda en minuscula
+        ret = ret.Normalize(NormalizationForm.FormD); // cambiar a un formato que separa el tilde de la letra
         
         var sb = new StringBuilder();
         foreach (char c in ret)
         {
-            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
-            {
-                if (!char.IsAsciiLetterOrDigit(c))
-                {
+            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark) 
+            { // si el tipo del char es diferente a el tipo de char que pertenece el tilde
+                if (!char.IsAsciiLetterOrDigit(c)) 
+                { // si el char no es ni un numero ni un digito entonces reemplazalo con un espacio
                     sb.Append(" ");
                 }
                 else
@@ -27,22 +27,22 @@ public class DuplicateDetector
                 }
             }
         }
-        ret = sb.ToString();
+        ret = sb.ToString().Normalize(NormalizationForm.FormC); //volvemos a la forma normal
         
-        ret = Regex.Replace(ret, @"\s+", " ").Trim();
+        ret = Regex.Replace(ret, @"\s+", " ").Trim(); // saca los espacios en los extremos y los repetidos
 
         return ret;
     }
 
-    public List<string> Tokenize(string input)
+    public List<string> Tokenize(string input) // paso 2
     {
         return input
-            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
-            .Where(token => token.Length > 1)
+            .Split(' ')// separar por espacios (sabemos que no quedan tokens vacios porque fue normalizado)
+            .Where(token => token.Length > 1) // Filtramos tokens de un caracter
             .ToList();
     }
     
-    public double CalculateJaccard(List<string> tokensA, List<string> tokensB)
+    public double CalculateJaccard(List<string> tokensA, List<string> tokensB) // calcular jaccard de dos textos
     {
         double inter = tokensA.Intersect(tokensB).Count(); 
         double union = tokensA.Union(tokensB).Count();

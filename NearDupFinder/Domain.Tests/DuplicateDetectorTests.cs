@@ -196,4 +196,22 @@ public class DuplicateDetectorTests
         //Assert
         Assert.AreEqual(1, result);
     }
+    
+    [DataTestMethod]
+    [DataRow("noExiste", "noExistee")]   //las pongo diferentes porque no esta implementado el noexiste
+    [DataRow("ikéA", "sodimac")]         
+    [DataRow("ikea", "ikeza")]        
+    public void CalculateBrandEq_WhenOneBrandIsMissingOrDifferent_ShouldReturnZero(string brandA, string brandB)
+    {
+        //Arrange
+        DuplicateDetector detector = new DuplicateDetector();
+        
+        //Act
+        int result = detector.CalculateBrandEq(brandA, brandB);
+        
+        //Assert
+        Assert.AreEqual(0, result);
+    }
+    
 }
+

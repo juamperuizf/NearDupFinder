@@ -50,10 +50,10 @@ public class DuplicateDetectorTests
     {
         //Arrange
         DuplicateDetector detector = new DuplicateDetector();
-        
+
         //Act
         string result = detector.Normalizate(input);
-        
+
         //Assert
         Assert.AreEqual(expected, result);
     }
@@ -69,183 +69,184 @@ public class DuplicateDetectorTests
     {
         //Arrange
         DuplicateDetector detector = new DuplicateDetector();
-        
+
         //Act
         string result = detector.Normalizate(input);
-        
+
         //Assert
         Assert.AreEqual(expected, result);
     }
 
     [DataTestMethod]
-    [DataRow("áRb@L", "arb l")]  
-    [DataRow("c#sa", "c sa")]     
+    [DataRow("áRb@L", "arb l")]
+    [DataRow("c#sa", "c sa")]
     [DataRow("pe!rro", "pe rro")]
     [DataRow("ga?to", "ga to")]
     public void Normalizate_WhenContainsSpecialChar_ShouldReplaceWithSpace(string input, string expected)
     {
         //Arrange
         DuplicateDetector detector = new DuplicateDetector();
-        
+
         //Act
         string result = detector.Normalizate(input);
-        
+
         //Arrange
         Assert.AreEqual(expected, result);
     }
 
     [DataTestMethod]
-    [DataRow("    Á    rb = (ol     ", "a rb ol")]       
-    [DataRow("casa     perro", "casa perro")]           
-    [DataRow("   árbol   ", "arbol")]                   
-    [DataRow("uno   dos   tres", "uno dos tres")]  
+    [DataRow("    Á    rb = (ol     ", "a rb ol")]
+    [DataRow("casa     perro", "casa perro")]
+    [DataRow("   árbol   ", "arbol")]
+    [DataRow("uno   dos   tres", "uno dos tres")]
     [DataRow("   múltiple   espacios   ", "multiple espacios")]
     public void Normalizate_WhenHasMultipleSpaces_ShouldCollapseAndTrim(string input, string expected)
     {
         //Arrange
         DuplicateDetector detector = new DuplicateDetector();
-        
-        
+
+
         //Act
         string result = detector.Normalizate(input);
-        
+
         //Assert
         Assert.AreEqual(expected, result);
     }
 
     [DataTestMethod]
-    [DataRow("arb ol", new[] { "arb", "ol" })]         
-    [DataRow("arb   ol", new[] { "arb" , "ol"})]       
-    [DataRow("  arb   ol  ", new[] { "arb", "ol" })]    
+    [DataRow("arb ol", new[] { "arb", "ol" })]
+    [DataRow("arb   ol", new[] { "arb", "ol" })]
+    [DataRow("  arb   ol  ", new[] { "arb", "ol" })]
     [DataRow("uno dos tres", new[] { "uno", "dos", "tres" })]
     public void Tokenization_WhenContainSpaces_ShouldSplit(string input, string[] expected)
     {
         // Arrange
         var detector = new DuplicateDetector();
         input = detector.Normalizate(input);
-    
+
         // Act
         var result = detector.Tokenize(input);
-    
+
         // Assert
         CollectionAssert.AreEqual(expected, result);
     }
 
     [DataTestMethod]
-    [DataRow("a rb o ll", new[] { "rb", "ll" })]                 
-    [DataRow("x casa y perro", new[] { "casa", "perro" })]       
-    [DataRow("a e i o u", new string[] { })]                     
+    [DataRow("a rb o ll", new[] { "rb", "ll" })]
+    [DataRow("x casa y perro", new[] { "casa", "perro" })]
+    [DataRow("a e i o u", new string[] { })]
     [DataRow("sol mar", new[] { "sol", "mar" })]
     public void Tokenize_WhenTokensHaveLengthOne_ShouldRemoveThem(string input, string[] expected)
     {
         //Arrange
         DuplicateDetector detector = new DuplicateDetector();
-        
+
         //Act
         input = detector.Normalizate(input);
         List<string> result = detector.Tokenize(input);
-        
+
         //Assert
         CollectionAssert.AreEqual(expected, result);
     }
 
     [DataTestMethod]
-    [DataRow(new[] { "arb", "ol", "ito" }, new[] { "ar", "ol", "ote", "arb" }, 0.4)] 
-    [DataRow(new[] { "casa", "perro" }, new[] { "casa", "perro" }, 1.0)]           
-    [DataRow(new[] { "sol" }, new[] { "luna" }, 0.0)]                              
-    [DataRow(new[] { "a", "b" }, new[] { "b", "c", "d" }, 0.25)] 
-    public void CalculateJaccard_WhenTokensShareSome_ShouldReturnFraction(string[] tokensA, string[] tokensB, double expected)
+    [DataRow(new[] { "arb", "ol", "ito" }, new[] { "ar", "ol", "ote", "arb" }, 0.4)]
+    [DataRow(new[] { "casa", "perro" }, new[] { "casa", "perro" }, 1.0)]
+    [DataRow(new[] { "sol" }, new[] { "luna" }, 0.0)]
+    [DataRow(new[] { "a", "b" }, new[] { "b", "c", "d" }, 0.25)]
+    public void CalculateJaccard_WhenTokensShareSome_ShouldReturnFraction(string[] tokensA, string[] tokensB,
+        double expected)
     {
         //Arrange
         DuplicateDetector detector = new DuplicateDetector();
-        
+
         //Act
         double result = detector.CalculateJaccard(tokensA.ToList(), tokensB.ToList());
-        
+
         //Assert
         Assert.AreEqual(expected, result, 0.0001);
     }
 
     [DataTestMethod]
-    [DataRow(new string[] { }, new[] { "arb", "ol" })]   
-    [DataRow(new[] { "arb" }, new string[] { })]         
-    [DataRow(new string[] { }, new string[] { })]        
+    [DataRow(new string[] { }, new[] { "arb", "ol" })]
+    [DataRow(new[] { "arb" }, new string[] { })]
+    [DataRow(new string[] { }, new string[] { })]
     public void CalculateJaccard_WhenOneListIsEmpty_ShouldReturnZero(string[] tokensA, string[] tokensB)
     {
         //Arrange
         DuplicateDetector detector = new DuplicateDetector();
         //Act
         double result = detector.CalculateJaccard(tokensA.ToList(), tokensB.ToList());
-        
+
         //Assert
         Assert.AreEqual(0, result);
     }
-    
+
     [DataTestMethod]
-    [DataRow("Ikea", "ikea")]   
-    [DataRow("ikéA", "ikeA@")]         
-    [DataRow("ikea", "ikea")]        
+    [DataRow("Ikea", "ikea")]
+    [DataRow("ikéA", "ikeA@")]
+    [DataRow("ikea", "ikea")]
     public void CalculateBrandEq_WhenBrandsAreEqualNormalized_ShouldReturnOne(string brandA, string brandB)
     {
         //Arrange
         DuplicateDetector detector = new DuplicateDetector();
-        
+
         //Act
         int result = detector.CalculateBrandEq(brandA, brandB);
-        
+
         //Assert
         Assert.AreEqual(1, result);
     }
-    
+
     [DataTestMethod]
-    [DataRow("noExiste", "noExistee")]   //las pongo diferentes porque no esta implementado el noexiste
-    [DataRow("ikéA", "sodimac")]         
-    [DataRow("ikea", "ikeza")]        
+    [DataRow("noExiste", "noExistee")] //las pongo diferentes porque no esta implementado el noexiste
+    [DataRow("ikéA", "sodimac")]
+    [DataRow("ikea", "ikeza")]
     public void CalculateBrandEq_WhenOneBrandIsMissingOrDifferent_ShouldReturnZero(string brandA, string brandB)
     {
         //Arrange
         DuplicateDetector detector = new DuplicateDetector();
-        
+
         //Act
         int result = detector.CalculateBrandEq(brandA, brandB);
-        
+
         //Assert
         Assert.AreEqual(0, result);
     }
- 
+
     [DataTestMethod]
-    [DataRow("Ikea", "ikea")]   
-    [DataRow("ikéA", "ikeA@")]         
-    [DataRow("ikea", "ikea")]        
+    [DataRow("Ikea", "ikea")]
+    [DataRow("ikéA", "ikeA@")]
+    [DataRow("ikea", "ikea")]
     public void CalculateModelEq_WhenModelAreEqualNormalized_ShouldReturnOne(string modelA, string modelB)
     {
         //Arrange
         DuplicateDetector detector = new DuplicateDetector();
-        
+
         //Act
         int result = detector.CalculateModelEq(modelA, modelB);
-        
+
         //Assert
         Assert.AreEqual(1, result);
     }
- 
+
     [DataTestMethod]
-    [DataRow("noExiste", "noExistee")]   //las pongo diferentes porque no esta implementado el noexiste
-    [DataRow("ikéA", "sodimac")]         
-    [DataRow("ikea", "ikeza")]        
+    [DataRow("noExiste", "noExistee")] //las pongo diferentes porque no esta implementado el noexiste
+    [DataRow("ikéA", "sodimac")]
+    [DataRow("ikea", "ikeza")]
     public void CalculateModelEq_WhenOneModelIsMissingOrDifferent_ShouldReturnZero(string modelA, string modelB)
     {
         //Arrange
         DuplicateDetector detector = new DuplicateDetector();
-        
+
         //Act
         int result = detector.CalculateModelEq(modelA, modelB);
-        
+
         //Assert
         Assert.AreEqual(0, result);
     }
-    
-    [TestMethod]     
+
+    [TestMethod]
     public void CalculateScore_WhenAllFieldsZero_ShouldReturnZero()
     {
         //Arrange
@@ -254,15 +255,15 @@ public class DuplicateDetectorTests
         double jaccardDescription = 0;
         double brandEq = 0;
         double modelEq = 0;
-        
+
         //Act
         double score = detector.CalculateScore(jaccardTitle, jaccardDescription, brandEq, modelEq);
-        
+
         //Assert
         Assert.AreEqual(0, score);
     }
-    
-    [TestMethod]     
+
+    [TestMethod]
     public void CalculateScore_WhenAllFieldsMax_ShouldReturnOne()
     {
         //Arrange
@@ -271,23 +272,24 @@ public class DuplicateDetectorTests
         double jaccardDescription = 1;
         double brandEq = 1;
         double modelEq = 1;
-        
+
         //Act
         double score = detector.CalculateScore(jaccardTitle, jaccardDescription, brandEq, modelEq);
-        
+
         //Assert
         Assert.AreEqual(1, score);
     }
-    
-    
-    
+
+
+
     [DataTestMethod]
     [DataRow(0.2, 0.5, 0.0, 1.0)]
     [DataRow(0.6, 0.0, 1.0, 0.0)]
     [DataRow(1.0, 0.4, 1.0, 0.0)]
     [DataRow(0.3, 1.0, 0.0, 1.0)]
     [DataRow(0.0, 0.2, 1.0, 0.0)]
-    public void CalculateScore_WhenPartialMatch_ShouldReturnWeightedScore(double jaccardTitle, double jaccardDescription, double brandEq, double modelEq)
+    public void CalculateScore_WhenPartialMatch_ShouldReturnWeightedScore(double jaccardTitle,
+        double jaccardDescription, double brandEq, double modelEq)
     {
         // Arrange
         DuplicateDetector detector = new DuplicateDetector();
@@ -299,12 +301,28 @@ public class DuplicateDetectorTests
         Assert.IsTrue(score > 0 && score < 1);
     }
 
-    
+
     [DataTestMethod]
-    [DataRow(new string[] { }, new string[] { "arb", "ol" })]   
-    [DataRow(new[] { "arb" }, new string[] { })]         
-    [DataRow(new string[] { }, new string[] { "fc" })]       
+    [DataRow(new string[] { }, new string[] { "arb", "ol" })]
+    [DataRow(new[] { "arb" }, new string[] { })]
+    [DataRow(new string[] { }, new string[] { "fc" })]
     public void SharedTokens_WhenNoSharedTokens_ShouldReturnEmptyList(string[] tokensA, string[] tokensB)
+    {
+        // Arrange
+        DuplicateDetector detector = new DuplicateDetector();
+
+        // Act
+        List<string> result = detector.SharedTokens(tokensA.ToList(), tokensB.ToList());
+
+        // Assert
+        CollectionAssert.AreEqual(result, new List<string>());
+    }
+
+    [DataTestMethod]
+    [DataRow(new string[] {"arb"}, new string[] { "arb", "ol" }, new string [] { "arb"})]
+    [DataRow(new[] { "arb", "mon", "pop" }, new string[] { "ar", "pop"}, new string [] { "pop"})]         
+    [DataRow(new string[] { "ee" }, new string[] { "fc", "ee" }, new string [] { "ee"})]       
+    public void SharedTokens_WhenSharedTokens_ShouldReturnSharedTokensList(string[] tokensA, string[] tokensB, string [] sharedTokens)
     {
         // Arrange
         DuplicateDetector detector = new DuplicateDetector();
@@ -313,7 +331,7 @@ public class DuplicateDetectorTests
         List<string> result = detector.SharedTokens(tokensA.ToList(), tokensB.ToList());         
 
         // Assert
-        CollectionAssert.AreEqual(result, new List<string>());
+        CollectionAssert.AreEqual(result, sharedTokens);
     }
     
     

@@ -180,4 +180,20 @@ public class DuplicateDetectorTests
         //Assert
         Assert.AreEqual(0, result);
     }
+    
+    [DataTestMethod]
+    [DataRow("Ikea", "ikea")]   
+    [DataRow("ikéA", "ikeA@")]         
+    [DataRow("ikea", "ikea")]        
+    public void CalculateBrandEq_WhenBrandsAreEqualNormalized_ShouldReturnOne(string brandA, string brandB)
+    {
+        //Arrange
+        DuplicateDetector detector = new DuplicateDetector();
+        
+        //Act
+        int result = detector.CalculateBrandEq(brandA, brandB);
+        
+        //Assert
+        Assert.AreEqual(1, result);
+    }
 }

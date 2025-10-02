@@ -52,4 +52,25 @@ public class DuplicateDetector
 
     }
 
+    public bool ExistsBrand(string brand) // A IMPLEMENTAR
+    {
+        return true;
+    }
+    
+    public int CalculateBrandEq(string brandA, string brandB) // calcular si dos marcas existen y son iguales
+    {
+        string brand1 = Normalizate(brandA);
+        string brand2 = Normalizate(brandB);
+        if (ExistsBrand(brand1) && ExistsBrand(brand2))
+        {
+            if (brand1 == brand2)
+            {
+                return 1;
+            }
+        }
+        return 0;// no existe una o no son iguales
+
+    }
+    
+
 }

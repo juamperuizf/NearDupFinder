@@ -149,19 +149,21 @@ public class DuplicateDetectorTests
         CollectionAssert.AreEqual(expected, result);
     }
 
-    [TestMethod]
-    public void CalculateJaccard_WhenTokensShareSome_ShouldReturnFraction()
+    [DataTestMethod]
+    [DataRow(new[] { "arb", "ol", "ito" }, new[] { "ar", "ol", "ote", "arb" }, 0.4)] 
+    [DataRow(new[] { "casa", "perro" }, new[] { "casa", "perro" }, 1.0)]           
+    [DataRow(new[] { "sol" }, new[] { "luna" }, 0.0)]                              
+    [DataRow(new[] { "a", "b" }, new[] { "b", "c", "d" }, 0.25)] 
+    public void CalculateJaccard_WhenTokensShareSome_ShouldReturnFraction(string[] tokensA, string[] tokensB, double expected)
     {
         //Arrange
         DuplicateDetector detector = new DuplicateDetector();
-        List<string> tokensA = new List<string> { "arb", "ol" ,"ito" };
-        List<string> tokensB = new List<string> { "ar", "ol", "ote" ,"arb" };
         
         //Act
-        double result = detector.CalculateJaccard(tokensA, tokensB);
+        double result = detector.CalculateJaccard(tokensA.ToList(), tokensB.ToList());
         
         //Assert
-        Assert.AreEqual(0.4, result);
+        Assert.AreEqual(expected, result, 0.0001);
     }
 
     [TestMethod]

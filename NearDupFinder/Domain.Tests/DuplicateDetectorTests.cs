@@ -94,18 +94,23 @@ public class DuplicateDetectorTests
         Assert.AreEqual(expected, result);
     }
 
-    [TestMethod]
-    public void Normalizate_WhenHasMultipleSpaces_ShouldCollapseAndTrim()
+    [DataTestMethod]
+    [DataRow("    Á    rb = (ol     ", "a rb ol")]       
+    [DataRow("casa     perro", "casa perro")]           
+    [DataRow("   árbol   ", "arbol")]                   
+    [DataRow("uno   dos   tres", "uno dos tres")]  
+    [DataRow("   múltiple   espacios   ", "multiple espacios")]
+    public void Normalizate_WhenHasMultipleSpaces_ShouldCollapseAndTrim(string input, string expected)
     {
         //Arrange
         DuplicateDetector detector = new DuplicateDetector();
-        string input = "    Á    rb = (ol     ";
+        
         
         //Act
         string result = detector.Normalizate(input);
         
         //Assert
-        Assert.AreEqual("a rb ol", result);
+        Assert.AreEqual(expected, result);
     }
 
     [TestMethod]

@@ -58,18 +58,23 @@ public class DuplicateDetectorTests
         Assert.AreEqual(expected, result);
     }
 
-    [TestMethod]
-    public void Normalize_WhenHasAccents_ShouldRemoveAccents()
+    [DataTestMethod]
+    [DataRow("Árbol", "arbol")]
+    [DataRow("Canción", "cancion")]
+    [DataRow("Corazón", "corazon")]
+    [DataRow("Pingüino", "pinguino")]
+    [DataRow("mañana", "manana")]
+    [DataRow("ÉXITO", "exito")]
+    public void Normalize_WhenHasAccents_ShouldRemoveAccents(string input, string expected)
     {
         //Arrange
         DuplicateDetector detector = new DuplicateDetector();
-        string input = "Árbol";
         
         //Act
         string result = detector.Normalizate(input);
         
         //Assert
-        Assert.AreEqual("arbol", result);
+        Assert.AreEqual(expected, result);
     }
 
     [TestMethod]

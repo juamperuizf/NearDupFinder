@@ -279,6 +279,25 @@ public class DuplicateDetectorTests
         Assert.AreEqual(1, score);
     }
     
+    
+    
+    [DataTestMethod]
+    [DataRow(0.2, 0.5, 0.0, 1.0)]
+    [DataRow(0.6, 0.0, 1.0, 0.0)]
+    [DataRow(1.0, 0.4, 1.0, 0.0)]
+    [DataRow(0.3, 1.0, 0.0, 1.0)]
+    [DataRow(0.0, 0.2, 1.0, 0.0)]
+    public void CalculateScore_WhenPartialMatch_ShouldReturnWeightedScore(double scoreTitle, double scoreDescription, double scoreBrand, double scoreModel)
+    {
+        // Arrange
+        var detector = new DuplicateDetector();
+
+        // Act
+        double score = detector.CalculateScore(scoreTitle, scoreDescription, scoreBrand, scoreModel);
+
+        // Assert
+        Assert.IsTrue(score > 0 && score < 1);
+    }
 } 
 
 

@@ -310,7 +310,7 @@ public class DuplicateDetectorTests
         DuplicateDetector detector = new DuplicateDetector();
 
         // Act
-        List<string> result = tokensA.Intersect(tokensB).ToList();         
+        List<string> result = detector.SharedTokens(tokensA.ToList(), tokensB.ToList());         
 
         // Assert
         CollectionAssert.AreEqual(result, new List<string>());

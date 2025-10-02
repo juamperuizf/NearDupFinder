@@ -6,19 +6,21 @@ namespace Domain;
 
 public class DuplicateDetector
 {
-    
+
     public string Normalizate(string input) // Paso 1
     {
         string ret = input.ToLower(); //toda en minuscula
         ret = ret.Normalize(NormalizationForm.FormD); // cambiar a un formato que separa el tilde de la letra
-        
+
         var sb = new StringBuilder();
         foreach (char c in ret)
         {
-            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark) 
-            { // si el tipo del char es diferente a el tipo de char que pertenece el tilde
-                if (!char.IsAsciiLetterOrDigit(c)) 
-                { // si el char no es ni un numero ni un digito entonces reemplazalo con un espacio
+            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
+            {
+                // si el tipo del char es diferente a el tipo de char que pertenece el tilde
+                if (!char.IsAsciiLetterOrDigit(c))
+                {
+                    // si el char no es ni un numero ni un digito entonces reemplazalo con un espacio
                     sb.Append(" ");
                 }
                 else
@@ -27,8 +29,9 @@ public class DuplicateDetector
                 }
             }
         }
+
         ret = sb.ToString().Normalize(NormalizationForm.FormC); //volvemos a la forma normal
-        
+
         ret = Regex.Replace(ret, @"\s+", " ").Trim(); // saca los espacios en los extremos y los repetidos
 
         return ret;
@@ -37,14 +40,14 @@ public class DuplicateDetector
     public List<string> Tokenize(string input) // paso 2
     {
         return input
-            .Split(' ')// separar por espacios (sabemos que no quedan tokens vacios porque fue normalizado)
+            .Split(' ') // separar por espacios (sabemos que no quedan tokens vacios porque fue normalizado)
             .Where(token => token.Length > 1) // Filtramos tokens de un caracter
             .ToList();
     }
-    
+
     public double CalculateJaccard(List<string> tokensA, List<string> tokensB) // calcular jaccard de dos textos Paso 3
     {
-        double inter = tokensA.Intersect(tokensB).Count(); 
+        double inter = tokensA.Intersect(tokensB).Count();
         double union = tokensA.Union(tokensB).Count();
         if (union == 0)
             return 0;
@@ -56,7 +59,7 @@ public class DuplicateDetector
     {
         return true;
     }
-    
+
     public int CalculateBrandEq(string brandA, string brandB) // calcular si dos marcas existen y son iguales
     {
         string brand1 = Normalizate(brandA);
@@ -68,15 +71,16 @@ public class DuplicateDetector
                 return 1;
             }
         }
-        return 0;// no existe una o no son iguales
+
+        return 0; // no existe una o no son iguales
 
     }
-    
+
     public bool ExistsModel(string model) // A IMPLEMENTAR
     {
         return true;
     }
-    
+
     public int CalculateModelEq(string modelA, string modelB) // calcular si dos modelos existen y son iguales
     {
         string model1 = Normalizate(modelA);
@@ -88,12 +92,26 @@ public class DuplicateDetector
                 return 1;
             }
         }
-        return 0;// no existe una o no son iguales
+
+        return 0; // no existe una o no son iguales
 
     }
 
-    public double CalculateScore(double scoreTitle, double scoreDescription, double scoreBrand, double scoreModel) //Paso 4
+    public double CalculateScore(double scoreTitle, double scoreDescription, double scoreBrand,
+        double scoreModel) //Paso 4
     {
         return scoreTitle * 0.45 + scoreDescription * 0.35 + scoreBrand * 0.1 + scoreModel * 0.1;
     }
+
+    public List<string> SharedTokens(List<string> tokensA, List<string> tokensB)
+    {
+        List<string> vacio = new List<string>();
+        if (tokensA == vacio || tokensB == vacio)
+        {
+            return vacio;
+        }
+
+        return tokensA.Intersect(tokensB).ToList();
+    }
+
 }

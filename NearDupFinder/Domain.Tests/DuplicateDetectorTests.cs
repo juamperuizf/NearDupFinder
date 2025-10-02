@@ -262,6 +262,23 @@ public class DuplicateDetectorTests
         Assert.AreEqual(0, score);
     }
     
+    [TestMethod]     
+    public void CalculateScore_WhenAllFieldsMax_ShouldReturnOne()
+    {
+        //Arrange
+        DuplicateDetector detector = new DuplicateDetector();
+        double scoreTitle = 1;
+        double scoreDescription = 1;
+        double scoreBrand = 1;
+        double scoreModel = 1;
+        
+        //Act
+        double score = detector.CalculateScore(scoreTitle, scoreDescription, scoreBrand, scoreModel);
+        
+        //Assert
+        Assert.AreEqual(1, score);
+    }
+    
 } 
 
 

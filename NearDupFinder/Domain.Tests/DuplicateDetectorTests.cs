@@ -298,7 +298,23 @@ public class DuplicateDetectorTests
         // Assert
         Assert.IsTrue(score > 0 && score < 1);
     }
+
     
+    [DataTestMethod]
+    [DataRow(new string[] { }, new string[] { "arb", "ol" })]   
+    [DataRow(new[] { "arb" }, new string[] { })]         
+    [DataRow(new string[] { }, new string[] { "fc" })]       
+    public void SharedTokens_WhenNoSharedTokens_ShouldReturnEmptyList(string[] tokensA, string[] tokensB)
+    {
+        // Arrange
+        DuplicateDetector detector = new DuplicateDetector();
+
+        // Act
+        List<string> result = tokensA.Intersect(tokensB).ToList();         
+
+        // Assert
+        CollectionAssert.AreEqual(result, new List<string>());
+    }
     
     
 } 

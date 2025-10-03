@@ -116,7 +116,11 @@ public class DuplicateDetector
 
     public string CalculatePairInfoType(double score)
     {
-        if (score >= 0.75)
+        if (score < 0.6)
+        {
+            return "NO DUPLICADO";
+        }
+        else if (score >= 0.75)
         {
             return "DUPLICADO SUGERIDO";
         }
@@ -180,11 +184,7 @@ public class DuplicateDetector
         string type = CalculateType(score);
 
 
-        if (score < 0.6)
-        {
-            return "NO DUPLICADO";
-        }
-        else 
+       
 
 
 

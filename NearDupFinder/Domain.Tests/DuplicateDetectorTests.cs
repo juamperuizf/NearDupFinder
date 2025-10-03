@@ -381,6 +381,21 @@ public class DuplicateDetectorTests
         
     }
     
+    [TestMethod]
+    public void CalculatePairInfoType_WhenScoreIs059_ShouldReturnNoDuplicado()
+    {
+     
+        // Arrange
+        DuplicateDetector detector = new DuplicateDetector();
+        
+        // Act
+        string result = detector.CalculatePairInfoType(0.59);         
+
+        // Assert
+        Assert.AreEqual("NO DUPLICADO",result);;   
+        
+    }
+    
 } 
 
 

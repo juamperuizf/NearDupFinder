@@ -139,9 +139,9 @@ public class DuplicateDetector
          int idA = itemA.Id();
          int idB = itemB.Id();
          
-         if (itemA.Catalog != itemB.Catalog){
-         return new PairInfo(); //null?
-         }
+         //if (itemA.Catalog != itemB.Catalog){
+         // throw new ArgumentException ("Los items son de diferente catalogo");
+         //}
 
          //TITLE
          string titleA = itemA.Title();
@@ -199,13 +199,9 @@ public class DuplicateDetector
             Type
         );
 
-       
-
-
-
-
-        
-    }  */
+       }  */
  
-
+    
+    
+    
 }

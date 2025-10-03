@@ -388,7 +388,7 @@ public class DuplicateDetectorTests
      
         // Arrange
         DuplicateDetector detector = new DuplicateDetector();
-        Catalog catalog = new Catalog("catalogTitle", "catalogDescription")
+        Catalog catalog = new Catalog("catalogTitle", "catalogDescription");
         
             string titleA = "Celular Samsung Galaxy S21";
             string brandA = "Samsung";
@@ -430,6 +430,42 @@ public class DuplicateDetectorTests
     }
     */
     
+    /*
+    [TestMethod]
+    public void CreatePairInfo_WhenDifferentCatalog_ShouldThrowException()
+    {
+        
+        // Arrange
+        DuplicateDetector detector = new DuplicateDetector();
+        Catalog catalogA = new Catalog("catalogTitleA", "catalogDescriptionA");
+        Catalog catalogB = new Catalog("catalogTitleB", "catalogDescriptionB");
+        
+            string titleA = "Celular Samsung Galaxy S21";
+            string brandA = "Samsung";
+            string modelA = "Galaxy S21";
+            string descriptionA = "Smartphone con pantalla AMOLED y camara triple";
+            string categoryA = "Celulares";
+            Catalog catalogA = catalogA;
+            
+                Item itemA = new Item(titleA, brandA, modelA, descriptionA, categoryA, catalogA);
+            
+            string titleB = "Samsung Galaxy S21 celular";
+            string brandB = "Samsung";
+            string modelB = "Galaxy S21";
+            string descriptionB = "Celular con camara triple y pantalla amoled";
+            string categoryB = "Celulares";
+            Catalog catalogB = catalogB;
+            
+                Item itemB = new Item(titleB, brandB, modelB, descriptionB, categoryB, catalogB);
+        
+
+        Exception ex = Assert.ThrowException<ArgumentException> (() => PairInfo pi = CreatePairInfo(itemA, itemB));
+
+        // Assert
+        Assert.AreEqual("Los items son de diferente catalogo", ex.Message);
+        
+    }
+    */
 } 
 
 

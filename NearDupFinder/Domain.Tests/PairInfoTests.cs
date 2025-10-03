@@ -47,4 +47,5 @@ public class PairInfoTests
         CollectionAssert.AreEqual(new List<string> {"grande"}, pi.TokensDescriptionShared);
         Assert.AreEqual("",pi.Type );
     }
+    
 }

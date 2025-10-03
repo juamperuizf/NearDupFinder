@@ -114,9 +114,82 @@ public class DuplicateDetector
         return tokensA.Intersect(tokensB).ToList();
     }
 
+    public string CalculatePairInfoType(double score)
+    {
+        
+            return "POSIBLE DUPLICADO";
+        
+}
+
     public PairInfo CreatePairInfo()
     {
         return new PairInfo();
-    } 
+    }
+    /*
+    public PairInfo CreatePairInfo(int IdA, int IdB)
+    {
+
+        /*
+         int idA = IdA
+         int idB = IdB
+         Item itemA = SearchItem(idA);
+         Item itemB = SearchItem(idB);
+
+         //TITLE
+         string titleA = itemA.Title();
+         string titleB = itemB.Title();
+         titleA = Normalizate(titleA);
+         titleB = Normalizate(titleB);
+         List<string> tokensTitleA = Tokenize(titleA);
+         List<string> tokensTitleA = Tokenize(titleB);
+         double JaccardTitle = CalculateJaccard(tokensTitleA, tokensTitleB);
+         List<string> SharedTokensTitle = SharedTokens(tokensTitleA, tokensTitleB);
+
+         //DESCRIPTION
+         string descriptionA = itemA.Description();
+         string descriptionB = itemB.Description();
+         descriptionA = Normalizate(descriptionA);
+         descriptionB = Normalizate(descriptionB);
+         List<string> tokensDescriptionA = Tokenize(descriptionA);
+         List<string> tokensDescriptionA = Tokenize(descriptionB);
+         double JaccardDescription = CalculateJaccard(tokensDescriptionA, tokensDescriptionB);
+         List<string> SharedTokensDescription = SharedTokens(tokensDescriptionA, tokensDescriptionB);
+
+         // BRAND
+         string brandA = itemA.Brand();
+         string brandB = itemB.Brand();
+         double BrandEq = CalculateBrandEq(brandA, brandB);
+
+         // MODEL
+         string modelA = itemA.Brand();
+         string modelB = itemB.Brand();
+         double ModelEq = CalculateModelEq(modelA, modelB);
+
+        //SCORE
+        double score = CalculateScore(JaccardTitle, JaccardDescription, BrandEq, ModelEq);
+
+        //TYPE
+
+
+        string type = CalculateType(score);
+
+
+        if (score < 0.6)
+        {
+            return "NO DUPLICADO";
+        }
+        else if (score >= 0.75)
+        {
+           return "DUPLICADO SUGERIDO";
+        }
+        else
+        {
+
+
+
+
+        return new PairInfo();
+    }  */
+ 
 
 }

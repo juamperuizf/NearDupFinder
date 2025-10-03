@@ -351,6 +351,21 @@ public class DuplicateDetectorTests
         
     }
     
+    [TestMethod]
+    public void CalculatePairInfoType_WhenScoreIs065_ShouldReturnPosibleDuplicado()
+    {
+     
+        // Arrange
+        DuplicateDetector detector = new DuplicateDetector();
+        
+        // Act
+        string result = detector.CalculatePairInfoType(0.65);         
+
+        // Assert
+        Assert.AreEqual("POSIBLE DUPLICADO",result);;   
+        
+    }
+    
 } 
 
 

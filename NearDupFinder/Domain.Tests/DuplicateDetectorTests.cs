@@ -333,23 +333,7 @@ public class DuplicateDetectorTests
         // Assert
         CollectionAssert.AreEqual(result, sharedTokens);
     }
-
-    [TestMethod]
-
-    public void CreatePairInfo_WhenAllParametersValid_ShouldCreatePairInfo()
-    {
-     
-        // Arrange
-        DuplicateDetector detector = new DuplicateDetector();
-        
-
-        // Act
-        PairInfo pi = detector.CreatePairInfo();         
-
-        // Assert
-        Assert.IsNotNull(pi);;   
-        
-    }
+    
     
     [TestMethod]
     public void CalculatePairInfoType_WhenScoreIs065_ShouldReturnPosibleDuplicado()
@@ -395,6 +379,56 @@ public class DuplicateDetectorTests
         Assert.AreEqual("NO DUPLICADO",result);;   
         
     }
+  
+    /*
+    [TestMethod]
+
+    public void CreatePairInfo_WhenAllParametersValid_ShouldCreatePairInfo()
+    {
+     
+        // Arrange
+        DuplicateDetector detector = new DuplicateDetector();
+        Catalog catalog = new Catalog("catalogTitle", "catalogDescription")
+        
+            string titleA = "Celular Samsung Galaxy S21";
+            string brandA = "Samsung";
+            string modelA = "Galaxy S21";
+            string descriptionA = "Smartphone con pantalla AMOLED y camara triple";
+            string categoryA = "Celulares";
+            Catalog catalogA = catalog;
+            
+                Item itemA = new Item(titleA, brandA, modelA, descriptionA, categoryA, catalogA);
+            
+            string titleB = "Samsung Galaxy S21 celular";
+            string brandB = "Samsung";
+            string modelB = "Galaxy S21";
+            string descriptionB = "Celular con camara triple y pantalla amoled";
+            string categoryB = "Celulares";
+            Catalog catalogB = catalog;
+            
+                Item itemB = new Item(titleB, brandB, modelB, descriptionB, categoryB, catalogB);
+        
+
+        // Act
+        PairInfo pi = detector.CreatePairInfo(itemA, itemB);         
+
+        // Assert
+        Assert.IsNotNull(pi);
+        Assert.AreEqual(1, pi.JaccardTitle);
+        Assert.AreEqual(0.714, pi.JaccardDescription, 0.0001);
+        Assert.AreEqual(1, pi.BrandEq);
+        Assert.AreEqual(1, pi.ModelEq);
+        Assert.AreEqual(0.9, pi.Score, 0.0001);
+        CollectionAssert.AreEqual(new List<string> {"celular", "samsung", "galaxy", "s21"}, pi.TokensTitleA);
+        CollectionAssert.AreEqual(new List<string> {"samsung", "galaxy", "s21", "celular"}, pi.TokensTitleB);
+        CollectionAssert.AreEqual(new List<string> {"celular", "samsung", "galaxy", "s21"}, pi.TokensTitleShared);
+        CollectionAssert.AreEqual(new List<string> {"smartphone", "con", "pantalla", "amoled", "camara", "triple"}, pi.TokensDescriptionA);
+        CollectionAssert.AreEqual(new List<string> {"celular", "con", "camara", "triple", "pantalla", "amoled"}, pi.TokensDescriptionB);
+        CollectionAssert.AreEqual(new List<string> {"con", "pantalla", "amoled", "camara", "triple"}, pi.TokensDescriptionShared);
+        Assert.AreEqual("DUPLICADO SUGERIDO",pi.Type );
+        
+    }
+    */
     
 } 
 

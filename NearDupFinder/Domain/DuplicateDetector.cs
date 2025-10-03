@@ -130,20 +130,18 @@ public class DuplicateDetector
         }
 
     }
-
-    public PairInfo CreatePairInfo()
-    {
-        return new PairInfo();
-    }
+    
     /*
-    public PairInfo CreatePairInfo(int IdA, int IdB)
+    public PairInfo CreatePairInfo(Item itemA, Item itemB) 
     {
 
         /*
-         int idA = IdA
-         int idB = IdB
-         Item itemA = SearchItem(idA);
-         Item itemB = SearchItem(idB);
+         int idA = itemA.Id();
+         int idB = itemB.Id();
+         
+         if (itemA.Catalog != itemB.Catalog){
+         return new PairInfo(); //null?
+         }
 
          //TITLE
          string titleA = itemA.Title();
@@ -179,17 +177,34 @@ public class DuplicateDetector
         double score = CalculateScore(JaccardTitle, JaccardDescription, BrandEq, ModelEq);
 
         //TYPE
-
-
         string type = CalculateType(score);
 
+
+       //PairInfo
+        PairInfo pi = new PairInfo
+        (
+            idA,
+            idB,
+            JaccardTitle,
+            JaccardDescription,
+            BrandEq,
+            ModelEq,
+            Score,
+            TokensTitleA,
+            TokensTitleB,
+            SharedTokensTitle,
+            TokensDescriptionA,
+            TokensDescriptionB,
+            SharedTokensDescription,
+            Type
+        );
 
        
 
 
 
 
-        return new PairInfo();
+        
     }  */
  
 

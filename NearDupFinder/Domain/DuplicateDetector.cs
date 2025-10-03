@@ -116,10 +116,16 @@ public class DuplicateDetector
 
     public string CalculatePairInfoType(double score)
     {
-        
+        if (score >= 0.75)
+        {
+            return "DUPLICADO SUGERIDO";
+        }
+        else
+        {
             return "POSIBLE DUPLICADO";
-        
-}
+        }
+
+    }
 
     public PairInfo CreatePairInfo()
     {
@@ -178,12 +184,7 @@ public class DuplicateDetector
         {
             return "NO DUPLICADO";
         }
-        else if (score >= 0.75)
-        {
-           return "DUPLICADO SUGERIDO";
-        }
-        else
-        {
+        else 
 
 
 

@@ -20,5 +20,20 @@ public class PairInfoListTests
         
     }
     
-    //CreatePairInfoList_WhenInitialized_ShouldCreateEmptyPairInfoList
+    [TestMethod]
+    public void CreatePairInfoList_WhenInitialized_ShouldCreateEmptyPairInfoList()
+    {
+        // Arrange
+        
+        
+        // Act
+        PairInfoList list = new PairInfoList();
+        
+
+        // Assert
+        CollectionAssert.AreEqual(list.Pairs, new List<PairInfo>());
+        
+    }
+    
+    
 }

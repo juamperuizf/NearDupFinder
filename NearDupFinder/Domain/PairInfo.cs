@@ -57,5 +57,8 @@ public class PairInfo
 
 
     }
-    
+    public PairInfo()
+    {
+
+    }
 }

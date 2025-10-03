@@ -114,4 +114,9 @@ public class DuplicateDetector
         return tokensA.Intersect(tokensB).ToList();
     }
 
+    public PairInfo CreatePairInfo()
+    {
+        return new PairInfo();
+    } 
+
 }

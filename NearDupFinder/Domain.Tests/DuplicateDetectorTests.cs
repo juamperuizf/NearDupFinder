@@ -333,7 +333,23 @@ public class DuplicateDetectorTests
         // Assert
         CollectionAssert.AreEqual(result, sharedTokens);
     }
-    
+
+    [TestMethod]
+
+    public void CreatePairInfo_WhenAllParametersValid_ShouldCreatePairInfo()
+    {
+     
+        // Arrange
+        DuplicateDetector detector = new DuplicateDetector();
+        
+
+        // Act
+        PairInfo pi = detector.CreatePairInfo();         
+
+        // Assert
+        Assert.IsNotNull(pi);;   
+        
+    }
     
 } 
 

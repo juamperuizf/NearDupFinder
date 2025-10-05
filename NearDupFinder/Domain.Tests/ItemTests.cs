@@ -14,7 +14,7 @@ public class ItemTests
     //Modelo
     //Descripcion
     //Categoria
-    //CAtalogo
+    //Catalogueo
 
     [TestMethod]
     public void CreateItem_WhenNoParameters_ShouldCreateItem()
@@ -83,13 +83,15 @@ public class ItemTests
         // Arrange
         string title = "aaaa";
         string description = "bbbb";
+        Catalogue catalogue = new Catalogue();
 
         // Act
-        Item item = new Item(title, description);
+        Item item = new Item(title, description, catalogue);
 
         // Assert
         Assert.AreEqual(title, item.Title);
         Assert.AreEqual(description, item.Description);
+        Assert.AreEqual(catalogue, item.Catalogue);
         Assert.IsNull(item.Brand);
     }
 
@@ -243,38 +245,38 @@ public class ItemTests
     }
     
     [TestMethod]
-    public void CreateItem_WhenCatalogIsValid_ShouldSetCatalog()
+    public void CreateItem_WhenCatalogueIsValid_ShouldSetCatalogue()
     {
         // Arrange
-        Catalog catalog = new Catalog("titulo", "descripcion");
+        Catalogue catalogue = new Catalogue("titulo", "descripcion");
 
         // Act
         Item item = new Item();
-        item.Catalog = catalog;
+        item.Catalogue = catalogue;
 
         // Assert
-        Assert.AreEqual(catalog, item.Catalog);
+        Assert.AreEqual(catalogue, item.Catalogue);
     }
     
     [TestMethod]
-    public void Item_ShouldRequireCatalog()
+    public void Item_ShouldRequireCatalogue()
     {
-        Catalog catalog = null;
+        Catalogue catalogue = null;
 
         Assert.ThrowsException<ArgumentNullException>(() =>
         {
-            Item item = new Item("Notebook", catalog);
+            Item item = new Item("Notebook", catalogue);
         });
     }
     /*
     [TestMethod]
-    public void CreateItem_WhenCatalogIsNull_ShouldThrowException()
+    public void CreateItem_WhenCatalogueIsNull_ShouldThrowException()
     {
         // Arrange
         Item item = new Item();
 
         // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => item.Catalog = null);
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => item.Catalogue = null);
         // Assert
         Assert.AreEqual("El item debe estar asociado a un catalogo", ex.Message);
     }

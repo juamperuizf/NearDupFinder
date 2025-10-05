@@ -11,7 +11,7 @@ public class Item
     private string _model;
     private string _description;
     private string _category;
-    private Catalog _catalog;
+    private Catalogue _catalogue;
     public string Title 
     {
         get => _title;
@@ -48,11 +48,11 @@ public class Item
         }
     }
     
-    public Catalog Catalog { get; set; }
+    public Catalogue Catalogue { get; set; }
     
     /*
-    public Catalog Catalog { 
-    get => _catalog;
+    public Catalogue Catalogue { 
+    get => _catalogue;
     set
     {
     if (value == null) //validacion para descripcion vacia
@@ -105,11 +105,11 @@ public class Item
 
     
 
-    public Item(string title,  string description, Catalog catalog, string brand = null, string model = null, string  category = null)
+    public Item(string title,  string description, Catalogue catalogue, string brand = null, string model = null, string  category = null)
     {
         this.Title = title;
         this.Description = description;
-        this.Catalog = catalog;
+        this.Catalogue = catalogue;
         
         //opcionales
         this.Brand = brand;

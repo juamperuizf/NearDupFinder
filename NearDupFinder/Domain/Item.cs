@@ -53,11 +53,11 @@ public class Item
     get => _catalogue;
     set
     {
-    if (value == null) //validacion para descripcion vacia
-            {
+        if (value == null) //validacion para descripcion vacia
+        {
                 throw new ArgumentException("El item debe estar asociado a un catalogo");
-            }
-    
+        }
+        _catalogue = value;
     }
     }
     

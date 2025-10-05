@@ -42,13 +42,6 @@ public class ItemTests
         Assert.AreEqual(title, item.Title);
     }
 
-
-    [DataTestMethod]
-    [DataRow(null)]
-    [DataRow("")]
-    [DataRow(" ")]
-    [DataRow("   ")]
-
     [TestMethod]
     public void CreateItem_WhenTitleHasAmountOfCharactersInvalid_ShouldThrowException()
     {

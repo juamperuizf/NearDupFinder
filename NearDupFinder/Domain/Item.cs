@@ -5,13 +5,15 @@ namespace Domain;
 
 public class Item
 {
-    
+    private static int _nextId = 1;
     private string _title;
     private string _brand;
     private string _model;
     private string _description;
     private string _category;
     private Catalogue _catalogue;
+    
+    public int Id { get; private set; }
     public string Title 
     {
         get => _title;
@@ -105,6 +107,7 @@ public class Item
 
     public Item(string title,  string description, Catalogue catalogue, string brand = null, string model = null, string  category = null)
     {
+        this.Id = _nextId++; 
         this.Title = title;
         this.Description = description;
         this.Catalogue = catalogue;

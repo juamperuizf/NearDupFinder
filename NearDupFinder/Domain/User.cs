@@ -20,62 +20,35 @@ public class User
         get => _name;
         set
         {
-            ValidateNameIsNotEmpty(value);
-            ValidateNameHasNoNumbers(value);
-            ValidateNameHasNoSpecialCharacters(value);
-            ValidateNameMaxLength(value);
+            ValidateNameField(value, "nombre");
             _name = value;
         }
     }
-    private void ValidateNameIsNotEmpty(string value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-            throw new ArgumentNullException(nameof(Name), "El nombre no puede ser vacío");
-    }
-
-    private void ValidateNameHasNoNumbers(string value)
-    {
-        if (Regex.IsMatch(value, @"\d"))
-            throw new ArgumentException("El nombre no puede tener números");
-    }
-
-    private void ValidateNameHasNoSpecialCharacters(string value)
-    {
-        if (!Regex.IsMatch(value, @"^[\p{L}\s]+$"))
-            throw new ArgumentException("El nombre no puede tener caracteres especiales");
-    }
-
-    private void ValidateNameMaxLength(string value)
-    {
-        if (value.Length > 30)
-            throw new ArgumentOutOfRangeException(nameof(Name), "El nombre no puede tener más de 30 caracteres");
-    }
     
-
     public string Surname
     {
         get => _surname;
         set
         {
-            if (string.IsNullOrWhiteSpace(value)) // Validacion si es vacio 
-            {
-                throw new ArgumentException("El apellido no puede ser vacío");
-            }
-            if (Regex.IsMatch(value, @"\d")) // Validacion si contiene un numero 
-            {
-                throw new ArgumentException("El apellido no puede tener numeros");
-            }
-            if (!Regex.IsMatch(value, @"^[\p{L}\s]+$")) // Validacion si contiene caracteres especiales. /p{L} es caracteres permitidos y /s los espacios  
-            {
-                throw new ArgumentException("El apellido no puede tener caracteres especiales");
-            }
-            if (value.Length >30) // Validacion si contiene mas de 30 caracteres   
-            {
-                throw new ArgumentException("El apellido no puede tener mas de 30 caracteres");
-            }
-            
+            ValidateNameField(value, "apellido");
             _surname = value;
-        } 
+        }
+    }
+    
+
+    private void ValidateNameField(string value, string field)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            throw new ArgumentNullException(field, $"El {field} no puede ser vacío");
+
+        if (Regex.IsMatch(value, @"\d"))
+            throw new ArgumentException($"El {field} no puede tener números");
+
+        if (!Regex.IsMatch(value, @"^[\p{L}\s]+$"))
+            throw new ArgumentException($"El {field} no puede tener caracteres especiales");
+
+        if (value.Length > 30)
+            throw new ArgumentOutOfRangeException(field, $"El {field} no puede tener más de 30 caracteres");
     }
 
     public string Email

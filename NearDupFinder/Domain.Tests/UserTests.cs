@@ -89,21 +89,19 @@ public class UserTests
         StringAssert.StartsWith(ex.Message, "El nombre no puede tener más de 30 caracteres");
     }
     
-    // Surname tests ---------------------------------------------------------------------------------------------------
+// Surname tests ---------------------------------------------------------------------------------------------------
+
     [TestMethod]
     public void CreateUser_WhenSurnameIsValid_ShouldSetSurname()
     {
-        // Arrange
         string surname = "Perez";
-        
-        // Act
+
         User user = new User();
         user.Surname = surname;
 
-        // Assert
         Assert.AreEqual(surname, user.Surname);
     }
-    
+
     [DataTestMethod]
     [DataRow(null)]
     [DataRow("")]
@@ -111,70 +109,60 @@ public class UserTests
     [DataRow("   ")]
     public void CreateUser_WhenSurnameIsNullOrWhiteSpace_ShouldThrowException(string surname)
     {
-        // Arrange
         User user = new User();
 
-        // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Surname = surname);
+        var ex = Assert.ThrowsException<ArgumentNullException>(() => user.Surname = surname);
 
-        // Assert
-        Assert.AreEqual("El apellido no puede ser vacío", ex.Message);
+        StringAssert.StartsWith(ex.Message, "El apellido no puede ser vacío");
     }
-    
+
     [TestMethod]
     public void CreateUser_WhenSurnameHasNumber_ShouldThrowException()
     {
-        // Arrange
         User user = new User();
-        
-        // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Surname = "1");
-        // Assert
-        Assert.AreEqual("El apellido no puede tener numeros", ex.Message);
+
+        var ex = Assert.ThrowsException<ArgumentException>(() => user.Surname = "1");
+
+        Assert.AreEqual("El apellido no puede tener números", ex.Message);
     }
-    
+
     [DataTestMethod]
-    [DataRow("Perez!")]           // con signo de exclamación
-    [DataRow("Alv@rez")]          // con arroba
-    [DataRow("Rami#rez")]         // con numeral
-    [DataRow("$Perez")]           // con signo pesos
-    [DataRow("Pedroso%")]         // con porcentaje
-    [DataRow("José&Martinez")]    // con ampersand
-    [DataRow("Cardozo*")]         // con asterisco
-    [DataRow("Mario(")]           // con paréntesis
-    [DataRow("Gonzalez)")]        // con paréntesis
-    [DataRow("Hobbins-")]         // guion
-    [DataRow("Malvarez+")]        // con +
-    [DataRow("Fer/nandez")]       // con slash
-    [DataRow("GIm\\enez")]        // con backslash
-    [DataRow("alvez?")]           // con interrogación
-    [DataRow("Leo.")]             // con punto
-    [DataRow("Baldo,")]           // con coma
+    [DataRow("Perez!")]
+    [DataRow("Alv@rez")]
+    [DataRow("Rami#rez")]
+    [DataRow("$Perez")]
+    [DataRow("Pedroso%")]
+    [DataRow("José&Martinez")]
+    [DataRow("Cardozo*")]
+    [DataRow("Mario(")]
+    [DataRow("Gonzalez)")]
+    [DataRow("Hobbins-")]
+    [DataRow("Malvarez+")]
+    [DataRow("Fer/nandez")]
+    [DataRow("GIm\\enez")]
+    [DataRow("alvez?")]
+    [DataRow("Leo.")]
+    [DataRow("Baldo,")]
     public void CreateUser_WhenSurnameHasInvalidCharacters_ShouldThrowException(string surname)
     {
-        // Arrange
         User user = new User();
-       
-        // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() =>  user.Surname = surname);
-        
-        // Assert
+
+        var ex = Assert.ThrowsException<ArgumentException>(() => user.Surname = surname);
+
         Assert.AreEqual("El apellido no puede tener caracteres especiales", ex.Message);
     }
-    
+
     [TestMethod]
     public void CreateUser_WhenSurnameHasAmountOfCharactersInvalid_ShouldThrowException()
     {
-
-        // Arrange
         User user = new User();
-        
-        // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Surname = "abcdefghijklmnoprstuvwxyzabcdef"); //31 caracteres
 
-        // Assert
-        Assert.AreEqual("El apellido no puede tener mas de 30 caracteres", ex.Message);
+        var ex = Assert.ThrowsException<ArgumentOutOfRangeException>(() =>
+            user.Surname = "abcdefghijklmnoprstuvwxyzabcdef"); // 31 caracteres
+        
+        StringAssert.StartsWith(ex.Message, "El apellido no puede tener más de 30 caracteres");
     }
+
     
     //Email tests ------------------------------------------------------------------------------------------------------
     [TestMethod]

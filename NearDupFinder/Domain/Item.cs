@@ -48,9 +48,7 @@ public class Item
         }
     }
     
-    public Catalogue Catalogue { get; set; }
     
-    /*
     public Catalogue Catalogue { 
     get => _catalogue;
     set
@@ -63,7 +61,7 @@ public class Item
     }
     }
     
-    */
+    
     public string? Brand
     {
         get => _brand;

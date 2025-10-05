@@ -262,29 +262,20 @@ public class ItemTests
         Assert.AreEqual(catalogue, item.Catalogue);
     }
     
+    
     [TestMethod]
-    public void Item_ShouldRequireCatalogue()
-    {
-        Catalogue catalogue = null;
-
-        Assert.ThrowsException<ArgumentNullException>(() =>
-        {
-            Item item = new Item("Notebook", catalogue);
-        });
-    }
-    /*
-    [TestMethod]
-    public void CreateItem_WhenCatalogueIsNull_ShouldThrowException()
+    public void SetCatalog_WhenNull_ShouldThrowException()
     {
         // Arrange
-        Item item = new Item();
+        var catalogue = new Catalogue();
+        var item = new Item("Titulo", "Desc", catalogue);
 
-        // Act
+        // Act 
         Exception ex = Assert.ThrowsException<ArgumentException>(() => item.Catalogue = null);
-        // Assert
+        
+        //Assert
         Assert.AreEqual("El item debe estar asociado a un catalogo", ex.Message);
     }
-    */
     
     
 }

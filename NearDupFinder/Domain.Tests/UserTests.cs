@@ -16,21 +16,18 @@ public class UserTests
         //Assert
         Assert.IsNotNull(user);
     }*/
-    
+
     [TestMethod]
     public void CreateUser_WhenNameIsValid_ShouldSetName()
     {
-        // Arrange
         string name = "Juan";
-        
-        // Act
+
         User user = new User();
         user.Name = name;
-
-        // Assert
+        
         Assert.AreEqual(name, user.Name);
     }
-    
+
     [DataTestMethod]
     [DataRow(null)]
     [DataRow("")]
@@ -38,73 +35,59 @@ public class UserTests
     [DataRow("   ")]
     public void CreateUser_WhenNameIsNullOrWhiteSpace_ShouldThrowException(string name)
     {
-        
-        // Arrange
-          User user = new User();
-          
-        // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Name = name);
-        // Assert
-        Assert.AreEqual("El nombre no puede ser vacio", ex.Message);
+        User user = new User();
+
+        var ex = Assert.ThrowsException<ArgumentNullException>(() => user.Name = name);
+
+        StringAssert.StartsWith(ex.Message, "El nombre no puede ser vacío");
     }
-    
+
     [TestMethod]
     public void CreateUser_WhenNameHasNumber_ShouldThrowException()
     {
-        
-        // Arrange
         User user = new User();
         
-        // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Name = "1");
-        // Assert
-        Assert.AreEqual("El nombre no puede tener numeros", ex.Message);
+        var ex = Assert.ThrowsException<ArgumentException>(() => user.Name = "1");
+
+        Assert.AreEqual("El nombre no puede tener números", ex.Message);
     }
-    
+
     [DataTestMethod]
-   
-    [DataRow("María!")]        // con signo de exclamación
-    [DataRow("Pepe@Casa")]     // con arroba
-    [DataRow("Ana#")]         // con numeral
-    [DataRow("Luis$Perez")]    // con signo pesos
-    [DataRow("Pedro%")]        // con porcentaje
-    [DataRow("José&María")]    // con ampersand
-    [DataRow("Carlos*")]       // con asterisco
-    [DataRow("Mario(")]        // con paréntesis
-    [DataRow("Lucía)")]        // con paréntesis
-    [DataRow("Nico-")]      // guion
-    [DataRow("Manuel+")]      // con +
-    [DataRow("Alma/Flor")]     // con slash
-    [DataRow("Rosa\\Azul")]    // con backslash
-    [DataRow("Tomi?")]         // con interrogación
-    [DataRow("Leo.")]          // con punto
-    [DataRow("Vale,")]         // con coma
+    [DataRow("María!")]
+    [DataRow("Pepe@Casa")]
+    [DataRow("Ana#")]
+    [DataRow("Luis$Perez")]
+    [DataRow("Pedro%")]
+    [DataRow("José&María")]
+    [DataRow("Carlos*")]
+    [DataRow("Mario(")]
+    [DataRow("Lucía)")]
+    [DataRow("Nico-")]
+    [DataRow("Manuel+")]
+    [DataRow("Alma/Flor")]
+    [DataRow("Rosa\\Azul")]
+    [DataRow("Tomi?")]
+    [DataRow("Leo.")]
+    [DataRow("Vale,")]
     public void CreateUser_WhenNameHasInvalidCharacters_ShouldThrowException(string name)
     {
-
-        // Arrange
         User user = new User();
-       
-        // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() =>  user.Name = name);
-        // Assert
+
+        var ex = Assert.ThrowsException<ArgumentException>(() => user.Name = name);
+
         Assert.AreEqual("El nombre no puede tener caracteres especiales", ex.Message);
     }
-    
+
     [TestMethod]
     public void CreateUser_WhenNameHasAmountOfCharactersInvalid_ShouldThrowException()
     {
-
-        // Arrange
         User user = new User();
-        
-        // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Name = "abcdefghijklmnoprstuvwxyzabcdef"); //31 caracteres
 
-        // Assert
-        Assert.AreEqual("El nombre no puede tener mas de 30 caracteres", ex.Message);
+        var ex = Assert.ThrowsException<ArgumentOutOfRangeException>(() =>
+            user.Name = "abcdefghijklmnoprstuvwxyzabcdef"); // 31 caracteres
+
+        StringAssert.StartsWith(ex.Message, "El nombre no puede tener más de 30 caracteres");
     }
-    
     
     // Surname tests ---------------------------------------------------------------------------------------------------
     [TestMethod]

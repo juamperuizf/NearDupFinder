@@ -139,9 +139,9 @@ public class DuplicateDetector
          int idA = itemA.Id;
          int idB = itemB.Id;
          
-         //if (itemA.Catalogue != itemB.Catalogue){
-         // throw new ArgumentException ("Los items son de diferente catalogo");
-         //}
+         if (itemA.Catalogue != itemB.Catalogue){
+          throw new ArgumentException ("Los items son de diferente catalogo");
+         }
 
          //TITLE
          string titleA = itemA.Title;

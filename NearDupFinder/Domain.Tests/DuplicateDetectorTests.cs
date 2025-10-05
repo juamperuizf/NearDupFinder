@@ -428,7 +428,6 @@ public class DuplicateDetectorTests
     }
     
     
-    /*
     [TestMethod]
     public void CreatePairInfo_WhenDifferentCatalogue_ShouldThrowException()
     {
@@ -455,13 +454,13 @@ public class DuplicateDetectorTests
                 Item itemB = new Item(titleB, descriptionB, catalogueB, brandB, modelB, categoryB);
         
 
-        Exception ex = Assert.ThrowException<ArgumentException> (() => PairInfo pi = CreatePairInfo(itemA, itemB));
+        Exception ex = Assert.ThrowsException<ArgumentException> (() => detector.CreatePairInfo(itemA, itemB));
 
         // Assert
         Assert.AreEqual("Los items son de diferente catalogo", ex.Message);
         
     }
-    */
+    
 } 
 
 

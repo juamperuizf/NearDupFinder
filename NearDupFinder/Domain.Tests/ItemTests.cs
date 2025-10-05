@@ -270,5 +270,14 @@ public class ItemTests
         Assert.AreEqual("El item debe estar asociado a un catalogo", ex.Message);
     }
     
-    
+    [TestMethod]
+    public void CreateItem_ShouldAssignIdAutomatically()
+    {
+        Catalogue catalogue = new Catalogue();
+        Item item1 = new Item("Titulo1", "Desc1", catalogue);
+        Item item2 = new Item("Titulo2", "Desc2", catalogue);
+
+        Assert.IsTrue(item1.Id > 0);
+        Assert.IsTrue(item2.Id > item1.Id); 
+    }
 }

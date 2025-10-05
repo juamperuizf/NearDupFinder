@@ -56,26 +56,59 @@ public class User
         get => _email;
         set
         {
-            if (string.IsNullOrWhiteSpace(value)) 
-                throw new ArgumentException("El email no puede ser vacio");
-            
-            if (value.Split('@').Length != 2)
-                throw new ArgumentException("El email debe contener un solo @");
-            
-            if (string.IsNullOrWhiteSpace(value.Split('@')[1]))
-                throw new ArgumentException("El email debe contener dominio");
-            
-            if (value.Split('.').Length != 2  || (string.IsNullOrWhiteSpace(value.Split('@')[1].Split('.')[0])||string.IsNullOrWhiteSpace(value.Split('@')[1].Split('.')[1]))) // Validacion si tiene punto
-                throw new ArgumentException("El email debe contener punto");
-            
-            if (value.Length >50)   
-                throw new ArgumentException("El email no puede tener mas de 50 caracteres");
-            
-            //VALIDACION EMAIL REPETIDO EN SISTEMA
+            ValidateEmail(value);
             _email = value;
         }
     }
 
+    private static void ValidateEmail(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            throw new ArgumentNullException(nameof(value), "El email no puede ser vacío");
+
+        if (!HasSingleAtSymbol(value))
+            throw new FormatException("El email debe contener un solo @");
+
+        if (!HasDomainPart(value))
+            throw new FormatException("El email debe contener dominio");
+
+        if (!HasDotInDomain(value))
+            throw new FormatException("El email debe contener punto");
+
+        if (ExceedsMaxLength(value))
+            throw new ArgumentOutOfRangeException(nameof(value), "El email no puede tener más de 50 caracteres");
+        
+        //VALIDACION EMAIL REPETIDO EN SISTEMA
+    }
+    
+
+    private static bool HasSingleAtSymbol(string email)
+    {
+        return email.Split('@').Length == 2;
+    }
+
+    private static bool HasDomainPart(string email)
+    {
+        var parts = email.Split('@');
+        return parts.Length == 2 && !string.IsNullOrWhiteSpace(parts[1]);
+    }
+
+    private static bool HasDotInDomain(string email)
+    {
+        var parts = email.Split('@');
+        if (parts.Length != 2) return false;
+
+        var domainParts = parts[1].Split('.');
+        return domainParts.Length == 2 &&
+               !string.IsNullOrWhiteSpace(domainParts[0]) &&
+               !string.IsNullOrWhiteSpace(domainParts[1]);
+    }
+
+    private static bool ExceedsMaxLength(string email)
+    {
+        return email.Length > 50;
+    }
+    
     public DateTime BirthDate
     {
         get => _birthDate;

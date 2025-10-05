@@ -14,7 +14,7 @@ public class ItemTests
     //Modelo
     //Descripcion
     //Categoria
-    //CAtalogo
+    //Catalogueo
 
     [TestMethod]
     public void CreateItem_WhenNoParameters_ShouldCreateItem()
@@ -41,13 +41,6 @@ public class ItemTests
         // Assert
         Assert.AreEqual(title, item.Title);
     }
-
-
-    [DataTestMethod]
-    [DataRow(null)]
-    [DataRow("")]
-    [DataRow(" ")]
-    [DataRow("   ")]
 
     [TestMethod]
     public void CreateItem_WhenTitleHasAmountOfCharactersInvalid_ShouldThrowException()
@@ -83,13 +76,15 @@ public class ItemTests
         // Arrange
         string title = "aaaa";
         string description = "bbbb";
+        Catalogue catalogue = new Catalogue();
 
         // Act
-        Item item = new Item(title, description);
+        Item item = new Item(title, description, catalogue);
 
         // Assert
         Assert.AreEqual(title, item.Title);
         Assert.AreEqual(description, item.Description);
+        Assert.AreEqual(catalogue, item.Catalogue);
         Assert.IsNull(item.Brand);
     }
 
@@ -128,13 +123,15 @@ public class ItemTests
         // Arrange
         string title = "aaaa";
         string description = "bbbb";
+        Catalogue catalogue = new Catalogue();
 
         // Act
-        Item item = new Item(title, description);
+        Item item = new Item(title, description, catalogue);
 
         // Assert
         Assert.AreEqual(title, item.Title);
         Assert.AreEqual(description, item.Description);
+        Assert.AreEqual(catalogue, item.Catalogue);
         Assert.IsNull(item.Model);
     }
 
@@ -218,13 +215,15 @@ public class ItemTests
         // Arrange
         string title = "aaaa";
         string description = "bbbb";
+        Catalogue catalogue = new Catalogue();
 
         // Act
-        Item item = new Item(title, description);
+        Item item = new Item(title, description, catalogue);
 
         // Assert
         Assert.AreEqual(title, item.Title);
         Assert.AreEqual(description, item.Description);
+        Assert.AreEqual(catalogue, item.Catalogue);
         Assert.IsNull(item.Category);
     }
 
@@ -243,42 +242,33 @@ public class ItemTests
     }
     
     [TestMethod]
-    public void CreateItem_WhenCatalogIsValid_ShouldSetCatalog()
+    public void CreateItem_WhenCatalogueIsValid_ShouldSetCatalogue()
     {
         // Arrange
-        Catalog catalog = new Catalog("titulo", "descripcion");
+        Catalogue catalogue = new Catalogue("titulo", "descripcion");
 
         // Act
         Item item = new Item();
-        item.Catalog = catalog;
+        item.Catalogue = catalogue;
 
         // Assert
-        Assert.AreEqual(catalog, item.Catalog);
+        Assert.AreEqual(catalogue, item.Catalogue);
     }
     
+    
     [TestMethod]
-    public void Item_ShouldRequireCatalog()
-    {
-        Catalog catalog = null;
-
-        Assert.ThrowsException<ArgumentNullException>(() =>
-        {
-            Item item = new Item("Notebook", catalog);
-        });
-    }
-    /*
-    [TestMethod]
-    public void CreateItem_WhenCatalogIsNull_ShouldThrowException()
+    public void SetCatalog_WhenNull_ShouldThrowException()
     {
         // Arrange
-        Item item = new Item();
+        var catalogue = new Catalogue();
+        var item = new Item("Titulo", "Desc", catalogue);
 
-        // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => item.Catalog = null);
-        // Assert
+        // Act 
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => item.Catalogue = null);
+        
+        //Assert
         Assert.AreEqual("El item debe estar asociado a un catalogo", ex.Message);
     }
-    */
     
     
 }

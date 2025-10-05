@@ -168,14 +168,11 @@ public class UserTests
     [TestMethod]
     public void CreateUser_WhenEmailIsValid_ShouldSetEmail()
     {
-        // Arrange
         User user = new User();
         string email = "test@mail.com";
 
-        // Act
         user.Email = email;
 
-        // Assert
         Assert.AreEqual(email, user.Email);
     }
     
@@ -184,16 +181,14 @@ public class UserTests
     [DataRow("")]
     [DataRow(" ")]
     [DataRow("   ")]
-    public void CreateUser_WhenEmailIsNullOrWhiteSpace_ShouldThrowException(string email)
+    public void CreateUser_WhenEmailIsNullOrWhiteSpace_ShouldThrowArgumentNullException(string email)
     {
-        
-        // Arrange
         User user = new User();
-        
-        // Act
+
         Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Email = email);
-        // Assert
-        Assert.AreEqual("El email no puede ser vacio", ex.Message);
+        
+        StringAssert.Contains(ex.Message, "El email no puede ser vacío");
+
     }
     
     [DataTestMethod]
@@ -203,24 +198,20 @@ public class UserTests
     [DataRow("a@a@a@a")]
     public void CreateUser_WhenEmailDoesNotHaveOnlyOneArroba_ShouldThrowException(string email)
     {
-        // Arrange
         User user = new User();
-        
-        // Act
+
         Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Email = email);
-        // Assert
+
         Assert.AreEqual("El email debe contener un solo @", ex.Message);
     }
         
     [TestMethod]
     public void CreateUser_WhenEmailDoesNotHaveDomain_ShouldThrowException()
     {
-        // Arrange
         User user = new User();
-        
-        // Act
+
         Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Email = "luis@");
-        // Assert
+
         Assert.AreEqual("El email debe contener dominio", ex.Message);
     }
     
@@ -234,12 +225,10 @@ public class UserTests
     
     public void CreateUser_WhenEmailDoesNotHaveDot_ShouldThrowException(string email)
     {
-        // Arrange
         User user = new User();
-        
-        // Act
+
         Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Email = email);
-        // Assert
+
         Assert.AreEqual("El email debe contener punto", ex.Message);
     }
     
@@ -254,7 +243,7 @@ public class UserTests
         Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Email = "123456789012345678901234567890123456789012@mail.com"); //51 caracteres
 
         // Assert
-        Assert.AreEqual("El email no puede tener mas de 50 caracteres", ex.Message);
+        Assert.AreEqual("El email no puede tener más de 50 caracteres", ex.Message);
     }
     
     

@@ -64,22 +64,23 @@ public class User
     private static void ValidateEmail(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
-            throw new ArgumentNullException(nameof(value), "El email no puede ser vacío");
+            throw new ArgumentException("El email no puede ser vacío");
 
         if (!HasSingleAtSymbol(value))
-            throw new FormatException("El email debe contener un solo @");
+            throw new ArgumentException("El email debe contener un solo @");
 
         if (!HasDomainPart(value))
-            throw new FormatException("El email debe contener dominio");
+            throw new ArgumentException("El email debe contener dominio");
 
         if (!HasDotInDomain(value))
-            throw new FormatException("El email debe contener punto");
+            throw new ArgumentException("El email debe contener punto");
 
         if (ExceedsMaxLength(value))
-            throw new ArgumentOutOfRangeException(nameof(value), "El email no puede tener más de 50 caracteres");
-        
+            throw new ArgumentException("El email no puede tener más de 50 caracteres");
+
         //VALIDACION EMAIL REPETIDO EN SISTEMA
     }
+
     
 
     private static bool HasSingleAtSymbol(string email)
@@ -97,7 +98,7 @@ public class User
     {
         var parts = email.Split('@');
         if (parts.Length != 2) return false;
-
+        if (parts[0].Contains('.')) return false;
         var domainParts = parts[1].Split('.');
         return domainParts.Length == 2 &&
                !string.IsNullOrWhiteSpace(domainParts[0]) &&

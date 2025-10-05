@@ -75,3 +75,9 @@ fabric.properties
 # Rider / Visual Studio user settings
 .idea/
 *.DotSettings.user
+
+# Ignorar todas las carpetas .idea, incluso las anidadas
+**/.idea/
+
+# Ignorar carpetas que empiecen con .idea (como .idea.NearDupFinder)
+.idea*

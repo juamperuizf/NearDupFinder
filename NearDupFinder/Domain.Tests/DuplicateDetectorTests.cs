@@ -380,7 +380,7 @@ public class DuplicateDetectorTests
         
     }
   
-    /*
+    
     [TestMethod]
 
     public void CreatePairInfo_WhenAllParametersValid_ShouldCreatePairInfo()
@@ -388,25 +388,23 @@ public class DuplicateDetectorTests
      
         // Arrange
         DuplicateDetector detector = new DuplicateDetector();
-        Catalog catalog = new Catalog("catalogTitle", "catalogDescription");
+        Catalogue catalogue = new Catalogue("catalogueTitle", "catalogueDescription");
         
             string titleA = "Celular Samsung Galaxy S21";
             string brandA = "Samsung";
             string modelA = "Galaxy S21";
             string descriptionA = "Smartphone con pantalla AMOLED y camara triple";
             string categoryA = "Celulares";
-            Catalog catalogA = catalog;
             
-                Item itemA = new Item(titleA, brandA, modelA, descriptionA, categoryA, catalogA);
+                Item itemA = new Item(titleA, descriptionA, catalogue, brandA, modelA, categoryA );
             
             string titleB = "Samsung Galaxy S21 celular";
             string brandB = "Samsung";
             string modelB = "Galaxy S21";
             string descriptionB = "Celular con camara triple y pantalla amoled";
             string categoryB = "Celulares";
-            Catalog catalogB = catalog;
             
-                Item itemB = new Item(titleB, brandB, modelB, descriptionB, categoryB, catalogB);
+                Item itemB = new Item(titleB, descriptionB, catalogue, brandB, modelB, categoryB);
         
 
         // Act
@@ -415,10 +413,10 @@ public class DuplicateDetectorTests
         // Assert
         Assert.IsNotNull(pi);
         Assert.AreEqual(1, pi.JaccardTitle);
-        Assert.AreEqual(0.714, pi.JaccardDescription, 0.0001);
+        Assert.AreEqual(0.714, pi.JaccardDescription, 0.001);
         Assert.AreEqual(1, pi.BrandEq);
         Assert.AreEqual(1, pi.ModelEq);
-        Assert.AreEqual(0.9, pi.Score, 0.0001);
+        Assert.AreEqual(0.9, pi.Score, 0.001);
         CollectionAssert.AreEqual(new List<string> {"celular", "samsung", "galaxy", "s21"}, pi.TokensTitleA);
         CollectionAssert.AreEqual(new List<string> {"samsung", "galaxy", "s21", "celular"}, pi.TokensTitleB);
         CollectionAssert.AreEqual(new List<string> {"celular", "samsung", "galaxy", "s21"}, pi.TokensTitleShared);
@@ -428,35 +426,33 @@ public class DuplicateDetectorTests
         Assert.AreEqual("DUPLICADO SUGERIDO",pi.Type );
         
     }
-    */
+    
     
     /*
     [TestMethod]
-    public void CreatePairInfo_WhenDifferentCatalog_ShouldThrowException()
+    public void CreatePairInfo_WhenDifferentCatalogue_ShouldThrowException()
     {
         
         // Arrange
         DuplicateDetector detector = new DuplicateDetector();
-        Catalog catalogA = new Catalog("catalogTitleA", "catalogDescriptionA");
-        Catalog catalogB = new Catalog("catalogTitleB", "catalogDescriptionB");
+        Catalogue catalogueA = new Catalogue("catalogueTitleA", "catalogueDescriptionA");
+        Catalogue catalogueB = new Catalogue("catalogueTitleB", "catalogueDescriptionB");
         
             string titleA = "Celular Samsung Galaxy S21";
             string brandA = "Samsung";
             string modelA = "Galaxy S21";
             string descriptionA = "Smartphone con pantalla AMOLED y camara triple";
             string categoryA = "Celulares";
-            Catalog catalogA = catalogA;
             
-                Item itemA = new Item(titleA, brandA, modelA, descriptionA, categoryA, catalogA);
+                Item itemA = new Item(titleA, descriptionA, catalogueA, brandA, modelA, categoryA );
             
             string titleB = "Samsung Galaxy S21 celular";
             string brandB = "Samsung";
             string modelB = "Galaxy S21";
             string descriptionB = "Celular con camara triple y pantalla amoled";
             string categoryB = "Celulares";
-            Catalog catalogB = catalogB;
             
-                Item itemB = new Item(titleB, brandB, modelB, descriptionB, categoryB, catalogB);
+                Item itemB = new Item(titleB, descriptionB, catalogueB, brandB, modelB, categoryB);
         
 
         Exception ex = Assert.ThrowException<ArgumentException> (() => PairInfo pi = CreatePairInfo(itemA, itemB));

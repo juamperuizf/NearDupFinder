@@ -131,53 +131,52 @@ public class DuplicateDetector
 
     }
     
-    /*
+    
     public PairInfo CreatePairInfo(Item itemA, Item itemB) 
     {
 
-        /*
-         int idA = itemA.Id();
-         int idB = itemB.Id();
+        
+         int idA = itemA.Id;
+         int idB = itemB.Id;
          
-         //if (itemA.Catalog != itemB.Catalog){
+         //if (itemA.Catalogue != itemB.Catalogue){
          // throw new ArgumentException ("Los items son de diferente catalogo");
          //}
 
          //TITLE
-         string titleA = itemA.Title();
-         string titleB = itemB.Title();
+         string titleA = itemA.Title;
+         string titleB = itemB.Title;
          titleA = Normalizate(titleA);
          titleB = Normalizate(titleB);
          List<string> tokensTitleA = Tokenize(titleA);
-         List<string> tokensTitleA = Tokenize(titleB);
-         double JaccardTitle = CalculateJaccard(tokensTitleA, tokensTitleB);
-         List<string> SharedTokensTitle = SharedTokens(tokensTitleA, tokensTitleB);
+         List<string> tokensTitleB = Tokenize(titleB);
+         double jaccardTitle = CalculateJaccard(tokensTitleA, tokensTitleB);
+         List<string> sharedTokensTitle = SharedTokens(tokensTitleA, tokensTitleB);
 
          //DESCRIPTION
-         string descriptionA = itemA.Description();
-         string descriptionB = itemB.Description();
+         string descriptionA = itemA.Description;
+         string descriptionB = itemB.Description;
          descriptionA = Normalizate(descriptionA);
          descriptionB = Normalizate(descriptionB);
          List<string> tokensDescriptionA = Tokenize(descriptionA);
-         List<string> tokensDescriptionA = Tokenize(descriptionB);
-         double JaccardDescription = CalculateJaccard(tokensDescriptionA, tokensDescriptionB);
-         List<string> SharedTokensDescription = SharedTokens(tokensDescriptionA, tokensDescriptionB);
+         List<string> tokensDescriptionB = Tokenize(descriptionB);
+         double jaccardDescription = CalculateJaccard(tokensDescriptionA, tokensDescriptionB);
+         List<string> sharedTokensDescription = SharedTokens(tokensDescriptionA, tokensDescriptionB);
 
          // BRAND
-         string brandA = itemA.Brand();
-         string brandB = itemB.Brand();
-         double BrandEq = CalculateBrandEq(brandA, brandB);
+         string brandA = itemA.Brand;
+         string brandB = itemB.Brand;
+         double brandEq = CalculateBrandEq(brandA, brandB);
 
          // MODEL
-         string modelA = itemA.Brand();
-         string modelB = itemB.Brand();
-         double ModelEq = CalculateModelEq(modelA, modelB);
+         string modelA = itemA.Brand;
+         string modelB = itemB.Brand;
+         double modelEq = CalculateModelEq(modelA, modelB);
 
         //SCORE
-        double score = CalculateScore(JaccardTitle, JaccardDescription, BrandEq, ModelEq);
-
+        double score = CalculateScore(jaccardTitle, jaccardDescription, brandEq,  modelEq );
         //TYPE
-        string type = CalculateType(score);
+        string type = CalculatePairInfoType(score);
 
 
        //PairInfo
@@ -185,21 +184,23 @@ public class DuplicateDetector
         (
             idA,
             idB,
-            JaccardTitle,
-            JaccardDescription,
-            BrandEq,
-            ModelEq,
-            Score,
-            TokensTitleA,
-            TokensTitleB,
-            SharedTokensTitle,
-            TokensDescriptionA,
-            TokensDescriptionB,
-            SharedTokensDescription,
-            Type
+            jaccardTitle,
+            jaccardDescription,
+            brandEq,
+            modelEq,
+            score,
+            tokensTitleA,
+            tokensTitleB,
+            sharedTokensTitle,
+            tokensDescriptionA,
+            tokensDescriptionB,
+            sharedTokensDescription,
+            type
         );
 
-       }  */
+        return pi;
+
+    } 
  
     
     

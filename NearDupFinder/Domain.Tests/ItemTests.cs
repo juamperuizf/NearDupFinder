@@ -222,13 +222,15 @@ public class ItemTests
         // Arrange
         string title = "aaaa";
         string description = "bbbb";
+        Catalogue catalogue = new Catalogue();
 
         // Act
-        Item item = new Item(title, description);
+        Item item = new Item(title, description, catalogue);
 
         // Assert
         Assert.AreEqual(title, item.Title);
         Assert.AreEqual(description, item.Description);
+        Assert.AreEqual(catalogue, item.Catalogue);
         Assert.IsNull(item.Category);
     }
 

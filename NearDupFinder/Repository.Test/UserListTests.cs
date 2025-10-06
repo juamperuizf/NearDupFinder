@@ -94,4 +94,17 @@ public class UserListTests
 
     }
     
+    [TestMethod]
+    public void SearchUser_WhenUserDoesNotExist_ShouldReturnNull()
+    {
+        // Arrange
+        Domain.User u = new Domain.User();
+        u.Name = "EsteNombreExiste";
+        _list.AddUser(u);
+
+        // Act
+        // Assert
+        Assert.IsNull(_list.SearchUser("EsteNombreNoExiste"));
+    }
+    
 }

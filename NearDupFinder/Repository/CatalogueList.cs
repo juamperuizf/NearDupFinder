@@ -30,6 +30,22 @@ public class CatalogueList
         _catalogues.Insert(index, c);
         
     }
+    
+    public Catalogue SearchCatalogue(string title)
+    {
+        int index = 0;
+        while (index < _catalogues.Count)
+        {
+            if (_catalogues[index].Title == title)
+            {
+                return _catalogues[index];
+            }
+            index++;
+        }
+
+        return null; 
+    }
+    
     public CatalogueList()
     {
         this.Catalogues = new List<Catalogue>();

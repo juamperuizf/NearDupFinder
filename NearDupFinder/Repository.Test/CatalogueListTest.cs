@@ -69,4 +69,27 @@ public class CatalogueListTest
         Assert.AreEqual("El catalogue no puede ser nulo", ex.Message);
     }
     
+    [TestMethod]
+    public void SearchCatalogue_WhenCatalogueExists_ShouldBeReturned()
+    {
+        // Arrange
+
+        Domain.Catalogue cat = new Domain.Catalogue();
+        Domain.Catalogue c1 = new Domain.Catalogue("titulo1", "desc");
+        Domain.Catalogue c2 = new Domain.Catalogue("titulo2", "desc");
+        Domain.Catalogue c3 = new Domain.Catalogue("titulo3", "desc");
+
+        _list.AddCatalogue(c1);
+        _list.AddCatalogue(c2);
+        _list.AddCatalogue(c3);
+
+        // Act
+
+        // Assert
+        Assert.AreEqual(c1, _list.SearchCatalogue(c1.Title));
+        Assert.AreEqual(c2, _list.SearchCatalogue(c2.Title));
+        Assert.AreEqual(c3, _list.SearchCatalogue(c3.Title));
+
+    }
+    
 }

@@ -9,6 +9,11 @@ public class UserList
         get => _users; 
         private set => _users = value; 
     }
+
+    public void AddUser(User user)
+    {
+        _users.Add(user);
+    }
     
     public UserList()
     {

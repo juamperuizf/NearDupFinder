@@ -27,4 +27,19 @@ public class UserListTests
 
     }
     
+    [TestMethod]
+    public void AddUser_WhenNewUser_ShouldBeAdded()
+    {
+        // Arrange
+
+        Domain.User u = new Domain.User();
+
+        // Act
+        _list.AddUser(u);
+
+        // Assert
+        CollectionAssert.AreEqual(_list.Users, new List<Domain.User> { u });
+
+    }
+    
 }

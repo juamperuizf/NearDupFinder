@@ -385,13 +385,13 @@ public class UserTests
     
         //Arrange
         User user = new User();
-        Role role = Role.Admin;
+        User.Role role = User.Role.Admin;
 
         //Act
-        User.Role = role;
+        user.UserRole = role;
 
         //Assert
-        Assert.AreEqual(role, User.Role);       
+        Assert.AreEqual(role, user.UserRole);       
 
     }
 

@@ -14,7 +14,8 @@ public class User
     private string _email;
     private DateTime _birthDate;
     private string _password;
-    
+    private Role _role;
+
     public string Name
     {
         get => _name;
@@ -24,7 +25,7 @@ public class User
             _name = value;
         }
     }
-    
+
     public string Surname
     {
         get => _surname;
@@ -34,7 +35,7 @@ public class User
             _surname = value;
         }
     }
-    
+
 
     private void ValidateNameField(string value, string field)
     {
@@ -81,7 +82,7 @@ public class User
         //VALIDACION EMAIL REPETIDO EN SISTEMA
     }
 
-    
+
 
     private static bool HasSingleAtSymbol(string email)
     {
@@ -109,7 +110,7 @@ public class User
     {
         return email.Length > 50;
     }
-    
+
     public DateTime BirthDate
     {
         get => _birthDate;
@@ -117,7 +118,7 @@ public class User
         {
             if (value == default)
                 throw new ArgumentException("La fecha de nacimiento es obligatoria");
-            if(value > DateTime.Today)
+            if (value > DateTime.Today)
                 throw new ArgumentException("La fecha de nacimiento no es válida");
             _birthDate = value;
         }
@@ -125,7 +126,7 @@ public class User
 
     public string Password
     {
-        get  => _password;
+        get => _password;
         set
         {
             if (value.Length < 8)
@@ -143,7 +144,7 @@ public class User
 
         }
     }
-    
+
     //Generado por la IA
     private string HashPassword(string password)
     {
@@ -152,11 +153,26 @@ public class User
         var hash = sha256.ComputeHash(bytes);
         return Convert.ToBase64String(hash);
     }
-    
-    public User(string name, string email)
+
+    public enum Role
+    {
+        Supervisor,
+        Admin,
+        AdminSupervisor
+    }
+    public Role UserRole
+    {
+        get => _role;
+        set => _role = value;
+    }
+
+    public User(string name, string surname, string email, string password, Role role )
     {
         this.Name = name;
+        this.Surname = surname;
         this.Email = email;
+        this.Password = password;
+        this.UserRole = role;
     }
 
     public User()

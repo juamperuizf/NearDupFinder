@@ -61,7 +61,7 @@ public class ItemListTest
     }
     
     [TestMethod]
-    public void SearchItemList_WhenItemExists_ShouldBeReturned()
+    public void SearchItem_WhenItemExists_ShouldBeReturned()
     {
         // Arrange
         
@@ -84,7 +84,7 @@ public class ItemListTest
     }
     
     [TestMethod]
-        public void SearchItemList_WhenItemDoesNotExist_ShouldReturnNull()
+        public void SearchItem_WhenItemDoesNotExist_ShouldReturnNull()
         {
             // Arrange
             Domain.Catalogue cat = new Domain.Catalogue();
@@ -95,5 +95,29 @@ public class ItemListTest
             // Assert
             Assert.IsNull(_list.SearchItem(999));
         }
+        
+    [TestMethod]
+    public void DeleteItem_WhenItemDoesExist_ShouldDeleteItem()
+    {
+        // Arrange
+        
+        Domain.Catalogue cat = new Domain.Catalogue();
+        Domain.Item i1 = new Domain.Item("titulo", "desc", cat);
+        Domain.Item i2 = new Domain.Item("titulo", "desc", cat);
+        Domain.Item i3 = new Domain.Item("titulo", "desc", cat);
+
+        _list.AddItem(i1);
+        _list.AddItem(i2);
+        _list.AddItem(i3);
+        
+        // Act
+        _list.DeleteItem(i1.Id);
+
+        // Assert
+        Assert.AreNotEqual(i1, _list.SearchItem(i1.Id));
+        Assert.AreEqual(i2, _list.SearchItem(i2.Id));
+        Assert.AreEqual(i3, _list.SearchItem(i3.Id));
+        Assert.AreEqual(2, _list.Items.Count);
+    }
     
 }

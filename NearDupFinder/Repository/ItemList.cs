@@ -39,6 +39,15 @@ public class ItemList
         return null; 
     }
 
+    public void DeleteItem(int id)
+    {
+        int index = 0;
+        while ((index < _items.Count)&& (_items[index].Id != id))
+        {
+            index++;
+        }
+        _items.RemoveAt(index);
+    }
 
     public ItemList()
     {

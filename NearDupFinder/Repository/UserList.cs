@@ -12,6 +12,10 @@ public class UserList
 
     public void AddUser(User u)
     {
+        if (u == null)
+        {
+            throw new ArgumentException("El user no puede ser nulo");
+        }
         int index = 0;
         while (index < _users.Count) 
         {

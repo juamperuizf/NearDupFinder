@@ -58,5 +58,15 @@ public class UserListTests
         Assert.AreEqual("El user ya fue agregado a la lista", ex.Message);
 
     }
+ 
+    [TestMethod]
+    public void AddUser_WhenUserIsNull_ShouldThrowException()
+    {
+        //Arrange
+        //Act
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.AddUser(null));
+        //Assert
+        Assert.AreEqual("El user no puede ser nulo", ex.Message);
+    }
     
 }

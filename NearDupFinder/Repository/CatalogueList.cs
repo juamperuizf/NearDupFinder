@@ -4,12 +4,34 @@ public class CatalogueList
 {
     private List<Catalogue> _catalogues;
 
-    public List<Catalogue> Catalogues
-    {
-        get { return _catalogues; }
-        set { _catalogues = value; }
+    public List<Catalogue> Catalogues 
+    { 
+        get => _catalogues; 
+        private set => _catalogues = value; 
     }
-    
+
+    public void AddCatalogue(Catalogue c)
+    {
+        _catalogues.Add(c);
+        /*
+        if (c == null)
+        {
+            throw new ArgumentException("El catalogue no puede ser nulo");
+        }
+        
+        int index = 0;
+        while (index < _catalogues.Count) 
+        {
+            
+            
+            if(_catalogues[index].Title == c.Title) {
+                throw new ArgumentException("El catalogue ya fue agregado a la lista");
+            }
+            index++;
+        }
+        _catalogues.Insert(index, c);
+        */
+    }
     public CatalogueList()
     {
         this.Catalogues = new List<Catalogue>();

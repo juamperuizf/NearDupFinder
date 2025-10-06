@@ -1,6 +1,7 @@
 namespace Domain.Tests;
 
 using Domain;
+
 [TestClass]
 public class UserTests
 {
@@ -10,9 +11,9 @@ public class UserTests
     {
         //Arrange
         User user = new User();
-        
+
         //Act
-        
+
         //Assert
         Assert.IsNotNull(user);
     }*/
@@ -24,7 +25,7 @@ public class UserTests
 
         User user = new User();
         user.Name = name;
-        
+
         Assert.AreEqual(name, user.Name);
     }
 
@@ -46,7 +47,7 @@ public class UserTests
     public void CreateUser_WhenNameHasNumber_ShouldThrowException()
     {
         User user = new User();
-        
+
         var ex = Assert.ThrowsException<ArgumentException>(() => user.Name = "1");
 
         Assert.AreEqual("El nombre no puede tener números", ex.Message);
@@ -88,7 +89,7 @@ public class UserTests
 
         StringAssert.StartsWith(ex.Message, "El nombre no puede tener más de 30 caracteres");
     }
-    
+
 // Surname tests ---------------------------------------------------------------------------------------------------
 
     [TestMethod]
@@ -159,11 +160,11 @@ public class UserTests
 
         var ex = Assert.ThrowsException<ArgumentOutOfRangeException>(() =>
             user.Surname = "abcdefghijklmnoprstuvwxyzabcdef"); // 31 caracteres
-        
+
         StringAssert.StartsWith(ex.Message, "El apellido no puede tener más de 30 caracteres");
     }
 
-    
+
     //Email tests ------------------------------------------------------------------------------------------------------
     [TestMethod]
     public void CreateUser_WhenEmailIsValid_ShouldSetEmail()
@@ -175,7 +176,7 @@ public class UserTests
 
         Assert.AreEqual(email, user.Email);
     }
-    
+
     [DataTestMethod]
     [DataRow(null)]
     [DataRow("")]
@@ -186,11 +187,11 @@ public class UserTests
         User user = new User();
 
         Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Email = email);
-        
+
         StringAssert.Contains(ex.Message, "El email no puede ser vacío");
 
     }
-    
+
     [DataTestMethod]
     [DataRow("test@@mail.com")]
     [DataRow("testmail.com")]
@@ -204,7 +205,7 @@ public class UserTests
 
         Assert.AreEqual("El email debe contener un solo @", ex.Message);
     }
-        
+
     [TestMethod]
     public void CreateUser_WhenEmailDoesNotHaveDomain_ShouldThrowException()
     {
@@ -214,7 +215,7 @@ public class UserTests
 
         Assert.AreEqual("El email debe contener dominio", ex.Message);
     }
-    
+
     [DataTestMethod]
     [DataRow("test@mailcom")]
     [DataRow("tes.t@mail.com")]
@@ -222,7 +223,7 @@ public class UserTests
     [DataRow("test@mail..com")]
     [DataRow("test@.mailcom")]
     [DataRow("test@mailcom.")]
-    
+
     public void CreateUser_WhenEmailDoesNotHaveDot_ShouldThrowException(string email)
     {
         User user = new User();
@@ -231,22 +232,23 @@ public class UserTests
 
         Assert.AreEqual("El email debe contener punto", ex.Message);
     }
-    
+
     [TestMethod]
     public void CreateUser_WhenEmailHasAmountOfCharactersInvalid_ShouldThrowException()
     {
 
         // Arrange
         User user = new User();
-        
+
         // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Email = "123456789012345678901234567890123456789012@mail.com"); //51 caracteres
+        Exception ex = Assert.ThrowsException<ArgumentException>(() =>
+            user.Email = "123456789012345678901234567890123456789012@mail.com"); //51 caracteres
 
         // Assert
         Assert.AreEqual("El email no puede tener más de 50 caracteres", ex.Message);
     }
-    
-    
+
+
     //BirthDate tests---------------------------------------------------------------------------------------------------
     [TestMethod]
     public void CreateUser_WhenBirthDateIsValid_ShouldSetBirthDate()
@@ -261,6 +263,7 @@ public class UserTests
         // Assert
         Assert.AreEqual(birth.Date, user.BirthDate);
     }
+
     [TestMethod]
     public void CreateUser_WhenBirthDateIsNull_ShouldThrowException()
     {
@@ -289,7 +292,7 @@ public class UserTests
     }
 
     //Password tests
-    
+
     [TestMethod]
     public void CreateUser_WhenPasswordIsValid_ShouldSetPassword()
     {
@@ -311,7 +314,7 @@ public class UserTests
         //Arrange
         User user = new User();
         string password = "Aa1%";
-        
+
         // Act
         Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Password = password);
 
@@ -325,13 +328,13 @@ public class UserTests
         //Arrange
         User user = new User();
         string password = "daab12@#%%";
-        
+
         //Act
         Exception ex = Assert.ThrowsException<ArgumentException>(() => user.Password = password);
-        
+
         //Assert
         Assert.AreEqual("La contraseña debe contener al menos una mayúscula", ex.Message);
-        
+
     }
 
     [TestMethod]
@@ -347,7 +350,7 @@ public class UserTests
         //Assert
         Assert.AreEqual("La contraseña debe contener al menos una minúscula", ex.Message);
     }
-    
+
     [TestMethod]
     public void CreateUser_WhenPasswordDoesNotContainNumber_ShouldThrowException()
     {
@@ -361,7 +364,7 @@ public class UserTests
         //Assert
         Assert.AreEqual("La contraseña debe contener al menos un número", ex.Message);
     }
-    
+
     [TestMethod]
     public void CreateUser_WhenPasswordDoesNotContainSpecialChar_ShouldThrowException()
     {
@@ -375,5 +378,23 @@ public class UserTests
         //Assert
         Assert.AreEqual("La contraseña debe contener al menos un caracter especial", ex.Message);
     }
+
+    [TestMethod]
+    public void CreateUser_WhenRoleIsAssigned_ShouldSetCorrectRole()
+    {
+    
+        //Arrange
+        User user = new User();
+        Role role = Role.Admin;
+
+        //Act
+        User.Role = role;
+
+        //Assert
+        Assert.AreEqual(role, User.Role);       
+
+    }
+
+
 
 }

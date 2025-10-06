@@ -11,6 +11,10 @@ public class ItemList
 
     public void AddItem(Item i)
     {
+        if (i == null)
+        {
+         throw new ArgumentException("El item no puede ser nulo");
+    }
         int index = 0;
         while (index < _items.Count) 
         {

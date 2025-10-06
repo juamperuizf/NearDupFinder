@@ -59,6 +59,16 @@ public class ItemListTest
         Assert.AreEqual("El item ya fue agregado a la lista", ex.Message);
 
     }
+    
+    [TestMethod]
+    public void AddItem_WhenItemIsNull_ShouldThrowException()
+    {
+        //Arrange
+        //Act
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.AddItem(null));
+        //Assert
+        Assert.AreEqual("El item no puede ser nulo", ex.Message);
+    }
 
     [TestMethod]
     public void SearchItem_WhenItemExists_ShouldBeReturned()

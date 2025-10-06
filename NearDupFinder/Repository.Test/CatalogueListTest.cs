@@ -110,4 +110,27 @@ public class CatalogueListTest
         Assert.IsNull(_list.SearchCatalogue("EsteTituloNoExiste"));
     }
     
+    [TestMethod]
+    public void DeleteCatalogue_WhenCatalogueDoesExist_ShouldDeleteCatalogue()
+    {
+        // Arrange
+
+        
+        Domain.Catalogue c1 = new Domain.Catalogue("titulo1", "desc");
+        Domain.Catalogue c2 = new Domain.Catalogue("titulo2", "desc");
+        Domain.Catalogue c3 = new Domain.Catalogue("titulo3", "desc");
+
+        _list.AddCatalogue(c1);
+        _list.AddCatalogue(c2);
+        _list.AddCatalogue(c3);
+
+        // Act
+        _list.DeleteCatalogue(c1.Title);
+
+        // Assert
+        Assert.AreNotEqual(c1, _list.SearchCatalogue(c1.Title));
+        Assert.AreEqual(c2, _list.SearchCatalogue(c2.Title));
+        Assert.AreEqual(c3, _list.SearchCatalogue(c3.Title));
+        Assert.AreEqual(2, _list.Catalogues.Count);
+    }
 }

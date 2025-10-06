@@ -46,6 +46,25 @@ public class CatalogueList
         return null; 
     }
     
+    public void DeleteCatalogue(string title)
+    {
+        int index = 0;
+        while ((index < _catalogues.Count)&&(_catalogues[index].Title != title))
+        {
+            index++;
+        }
+        
+        _catalogues.RemoveAt(index);
+        
+        /*
+        Catalogue catalogue = SearchCatalogue(title); 
+        if (catalogue == null)
+            throw new ArgumentException("No existe un catalogue con el titulo especificado");
+
+        _catalogues.Remove(catalogue);
+        */
+    }
+    
     public CatalogueList()
     {
         this.Catalogues = new List<Catalogue>();

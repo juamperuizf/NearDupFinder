@@ -45,7 +45,7 @@ public class ItemList
 
     public void DeleteItem(int id)
     {
-        var item = SearchItem(id); 
+        Item item = SearchItem(id); 
         if (item == null)
             throw new ArgumentException("No existe un item con el ID especificado");
 

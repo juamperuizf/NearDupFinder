@@ -29,6 +29,21 @@ public class UserList
         _users.Insert(index, u);
     }
     
+    public User SearchUser(string name)
+    {
+        int index = 0;
+        while (index < _users.Count)
+        {
+            if (_users[index].Name == name)
+            {
+                return _users[index];
+            }
+            index++;
+        }
+
+        return null; 
+    }
+    
     public UserList()
     {
         this.Users = new List<User>();

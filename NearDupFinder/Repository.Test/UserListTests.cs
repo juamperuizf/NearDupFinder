@@ -69,4 +69,29 @@ public class UserListTests
         Assert.AreEqual("El user no puede ser nulo", ex.Message);
     }
     
+    [TestMethod]
+    public void SearchUser_WhenUserExists_ShouldBeReturned()
+    {
+        // Arrange
+        
+        Domain.User u1 = new Domain.User();
+        u1.Name = "nameA";
+        Domain.User u2 = new Domain.User();
+        u2.Name = "nameB";
+        Domain.User u3 = new Domain.User();
+        u3.Name = "nameC";
+
+        _list.AddUser(u1);
+        _list.AddUser(u2);
+        _list.AddUser(u3);
+
+        // Act
+
+        // Assert
+        Assert.AreEqual(u1, _list.SearchUser(u1.Name));
+        Assert.AreEqual(u2, _list.SearchUser(u2.Name));
+        Assert.AreEqual(u3, _list.SearchUser(u3.Name));
+
+    }
+    
 }

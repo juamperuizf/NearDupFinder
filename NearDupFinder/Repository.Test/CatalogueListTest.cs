@@ -104,4 +104,10 @@ public class CatalogueListTest
         Assert.IsNull(_list.SearchCatalogue("noExisteEsteTitulo"));
     }
     
+    [TestMethod]
+    public void SearchCatalogue_WhenListIsEmpty_ShouldReturnNull()
+    {
+        Assert.IsNull(_list.SearchCatalogue("EsteTituloNoExiste"));
+    }
+    
 }

@@ -164,4 +164,21 @@ public class UserListTests
         Assert.AreEqual("No existe un user con el name especificado", ex.Message);
     }
     
+    [TestMethod]
+    public void DeleteUser_WhenAllUsersDeleted_ShouldLeaveEmptyList()
+    {
+        Domain.User u1 = new Domain.User();
+        u1.Name = "nameA";
+        Domain.User u2 = new Domain.User();
+        u2.Name = "nameB";
+
+        _list.AddUser(u1);
+        _list.AddUser(u2);
+
+        _list.DeleteUser(u1.Name);
+        _list.DeleteUser(u2.Name);
+
+        Assert.AreEqual(0, _list.Users.Count);
+    }
+    
 }

@@ -133,4 +133,25 @@ public class CatalogueListTest
         Assert.AreEqual(c3, _list.SearchCatalogue(c3.Title));
         Assert.AreEqual(2, _list.Catalogues.Count);
     }
+    
+    [TestMethod]
+    public void DeleteCatalogue_WhenCatalogueDoesNotExist_ShouldThrowException()
+    {
+        // Arrange
+
+        
+        Domain.Catalogue c1 = new Domain.Catalogue("titulo1", "desc");
+        Domain.Catalogue c2 = new Domain.Catalogue("titulo2", "desc");
+        Domain.Catalogue c3 = new Domain.Catalogue("titulo3", "desc");
+
+        _list.AddCatalogue(c1);
+        _list.AddCatalogue(c2);
+        _list.AddCatalogue(c3);
+
+        // Act
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.DeleteCatalogue("EsteTituloNoExiste"));
+
+        // Assert
+        Assert.AreEqual("No existe un catalogue con el titulo especificado", ex.Message);
+    }
 }

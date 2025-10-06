@@ -13,12 +13,12 @@ public class CatalogueList
     public void AddCatalogue(Catalogue c)
     {
         
-        /*
+        
         if (c == null)
         {
             throw new ArgumentException("El catalogue no puede ser nulo");
         }
-        */
+        
         int index = 0;
         while (index < _catalogues.Count) 
         {

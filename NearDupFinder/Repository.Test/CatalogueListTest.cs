@@ -58,4 +58,15 @@ public class CatalogueListTest
         Assert.AreEqual("El catalogue ya fue agregado a la lista", ex.Message);
 
     }
+    
+    [TestMethod]
+    public void AddCatalogue_WhenCatalogueIsNull_ShouldThrowException()
+    {
+        //Arrange
+        //Act
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.AddCatalogue(null));
+        //Assert
+        Assert.AreEqual("El catalogue no puede ser nulo", ex.Message);
+    }
+    
 }

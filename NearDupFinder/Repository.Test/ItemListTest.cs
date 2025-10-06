@@ -19,7 +19,7 @@ public class ItemListTest
 
 
         // Act
-        ItemList _list = new ItemList();
+        
 
         // Assert
         Assert.IsNotNull(_list);
@@ -31,7 +31,7 @@ public class ItemListTest
     public void AddItemList_WhenNewItem_ShouldBeAdded()
     {
         // Arrange
-        ItemList _list = new ItemList();
+        
         Domain.Item i = new Domain.Item();
         
         // Act
@@ -47,8 +47,9 @@ public class ItemListTest
     {
 
         // Arrange
-        ItemList _list = new ItemList();
-        Domain.Item i = new Domain.Item();
+
+        Domain.Catalogue cat = new Domain.Catalogue();
+        Domain.Item i = new Domain.Item("titulo", "desc", cat);
         _list.AddItem(i);
 
         // Act
@@ -58,5 +59,41 @@ public class ItemListTest
         Assert.AreEqual("El item ya fue agregado a la lista", ex.Message);
 
     }
+    
+    [TestMethod]
+    public void SearchItemList_WhenItemExists_ShouldBeReturned()
+    {
+        // Arrange
+        
+        Domain.Catalogue cat = new Domain.Catalogue();
+        Domain.Item i1 = new Domain.Item("titulo", "desc", cat);
+        Domain.Item i2 = new Domain.Item("titulo", "desc", cat);
+        Domain.Item i3 = new Domain.Item("titulo", "desc", cat);
+
+        _list.AddItem(i1);
+        _list.AddItem(i2);
+        _list.AddItem(i3);
+        
+        // Act
+
+        // Assert
+        Assert.AreEqual(i1, _list.SearchItem(i1.Id));
+        Assert.AreEqual(i2, _list.SearchItem(i2.Id));
+        Assert.AreEqual(i3, _list.SearchItem(i3.Id));
+        
+    }
+    
+    [TestMethod]
+        public void SearchItemList_WhenItemDoesNotExist_ShouldReturnNull()
+        {
+            // Arrange
+            Domain.Catalogue cat = new Domain.Catalogue();
+            Domain.Item i1 = new Domain.Item("titulo", "desc", cat);
+            _list.AddItem(i1);
+    
+            // Act
+            // Assert
+            Assert.IsNull(_list.SearchItem(999));
+        }
     
 }

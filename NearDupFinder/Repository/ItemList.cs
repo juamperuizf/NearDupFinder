@@ -23,8 +23,23 @@ public class ItemList
         }
         _items.Insert(index, i);
     }
-    
-    
+
+    public Item SearchItem(int id)
+    {
+        int index = 0;
+        while (index < _items.Count)
+        {
+            if (_items[index].Id == id)
+            {
+                return _items[index];
+            }
+            index++;
+        }
+
+        return null; 
+    }
+
+
     public ItemList()
     {
         this.Items = new List<Item>();

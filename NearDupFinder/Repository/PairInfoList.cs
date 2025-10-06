@@ -17,13 +17,15 @@ public class PairInfoList
     {
         
         //Agregar de forma descendiente por score
-        //en caso de empate el que tenga menor id va primero ||(_pairs[index].Score == pi.Score && _pairs[index].Id < pi.Id)
+        //en caso de empate el que tenga menor id va primero 
 
         int index = 0;
-        while (index < _pairs.Count &&
-               (_pairs[index].Score > pi.Score 
-                 ))
+        while (index < _pairs.Count && (
+               (_pairs[index].Score > pi.Score)||
+               (_pairs[index].Score == pi.Score && (_pairs[index].IdA <= pi.IdA || _pairs[index].IdB < pi.IdB))))
         {
+            
+            
         //if(_pairs[index].Id < pi.Id){
          //throw new ArgumentException("El par ya fue agregado a la lista");
         //}

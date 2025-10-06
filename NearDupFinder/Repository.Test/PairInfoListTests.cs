@@ -99,14 +99,14 @@ public class PairInfoListTests
         Domain.PairInfo pi1 = new Domain.PairInfo();
         pi1.Score = 1;
         pi1.IdA = 1;
-        pi1.IdB = 3;
+        pi1.IdB = 6;
         Domain.PairInfo pi2 = new Domain.PairInfo();
         pi2.Score = 2;
-        pi2.IdA = 2;
-        pi2.IdB = 4;
+        pi2.IdA = 3;
+        pi2.IdB = 5;
         Domain.PairInfo pi3 = new Domain.PairInfo();
         pi3.Score = 2;
-        pi3.IdA = 3;
+        pi3.IdA = 2;
         pi3.IdB = 4;
 
         // Act
@@ -116,8 +116,8 @@ public class PairInfoListTests
 
         // Assert   
         Assert.AreEqual(3, _list.Pairs.Count);
-        Assert.AreEqual(pi2, _list.Pairs[0]);
-        Assert.AreEqual(pi3, _list.Pairs[1]);
+        Assert.AreEqual(pi3, _list.Pairs[0]);
+        Assert.AreEqual(pi2, _list.Pairs[1]);
         Assert.AreEqual(pi1, _list.Pairs[2]);
 
     }

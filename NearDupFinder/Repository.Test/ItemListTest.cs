@@ -156,6 +156,21 @@ public class ItemListTest
         // Assert
         Assert.AreEqual("No existe un item con el ID especificado", ex.Message);
     }
+    
+    [TestMethod]
+    public void DeleteItem_WhenAllItemsDeleted_ShouldLeaveEmptyList()
+    {
+        var cat = new Domain.Catalogue();
+        var i1 = new Domain.Item("t1", "d1", cat);
+        var i2 = new Domain.Item("t2", "d2", cat);
+        _list.AddItem(i1);
+        _list.AddItem(i2);
+
+        _list.DeleteItem(i1.Id);
+        _list.DeleteItem(i2.Id);
+
+        Assert.AreEqual(0, _list.Items.Count);
+    }
 
 
 }

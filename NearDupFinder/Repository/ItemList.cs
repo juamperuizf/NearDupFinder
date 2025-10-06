@@ -46,6 +46,10 @@ public class ItemList
         {
             index++;
         }
+        if (index == _items.Count)
+        {
+            throw new ArgumentException("No existe un item con el ID especificado");
+        }
         _items.RemoveAt(index);
     }
 

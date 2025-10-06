@@ -107,4 +107,10 @@ public class UserListTests
         Assert.IsNull(_list.SearchUser("EsteNombreNoExiste"));
     }
     
+    [TestMethod]
+    public void SearchUser_WhenListIsEmpty_ShouldReturnNull()
+    {
+        Assert.IsNull(_list.SearchUser("EsteNombreNoExiste"));
+    }
+    
 }

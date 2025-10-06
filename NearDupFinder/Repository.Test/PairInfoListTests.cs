@@ -44,59 +44,58 @@ public class PairInfoListTests
         
         // Act
         list.AddPair(pi);
-        
 
         // Assert
         CollectionAssert.AreEqual(list.Pairs, new List<Domain.PairInfo>{pi});
         
     }
+    
+    [TestMethod]
+    public void AddPair_WhenDifferentScores_ShouldAddInCorrectOrder()
+    {
+     
+        // Arrange
+        PairInfoList list = new PairInfoList();
+        Domain.PairInfo pi1 = new Domain.PairInfo();
+        pi1.Score = 1;
+        pi1.IdA = 1;
+        pi1.IdB = 2;
+        Domain.PairInfo pi2 = new Domain.PairInfo();
+        pi2.Score = 2;
+        pi2.IdA = 3;
+        pi2.IdB = 4;
+        
+        
+        // Act
+        list.AddPair(pi1);
+        list.AddPair(pi2);
+
+        // Assert
+        CollectionAssert.AreEqual(list.Pairs, new List<Domain.PairInfo>{pi2, pi1});
+     
+    }
 
     
     /*
+    
      [TestMethod]
      public void AddPair_WhenDuplicatePair_ShouldThrowException()
      {
      
      // Arrange
         PairInfoList list = new PairInfoList();
-        DuplicateDetector detector = new DuplicateDetector();
-        /*
-         Catalog catalog = new Catalog("catalogTitle", "catalogDescription");
-        
-            string titleA = "Celular Samsung Galaxy S21";
-            string brandA = "Samsung";
-            string modelA = "Galaxy S21";
-            string descriptionA = "Smartphone con pantalla AMOLED y camara triple";
-            string categoryA = "Celulares";
-            Catalog catalogA = catalog;
-            
-                Item itemA = new Item(titleA, brandA, modelA, descriptionA, categoryA, catalogA);
-            
-            string titleB = "Samsung Galaxy S21 celular";
-            string brandB = "Samsung";
-            string modelB = "Galaxy S21";
-            string descriptionB = "Celular con camara triple y pantalla amoled";
-            string categoryB = "Celulares";
-            Catalog catalogB = catalog;
-            
-                Item itemB = new Item(titleB, brandB, modelB, descriptionB, categoryB, catalogB);
-        
-        PairInfo pi1 = detector.CreatePairInfo(itemA, itemB);    
-        PairInfo pi2 = detector.CreatePairInfo(itemB, itemA);
-                 
-         * /
-        list.Pairs.AddPair(pi1);
+        Domain.PairInfo pi1 = new Domain.PairInfo();
+        list.AddPair(pi1);
         
         // Act
-        Exception ex = Assert.ThrowException<ArgumentException> (() => list.Pairs.AddPair(pi2));
+        Exception ex = Assert.ThrowsException<ArgumentException> (() => list.AddPair(pi1));
 
         // Assert
         Assert.AreEqual("El par ya fue agregado a la lista", ex.Message);
      
      }
+     
      */
-    
-    
     
     
 }

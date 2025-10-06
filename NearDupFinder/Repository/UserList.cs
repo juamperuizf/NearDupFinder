@@ -43,6 +43,16 @@ public class UserList
 
         return null; 
     }
+
+    public void DeleteUser(string name)
+    {
+        int index = 0;
+        while ((index < _users.Count)&&(_users[index].Name != name))
+        {
+            index++;
+        }
+        _users.RemoveAt(index);
+    }
     
     public UserList()
     {

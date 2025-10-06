@@ -141,4 +141,27 @@ public class UserListTests
         Assert.AreEqual(2, _list.Users.Count);
     }
     
+    [TestMethod]
+    public void DeleteUser_WhenUserDoesNotExist_ShouldThrowException()
+    {
+        // Arrange
+
+        Domain.User u1 = new Domain.User();
+        u1.Name = "nameA";
+        Domain.User u2 = new Domain.User();
+        u2.Name = "nameB";
+        Domain.User u3 = new Domain.User();
+        u3.Name = "nameC";
+
+        _list.AddUser(u1);
+        _list.AddUser(u2);
+        _list.AddUser(u3);
+
+        // Act
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.DeleteUser("EsteNameNoExiste"));
+
+        // Assert
+        Assert.AreEqual("No existe un user con el name especificado", ex.Message);
+    }
+    
 }

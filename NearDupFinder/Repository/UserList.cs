@@ -46,12 +46,11 @@ public class UserList
 
     public void DeleteUser(string name)
     {
-        int index = 0;
-        while ((index < _users.Count)&&(_users[index].Name != name))
-        {
-            index++;
-        }
-        _users.RemoveAt(index);
+        User user = SearchUser(name); 
+        if (user == null)
+            throw new ArgumentException("No existe un user con el name especificado");
+
+        _users.Remove(user);
     }
     
     public UserList()

@@ -41,4 +41,21 @@ public class CatalogueListTest
         CollectionAssert.AreEqual(_list.Catalogues, new List<Domain.Catalogue> { c });
 
     }
+    
+    [TestMethod]
+    public void AddCatalogue_WhenDuplicateCatalogue_ShouldThrowException()
+    {
+
+        // Arrange
+
+        Domain.Catalogue c = new Domain.Catalogue("titulo", "desc");
+        _list.AddCatalogue(c);
+
+        // Act
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.AddCatalogue(c));
+
+        // Assert
+        Assert.AreEqual("El catalogue ya fue agregado a la lista", ex.Message);
+
+    }
 }

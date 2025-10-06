@@ -154,4 +154,19 @@ public class CatalogueListTest
         // Assert
         Assert.AreEqual("No existe un catalogue con el titulo especificado", ex.Message);
     }
+    
+    [TestMethod]
+    public void DeleteCatalogue_WhenAllCataloguesDeleted_ShouldLeaveEmptyList()
+    {
+        Domain.Catalogue c1 = new Domain.Catalogue("t1", "d1");
+        Domain.Catalogue c2 = new Domain.Catalogue("t2", "d2");
+        _list.AddCatalogue(c1);
+        _list.AddCatalogue(c2);
+
+        _list.DeleteCatalogue(c1.Title);
+        _list.DeleteCatalogue(c2.Title);
+
+        Assert.AreEqual(0, _list.Catalogues.Count);
+    }
+    
 }

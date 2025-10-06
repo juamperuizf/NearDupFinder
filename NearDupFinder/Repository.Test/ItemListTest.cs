@@ -160,9 +160,9 @@ public class ItemListTest
     [TestMethod]
     public void DeleteItem_WhenAllItemsDeleted_ShouldLeaveEmptyList()
     {
-        var cat = new Domain.Catalogue();
-        var i1 = new Domain.Item("t1", "d1", cat);
-        var i2 = new Domain.Item("t2", "d2", cat);
+        Domain.Catalogue cat = new Domain.Catalogue();
+        Domain.Item i1 = new Domain.Item("t1", "d1", cat);
+        Domain.Item i2 = new Domain.Item("t2", "d2", cat);
         _list.AddItem(i1);
         _list.AddItem(i2);
 

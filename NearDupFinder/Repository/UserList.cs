@@ -10,9 +10,19 @@ public class UserList
         private set => _users = value; 
     }
 
-    public void AddUser(User user)
+    public void AddUser(User u)
     {
-        _users.Add(user);
+        int index = 0;
+        while (index < _users.Count) 
+        {
+            
+            
+            if(_users[index].Name == u.Name) {
+                throw new ArgumentException("El user ya fue agregado a la lista");
+            }
+            index++;
+        }
+        _users.Insert(index, u);
     }
     
     public UserList()

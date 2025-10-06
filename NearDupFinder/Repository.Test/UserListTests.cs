@@ -42,4 +42,21 @@ public class UserListTests
 
     }
     
+    [TestMethod]
+    public void AddUser_WhenDuplicateUser_ShouldThrowException()
+    {
+
+        // Arrange
+        Domain.User u = new Domain.User();
+        u.Name = "nombre";
+        _list.AddUser(u);
+
+        // Act
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.AddUser(u));
+
+        // Assert
+        Assert.AreEqual("El user ya fue agregado a la lista", ex.Message);
+
+    }
+    
 }

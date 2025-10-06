@@ -28,7 +28,7 @@ public class ItemListTest
     }
 
     [TestMethod]
-    public void AddItemList_WhenNewItem_ShouldBeAdded()
+    public void AddItem_WhenNewItem_ShouldBeAdded()
     {
         // Arrange
 

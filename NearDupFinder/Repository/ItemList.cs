@@ -41,16 +41,11 @@ public class ItemList
 
     public void DeleteItem(int id)
     {
-        int index = 0;
-        while ((index < _items.Count)&& (_items[index].Id != id))
-        {
-            index++;
-        }
-        if (index == _items.Count)
-        {
+        var item = SearchItem(id); 
+        if (item == null)
             throw new ArgumentException("No existe un item con el ID especificado");
-        }
-        _items.RemoveAt(index);
+
+        _items.Remove(item);
     }
 
     public ItemList()

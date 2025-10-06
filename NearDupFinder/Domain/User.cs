@@ -1,0 +1,181 @@
+using System.ComponentModel.DataAnnotations;
+using System.Security.Cryptography;
+using System.Text;
+
+namespace Domain;
+using System.Text.RegularExpressions;
+
+
+public class User
+{
+
+    private string _name;
+    private string _surname;
+    private string _email;
+    private DateTime _birthDate;
+    private string _password;
+    private Role _role;
+
+    public string Name
+    {
+        get => _name;
+        set
+        {
+            ValidateNameField(value, "nombre");
+            _name = value;
+        }
+    }
+
+    public string Surname
+    {
+        get => _surname;
+        set
+        {
+            ValidateNameField(value, "apellido");
+            _surname = value;
+        }
+    }
+
+
+    private void ValidateNameField(string value, string field)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            throw new ArgumentNullException(field, $"El {field} no puede ser vacío");
+
+        if (Regex.IsMatch(value, @"\d"))
+            throw new ArgumentException($"El {field} no puede tener números");
+
+        if (!Regex.IsMatch(value, @"^[\p{L}\s]+$"))
+            throw new ArgumentException($"El {field} no puede tener caracteres especiales");
+
+        if (value.Length > 30)
+            throw new ArgumentOutOfRangeException(field, $"El {field} no puede tener más de 30 caracteres");
+    }
+
+    public string Email
+    {
+        get => _email;
+        set
+        {
+            ValidateEmail(value);
+            _email = value;
+        }
+    }
+
+    private static void ValidateEmail(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            throw new ArgumentException("El email no puede ser vacío");
+
+        if (!HasSingleAtSymbol(value))
+            throw new ArgumentException("El email debe contener un solo @");
+
+        if (!HasDomainPart(value))
+            throw new ArgumentException("El email debe contener dominio");
+
+        if (!HasDotInDomain(value))
+            throw new ArgumentException("El email debe contener punto");
+
+        if (ExceedsMaxLength(value))
+            throw new ArgumentException("El email no puede tener más de 50 caracteres");
+
+        //VALIDACION EMAIL REPETIDO EN SISTEMA
+    }
+
+
+
+    private static bool HasSingleAtSymbol(string email)
+    {
+        return email.Split('@').Length == 2;
+    }
+
+    private static bool HasDomainPart(string email)
+    {
+        var parts = email.Split('@');
+        return parts.Length == 2 && !string.IsNullOrWhiteSpace(parts[1]);
+    }
+
+    private static bool HasDotInDomain(string email)
+    {
+        var parts = email.Split('@');
+        if (parts.Length != 2) return false;
+        if (parts[0].Contains('.')) return false;
+        var domainParts = parts[1].Split('.');
+        return domainParts.Length == 2 &&
+               !string.IsNullOrWhiteSpace(domainParts[0]) &&
+               !string.IsNullOrWhiteSpace(domainParts[1]);
+    }
+
+    private static bool ExceedsMaxLength(string email)
+    {
+        return email.Length > 50;
+    }
+
+    public DateTime BirthDate
+    {
+        get => _birthDate;
+        set
+        {
+            if (value == default)
+                throw new ArgumentException("La fecha de nacimiento es obligatoria");
+            if (value > DateTime.Today)
+                throw new ArgumentException("La fecha de nacimiento no es válida");
+            _birthDate = value;
+        }
+    }
+
+    public string Password
+    {
+        get => _password;
+        set
+        {
+            if (value.Length < 8)
+                throw new ArgumentException("La contraseña debe contener al menos 8 caracteres");
+            if (!value.Any(char.IsUpper))
+                throw new ArgumentException("La contraseña debe contener al menos una mayúscula");
+            if (!value.Any(char.IsLower))
+                throw new ArgumentException("La contraseña debe contener al menos una minúscula");
+            if (!value.Any(char.IsNumber))
+                throw new ArgumentException("La contraseña debe contener al menos un número");
+            if (!value.Any(ch => !char.IsLetterOrDigit(ch)))
+                throw new ArgumentException("La contraseña debe contener al menos un caracter especial");
+
+            _password = HashPassword(value); // guardamos hash, no texto plano
+
+        }
+    }
+
+    //Generado por la IA
+    private string HashPassword(string password)
+    {
+        using var sha256 = SHA256.Create();
+        var bytes = Encoding.UTF8.GetBytes(password);
+        var hash = sha256.ComputeHash(bytes);
+        return Convert.ToBase64String(hash);
+    }
+
+    public enum Role
+    {
+        Supervisor,
+        Admin,
+        AdminSupervisor
+    }
+    public Role UserRole
+    {
+        get => _role;
+        set => _role = value;
+    }
+
+    public User(string name, string surname, string email, string password, Role role )
+    {
+        this.Name = name;
+        this.Surname = surname;
+        this.Email = email;
+        this.Password = password;
+        this.UserRole = role;
+    }
+
+    public User()
+    {
+    }
+}

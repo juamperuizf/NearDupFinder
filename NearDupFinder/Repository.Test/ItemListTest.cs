@@ -105,6 +105,12 @@ public class ItemListTest
         // Assert
         Assert.IsNull(_list.SearchItem(999));
     }
+    
+    [TestMethod]
+    public void SearchItem_WhenListIsEmpty_ShouldReturnNull()
+    {
+        Assert.IsNull(_list.SearchItem(1));
+    }
 
     [TestMethod]
     public void DeleteItem_WhenItemDoesExist_ShouldDeleteItem()

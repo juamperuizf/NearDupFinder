@@ -121,26 +121,23 @@ public class PairInfoListTests
         Assert.AreEqual(pi1, _list.Pairs[2]);
 
     }
-    /*
 
      [TestMethod]
      public void AddPair_WhenDuplicatePair_ShouldThrowException()
      {
 
      // Arrange
-        PairInfoList list = new PairInfoList();
+        PairInfoList _list = new PairInfoList();
         Domain.PairInfo pi1 = new Domain.PairInfo();
-        list.AddPair(pi1);
+        _list.AddPair(pi1);
 
         // Act
-        Exception ex = Assert.ThrowsException<ArgumentException> (() => list.AddPair(pi1));
+        Exception ex = Assert.ThrowsException<ArgumentException> (() => _list.AddPair(pi1));
 
         // Assert
         Assert.AreEqual("El par ya fue agregado a la lista", ex.Message);
 
      }
-
-     */
-    
+     
 
 }

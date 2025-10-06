@@ -26,9 +26,9 @@ public class PairInfoList
         {
             
             
-        //if(_pairs[index].Id < pi.Id){
-         //throw new ArgumentException("El par ya fue agregado a la lista");
-        //}
+        if(_pairs[index].IdA == pi.IdA && _pairs[index].IdB == pi.IdB){
+         throw new ArgumentException("El par ya fue agregado a la lista");
+        }
             index++;
         }
         _pairs.Insert(index, pi);

@@ -92,4 +92,16 @@ public class CatalogueListTest
 
     }
     
+    [TestMethod]
+    public void SearchCatalogue_WhenCatalogueDoesNotExist_ShouldReturnNull()
+    {
+        // Arrange
+        Domain.Catalogue c = new Domain.Catalogue("titulo", "desc");
+        _list.AddCatalogue(c);
+
+        // Act
+        // Assert
+        Assert.IsNull(_list.SearchCatalogue("noExisteEsteTitulo"));
+    }
+    
 }

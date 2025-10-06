@@ -26,4 +26,37 @@ public class ItemListTest
         CollectionAssert.AreEqual(_list.Items, new List<Domain.Item>());
         
     }
+    
+    [TestMethod]
+    public void AddItemList_WhenNewItem_ShouldBeAdded()
+    {
+        // Arrange
+        ItemList _list = new ItemList();
+        Domain.Item i = new Domain.Item();
+        
+        // Act
+        _list.AddItem(i);
+
+        // Assert
+        CollectionAssert.AreEqual(_list.Items, new List<Domain.Item>{i});
+        
+    }
+
+    [TestMethod]
+    public void AddItem_WhenDuplicateItem_ShouldThrowException()
+    {
+
+        // Arrange
+        ItemList _list = new ItemList();
+        Domain.Item i = new Domain.Item();
+        _list.AddItem(i);
+
+        // Act
+        Exception ex = Assert.ThrowsException<ArgumentException> (() => _list.AddItem(i));
+
+        // Assert
+        Assert.AreEqual("El item ya fue agregado a la lista", ex.Message);
+
+    }
+    
 }

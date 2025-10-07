@@ -104,7 +104,12 @@ namespace Services.Tests
         }
         
        
-        
+        [TestMethod]
+        public void DeleteUser_WhenUserDoesNotExist_ShouldThrowException()
+        {
+            Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.DeleteUser("EsteNombreNoExiste"));
+            Assert.AreEqual("No existe un user con el name especificado", ex.Message);
+        }
         
     }
 }

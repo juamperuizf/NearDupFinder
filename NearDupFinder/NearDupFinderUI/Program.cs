@@ -1,4 +1,3 @@
-//sacar clase
 
 using NearDupFinderUI.Components;
 
@@ -9,6 +8,9 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 var app = builder.Build();
+
+
+//usar Service ->  builder.Services.AddSingleton<UserService>();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

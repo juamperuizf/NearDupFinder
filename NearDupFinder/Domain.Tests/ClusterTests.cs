@@ -44,8 +44,8 @@ public class ClusterTests
     {
         // Arrange
         var cat = new Catalogue("Celulares", "Catálogo de celulares");
-        var itemA = new Item("iphone15 128 Gb", "Smartphone Apple iPhone 13 con memoria 128Gb", cat);
-        var itemB = new Item("iPhone 15", "iPhone 13 128GB", cat);
+        var itemA = new Item("iphone15 128 Gb", "Smartphone Apple iPhone 15 con memoria 128Gb", cat);
+        var itemB = new Item("iPhone 15", "iPhone 15 128GB", cat);
 
         // Act
         var cluster = new Cluster(itemA, itemB);
@@ -60,7 +60,7 @@ public class ClusterTests
         // Arrange
         var cat = new Catalogue("Celulares", "Catálogo de celulares");
         var itemA = new Item("iphone15 128 Gb", "Smartphone", cat);
-        var itemB = new Item("iPhone 15", "iPhone 13 128GB", cat);
+        var itemB = new Item("iPhone 15", "iPhone 15 128GB", cat);
         
         // Act
         var cluster = new Cluster(itemA, itemB);
@@ -83,6 +83,24 @@ public class ClusterTests
         
         //Assert
         Assert.AreEqual(itemB, cluster.Canonical);
+    }
+
+    [TestMethod]
+    public void Canonical_WhenDescriptionAndTitleTie_ShouldBeItemWithLowerId()
+    {
+        //Arrange
+        var cat = new Catalogue("Celulares", "Catálogo de celulares");
+        var itemA = new Item("iPhone 16 de 256 gb", "iPhone 16 color rojo de 256gb", cat);
+        var itemB = new Item("iPhone 16 de 256 GB", "iphone 16 color Rojo de 256GB", cat);
+
+
+
+        //Act
+        var cluster = new Cluster(itemB, itemA);
+        
+        //Assert
+        Assert.AreEqual(itemA, cluster.Canonical);
+        
     }
     
     

@@ -53,7 +53,7 @@ public class Cluster
             }
         }
 
-        Canonical = item;
+        Canonical = candidates.OrderBy(i => i.Id).First();
     }
 
 }

@@ -56,4 +56,9 @@ public class Cluster
         Canonical = candidates.OrderBy(i => i.Id).First();
     }
 
+    public void AddMember(Item item)
+    {
+        _members.Add(item);
+    }
+
 }

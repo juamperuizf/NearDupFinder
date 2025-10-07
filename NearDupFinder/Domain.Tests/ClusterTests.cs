@@ -92,14 +92,34 @@ public class ClusterTests
         var cat = new Catalogue("Celulares", "Catálogo de celulares");
         var itemA = new Item("iPhone 16 de 256 gb", "iPhone 16 color rojo de 256gb", cat);
         var itemB = new Item("iPhone 16 de 256 GB", "iphone 16 color Rojo de 256GB", cat);
-
-
-
+        
         //Act
         var cluster = new Cluster(itemB, itemA);
         
         //Assert
         Assert.AreEqual(itemA, cluster.Canonical);
+    }
+
+    [TestMethod]
+    public void AddMember_WhenNewItem_ShouldIncreaseMemberCount()
+    {
+        // Arrange
+        var cat = new Catalogue("Celulares", "Catálogo de celulares");
+        var itemA = new Item("iphone15 128 Gb", "Smartphone Apple iPhone 15 con memoria 128Gb", cat);
+        var itemB = new Item("iPhone 15", "iPhone 15 128GB", cat);
+        var itemC = new Item("iphone 15 ", "Apple iphone 15 rojo", cat);
+        
+        // Act
+        var cluster = new Cluster(itemA, itemB);
+        cluster.AddMember(itemC);
+        
+        //Assert
+        Assert.AreEqual(3, cluster.Members.Count);
+        
+        Assert.IsTrue(cluster.Members.Contains(itemA));
+        Assert.IsTrue(cluster.Members.Contains(itemB));
+        Assert.IsTrue(cluster.Members.Contains(itemC));
+
         
     }
     

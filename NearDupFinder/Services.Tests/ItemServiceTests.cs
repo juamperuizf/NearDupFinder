@@ -18,5 +18,15 @@ namespace Services.Tests
             // Assert
             Assert.IsNotNull(service);
         }
+        
+        [TestMethod]
+        public void CreateItemService_WithNullRepository_ShouldThrowException()
+        {
+            //Arrange
+            // Act
+            // Assert
+            var ex = Assert.ThrowsException<ArgumentException>(() => new ItemService(null));
+            Assert.AreEqual("El repositorio no puede ser nulo", ex.Message);
+        }
     }
 }

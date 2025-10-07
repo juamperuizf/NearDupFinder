@@ -7,6 +7,11 @@ public class ItemService
 
     public ItemService(IItemList itemList)
     {
+        if (itemList == null)
+        {
+            throw new ArgumentException("El repositorio no puede ser nulo");
+        }
+
         _itemList = itemList;
     }
     

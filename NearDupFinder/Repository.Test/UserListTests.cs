@@ -1,6 +1,7 @@
 namespace Repository.Test;
 using Repository.Interfaces;
 using Repository;
+using Domain;
 
 [TestClass]
 public class UserListTests
@@ -24,7 +25,7 @@ public class UserListTests
 
         // Assert
         Assert.IsNotNull(_list);
-        CollectionAssert.AreEqual(_list.Users, new List<Domain.User>());
+        CollectionAssert.AreEqual(_list.GetAll(), new List<User>());
 
     }
     
@@ -33,13 +34,13 @@ public class UserListTests
     {
         // Arrange
 
-        Domain.User u = new Domain.User();
+        User u = new User();
 
         // Act
         _list.AddUser(u);
 
         // Assert
-        CollectionAssert.AreEqual(_list.Users, new List<Domain.User> { u });
+        CollectionAssert.AreEqual(_list.GetAll(), new List<User> { u });
 
     }
     
@@ -48,7 +49,7 @@ public class UserListTests
     {
 
         // Arrange
-        Domain.User u = new Domain.User();
+        User u = new User();
         u.Name = "nombre";
         _list.AddUser(u);
 
@@ -75,11 +76,11 @@ public class UserListTests
     {
         // Arrange
         
-        Domain.User u1 = new Domain.User();
+        User u1 = new User();
         u1.Name = "nameA";
-        Domain.User u2 = new Domain.User();
+        User u2 = new User();
         u2.Name = "nameB";
-        Domain.User u3 = new Domain.User();
+        User u3 = new User();
         u3.Name = "nameC";
 
         _list.AddUser(u1);
@@ -99,7 +100,7 @@ public class UserListTests
     public void SearchUser_WhenUserDoesNotExist_ShouldReturnNull()
     {
         // Arrange
-        Domain.User u = new Domain.User();
+        User u = new User();
         u.Name = "EsteNombreExiste";
         _list.AddUser(u);
 
@@ -120,11 +121,11 @@ public class UserListTests
         // Arrange
 
         
-        Domain.User u1 = new Domain.User();
+        User u1 = new User();
         u1.Name = "nameA";
-        Domain.User u2 = new Domain.User();
+        User u2 = new User();
         u2.Name = "nameB";
-        Domain.User u3 = new Domain.User();
+        User u3 = new User();
         u3.Name = "nameC";
 
         _list.AddUser(u1);
@@ -139,7 +140,7 @@ public class UserListTests
         Assert.AreNotEqual(u1, _list.SearchUser(u1.Name));
         Assert.AreEqual(u2, _list.SearchUser(u2.Name));
         Assert.AreEqual(u3, _list.SearchUser(u3.Name));
-        Assert.AreEqual(2, _list.Users.Count);
+        Assert.AreEqual(2, _list.GetAll().Count);
     }
     
     [TestMethod]
@@ -147,11 +148,11 @@ public class UserListTests
     {
         // Arrange
 
-        Domain.User u1 = new Domain.User();
+        User u1 = new User();
         u1.Name = "nameA";
-        Domain.User u2 = new Domain.User();
+        User u2 = new User();
         u2.Name = "nameB";
-        Domain.User u3 = new Domain.User();
+        User u3 = new User();
         u3.Name = "nameC";
 
         _list.AddUser(u1);
@@ -168,9 +169,9 @@ public class UserListTests
     [TestMethod]
     public void DeleteUser_WhenAllUsersDeleted_ShouldLeaveEmptyList()
     {
-        Domain.User u1 = new Domain.User();
+        User u1 = new User();
         u1.Name = "nameA";
-        Domain.User u2 = new Domain.User();
+        User u2 = new User();
         u2.Name = "nameB";
 
         _list.AddUser(u1);
@@ -179,7 +180,7 @@ public class UserListTests
         _list.DeleteUser(u1.Name);
         _list.DeleteUser(u2.Name);
 
-        Assert.AreEqual(0, _list.Users.Count);
+        Assert.AreEqual(0, _list.GetAll().Count);
     }
     
 }

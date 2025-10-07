@@ -54,6 +54,11 @@ public class UserList : IUserList
         _users.Remove(user);
     }
     
+    public List<User> GetAll()
+    {
+        return new List<User>(_users);
+    }
+    
     public UserList()
     {
         this.Users = new List<User>();

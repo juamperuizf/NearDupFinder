@@ -1,0 +1,19 @@
+namespace Services;
+using Repository.Interfaces; 
+using Domain;
+
+public class UserService
+{
+    private readonly IUserList _userList;
+
+    public UserService(IUserList userList)
+    {
+        if (userList == null)
+        {
+            throw new ArgumentException("El repositorio no puede ser nulo");
+        }
+
+        _userList = userList;
+    }
+    
+}

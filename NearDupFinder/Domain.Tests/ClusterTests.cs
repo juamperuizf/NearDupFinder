@@ -35,5 +35,21 @@ public class ClusterTests
         Exception ex = Assert.ThrowsException<ArgumentException>(() => new Cluster(itemA, itemB));
         Assert.AreEqual("Los ítems deben pertenecer al mismo catálogo", ex.Message);
     }
+
+    [TestMethod]
+    public void CreateCluster_ShouldSetCanonicalItem()
+    {
+        // Arrange
+        var cat = new Catalogue("Celulares", "Catálogo de celulares");
+        var itemA = new Item("iphone15 128 Gb", "Smartphone Apple iPhone 13 con memoria 128Gb", cat);
+        var itemB = new Item("iPhone 15", "iPhone 13 128GB", cat);
+
+        // Act
+        var cluster = new Cluster(itemA, itemB);
+        
+        //Assert
+        Assert.AreEqual(itemA, cluster.Canonical);
+    }
+    
 }
 

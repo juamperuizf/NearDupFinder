@@ -16,4 +16,9 @@ public class UserService
         _userList = userList;
     }
     
+    public void AddUser(User user)
+    {
+        _userList.AddUser(user);
+    }
+    
 }

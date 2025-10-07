@@ -42,6 +42,15 @@ namespace Services.Tests
             Assert.AreEqual("El repositorio no puede ser nulo", ex.Message);
         }
         
+        [TestMethod]
+        public void AddUser_ShouldDelegateToRepository()
+        {
+            User user = new User();
+            user.Name = "nombre";
+            _service.AddUser(user);
+
+            CollectionAssert.AreEqual(new List<User> { user }, _repo.GetAll());
+        }
         
     }
 }

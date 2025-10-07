@@ -74,6 +74,7 @@ public class Cluster
             throw new ArgumentException("El item seleccionado no pertenece al cluster");
         
         _members.Remove(item);
+        SelectCanonical();
     }
     
 

@@ -207,6 +207,25 @@ public class ClusterTests
         //Assert
         Assert.AreEqual("El item seleccionado no pertenece al cluster",  ex.Message);
     }
+
+    [TestMethod]
+    public void RemoveMember_WhenCanonicalRemoved_ShouldRecalculateCanonical()
+    {
+        //Arrange
+        var cat = new Catalogue("Celulares", "Catálogo de celulares");
+        var itemA = new Item("iPhone 15", "iPhone 15 128GB", cat);
+        var itemB = new Item("iphone15 128 Gb", "Smartphone Apple iPhone 15 con memoria 128Gb", cat);
+        var itemC = new Item("iPhone 15 rojo", "iPhone 15 con capacidad de 128GB", cat);
+        
+        //Act
+        var cluster = new Cluster(itemA, itemB);
+        cluster.AddMember(itemC);
+        cluster.RemoveMember(itemB);
+        
+        //Assert
+        Assert.AreEqual(itemC, cluster.Canonical);
+    }
+    
     
     
 

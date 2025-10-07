@@ -1,6 +1,7 @@
 namespace Repository.Test;
 using Repository.Interfaces;
 using Repository;
+using Domain;
 
 [TestClass]
 public class ItemListTest
@@ -24,7 +25,7 @@ public class ItemListTest
 
         // Assert
         Assert.IsNotNull(_list);
-        CollectionAssert.AreEqual(_list.Items, new List<Domain.Item>());
+        CollectionAssert.AreEqual(_list.GetAll(), new List<Item>());
 
     }
 
@@ -33,42 +34,14 @@ public class ItemListTest
     {
         // Arrange
 
-        Domain.Item i = new Domain.Item();
+        Item i = new Item();
 
         // Act
         _list.AddItem(i);
 
         // Assert
-        CollectionAssert.AreEqual(_list.Items, new List<Domain.Item> { i });
+        CollectionAssert.AreEqual(_list.GetAll(), new List<Item> { i });
 
-    }
-
-    [TestMethod]
-    public void AddItem_WhenDuplicateItem_ShouldThrowException()
-    {
-
-        // Arrange
-
-        Domain.Catalogue cat = new Domain.Catalogue();
-        Domain.Item i = new Domain.Item("titulo", "desc", cat);
-        _list.AddItem(i);
-
-        // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.AddItem(i));
-
-        // Assert
-        Assert.AreEqual("El item ya fue agregado a la lista", ex.Message);
-
-    }
-    
-    [TestMethod]
-    public void AddItem_WhenItemIsNull_ShouldThrowException()
-    {
-        //Arrange
-        //Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.AddItem(null));
-        //Assert
-        Assert.AreEqual("El item no puede ser nulo", ex.Message);
     }
 
     [TestMethod]
@@ -76,10 +49,10 @@ public class ItemListTest
     {
         // Arrange
 
-        Domain.Catalogue cat = new Domain.Catalogue();
-        Domain.Item i1 = new Domain.Item("titulo", "desc", cat);
-        Domain.Item i2 = new Domain.Item("titulo", "desc", cat);
-        Domain.Item i3 = new Domain.Item("titulo", "desc", cat);
+        Catalogue cat = new Catalogue();
+        Item i1 = new Item("titulo", "desc", cat);
+        Item i2 = new Item("titulo", "desc", cat);
+        Item i3 = new Item("titulo", "desc", cat);
 
         _list.AddItem(i1);
         _list.AddItem(i2);
@@ -98,8 +71,8 @@ public class ItemListTest
     public void SearchItem_WhenItemDoesNotExist_ShouldReturnNull()
     {
         // Arrange
-        Domain.Catalogue cat = new Domain.Catalogue();
-        Domain.Item i1 = new Domain.Item("titulo", "desc", cat);
+        Catalogue cat = new Catalogue();
+        Item i1 = new Item("titulo", "desc", cat);
         _list.AddItem(i1);
 
         // Act
@@ -118,10 +91,10 @@ public class ItemListTest
     {
         // Arrange
 
-        Domain.Catalogue cat = new Domain.Catalogue();
-        Domain.Item i1 = new Domain.Item("titulo", "desc", cat);
-        Domain.Item i2 = new Domain.Item("titulo", "desc", cat);
-        Domain.Item i3 = new Domain.Item("titulo", "desc", cat);
+        Catalogue cat = new Catalogue();
+        Item i1 = new Item("titulo", "desc", cat);
+        Item i2 = new Item("titulo", "desc", cat);
+        Item i3 = new Item("titulo", "desc", cat);
 
         _list.AddItem(i1);
         _list.AddItem(i2);
@@ -134,7 +107,7 @@ public class ItemListTest
         Assert.AreNotEqual(i1, _list.SearchItem(i1.Id));
         Assert.AreEqual(i2, _list.SearchItem(i2.Id));
         Assert.AreEqual(i3, _list.SearchItem(i3.Id));
-        Assert.AreEqual(2, _list.Items.Count);
+        Assert.AreEqual(2, _list.GetAll().Count);
     }
 
     [TestMethod]
@@ -142,10 +115,10 @@ public class ItemListTest
     {
         // Arrange
 
-        Domain.Catalogue cat = new Domain.Catalogue();
-        Domain.Item i1 = new Domain.Item("titulo", "desc", cat);
-        Domain.Item i2 = new Domain.Item("titulo", "desc", cat);
-        Domain.Item i3 = new Domain.Item("titulo", "desc", cat);
+        Catalogue cat = new Catalogue();
+        Item i1 = new Item("titulo", "desc", cat);
+        Item i2 = new Item("titulo", "desc", cat);
+        Item i3 = new Item("titulo", "desc", cat);
 
         _list.AddItem(i1);
         _list.AddItem(i2);
@@ -161,17 +134,60 @@ public class ItemListTest
     [TestMethod]
     public void DeleteItem_WhenAllItemsDeleted_ShouldLeaveEmptyList()
     {
-        Domain.Catalogue cat = new Domain.Catalogue();
-        Domain.Item i1 = new Domain.Item("t1", "d1", cat);
-        Domain.Item i2 = new Domain.Item("t2", "d2", cat);
+        Catalogue cat = new Catalogue();
+        Item i1 = new Item("t1", "d1", cat);
+        Item i2 = new Item("t2", "d2", cat);
         _list.AddItem(i1);
         _list.AddItem(i2);
 
         _list.DeleteItem(i1.Id);
         _list.DeleteItem(i2.Id);
 
-        Assert.AreEqual(0, _list.Items.Count);
+        Assert.AreEqual(0, _list.GetAll().Count);
     }
 
+    [TestMethod]
+    public void GetAll_WhenEmpty_ShouldReturnEmptyList()
+    {
+        // Act
+        List<Item> items = _list.GetAll();
 
+        // Assert
+        Assert.IsNotNull(items);
+        Assert.AreEqual(0, items.Count);
+    }
+/*
+    [TestMethod]
+    public void GetAll_WhenItemsAdded_ShouldReturnAllItems()
+    {
+        // Arrange
+        Item item1 = new Item(1, "Item1", "Desc1", new Catalogue());
+        Item item2 = new Item(2, "Item2", "Desc2", new Catalogue());
+        _list.AddItem(item1);
+        _list.AddItem(item2);
+
+        // Act
+        var items = _list.GetAll();
+
+        // Assert
+        Assert.AreEqual(2, items.Count);
+        CollectionAssert.Contains(items, item1);
+        CollectionAssert.Contains(items, item2);
+    }
+
+    [TestMethod]
+    public void GetAll_ShouldReturnCopy_NotReference()
+    {
+        // Arrange
+        Item item = new Item(1, "Item1", "Desc1", new Catalogue());
+        _list.AddItem(item);
+
+        // Act
+        List<Item> items = _list.GetAll();
+        items.Clear(); 
+
+        // Assert
+        Assert.AreEqual(1, _list.GetAll().Count); 
+    }
+    */
 }

@@ -156,13 +156,13 @@ public class ItemListTest
         Assert.IsNotNull(items);
         Assert.AreEqual(0, items.Count);
     }
-/*
+
     [TestMethod]
     public void GetAll_WhenItemsAdded_ShouldReturnAllItems()
     {
         // Arrange
-        Item item1 = new Item(1, "Item1", "Desc1", new Catalogue());
-        Item item2 = new Item(2, "Item2", "Desc2", new Catalogue());
+        Item item1 = new Item( "Item1", "Desc1", new Catalogue());
+        Item item2 = new Item( "Item2", "Desc2", new Catalogue());
         _list.AddItem(item1);
         _list.AddItem(item2);
 
@@ -174,7 +174,7 @@ public class ItemListTest
         CollectionAssert.Contains(items, item1);
         CollectionAssert.Contains(items, item2);
     }
-
+/*
     [TestMethod]
     public void GetAll_ShouldReturnCopy_NotReference()
     {

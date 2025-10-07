@@ -1,6 +1,8 @@
 namespace Repository;
 using Domain;
-public class ItemList
+using Repository.Interfaces;
+
+public class ItemList : IItemList
 {
     private List<Item> _items;
     public List<Item> Items 

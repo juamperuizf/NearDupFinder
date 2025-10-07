@@ -33,4 +33,9 @@ public class ItemService
         _itemList.AddItem(i);
     }
     
+    public Item SearchItem(int id)
+    {
+        return _itemList.SearchItem(id);
+    }
+    
 }

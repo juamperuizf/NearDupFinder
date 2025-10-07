@@ -69,5 +69,21 @@ namespace Services.Tests
             Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.AddItem(null));
             Assert.AreEqual("El item no puede ser nulo", ex.Message);
         }
+        
+        [TestMethod]
+        public void SearchItem_WhenItemExists_ShouldReturnItem()
+        {
+            Catalogue cat = new Catalogue();
+            Item item = new Item("titulo", "desc", cat);
+            _repo.AddItem(item);
+
+            Item result = _service.SearchItem(item.Id);
+
+            Assert.AreEqual(item, result);
+        }
+
+        
+        
+        
     }
 }

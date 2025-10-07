@@ -58,6 +58,9 @@ public class Cluster
 
     public void AddMember(Item item)
     {
+        if(_members.Contains(item))
+            throw new ArgumentException("El item seleccionado ya pertenece al cluster");
+        
         _members.Add(item);
     }
 

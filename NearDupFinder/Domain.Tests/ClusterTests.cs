@@ -119,8 +119,23 @@ public class ClusterTests
         Assert.IsTrue(cluster.Members.Contains(itemA));
         Assert.IsTrue(cluster.Members.Contains(itemB));
         Assert.IsTrue(cluster.Members.Contains(itemC));
-
         
+    }
+
+    [TestMethod]
+    public void AddMember_WhenItemAlreadyExists_ShouldThrowException()
+    {
+        // Arrange
+        var cat = new Catalogue("Celulares", "Catálogo de celulares");
+        var itemA = new Item("iphone15 128 Gb", "Smartphone Apple iPhone 15 con memoria 128Gb", cat);
+        var itemB = new Item("iPhone 15", "iPhone 15 128GB", cat);
+        
+        // Act
+        var cluster = new Cluster(itemA, itemB);
+        Exception ex = Assert.ThrowsException<ArgumentException>(() =>cluster.AddMember(itemB));
+        
+        //Act
+        Assert.AreEqual("El item seleccionado ya pertenece al cluster", ex.Message);
     }
     
     

@@ -1,4 +1,4 @@
-namespace ServicesTests;
+namespace Services.Tests;
 using Services;
 using Domain;
 

@@ -7,7 +7,12 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Repository", "Repository\Repository.csproj", "{090287D9-6C4A-4CF7-91FF-6A880ABB2CB0}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Repository.Test", "Repository.Test\Repository.Test.csproj", "{9ED7D48F-81C5-4F1F-A214-523412902D8C}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NearDupFinderUI", "NearDupFinderUI\NearDupFinderUI.csproj", "{6DFB7D3B-4672-4977-A867-5360AADFA872}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Services", "Services\Services.csproj", "{B98C767B-CB2B-4C98-A26E-BAC8D81A59C8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ServicesTests", "ServicesTests\ServicesTests.csproj", "{8D2C4C85-592F-48A9-86CB-7AF8A45E409F}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -35,5 +40,13 @@ Global
 		{6DFB7D3B-4672-4977-A867-5360AADFA872}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6DFB7D3B-4672-4977-A867-5360AADFA872}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6DFB7D3B-4672-4977-A867-5360AADFA872}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B98C767B-CB2B-4C98-A26E-BAC8D81A59C8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B98C767B-CB2B-4C98-A26E-BAC8D81A59C8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B98C767B-CB2B-4C98-A26E-BAC8D81A59C8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B98C767B-CB2B-4C98-A26E-BAC8D81A59C8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8D2C4C85-592F-48A9-86CB-7AF8A45E409F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8D2C4C85-592F-48A9-86CB-7AF8A45E409F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8D2C4C85-592F-48A9-86CB-7AF8A45E409F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8D2C4C85-592F-48A9-86CB-7AF8A45E409F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

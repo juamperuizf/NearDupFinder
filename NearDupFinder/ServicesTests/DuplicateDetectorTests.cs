@@ -1,42 +1,5 @@
-
-/*
- * CASOS A PROBAR:
- * 🔹 Paso 1: Normalización
-
-OK - Normalize_WhenHasUppercase_ShouldConvertToLowercase 
-Normalize_WhenHasAccents_ShouldRemoveAccents
-Normalize_WhenHasSpecialChars_ShouldReplaceWithSpaces
-Normalize_WhenHasMultipleSpaces_ShouldCollapseToOne
-Normalize_WhenHasLeadingAndTrailingSpaces_ShouldTrim
-
-🔹 Paso 2: Tokenización
-Tokenize_WhenValidText_ShouldSplitBySpaces
-Tokenize_WhenHasTokensOfLength1_ShouldRemoveThem
-Tokenize_WhenEmptyString_ShouldReturnEmptyList
-
-🔹 Paso 3: Similitudes
-CalculateJaccardTitle_WhenTitlesShareTokens_ShouldReturnCorrectValue
-CalculateJaccardDescription_WhenEmptyDescriptions_ShouldReturnZero
-CalculateBrandEquality_WhenBrandsAreEqualNormalized_ShouldReturnOne
-CalculateBrandEquality_WhenOneBrandIsMissing_ShouldReturnZero
-CalculateModelEquality_WhenModelsAreDifferent_ShouldReturnZero
-
-🔹 Paso 4: Score combinado
-CalculateScore_WhenAllFieldsZero_ShouldReturnZero
-CalculateScore_WhenAllFieldsMax_ShouldReturnOne
-CalculateScore_WhenPartialMatch_ShouldReturnWeightedScore
-
-🔹 Paso 5: Umbrales y clasificación
-Classify_WhenScoreBelowAlert_ShouldReturnNone
-Classify_WhenScoreAboveAlert_ShouldReturnAlert
-Classify_WhenScoreAboveDuplicateThreshold_ShouldReturnDuplicate
-
-🔹 Orden y explicaciones
-SortPairs_WhenScoresEqual_ShouldOrderById
-ExplainResult_ShouldIncludeTokensAndDetails
- */
-
-namespace Domain.Tests;
+namespace ServicesTests;
+using Services;
 using Domain;
 
 [TestClass]

@@ -1,0 +1,101 @@
+namespace Domain;
+
+public class Cluster
+{
+    private  List<Item> _members = new List<Item>();
+    private Item _canonical;
+    public IReadOnlyCollection<Item> Members => _members.AsReadOnly();
+
+    public Item Canonical { get; private set; }
+
+    
+    public Cluster(Item itemA, Item itemB)
+    {
+        if (itemA.Catalogue != itemB.Catalogue)
+            throw new ArgumentException("Los ítems deben pertenecer al mismo catálogo");
+
+        _members.Add(itemA);
+        _members.Add(itemB);
+        
+        SelectCanonical();
+    }
+
+    private void SelectCanonical()
+    {
+
+        List<Item> candidates = new List<Item> { _members[0] };
+        int descMaxLength = _members[0].Description.Length;
+
+        for (int i = 1; i < _members.Count; i++)
+        {
+            int currentLength = _members[i].Description.Length;
+
+            if (currentLength > descMaxLength)
+            {
+                candidates = new List<Item> { _members[i] };
+                descMaxLength = currentLength;
+            }
+            else if (currentLength == descMaxLength)
+            {
+                candidates.Add(_members[i]);
+            }
+        }
+        
+        if (candidates.Count > 1)
+        {
+            List<Item> titleCandidates = new List<Item> { candidates[0] };
+            int titleMaxLength = candidates[0].Title.Length;
+
+            for (int i = 1; i < candidates.Count; i++)
+            {
+                int currentLength = candidates[i].Title.Length;
+
+                if (currentLength > titleMaxLength)
+                {
+                    titleCandidates = new List<Item> { candidates[i] };
+                    titleMaxLength = currentLength;
+                }
+                else if (currentLength == titleMaxLength)
+                {
+                    titleCandidates.Add(candidates[i]);
+                }
+            }
+
+            candidates = titleCandidates;
+        }
+
+
+        Canonical = candidates[0];
+        for (int i = 1; i < candidates.Count; i++)
+        {
+            if (candidates[i].Id < Canonical.Id)
+            {
+                Canonical = candidates[i];
+            }
+        }
+    }
+
+
+    public void AddMember(Item item)
+    {
+        if(_members.Contains(item))
+            throw new ArgumentException("El item seleccionado ya pertenece al cluster");
+        
+        if (item.Catalogue != _members[0].Catalogue)
+            throw new ArgumentException("El item seleccionado no pertenece al catálogo");
+        
+        _members.Add(item);
+        SelectCanonical();
+    }
+
+    public void RemoveMember(Item item)
+    {
+        if(!_members.Contains(item))
+            throw new ArgumentException("El item seleccionado no pertenece al cluster");
+        
+        _members.Remove(item);
+        SelectCanonical();
+    }
+    
+
+}

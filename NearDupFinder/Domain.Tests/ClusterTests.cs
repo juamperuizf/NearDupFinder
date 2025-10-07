@@ -22,5 +22,18 @@ public class ClusterTests
         Assert.IsTrue(cluster.Members.Contains(itemA));
         Assert.IsTrue(cluster.Members.Contains(itemB));
     }
+
+    [TestMethod]
+    public void CreateCluster_WhenItemsFromDifferentCatalogues_ShouldThrowArgumentException()
+    {
+        // Arrange
+        var cat1 = new Catalogue("Celulares", "Catálogo de celulares");
+        var cat2 = new Catalogue("Laptops", "Catálogo de laptops");
+        var itemA = new Item("iPhone 13", "iPhone 13 con memoria 128GB", cat1);
+        var itemB = new Item("Dell XPS", "Notebook", cat2);
+        
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => new Cluster(itemA, itemB));
+        Assert.AreEqual("Los ítems deben pertenecer al mismo catálogo", ex.Message);
+    }
 }
 

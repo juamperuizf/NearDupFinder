@@ -174,12 +174,12 @@ public class ItemListTest
         CollectionAssert.Contains(items, item1);
         CollectionAssert.Contains(items, item2);
     }
-/*
+
     [TestMethod]
     public void GetAll_ShouldReturnCopy_NotReference()
     {
         // Arrange
-        Item item = new Item(1, "Item1", "Desc1", new Catalogue());
+        Item item = new Item("Item1", "Desc1", new Catalogue());
         _list.AddItem(item);
 
         // Act
@@ -189,5 +189,5 @@ public class ItemListTest
         // Assert
         Assert.AreEqual(1, _list.GetAll().Count); 
     }
-    */
+    
 }

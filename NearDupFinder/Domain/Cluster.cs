@@ -16,11 +16,24 @@ public class Cluster
 
         _members.Add(itemA);
         _members.Add(itemB);
+        
         SelectCanonical();
     }
 
     private  void SelectCanonical()
     {
-        Canonical = _members[0];
+        Item item = _members[0];
+        int descMaxLength = item.Description.Length;
+        
+        for (int i = 1; i < _members.Count; i++)
+        {
+            if (_members[i].Description.Length > descMaxLength)
+            {
+                item = _members[i];
+                descMaxLength = _members[i].Description.Length;
+            }
+        }
+        
+        Canonical = item;
     }
 }

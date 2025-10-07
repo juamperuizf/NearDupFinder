@@ -50,6 +50,22 @@ public class ClusterTests
         //Assert
         Assert.AreEqual(itemA, cluster.Canonical);
     }
+
+    [TestMethod]
+    public void Canonical_ShouldBeItemWithLongestDescription()
+    {
+        var cat = new Catalogue("Celulares", "Catálogo de celulares");
+        var itemA = new Item("iphone15 128 Gb", "Smartphone", cat);
+        var itemB = new Item("iPhone 15", "iPhone 13 128GB", cat);
+        
+        // Act
+        var cluster = new Cluster(itemA, itemB);
+        
+        //Assert
+        Assert.AreEqual(itemB, cluster.Canonical);
+        
+    }
+    
     
 }
 

@@ -88,6 +88,13 @@ namespace Services.Tests
             Item result = _service.SearchItem(999);
             Assert.IsNull(result);
         }
+        
+        [TestMethod]
+        public void SearchItem_WhenListIsEmpty_ShouldReturnNull()
+        {
+            Item result = _service.SearchItem(1);
+            Assert.IsNull(result);
+        }
 
         
         

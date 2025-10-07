@@ -70,7 +70,18 @@ namespace Services.Tests
             User user = new User();
             user.Name = "nombre";
             _repo.AddUser(user);
+            
             User result = _service.SearchUser("EsteNombreNoExiste");
+            
+            Assert.IsNull(result);
+        }
+        
+        [TestMethod]
+        public void SearchUser_WhenListIsEmpty_ShouldReturnNull()
+        {
+            
+            User result = _service.SearchUser("nombre");
+            
             Assert.IsNull(result);
         }
         

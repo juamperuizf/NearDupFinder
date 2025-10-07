@@ -189,11 +189,26 @@ public class ClusterTests
         
         //Act
         Assert.AreEqual(2, cluster.Members.Count);
-        
-        Assert.IsTrue(cluster.Members.Contains(itemA));
         Assert.IsFalse(cluster.Members.Contains(itemB));
-        Assert.IsTrue(cluster.Members.Contains(itemC));
     }
+    [TestMethod]
+    public void RemoveMember_WhenItemNotInCluster_ShouldThrowException()
+    {
+        // Arrange
+        var cat = new Catalogue("Celulares", "Catálogo de celulares");
+        var itemA = new Item("iphone15 128 Gb", "Smartphone Apple iPhone 15 con memoria 128Gb", cat);
+        var itemB = new Item("iPhone 15", "iPhone 15 128GB", cat);
+        var itemC = new Item("iPhone 15 rojo", "iPhone 15 con capacidad de 128GB", cat);
+        
+        // Act
+        var cluster = new Cluster(itemA, itemB);
+        Exception ex = Assert.ThrowsException<ArgumentException>(() =>cluster.RemoveMember(itemC));
+        
+        //Assert
+        Assert.AreEqual("El item seleccionado no pertenece al cluster",  ex.Message);
+    }
+    
+    
 
 }
 

@@ -85,5 +85,26 @@ namespace Services.Tests
             Assert.IsNull(result);
         }
         
+        [TestMethod]
+        public void DeleteUser_WhenUserExists_ShouldDeleteUser()
+        {
+            User user1 = new User();
+            user1.Name = "nombreA";
+            User user2 = new User();
+            user2.Name = "nombreB";
+            
+
+            _repo.AddUser(user1);
+            _repo.AddUser(user2);
+
+            _service.DeleteUser(user1.Name);
+
+            Assert.IsNull(_repo.SearchUser(user1.Name));
+            Assert.AreEqual(1, _repo.GetAll().Count);
+        }
+        
+       
+        
+        
     }
 }

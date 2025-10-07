@@ -26,4 +26,9 @@ public class UserService
         return _userList.SearchUser(name);
     }
     
+    public void DeleteUser(string name)
+    {
+        _userList.DeleteUser(name);
+    }
+    
 }

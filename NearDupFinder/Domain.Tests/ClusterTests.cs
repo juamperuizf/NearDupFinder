@@ -32,7 +32,10 @@ public class ClusterTests
         var itemA = new Item("iPhone 13", "iPhone 13 con memoria 128GB", cat1);
         var itemB = new Item("Dell XPS", "Notebook", cat2);
         
+        //Act
         Exception ex = Assert.ThrowsException<ArgumentException>(() => new Cluster(itemA, itemB));
+        
+        //Assert
         Assert.AreEqual("Los ítems deben pertenecer al mismo catálogo", ex.Message);
     }
 
@@ -54,6 +57,7 @@ public class ClusterTests
     [TestMethod]
     public void Canonical_ShouldBeItemWithLongestDescription()
     {
+        // Arrange
         var cat = new Catalogue("Celulares", "Catálogo de celulares");
         var itemA = new Item("iphone15 128 Gb", "Smartphone", cat);
         var itemB = new Item("iPhone 15", "iPhone 13 128GB", cat);
@@ -65,6 +69,22 @@ public class ClusterTests
         Assert.AreEqual(itemB, cluster.Canonical);
         
     }
+
+    [TestMethod]
+    public void Canonical_WhenDescriptionTie_ShouldBeItemWithLongestTitle()
+    {
+        // Arrange
+        var cat = new Catalogue("Celulares", "Catálogo de celulares");
+        var itemA = new Item("iphone15 ", "iphone 13 128gb", cat);
+        var itemB = new Item("iPhone 15 de 128 gb", "iPhone 13 128GB", cat);
+        
+        // Act
+        var cluster = new Cluster(itemA, itemB);
+        
+        //Assert
+        Assert.AreEqual(itemB, cluster.Canonical);
+    }
+    
     
     
 }

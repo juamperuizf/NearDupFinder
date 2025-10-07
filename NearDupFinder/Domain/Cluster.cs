@@ -68,4 +68,10 @@ public class Cluster
         SelectCanonical();
     }
 
+    public void RemoveMember(Item item)
+    {
+        _members.Remove(item);
+    }
+    
+
 }

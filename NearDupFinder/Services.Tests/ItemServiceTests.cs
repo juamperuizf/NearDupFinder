@@ -96,7 +96,21 @@ namespace Services.Tests
             Assert.IsNull(result);
         }
 
-        
+        [TestMethod]
+        public void DeleteItem_WhenItemExists_ShouldDeleteItem()
+        {
+            Catalogue cat = new Catalogue();
+            Item item1 = new Item("t1", "d1", cat);
+            Item item2 = new Item("t2", "d2", cat);
+
+            _repo.AddItem(item1);
+            _repo.AddItem(item2);
+
+            _service.DeleteItem(item1.Id);
+
+            Assert.IsNull(_repo.SearchItem(item1.Id));
+            Assert.AreEqual(1, _repo.GetAll().Count);
+        }
         
         
     }

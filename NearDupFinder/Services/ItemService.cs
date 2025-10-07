@@ -38,4 +38,9 @@ public class ItemService
         return _itemList.SearchItem(id);
     }
     
+    public void DeleteItem(int id)
+    {
+        _itemList.DeleteItem(id);
+    }
+    
 }

@@ -64,5 +64,15 @@ namespace Services.Tests
             Assert.AreEqual(user, result);
         }
         
+        [TestMethod]
+        public void SearchUser_WhenUserDoesNotExist_ShouldReturnNull()
+        {
+            User user = new User();
+            user.Name = "nombre";
+            _repo.AddUser(user);
+            User result = _service.SearchUser("EsteNombreNoExiste");
+            Assert.IsNull(result);
+        }
+        
     }
 }

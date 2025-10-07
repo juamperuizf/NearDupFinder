@@ -32,7 +32,15 @@ namespace Services.Tests
             Assert.IsNotNull(_service);
         }
         
-        
+        [TestMethod]
+        public void CreateUserService_WithNullRepository_ShouldThrowException()
+        {
+            //Arrange
+            // Act
+            // Assert
+            var ex = Assert.ThrowsException<ArgumentException>(() => new UserService(null));
+            Assert.AreEqual("El repositorio no puede ser nulo", ex.Message);
+        }
         
         
     }

@@ -13,18 +13,18 @@ public class ItemList : IItemList
 
     public void AddItem(Item i)
     {
+       
         if (i == null)
         {
-         throw new ArgumentException("El item no puede ser nulo");
-    }
+            throw new ArgumentException("El item no puede ser nulo");
+        }
+
+        List<Item> existingItems = GetAll();
         int index = 0;
-        while (index < _items.Count) 
+        while(index < existingItems.Count)
         {
-            
-            
-            if(_items[index].Id == i.Id) {
+            if(existingItems[index].Id == i.Id)
                 throw new ArgumentException("El item ya fue agregado a la lista");
-            }
             index++;
         }
         _items.Insert(index, i);
@@ -52,6 +52,11 @@ public class ItemList : IItemList
             throw new ArgumentException("No existe un item con el ID especificado");
 
         _items.Remove(item);
+    }
+    
+    public List<Item> GetAll()
+    {
+        return new List<Item>(_items);
     }
 
     public ItemList()

@@ -1,7 +1,8 @@
 namespace Repository;
+using Repository.Interfaces;
 using Domain;
 
-public class UserList
+public class UserList : IUserList
 {
     private List<User> _users;
     public List<User> Users 

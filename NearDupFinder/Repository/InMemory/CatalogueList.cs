@@ -1,6 +1,7 @@
 namespace Repository;
+using Repository.Interfaces;
 using Domain;
-public class CatalogueList
+public class CatalogueList : ICatalogueList
 {
     private List<Catalogue> _catalogues;
 

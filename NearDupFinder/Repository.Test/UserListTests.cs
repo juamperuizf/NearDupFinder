@@ -1,10 +1,11 @@
 namespace Repository.Test;
+using Repository.Interfaces;
 using Repository;
 
 [TestClass]
 public class UserListTests
 {
-    private UserList _list;
+    private IUserList _list;
 
     [TestInitialize]
     public void Setup()

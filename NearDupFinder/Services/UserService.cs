@@ -31,4 +31,9 @@ public class UserService
         _userList.DeleteUser(name);
     }
     
+    
+    public List<User> GetAll()
+    {
+        return _userList.GetAll();
+    }
 }

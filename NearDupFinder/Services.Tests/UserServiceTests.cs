@@ -111,5 +111,25 @@ namespace Services.Tests
             Assert.AreEqual("No existe un user con el name especificado", ex.Message);
         }
         
+        [TestMethod]
+        public void GetAll_ShouldReturnAllUsersFromRepository()
+        {
+            // Arrange
+            User user1 = new User();
+            user1.Name = "nombreA";
+            User user2 = new User();
+            user2.Name = "nombreB";
+            
+
+            _repo.AddUser(user1);
+            _repo.AddUser(user2);
+
+            // Act
+            List<User> users = _service.GetAll();
+
+            // Assert
+            CollectionAssert.AreEqual(new List<User> { user1, user2 }, users);
+        }
+        
     }
 }

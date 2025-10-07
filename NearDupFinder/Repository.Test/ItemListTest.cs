@@ -45,6 +45,25 @@ public class ItemListTest
     }
 
     [TestMethod]
+    public void AddItem_WhenDuplicateItem_ShouldThrowException()
+    {
+        Item item = new Item("titulo", "desc", new Catalogue());
+        _list.AddItem(item);
+
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.AddItem(item));
+        Assert.AreEqual("El item ya fue agregado a la lista", ex.Message);
+    }
+
+    [TestMethod]
+    public void AddItem_WhenItemIsNull_ShouldThrowException()
+    {
+
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.AddItem(null));
+        Assert.AreEqual("El item no puede ser nulo", ex.Message);
+    }
+
+
+    [TestMethod]
     public void SearchItem_WhenItemExists_ShouldBeReturned()
     {
         // Arrange

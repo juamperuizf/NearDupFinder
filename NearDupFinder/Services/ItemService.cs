@@ -15,22 +15,9 @@ public class ItemService
 
         _itemList = itemList;
     }
-    public void AddItem(Item i)
+    public void AddItem(Item item)
     {
-        if (i == null)
-        {
-            throw new ArgumentException("El item no puede ser nulo");
-        }
-
-        var existingItems = _itemList.GetAll();
-        int index = 0;
-        while(index < existingItems.Count)
-        {
-            if(existingItems[index].Id == i.Id)
-                throw new ArgumentException("El item ya fue agregado a la lista");
-            index++;
-        }
-        _itemList.AddItem(i);
+        _itemList.AddItem(item);
     }
     
     public Item SearchItem(int id)

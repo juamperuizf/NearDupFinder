@@ -13,7 +13,21 @@ public class ItemList : IItemList
 
     public void AddItem(Item i)
     {
-       _items.Add(i);
+       
+        if (i == null)
+        {
+            throw new ArgumentException("El item no puede ser nulo");
+        }
+
+        List<Item> existingItems = GetAll();
+        int index = 0;
+        while(index < existingItems.Count)
+        {
+            if(existingItems[index].Id == i.Id)
+                throw new ArgumentException("El item ya fue agregado a la lista");
+            index++;
+        }
+        _items.Insert(index, i);
     }
 
     public Item SearchItem(int id)

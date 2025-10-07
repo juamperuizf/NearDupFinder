@@ -40,34 +40,14 @@ namespace Services.Tests
             var ex = Assert.ThrowsException<ArgumentException>(() => new ItemService(null));
             Assert.AreEqual("El repositorio no puede ser nulo", ex.Message);
         }
-        
-        [TestMethod]
-        public void AddItem_WhenNewItem_ShouldBeAdded()
-        {
-            
-            Item item = new Item("titulo", "desc", new Catalogue());
-
-            _service.AddItem(item);
-
-            CollectionAssert.AreEqual(_repo.GetAll(), new List<Item> { item });
-        }
 
         [TestMethod]
-        public void AddItem_WhenDuplicateItem_ShouldThrowException()
+        public void AddItem_ShouldDelegateToRepository()
         {
             Item item = new Item("titulo", "desc", new Catalogue());
             _service.AddItem(item);
 
-            Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.AddItem(item));
-            Assert.AreEqual("El item ya fue agregado a la lista", ex.Message);
-        }
-
-        [TestMethod]
-        public void AddItem_WhenItemIsNull_ShouldThrowException()
-        {
-
-            Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.AddItem(null));
-            Assert.AreEqual("El item no puede ser nulo", ex.Message);
+            CollectionAssert.AreEqual(new List<Item> { item }, _repo.GetAll());
         }
         
         [TestMethod]

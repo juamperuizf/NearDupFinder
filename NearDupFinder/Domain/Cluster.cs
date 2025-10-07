@@ -62,6 +62,7 @@ public class Cluster
             throw new ArgumentException("El item seleccionado ya pertenece al cluster");
         
         _members.Add(item);
+        SelectCanonical();
     }
 
 }

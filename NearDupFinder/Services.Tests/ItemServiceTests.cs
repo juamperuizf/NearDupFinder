@@ -8,7 +8,7 @@ namespace Services.Tests
     [TestClass]
     public class ItemServiceTests
     {
-        
+
         private IItemList _repo;
         private ItemService _service;
 
@@ -18,19 +18,20 @@ namespace Services.Tests
             _repo = new ItemList();
             _service = new ItemService(_repo);
         }
+
         [TestMethod]
         public void CreateItemService_WithValidRepository_ShouldCreateService()
         {
             // Arrange
-            
+
 
             // Act
-            
+
 
             // Assert
             Assert.IsNotNull(_service);
         }
-        
+
         [TestMethod]
         public void CreateItemService_WithNullRepository_ShouldThrowException()
         {
@@ -49,7 +50,7 @@ namespace Services.Tests
 
             CollectionAssert.AreEqual(new List<Item> { item }, _repo.GetAll());
         }
-        
+
         [TestMethod]
         public void SearchItem_WhenItemExists_ShouldReturnItem()
         {
@@ -61,14 +62,14 @@ namespace Services.Tests
 
             Assert.AreEqual(item, result);
         }
-        
+
         [TestMethod]
         public void SearchItem_WhenItemDoesNotExist_ShouldReturnNull()
         {
             Item result = _service.SearchItem(999);
             Assert.IsNull(result);
         }
-        
+
         [TestMethod]
         public void SearchItem_WhenListIsEmpty_ShouldReturnNull()
         {
@@ -90,14 +91,31 @@ namespace Services.Tests
 
             Assert.IsNull(_repo.SearchItem(item1.Id));
             Assert.AreEqual(1, _repo.GetAll().Count);
-        } 
-        
+        }
+
+        [TestMethod]
+        public void DeleteItem_WhenItemDoesNotExist_ShouldThrowException()
+        {
+            Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.DeleteItem(999));
+            Assert.AreEqual("No existe un item con el ID especificado", ex.Message);
+        }
+
+    
     [TestMethod]
-    public void DeleteItem_WhenItemDoesNotExist_ShouldThrowException()
+    public void GetAll_ShouldReturnAllItemsFromRepository()
     {
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.DeleteItem(999));
-        Assert.AreEqual("No existe un item con el ID especificado", ex.Message);
+        // Arrange
+        Item item1 = new Item("t1", "d1", new Catalogue());
+        Item item2 = new Item("t2", "d2", new Catalogue());
+        _repo.AddItem(item1);
+        _repo.AddItem(item2);
+
+        // Act
+        List<Item> items = _service.GetAll();
+
+        // Assert
+        CollectionAssert.AreEqual(new List<Item> { item1, item2 }, items);
     }
-        
-    }
+}
+
 }

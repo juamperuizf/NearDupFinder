@@ -30,4 +30,9 @@ public class ItemService
         _itemList.DeleteItem(id);
     }
     
+    public List<Item> GetAll()
+    {
+        return _itemList.GetAll();
+    }
+    
 }

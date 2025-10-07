@@ -21,4 +21,9 @@ public class UserService
         _userList.AddUser(user);
     }
     
+    public User SearchUser(string name) 
+    {
+        return _userList.SearchUser(name);
+    }
+    
 }

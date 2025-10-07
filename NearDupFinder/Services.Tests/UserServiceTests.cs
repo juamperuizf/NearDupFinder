@@ -52,5 +52,17 @@ namespace Services.Tests
             CollectionAssert.AreEqual(new List<User> { user }, _repo.GetAll());
         }
         
+        [TestMethod]
+        public void SearchUser_WhenUserExists_ShouldReturnUser()
+        {
+            User user = new User();
+            user.Name = "nombre";
+            _repo.AddUser(user);
+
+            User result = _service.SearchUser(user.Name);
+
+            Assert.AreEqual(user, result);
+        }
+        
     }
 }

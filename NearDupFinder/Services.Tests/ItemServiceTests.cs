@@ -110,8 +110,14 @@ namespace Services.Tests
 
             Assert.IsNull(_repo.SearchItem(item1.Id));
             Assert.AreEqual(1, _repo.GetAll().Count);
-        }
+        } 
         
+    [TestMethod]
+    public void DeleteItem_WhenItemDoesNotExist_ShouldThrowException()
+    {
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.DeleteItem(999));
+        Assert.AreEqual("No existe un item con el ID especificado", ex.Message);
+    }
         
     }
 }

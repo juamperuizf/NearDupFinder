@@ -22,6 +22,7 @@ public class Cluster
 
     private void SelectCanonical()
     {
+
         List<Item> candidates = new List<Item> { _members[0] };
         int descMaxLength = _members[0].Description.Length;
 
@@ -39,22 +40,41 @@ public class Cluster
                 candidates.Add(_members[i]);
             }
         }
-
-        Item item = candidates[0];
-        int titleMaxLength = item.Title.Length;
-
-        for (int i = 1; i < candidates.Count; i++)
+        
+        if (candidates.Count > 1)
         {
-            int currentLength = candidates[i].Title.Length;
-            if (currentLength > titleMaxLength)
+            List<Item> titleCandidates = new List<Item> { candidates[0] };
+            int titleMaxLength = candidates[0].Title.Length;
+
+            for (int i = 1; i < candidates.Count; i++)
             {
-                item = candidates[i];
-                titleMaxLength = currentLength;
+                int currentLength = candidates[i].Title.Length;
+
+                if (currentLength > titleMaxLength)
+                {
+                    titleCandidates = new List<Item> { candidates[i] };
+                    titleMaxLength = currentLength;
+                }
+                else if (currentLength == titleMaxLength)
+                {
+                    titleCandidates.Add(candidates[i]);
+                }
             }
+
+            candidates = titleCandidates;
         }
 
-        Canonical = candidates.OrderBy(i => i.Id).First();
+
+        Canonical = candidates[0];
+        for (int i = 1; i < candidates.Count; i++)
+        {
+            if (candidates[i].Id < Canonical.Id)
+            {
+                Canonical = candidates[i];
+            }
+        }
     }
+
 
     public void AddMember(Item item)
     {

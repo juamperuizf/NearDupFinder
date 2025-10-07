@@ -153,9 +153,26 @@ public class ClusterTests
         
         //Assert
         Assert.AreEqual(itemC, cluster.Canonical);
-
     }
     
+    [TestMethod]
+    public void AddMember_WhenItemFromDifferentCatalogue_ShouldThrowException ()
+    {
+        // Arrange
+        var cat1 = new Catalogue("Celulares", "Catálogo de celulares");
+        var cat2 = new Catalogue("Celulares usados", "Catálogo de celulares usados");
+        var itemA = new Item("iphone15 128 Gb", "Smartphone Apple iPhone 15 con memoria 128Gb", cat1);
+        var itemB = new Item("iPhone 15", "iPhone 15 128GB", cat1);
+        var itemC = new Item("iphone 15 ", "Apple iphone 15 rojo lindo sin uso y con bueena garantía de dos años", cat2);
+
+        
+        // Act
+        var cluster = new Cluster(itemA, itemB);
+        Exception ex = Assert.ThrowsException<ArgumentException>(() =>cluster.AddMember(itemC));
+        
+        //Act
+        Assert.AreEqual("El item seleccionado no pertenece al catálogo", ex.Message);
+    }
     
     
     

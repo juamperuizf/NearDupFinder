@@ -81,6 +81,13 @@ namespace Services.Tests
 
             Assert.AreEqual(item, result);
         }
+        
+        [TestMethod]
+        public void SearchItem_WhenItemDoesNotExist_ShouldReturnNull()
+        {
+            Item result = _service.SearchItem(999);
+            Assert.IsNull(result);
+        }
 
         
         

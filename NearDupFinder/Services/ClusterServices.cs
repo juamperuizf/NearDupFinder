@@ -64,7 +64,18 @@ public class ClusterServices
            public void RemoveFromCluster(Catalogue catalogue, Item item)
            {
                Cluster cluster = FindCluster(catalogue, item);
+               
+               if (cluster == null)
+               {
+                   return;
+               }
+               
                cluster.RemoveMember(item);
+
+               if (cluster.Members.Count < 2)
+               {
+                   catalogue.Clusters.Remove(cluster);
+               }
            }
            
            

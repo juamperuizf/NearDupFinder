@@ -113,4 +113,22 @@ public class ClusterServicesTests
         Assert.IsFalse(cluster.Members.Contains(itemA));
     }
 
+    [TestMethod]
+    public void RemoveFromCluster_WhenHasOnlyOneItem_ShouldRemoveCluster()
+    {
+        // Arrange
+        var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
+        var itemA = new Item("iPhone 13", "iPhone 13 con memoria 128GB", catalogue);
+        var itemB = new Item("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
+                
+        var service = new ClusterServices();
+        
+        service.ConfirmDuplicate(catalogue, itemA, itemB);
+        service.RemoveFromCluster(catalogue, itemA);
+        service.RemoveFromCluster(catalogue, itemB);
+        
+        Assert.AreEqual(0, catalogue.Clusters.Count);
+        
+    }
+
 }

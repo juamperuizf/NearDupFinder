@@ -158,9 +158,8 @@ public class CatalogueTests
     public void RemoveItem_WhenItemExists_ShouldRemove()
     {
         //Arrange
-        var cat = new Catalogue("Celulares", "Catálogo de celulares");
-        var item = new Item("A", "desc", cat);
-        var i2 = new Item("B", "desc", cat);
+        Catalogue cat = new Catalogue("Celulares", "Catálogo de celulares");
+        Item item = new Item("A", "desc", cat);
         cat.AddItem(item);
         
         //Act
@@ -170,6 +169,19 @@ public class CatalogueTests
         Assert.AreEqual(0, cat.Items.Count);
     }
 
+    [TestMethod]
+    public void RemoveItem_WhenItemNotInCatalogue_ShouldThrow()
+    {
+        //Arrange
+        Catalogue cat = new Catalogue("Celulares", "Catálogo de celulares");
+        Item item = new Item("A", "desc", cat);
+        
+        //Act
+        var ex = Assert.ThrowsException<InvalidOperationException>(() => cat.RemoveItem(item));
+
+        //Assert
+        Assert.AreEqual("El item a eliminar no existe", ex.Message);
+    }
     
 }
 

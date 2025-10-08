@@ -24,6 +24,12 @@ public class ClusterServices
            {
                clusterItemB.AddMember(itemA);
            }
+           else
+           {
+               MergeCluster( clusterItemA, clusterItemB);
+               catalogue.Clusters.Remove(clusterItemA);
+
+           }
 
     }
            private Cluster FindCluster(Catalogue catalogue, Item item)
@@ -43,5 +49,15 @@ public class ClusterServices
                }
                
                return null;
+           }
+
+           private void MergeCluster(Cluster clusterA, Cluster clusterB)
+           {
+               var itemsToMove = clusterA.Members.ToList();
+
+               foreach (var item in itemsToMove)
+               {
+                   clusterB.AddMember(item);
+               }
            }
 }

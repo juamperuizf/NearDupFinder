@@ -64,4 +64,28 @@ public class ClusterServicesTests
         Assert.AreEqual(3,cluster.Members.Count);
     }
 
+    [TestMethod]
+    public void ConfirmDuplicate_WhenItemsAlreadyClustered_ShouldMergeThem()
+    {
+        // Arrange
+        var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
+        var itemA = new Item("iPhone 13", "iPhone 13 con memoria 128GB", catalogue);
+        var itemB = new Item("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
+        var itemC = new Item("iPhone 13 de 128Gb", "Celular Apple iPhone 13 128gb", catalogue);
+        var itemD = new Item("iphone 13 128 Gb", "Smartphone apple iPhone 13 128 Gb", catalogue);
+
+        var service = new ClusterServices();
+
+        // Act
+        service.ConfirmDuplicate(catalogue, itemA, itemB);
+        service.ConfirmDuplicate(catalogue, itemC, itemD);
+        
+        service.ConfirmDuplicate(catalogue, itemA, itemC);
+
+        // Assert
+        Assert.AreEqual(1, catalogue.Clusters.Count);
+        Cluster cluster = catalogue.Clusters.First();
+        Assert.AreEqual(4,cluster.Members.Count);
+    }
+
 }

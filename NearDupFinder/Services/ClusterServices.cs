@@ -60,4 +60,12 @@ public class ClusterServices
                    clusterB.AddMember(item);
                }
            }
+
+           public void RemoveFromCluster(Catalogue catalogue, Item item)
+           {
+               Cluster cluster = FindCluster(catalogue, item);
+               cluster.RemoveMember(item);
+           }
+           
+           
 }

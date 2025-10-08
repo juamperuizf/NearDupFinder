@@ -15,8 +15,29 @@ public class ItemService
 
         _itemList = itemList;
     }
+
+    private void ValidateNullItem(Item item)
+    {
+        if (item == null)
+        {
+            throw new ArgumentException("El item no puede ser nulo");
+        }
+    }
+
+
+    private Item ValidateItemExists(int id)
+    {
+        Item item = SearchItem(id);
+        if (item == null)
+        {
+            throw new ArgumentException("El item ya fue agregado a la lista");
+        }
+    }
+    
     public void AddItem(Item item)
     {
+        ValidateItemExists(item.Id);
+        ValidateNullItem(item);
         _itemList.AddItem(item);
     }
     

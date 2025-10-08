@@ -11,31 +11,17 @@ public class UserList : IUserList
         private set => _users = value; 
     }
 
-    public void AddUser(User u)
+    public void AddUser(User user)
     {
-        if (u == null)
-        {
-            throw new ArgumentException("El user no puede ser nulo");
-        }
-        int index = 0;
-        while (index < _users.Count) 
-        {
-            
-            
-            if(_users[index].Name == u.Name) {
-                throw new ArgumentException("El user ya fue agregado a la lista");
-            }
-            index++;
-        }
-        _users.Insert(index, u);
+        _users.Add(user);
     }
     
-    public User SearchUser(string name)
+    public User SearchUser(string email)
     {
         int index = 0;
         while (index < _users.Count)
         {
-            if (_users[index].Name == name)
+            if (_users[index].Email == email)
             {
                 return _users[index];
             }
@@ -45,13 +31,14 @@ public class UserList : IUserList
         return null; 
     }
 
-    public void DeleteUser(string name)
+    public void DeleteUser(User user)
     {
-        User user = SearchUser(name); 
-        if (user == null)
-            throw new ArgumentException("No existe un user con el name especificado");
-
         _users.Remove(user);
+    }
+    
+    public List<User> GetAll()
+    {
+        return new List<User>(_users);
     }
     
     public UserList()

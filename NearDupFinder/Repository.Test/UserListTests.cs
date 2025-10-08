@@ -1,6 +1,7 @@
 namespace Repository.Test;
 using Repository.Interfaces;
 using Repository;
+using Domain;
 
 [TestClass]
 public class UserListTests
@@ -24,7 +25,7 @@ public class UserListTests
 
         // Assert
         Assert.IsNotNull(_list);
-        CollectionAssert.AreEqual(_list.Users, new List<Domain.User>());
+        CollectionAssert.AreEqual(_list.GetAll(), new List<User>());
 
     }
     
@@ -33,54 +34,28 @@ public class UserListTests
     {
         // Arrange
 
-        Domain.User u = new Domain.User();
+        User user = new User();
 
         // Act
-        _list.AddUser(u);
+        _list.AddUser(user);
 
         // Assert
-        CollectionAssert.AreEqual(_list.Users, new List<Domain.User> { u });
+        CollectionAssert.AreEqual(_list.GetAll(), new List<User> { user });
 
     }
     
-    [TestMethod]
-    public void AddUser_WhenDuplicateUser_ShouldThrowException()
-    {
-
-        // Arrange
-        Domain.User u = new Domain.User();
-        u.Name = "nombre";
-        _list.AddUser(u);
-
-        // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.AddUser(u));
-
-        // Assert
-        Assert.AreEqual("El user ya fue agregado a la lista", ex.Message);
-
-    }
- 
-    [TestMethod]
-    public void AddUser_WhenUserIsNull_ShouldThrowException()
-    {
-        //Arrange
-        //Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.AddUser(null));
-        //Assert
-        Assert.AreEqual("El user no puede ser nulo", ex.Message);
-    }
-    
+   
     [TestMethod]
     public void SearchUser_WhenUserExists_ShouldBeReturned()
     {
         // Arrange
         
-        Domain.User u1 = new Domain.User();
-        u1.Name = "nameA";
-        Domain.User u2 = new Domain.User();
-        u2.Name = "nameB";
-        Domain.User u3 = new Domain.User();
-        u3.Name = "nameC";
+        User u1 = new User();
+        u1.Email = "emailA@mail.com";
+        User u2 = new User();
+        u2.Email = "emailB@mail.com";
+        User u3 = new User();
+        u3.Email = "emailC@mail.com";
 
         _list.AddUser(u1);
         _list.AddUser(u2);
@@ -89,9 +64,9 @@ public class UserListTests
         // Act
 
         // Assert
-        Assert.AreEqual(u1, _list.SearchUser(u1.Name));
-        Assert.AreEqual(u2, _list.SearchUser(u2.Name));
-        Assert.AreEqual(u3, _list.SearchUser(u3.Name));
+        Assert.AreEqual(u1, _list.SearchUser(u1.Email));
+        Assert.AreEqual(u2, _list.SearchUser(u2.Email));
+        Assert.AreEqual(u3, _list.SearchUser(u3.Email));
 
     }
     
@@ -99,13 +74,13 @@ public class UserListTests
     public void SearchUser_WhenUserDoesNotExist_ShouldReturnNull()
     {
         // Arrange
-        Domain.User u = new Domain.User();
-        u.Name = "EsteNombreExiste";
-        _list.AddUser(u);
+        User user = new User();
+        user.Email = "EsteNoEmailExiste@mail.com";
+        _list.AddUser(user);
 
         // Act
         // Assert
-        Assert.IsNull(_list.SearchUser("EsteNombreNoExiste"));
+        Assert.IsNull(_list.SearchUser("EsteEmailNoExiste@mail.com"));
     }
     
     [TestMethod]
@@ -119,13 +94,12 @@ public class UserListTests
     {
         // Arrange
 
-        
-        Domain.User u1 = new Domain.User();
-        u1.Name = "nameA";
-        Domain.User u2 = new Domain.User();
-        u2.Name = "nameB";
-        Domain.User u3 = new Domain.User();
-        u3.Name = "nameC";
+        User u1 = new User();
+        u1.Email = "EmailA@mail.com";
+        User u2 = new User();
+        u2.Email = "EmailB@mail.com";
+        User u3 = new User();
+        u3.Email = "EmailC@mail.com";
 
         _list.AddUser(u1);
         _list.AddUser(u2);
@@ -133,53 +107,32 @@ public class UserListTests
 
 
         // Act
-        _list.DeleteUser(u1.Name);
+        _list.DeleteUser(u1);
 
         // Assert
-        Assert.AreNotEqual(u1, _list.SearchUser(u1.Name));
-        Assert.AreEqual(u2, _list.SearchUser(u2.Name));
-        Assert.AreEqual(u3, _list.SearchUser(u3.Name));
-        Assert.AreEqual(2, _list.Users.Count);
+        Assert.AreNotEqual(u1, _list.SearchUser(u1.Email));
+        Assert.AreEqual(u2, _list.SearchUser(u2.Email));
+        Assert.AreEqual(u3, _list.SearchUser(u3.Email));
+        Assert.AreEqual(2, _list.GetAll().Count);
     }
     
-    [TestMethod]
-    public void DeleteUser_WhenUserDoesNotExist_ShouldThrowException()
-    {
-        // Arrange
-
-        Domain.User u1 = new Domain.User();
-        u1.Name = "nameA";
-        Domain.User u2 = new Domain.User();
-        u2.Name = "nameB";
-        Domain.User u3 = new Domain.User();
-        u3.Name = "nameC";
-
-        _list.AddUser(u1);
-        _list.AddUser(u2);
-        _list.AddUser(u3);
-
-        // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.DeleteUser("EsteNameNoExiste"));
-
-        // Assert
-        Assert.AreEqual("No existe un user con el name especificado", ex.Message);
-    }
+    
     
     [TestMethod]
     public void DeleteUser_WhenAllUsersDeleted_ShouldLeaveEmptyList()
     {
-        Domain.User u1 = new Domain.User();
-        u1.Name = "nameA";
-        Domain.User u2 = new Domain.User();
-        u2.Name = "nameB";
+        User u1 = new User();
+        u1.Email = "EmailA@mail.com";
+        User u2 = new User();
+        u2.Email = "EmailB@mail.com";
 
         _list.AddUser(u1);
         _list.AddUser(u2);
 
-        _list.DeleteUser(u1.Name);
-        _list.DeleteUser(u2.Name);
+        _list.DeleteUser(u1);
+        _list.DeleteUser(u2);
 
-        Assert.AreEqual(0, _list.Users.Count);
+        Assert.AreEqual(0, _list.GetAll().Count);
     }
     
 }

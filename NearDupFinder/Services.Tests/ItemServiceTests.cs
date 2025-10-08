@@ -66,7 +66,13 @@ namespace Services.Tests
         [TestMethod]
         public void SearchItem_WhenItemDoesNotExist_ShouldReturnNull()
         {
+            
+            Catalogue cat = new Catalogue();
+            Item item = new Item("titulo", "desc", cat);
+            _repo.AddItem(item);
+            
             Item result = _service.SearchItem(999);
+            
             Assert.IsNull(result);
         }
 

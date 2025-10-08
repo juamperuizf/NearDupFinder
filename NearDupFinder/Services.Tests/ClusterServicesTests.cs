@@ -89,6 +89,29 @@ public class ClusterServicesTests
     }
 
     [TestMethod]
+    public void ConfirmDuplicate_WhenItemsInSameCluster_ShouldDoNothing()
+    {
+        // Arrange
+        var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
+        var itemA = new Item("iPhone 13", "iPhone 13 con memoria 128GB", catalogue);
+        var itemB = new Item("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
+
+        var service = new ClusterServices();
+
+        // Act
+        service.ConfirmDuplicate(catalogue, itemA, itemB);
+        int clustersBefore = catalogue.Clusters.Count;
+        int membersBefore = catalogue.Clusters.First().Members.Count;
+        
+        service.ConfirmDuplicate(catalogue, itemA, itemB);
+
+        // Assert
+        Assert.AreEqual(clustersBefore, catalogue.Clusters.Count);
+        Assert.AreEqual(membersBefore, catalogue.Clusters.First().Members.Count);
+    }
+
+
+    [TestMethod]
     public void RemoveFromCluster_WhenIsValid_ShouldRemoveThem()
     {
         // Arrange

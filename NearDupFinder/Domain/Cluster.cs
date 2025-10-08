@@ -4,7 +4,8 @@ public class Cluster
 {
     private  List<Item> _members = new List<Item>();
     private Item _canonical;
-    public IReadOnlyCollection<Item> Members => _members.AsReadOnly();
+
+    public List<Item> Members => _members;
 
     public Item Canonical { get; private set; }
 

@@ -108,7 +108,7 @@ public class CatalogueTests
         
         //Act
         var cluster = new Cluster(i1, i2);
-        var ex = Assert.ThrowsException<ArgumentException>(() => cat.RemoveCluster(cluster));
+        var ex = Assert.ThrowsException<InvalidOperationException>(() => cat.RemoveCluster(cluster));
 
         //Assert
         Assert.AreEqual("El cluster a eliminar no existe", ex.Message);

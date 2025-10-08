@@ -4,7 +4,7 @@ public class Catalogue
 {
     private string _title;
     private string _description;
-    private List<Cluster> _clusters;
+    private List<Cluster> _clusters = new List<Cluster>();
 
     public string Title
     {
@@ -54,7 +54,7 @@ public class Catalogue
     {
         if (!this.Clusters.Contains(cluster))
         {
-            throw new ArgumentException("El cluster a eliminar no existe");
+            throw new InvalidOperationException("El cluster a eliminar no existe");
         }
         this.Clusters.Remove(cluster);
     }

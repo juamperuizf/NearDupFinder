@@ -25,23 +25,32 @@ public class ItemService
     }
 
 
-    private Item ValidateItemExists(int id)
+    private void ValidateItemExists(int id)
     {
         Item item = SearchItem(id);
-        if (item == null)
+        if (item != null)
         {
             throw new ArgumentException("El item ya fue agregado a la lista");
         }
     }
     
-    public void AddItem(Item item)
+    private Item ValidateReturnItemExists(int id)
     {
-        ValidateItemExists(item.Id);
-        ValidateNullItem(item);
-        _itemList.AddItem(item);
+        Item item = SearchItem(id);
+        if (item == null)
+        {
+            throw new ArgumentException("No existe un item con el ID especificado");
+        }
+
+        return item;
     }
     
-    
+    public void AddItem(Item item)
+    {
+        ValidateNullItem(item);
+        ValidateItemExists(item.Id);
+        _itemList.AddItem(item);
+    }
     
     public Item SearchItem(int id)
     {
@@ -50,7 +59,8 @@ public class ItemService
     
     public void DeleteItem(int id)
     {
-        _itemList.DeleteItem(id);
+        Item item = ValidateReturnItemExists(id);
+        _itemList.DeleteItem(item);
     }
     
     public List<Item> GetAll()

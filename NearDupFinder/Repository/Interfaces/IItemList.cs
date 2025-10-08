@@ -5,6 +5,6 @@ public interface IItemList
 {
     void AddItem(Item item);
     Item SearchItem(int id);
-    void DeleteItem(int id);
+    void DeleteItem(Item item);
     List<Item> GetAll();
 }

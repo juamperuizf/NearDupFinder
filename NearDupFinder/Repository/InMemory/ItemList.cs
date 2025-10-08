@@ -11,9 +11,9 @@ public class ItemList : IItemList
         private set => _items = value; 
     }
 
-    public void AddItem(Item i)
+    public void AddItem(Item item)
     {
-        
+        _items.Add(item);
     }
 
     public Item SearchItem(int id)
@@ -31,12 +31,8 @@ public class ItemList : IItemList
         return null; 
     }
 
-    public void DeleteItem(int id)
+    public void DeleteItem(Item item)
     {
-        Item item = SearchItem(id); 
-        if (item == null)
-            throw new ArgumentException("No existe un item con el ID especificado");
-
         _items.Remove(item);
     }
     

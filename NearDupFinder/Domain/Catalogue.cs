@@ -2,9 +2,9 @@ namespace Domain;
 
 public class Catalogue
 {
-    public string _title;
-    public string _description;
-    public List<Cluster> _clusters;
+    private string _title;
+    private string _description;
+    private List<Cluster> _clusters;
 
     public string Title
     {
@@ -47,7 +47,7 @@ public class Catalogue
     
     public void AddCluster(Cluster cluster)
     {
-        _clusters.Add(cluster);
+        this.Clusters.Add(cluster);
     }
 
     public void RemoveCluster(Cluster cluster)

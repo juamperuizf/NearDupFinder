@@ -4,7 +4,7 @@ public class Catalogue
 {
     public string _title;
     public string _description;
-
+    public List<Cluster> _clusters;
 
     public string Title
     {
@@ -39,6 +39,16 @@ public class Catalogue
         }
     }
 
+    public List<Cluster> Clusters
+    {
+        get => _clusters;
+    }
+    
+    public void AddCluster(Cluster cluster)
+    {
+        _clusters = new List<Cluster>();
+        _clusters.Add(cluster);
+    }
     public Catalogue(string title, string description)
     {
         this.Title = title;

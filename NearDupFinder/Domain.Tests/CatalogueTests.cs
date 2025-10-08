@@ -64,4 +64,23 @@ public class CatalogueTests
         Assert.AreEqual("La descripción no puede tener más de 400 caracteres",ex.Message);
     }
 
+    [TestMethod]
+    public void AddCluster_WhenClusterIsValid_ShouldAddToList()
+    {
+        // Arrange
+        var cat = new Catalogue("Celulares", "Catálogo de celulares");
+        var i1 = new Item("iPhone 13", "desc", cat);
+        var i2 = new Item("iPhone 13 128Gb", "desc2", cat);
+        var cluster = new Cluster(i1, i2);
+
+        // Act
+        cat.AddCluster(cluster);
+
+        // Assert
+        Assert.AreEqual(1, cat.Clusters.Count);
+        Assert.IsTrue(cat.Clusters.Contains(cluster));
+    }
+    
 }
+
+

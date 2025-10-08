@@ -29,7 +29,7 @@ public class UserService
         int index = 0;
         while (index < _userList.GetAll().Count)
         {
-            if (_userList.GetAll()[index].Name == user.Name)
+            if (_userList.GetAll()[index].Email == user.Email)
             {
                 throw new ArgumentException("El user ya fue agregado a la lista");
             }
@@ -43,9 +43,10 @@ public class UserService
         _userList.AddUser(user);
     }
     
-    public User SearchUser(string name) 
+    public User SearchUser(string email) 
     {
-        return _userList.SearchUser(name);
+        
+        return _userList.SearchUser(email);
     }
     
     public void DeleteUser(string name)

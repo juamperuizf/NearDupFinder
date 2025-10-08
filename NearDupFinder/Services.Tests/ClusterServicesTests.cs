@@ -1,0 +1,157 @@
+using Domain;
+
+namespace Services.Tests;
+
+[TestClass]
+public class ClusterServicesTests
+{
+    [TestMethod]
+    public void ConfirmDuplicate_WhenItemsNotInAnyCluster_ShouldCreateNewCluster()
+    {
+        // Arrange
+        var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
+        var itemA = new Item("iPhone 13", "iPhone 13 con memoria 128GB", catalogue);
+        var itemB = new Item("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
+
+        var service = new ClusterServices();
+
+        // Act
+        service.ConfirmDuplicate(catalogue, itemA, itemB);
+
+        // Assert
+        Assert.AreEqual(1, catalogue.Clusters.Count);
+    }
+
+    [TestMethod]
+    public void ConfirmDuplicate_WhenFirstItemAlreadyInCluster_ShouldAddSecondItem()
+    {
+        // Arrange
+        var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
+        var itemA = new Item("iPhone 13", "iPhone 13 con memoria 128GB", catalogue);
+        var itemB = new Item("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
+        var itemC = new Item("iPhone 13 de 128Gb", "Celular Apple iPhone 13 128gb", catalogue);
+
+        var service = new ClusterServices();
+
+        // Act
+        service.ConfirmDuplicate(catalogue, itemA, itemB);
+        service.ConfirmDuplicate(catalogue, itemA, itemC);
+
+        // Assert
+        Assert.AreEqual(1, catalogue.Clusters.Count);
+        Cluster cluster = catalogue.Clusters.First();
+        Assert.AreEqual(3,cluster.Members.Count);
+    }
+
+    [TestMethod]
+    public void ConfirmDuplicate_WhenSecondItemAlreadyInCluster_ShouldAddFirstItem()
+    {
+        // Arrange
+        var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
+        var itemA = new Item("iPhone 13", "iPhone 13 con memoria 128GB", catalogue);
+        var itemB = new Item("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
+        var itemC = new Item("iPhone 13 de 128Gb", "Celular Apple iPhone 13 128gb", catalogue);
+
+        var service = new ClusterServices();
+
+        // Act
+        service.ConfirmDuplicate(catalogue, itemB, itemC);
+        service.ConfirmDuplicate(catalogue, itemA, itemB);
+
+        // Assert
+        Assert.AreEqual(1, catalogue.Clusters.Count);
+        Cluster cluster = catalogue.Clusters.First();
+        Assert.AreEqual(3,cluster.Members.Count);
+    }
+
+    [TestMethod]
+    public void ConfirmDuplicate_WhenItemsAlreadyClustered_ShouldMergeThem()
+    {
+        // Arrange
+        var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
+        var itemA = new Item("iPhone 13", "iPhone 13 con memoria 128GB", catalogue);
+        var itemB = new Item("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
+        var itemC = new Item("iPhone 13 de 128Gb", "Celular Apple iPhone 13 128gb", catalogue);
+        var itemD = new Item("iphone 13 128 Gb", "Smartphone apple iPhone 13 128 Gb", catalogue);
+
+        var service = new ClusterServices();
+
+        // Act
+        service.ConfirmDuplicate(catalogue, itemA, itemB);
+        service.ConfirmDuplicate(catalogue, itemC, itemD);
+        
+        service.ConfirmDuplicate(catalogue, itemA, itemC);
+
+        // Assert
+        Assert.AreEqual(1, catalogue.Clusters.Count);
+        Cluster cluster = catalogue.Clusters.First();
+        Assert.AreEqual(4,cluster.Members.Count);
+    }
+
+    [TestMethod]
+    public void ConfirmDuplicate_WhenItemsInSameCluster_ShouldDoNothing()
+    {
+        // Arrange
+        var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
+        var itemA = new Item("iPhone 13", "iPhone 13 con memoria 128GB", catalogue);
+        var itemB = new Item("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
+
+        var service = new ClusterServices();
+
+        // Act
+        service.ConfirmDuplicate(catalogue, itemA, itemB);
+        int clustersBefore = catalogue.Clusters.Count;
+        int membersBefore = catalogue.Clusters.First().Members.Count;
+        
+        service.ConfirmDuplicate(catalogue, itemA, itemB);
+
+        // Assert
+        Assert.AreEqual(clustersBefore, catalogue.Clusters.Count);
+        Assert.AreEqual(membersBefore, catalogue.Clusters.First().Members.Count);
+    }
+
+
+    [TestMethod]
+    public void RemoveFromCluster_WhenIsValid_ShouldRemoveThem()
+    {
+        // Arrange
+        var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
+        var itemA = new Item("iPhone 13", "iPhone 13 con memoria 128GB", catalogue);
+        var itemB = new Item("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
+        var itemC = new Item("iPhone 13 de 128Gb", "Celular Apple iPhone 13 128gb", catalogue);
+        
+        var service = new ClusterServices();
+        
+        //Act
+        service.ConfirmDuplicate(catalogue, itemA, itemB);
+        service.ConfirmDuplicate(catalogue, itemC, itemA);
+        
+        service.RemoveFromCluster(catalogue, itemA);
+        
+        //Assert
+        
+        Assert.AreEqual(1, catalogue.Clusters.Count);
+        Cluster cluster = catalogue.Clusters.First();
+        Assert.AreEqual(2, cluster.Members.Count);
+        Assert.IsFalse(cluster.Members.Contains(itemA));
+    }
+
+    [TestMethod]
+    public void RemoveFromCluster_WhenHasOnlyOneItem_ShouldRemoveCluster()
+    {
+        // Arrange
+        var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
+        var itemA = new Item("iPhone 13", "iPhone 13 con memoria 128GB", catalogue);
+        var itemB = new Item("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
+                
+        var service = new ClusterServices();
+        
+        service.ConfirmDuplicate(catalogue, itemA, itemB);
+        service.RemoveFromCluster(catalogue, itemA);
+        service.RemoveFromCluster(catalogue, itemB);
+        
+        Assert.AreEqual(0, catalogue.Clusters.Count);
+        
+    }
+
+}

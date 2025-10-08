@@ -84,15 +84,34 @@ public class CatalogueTests
     [TestMethod]
     public void RemoveCluster_WhenClusterExists_ShouldRemove()
     {
+        //Arrange
         var cat = new Catalogue("Celulares", "Catálogo de celulares");
         var i1 = new Item("A", "desc", cat);
         var i2 = new Item("B", "desc", cat);
         var cluster = new Cluster(i1, i2);
         cat.AddCluster(cluster);
-
+        
+        //Act
         cat.RemoveCluster(cluster);
 
+        //Assert
         Assert.AreEqual(0, cat.Clusters.Count);
+    }
+    
+    [TestMethod]
+    public void RemoveCluster_WhenClusterNotInCatalogue_ShouldThrow()
+    {
+        //Arrange
+        var cat = new Catalogue("Celulares", "Catálogo de celulares");
+        var i1 = new Item("A", "desc", cat);
+        var i2 = new Item("B", "desc", cat);
+        
+        //Act
+        var cluster = new Cluster(i1, i2);
+        var ex = Assert.ThrowsException<ArgumentException>(() => cat.RemoveCluster(cluster));
+
+        //Assert
+        Assert.AreEqual("El cluster a eliminar no existe", ex.Message);
     }
     
 }

@@ -52,7 +52,11 @@ public class Catalogue
 
     public void RemoveCluster(Cluster cluster)
     {
-        _clusters.Remove(cluster);
+        if (!this.Clusters.Contains(cluster))
+        {
+            throw new ArgumentException("El cluster a eliminar no existe");
+        }
+        this.Clusters.Remove(cluster);
     }
     
     public Catalogue(string title, string description)

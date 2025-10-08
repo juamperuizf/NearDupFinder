@@ -6,7 +6,7 @@ using Domain;
 public class CatalogueTests
 {
     [TestMethod]
-    public void CreateCatalogue_WhenTitleIsValid_ShouldSetName()
+    public void CreateCatalogue_WhenTitleIsValid_ShouldSetTitle()
     {
         // Arrange
         string title = "Celulares";
@@ -64,6 +64,21 @@ public class CatalogueTests
         Assert.AreEqual("La descripción no puede tener más de 400 caracteres",ex.Message);
     }
 
+    
+    [TestMethod]
+    public void CreateCatalogue_WhenParametersAreValid_ShouldCreateCatalog()
+    {
+        // Arrange
+
+        // Act
+        Catalogue catalogue = new Catalogue();
+
+        // Assert
+        CollectionAssert.AreEqual(catalogue.Clusters, new List<Cluster>() );
+    } 
+    
+    
+    
     [TestMethod]
     public void AddCluster_WhenClusterIsValid_ShouldAddToList()
     {

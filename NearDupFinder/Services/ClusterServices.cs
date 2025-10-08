@@ -19,6 +19,11 @@ public class ClusterServices
            {
                clusterItemA.AddMember(itemB);
            }
+           
+           else if (clusterItemA == null && clusterItemB != null)
+           {
+               clusterItemB.AddMember(itemA);
+           }
 
     }
            private Cluster FindCluster(Catalogue catalogue, Item item)

@@ -2,9 +2,9 @@ namespace Domain;
 
 public class Catalogue
 {
-    public string _title;
-    public string _description;
-
+    private string _title;
+    private string _description;
+    private List<Cluster> _clusters = new List<Cluster>();
 
     public string Title
     {
@@ -39,13 +39,36 @@ public class Catalogue
         }
     }
 
+    public List<Cluster> Clusters
+    {
+        get => _clusters;
+        set => _clusters = value;
+    }
+    
+    public void AddCluster(Cluster cluster)
+    {
+        this.Clusters.Add(cluster);
+    }
+
+    public void RemoveCluster(Cluster cluster)
+    {
+        if (!this.Clusters.Contains(cluster))
+        {
+            throw new InvalidOperationException("El cluster a eliminar no existe");
+        }
+        this.Clusters.Remove(cluster);
+    }
+    
     public Catalogue(string title, string description)
     {
         this.Title = title;
         this.Description = description;
+        this.Clusters = new List<Cluster>();
+
     }
 
     public Catalogue()
     {
+        this.Clusters = new List<Cluster>();
     }
 }

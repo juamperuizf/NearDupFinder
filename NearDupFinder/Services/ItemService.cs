@@ -15,12 +15,42 @@ public class ItemService
 
         _itemList = itemList;
     }
-    public void AddItem(Item item)
+
+    private void ValidateNullItem(Item item)
     {
-        _itemList.AddItem(item);
+        if (item == null)
+        {
+            throw new ArgumentException("El item no puede ser nulo");
+        }
+    }
+
+
+    private void ValidateItemExists(int id)
+    {
+        Item item = SearchItem(id);
+        if (item != null)
+        {
+            throw new ArgumentException("El item ya fue agregado a la lista");
+        }
     }
     
+    private Item ValidateReturnItemExists(int id)
+    {
+        Item item = SearchItem(id);
+        if (item == null)
+        {
+            throw new ArgumentException("No existe un item con el ID especificado");
+        }
+
+        return item;
+    }
     
+    public void AddItem(Item item)
+    {
+        ValidateNullItem(item);
+        ValidateItemExists(item.Id);
+        _itemList.AddItem(item);
+    }
     
     public Item SearchItem(int id)
     {
@@ -29,7 +59,8 @@ public class ItemService
     
     public void DeleteItem(int id)
     {
-        _itemList.DeleteItem(id);
+        Item item = ValidateReturnItemExists(id);
+        _itemList.DeleteItem(item);
     }
     
     public List<Item> GetAll()

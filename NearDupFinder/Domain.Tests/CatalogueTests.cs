@@ -66,7 +66,7 @@ public class CatalogueTests
 
     
     [TestMethod]
-    public void CreateCatalogue_WhenParametersAreValid_ShouldCreateCatalog()
+    public void CreateCatalogue_WhenParametersAreValid_ShouldCreateClustersList()
     {
         // Arrange
 
@@ -76,8 +76,6 @@ public class CatalogueTests
         // Assert
         CollectionAssert.AreEqual(catalogue.Clusters, new List<Cluster>() );
     } 
-    
-    
     
     [TestMethod]
     public void AddCluster_WhenClusterIsValid_ShouldAddToList()
@@ -128,6 +126,50 @@ public class CatalogueTests
         //Assert
         Assert.AreEqual("El cluster a eliminar no existe", ex.Message);
     }
+    
+    [TestMethod]
+    public void CreateCatalogue_WhenParametersAreValid_ShouldCreateItemList()
+    {
+        // Arrange
+
+        // Act
+        Catalogue catalogue = new Catalogue();
+
+        // Assert
+        CollectionAssert.AreEqual(catalogue.Items, new List<Item>() );
+    } 
+
+    [TestMethod]
+    public void AddItem_WhenItemIsValid_ShouldAddToList()
+    {
+        // Arrange
+        Catalogue cat = new Catalogue("Celulares", "Catálogo de celulares");
+        Item item = new Item("iPhone 13", "desc", cat);
+        
+        // Act
+        cat.AddItem(item);
+
+        // Assert
+        Assert.AreEqual(1, cat.Items.Count);
+        Assert.IsTrue(cat.Items.Contains(item));
+    }
+    
+    [TestMethod]
+    public void RemoveItem_WhenItemExists_ShouldRemove()
+    {
+        //Arrange
+        var cat = new Catalogue("Celulares", "Catálogo de celulares");
+        var item = new Item("A", "desc", cat);
+        var i2 = new Item("B", "desc", cat);
+        cat.AddItem(item);
+        
+        //Act
+        cat.RemoveItem(item);
+
+        //Assert
+        Assert.AreEqual(0, cat.Items.Count);
+    }
+
     
 }
 

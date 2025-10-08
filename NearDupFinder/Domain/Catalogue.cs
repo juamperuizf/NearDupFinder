@@ -42,20 +42,29 @@ public class Catalogue
     public List<Cluster> Clusters
     {
         get => _clusters;
+        set => _clusters = value;
     }
     
     public void AddCluster(Cluster cluster)
     {
-        _clusters = new List<Cluster>();
         _clusters.Add(cluster);
     }
+
+    public void RemoveCluster(Cluster cluster)
+    {
+        _clusters.Remove(cluster);
+    }
+    
     public Catalogue(string title, string description)
     {
         this.Title = title;
         this.Description = description;
+        this.Clusters = new List<Cluster>();
+
     }
 
     public Catalogue()
     {
+        this.Clusters = new List<Cluster>();
     }
 }

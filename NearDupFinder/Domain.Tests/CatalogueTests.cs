@@ -81,6 +81,20 @@ public class CatalogueTests
         Assert.IsTrue(cat.Clusters.Contains(cluster));
     }
     
+    [TestMethod]
+    public void RemoveCluster_WhenClusterExists_ShouldRemove()
+    {
+        var cat = new Catalogue("Celulares", "Catálogo de celulares");
+        var i1 = new Item("A", "desc", cat);
+        var i2 = new Item("B", "desc", cat);
+        var cluster = new Cluster(i1, i2);
+        cat.AddCluster(cluster);
+
+        cat.RemoveCluster(cluster);
+
+        Assert.AreEqual(0, cat.Clusters.Count);
+    }
+    
 }
 
 

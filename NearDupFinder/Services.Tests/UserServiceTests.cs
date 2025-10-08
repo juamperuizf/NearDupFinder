@@ -46,7 +46,7 @@ namespace Services.Tests
         public void AddUser_ShouldDelegateToRepository()
         {
             User user = new User();
-            user.Email = "Email";
+            user.Email = "Email@mail.com";
             _service.AddUser(user);
 
             CollectionAssert.AreEqual(new List<User> { user }, _repo.GetAll());
@@ -58,7 +58,7 @@ namespace Services.Tests
 
             // Arrange
             User user = new User();
-            user.Email = "Email";
+            user.Email = "Email@mail.com";
             _repo.AddUser(user);
 
             // Act
@@ -84,10 +84,10 @@ namespace Services.Tests
         public void SearchUser_WhenUserExists_ShouldReturnUser()
         {
             User user = new User();
-            user.Name = "nombre";
+            user.Email = "mail@mail.com";
             _repo.AddUser(user);
 
-            User result = _service.SearchUser(user.Name);
+            User result = _service.SearchUser(user.Email);
 
             Assert.AreEqual(user, result);
         }
@@ -96,10 +96,10 @@ namespace Services.Tests
         public void SearchUser_WhenUserDoesNotExist_ShouldReturnNull()
         {
             User user = new User();
-            user.Name = "nombre";
+            user.Email = "Email";
             _repo.AddUser(user);
             
-            User result = _service.SearchUser("EsteNombreNoExiste");
+            User result = _service.SearchUser("EsteEmailNoExiste");
             
             Assert.IsNull(result);
         }
@@ -108,7 +108,7 @@ namespace Services.Tests
         public void SearchUser_WhenListIsEmpty_ShouldReturnNull()
         {
             
-            User result = _service.SearchUser("nombre");
+            User result = _service.SearchUser("Email");
             
             Assert.IsNull(result);
         }
@@ -117,17 +117,17 @@ namespace Services.Tests
         public void DeleteUser_WhenUserExists_ShouldDeleteUser()
         {
             User user1 = new User();
-            user1.Name = "nombreA";
+            user1.Email = "EmailA";
             User user2 = new User();
-            user2.Name = "nombreB";
+            user2.Email = "EmailB";
             
 
             _repo.AddUser(user1);
             _repo.AddUser(user2);
 
-            _service.DeleteUser(user1.Name);
+            _service.DeleteUser(user1.Email);
 
-            Assert.IsNull(_repo.SearchUser(user1.Name));
+            Assert.IsNull(_repo.SearchUser(user1.Email));
             Assert.AreEqual(1, _repo.GetAll().Count);
         }
         
@@ -135,8 +135,8 @@ namespace Services.Tests
         [TestMethod]
         public void DeleteUser_WhenUserDoesNotExist_ShouldThrowException()
         {
-            Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.DeleteUser("EsteNombreNoExiste"));
-            Assert.AreEqual("No existe un user con el name especificado", ex.Message);
+            Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.DeleteUser("EsteEmailNoExiste"));
+            Assert.AreEqual("No existe un user con el Email especificado", ex.Message);
         }
         
         [TestMethod]
@@ -144,9 +144,9 @@ namespace Services.Tests
         {
             // Arrange
             User user1 = new User();
-            user1.Name = "nombreA";
+            user1.Email = "EmailA";
             User user2 = new User();
-            user2.Name = "nombreB";
+            user2.Email = "EmailB";
             
 
             _repo.AddUser(user1);

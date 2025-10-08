@@ -51,11 +51,11 @@ public class UserListTests
         // Arrange
         
         User u1 = new User();
-        u1.Name = "nameA";
+        u1.Email = "emailA@mail.com";
         User u2 = new User();
-        u2.Name = "nameB";
+        u2.Email = "emailB@mail.com";
         User u3 = new User();
-        u3.Name = "nameC";
+        u3.Email = "emailC@mail.com";
 
         _list.AddUser(u1);
         _list.AddUser(u2);
@@ -64,9 +64,9 @@ public class UserListTests
         // Act
 
         // Assert
-        Assert.AreEqual(u1, _list.SearchUser(u1.Name));
-        Assert.AreEqual(u2, _list.SearchUser(u2.Name));
-        Assert.AreEqual(u3, _list.SearchUser(u3.Name));
+        Assert.AreEqual(u1, _list.SearchUser(u1.Email));
+        Assert.AreEqual(u2, _list.SearchUser(u2.Email));
+        Assert.AreEqual(u3, _list.SearchUser(u3.Email));
 
     }
     
@@ -74,13 +74,13 @@ public class UserListTests
     public void SearchUser_WhenUserDoesNotExist_ShouldReturnNull()
     {
         // Arrange
-        User u = new User();
-        u.Name = "EsteNombreExiste";
-        _list.AddUser(u);
+        User user = new User();
+        user.Email = "EsteNoEmailExiste@mail.com";
+        _list.AddUser(user);
 
         // Act
         // Assert
-        Assert.IsNull(_list.SearchUser("EsteNombreNoExiste"));
+        Assert.IsNull(_list.SearchUser("EsteEmailNoExiste@mail.com"));
     }
     
     [TestMethod]
@@ -94,7 +94,6 @@ public class UserListTests
     {
         // Arrange
 
-        
         User u1 = new User();
         u1.Name = "nameA";
         User u2 = new User();

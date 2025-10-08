@@ -43,15 +43,15 @@ public class UserService
         _userList.AddUser(user);
     }
     
-    public User SearchUser(string email) 
+    public User SearchUser(string email)
     {
-        
+        // User.ValidateEmail(email);
         return _userList.SearchUser(email);
     }
     
-    public void DeleteUser(string name)
+    public void DeleteUser(string Email)
     {
-        _userList.DeleteUser(name);
+        _userList.DeleteUser(Email);
     }
     
     

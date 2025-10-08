@@ -11,31 +11,17 @@ public class UserList : IUserList
         private set => _users = value; 
     }
 
-    public void AddUser(User u)
+    public void AddUser(User user)
     {
-        if (u == null)
-        {
-            throw new ArgumentException("El user no puede ser nulo");
-        }
-        int index = 0;
-        while (index < _users.Count) 
-        {
-            
-            
-            if(_users[index].Name == u.Name) {
-                throw new ArgumentException("El user ya fue agregado a la lista");
-            }
-            index++;
-        }
-        _users.Insert(index, u);
+        _users.Add(user);
     }
     
-    public User SearchUser(string name)
+    public User SearchUser(string email)
     {
         int index = 0;
         while (index < _users.Count)
         {
-            if (_users[index].Name == name)
+            if (_users[index].Email == email)
             {
                 return _users[index];
             }

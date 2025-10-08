@@ -16,8 +16,30 @@ public class UserService
         _userList = userList;
     }
     
+    private void ValidateNullUser(User user)
+    {
+        if (user == null)
+        {
+            throw new ArgumentException("El user no puede ser nulo");
+        }
+    }
+
+    private void ValidateDuplicateUser(User user)
+    {
+        int index = 0;
+        while (index < _userList.GetAll().Count)
+        {
+            if (_userList.GetAll()[index].Name == user.Name)
+            {
+                throw new ArgumentException("El user ya fue agregado a la lista");
+            }
+            index++;
+        }
+    }
     public void AddUser(User user)
     {
+        ValidateNullUser(user);
+        ValidateDuplicateUser(user);
         _userList.AddUser(user);
     }
     

@@ -34,43 +34,17 @@ public class UserListTests
     {
         // Arrange
 
-        User u = new User();
+        User user = new User();
 
         // Act
-        _list.AddUser(u);
+        _list.AddUser(user);
 
         // Assert
-        CollectionAssert.AreEqual(_list.GetAll(), new List<User> { u });
+        CollectionAssert.AreEqual(_list.GetAll(), new List<User> { user });
 
     }
     
-    [TestMethod]
-    public void AddUser_WhenDuplicateUser_ShouldThrowException()
-    {
-
-        // Arrange
-        User u = new User();
-        u.Name = "nombre";
-        _list.AddUser(u);
-
-        // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.AddUser(u));
-
-        // Assert
-        Assert.AreEqual("El user ya fue agregado a la lista", ex.Message);
-
-    }
- 
-    [TestMethod]
-    public void AddUser_WhenUserIsNull_ShouldThrowException()
-    {
-        //Arrange
-        //Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.AddUser(null));
-        //Assert
-        Assert.AreEqual("El user no puede ser nulo", ex.Message);
-    }
-    
+   
     [TestMethod]
     public void SearchUser_WhenUserExists_ShouldBeReturned()
     {

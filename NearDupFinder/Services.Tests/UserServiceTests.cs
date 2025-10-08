@@ -46,11 +46,39 @@ namespace Services.Tests
         public void AddUser_ShouldDelegateToRepository()
         {
             User user = new User();
-            user.Name = "nombre";
+            user.Email = "Email";
             _service.AddUser(user);
 
             CollectionAssert.AreEqual(new List<User> { user }, _repo.GetAll());
         }
+        
+        [TestMethod]
+        public void AddUser_WhenDuplicateUser_ShouldThrowException()
+        {
+
+            // Arrange
+            User user = new User();
+            user.Email = "Email";
+            _repo.AddUser(user);
+
+            // Act
+            Exception ex = Assert.ThrowsException<ArgumentException>(() => _repo.AddUser(user));
+
+            // Assert
+            Assert.AreEqual("El user ya fue agregado a la lista", ex.Message);
+
+        }
+ 
+        [TestMethod]
+        public void AddUser_WhenUserIsNull_ShouldThrowException()
+        {
+            //Arrange
+            //Act
+            Exception ex = Assert.ThrowsException<ArgumentException>(() => _repo.AddUser(null));
+            //Assert
+            Assert.AreEqual("El user no puede ser nulo", ex.Message);
+        }
+
         
         [TestMethod]
         public void SearchUser_WhenUserExists_ShouldReturnUser()

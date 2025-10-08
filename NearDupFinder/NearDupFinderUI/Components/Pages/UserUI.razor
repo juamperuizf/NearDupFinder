@@ -3,13 +3,16 @@
 @using Services
 @using Repository
 
+@* @inject UserService UserServiceInjected *@
+
+
 <h3>User</h3>
 
 
 
 <EditForm Model="@user" OnValidSubmit="OnSubmit">
     <div class="form-group">
-        <label for="Name">Name</label>
+        <label for="name">Name</label>
         <input type="text" class="form-control" id="title" @bind="user.Name"/>
     </div>
     <div class="form-group">
@@ -43,7 +46,7 @@
         user = new User();
     }
 
-    private void OnSubmit()
+    public void OnSubmit()
     {
        
     }

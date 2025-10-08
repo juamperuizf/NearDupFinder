@@ -49,7 +49,7 @@ namespace Services.Tests
             user.Email = "Email@mail.com";
             _service.AddUser(user);
 
-            CollectionAssert.AreEqual(new List<User> { user }, _repo.GetAll());
+            CollectionAssert.AreEqual(new List<User> { user }, _service.GetAll());
         }
         
         [TestMethod]
@@ -59,10 +59,10 @@ namespace Services.Tests
             // Arrange
             User user = new User();
             user.Email = "Email@mail.com";
-            _repo.AddUser(user);
+            _service.AddUser(user);
 
             // Act
-            Exception ex = Assert.ThrowsException<ArgumentException>(() => _repo.AddUser(user));
+            Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.AddUser(user));
 
             // Assert
             Assert.AreEqual("El user ya fue agregado a la lista", ex.Message);
@@ -74,7 +74,7 @@ namespace Services.Tests
         {
             //Arrange
             //Act
-            Exception ex = Assert.ThrowsException<ArgumentException>(() => _repo.AddUser(null));
+            Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.AddUser(null));
             //Assert
             Assert.AreEqual("El user no puede ser nulo", ex.Message);
         }
@@ -85,7 +85,7 @@ namespace Services.Tests
         {
             User user = new User();
             user.Email = "mail@mail.com";
-            _repo.AddUser(user);
+            _service.AddUser(user);
 
             User result = _service.SearchUser(user.Email);
 
@@ -96,10 +96,10 @@ namespace Services.Tests
         public void SearchUser_WhenUserDoesNotExist_ShouldReturnNull()
         {
             User user = new User();
-            user.Email = "Email";
-            _repo.AddUser(user);
+            user.Email = "Email@mail.com";
+            _service.AddUser(user);
             
-            User result = _service.SearchUser("EsteEmailNoExiste");
+            User result = _service.SearchUser("EsteEmailNoExiste@mail.com");
             
             Assert.IsNull(result);
         }
@@ -108,7 +108,7 @@ namespace Services.Tests
         public void SearchUser_WhenListIsEmpty_ShouldReturnNull()
         {
             
-            User result = _service.SearchUser("Email");
+            User result = _service.SearchUser("Email@mail.com");
             
             Assert.IsNull(result);
         }
@@ -117,25 +117,40 @@ namespace Services.Tests
         public void DeleteUser_WhenUserExists_ShouldDeleteUser()
         {
             User user1 = new User();
-            user1.Email = "EmailA";
+            user1.Email = "EmailA@mail.com";
             User user2 = new User();
-            user2.Email = "EmailB";
+            user2.Email = "EmailB@mail.com";
             
 
-            _repo.AddUser(user1);
-            _repo.AddUser(user2);
+            _service.AddUser(user1);
+            _service.AddUser(user2);
 
             _service.DeleteUser(user1.Email);
 
-            Assert.IsNull(_repo.SearchUser(user1.Email));
-            Assert.AreEqual(1, _repo.GetAll().Count);
+            Assert.IsNull(_service.SearchUser(user1.Email));
+            Assert.AreEqual(1, _service.GetAll().Count);
         }
         
-       
         [TestMethod]
         public void DeleteUser_WhenUserDoesNotExist_ShouldThrowException()
         {
-            Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.DeleteUser("EsteEmailNoExiste"));
+            // Arrange
+
+            User u1 = new User();
+            u1.Email = "EmailA@mail.com";
+            User u2 = new User();
+            u2.Email = "EmailB@mail.com";
+            User u3 = new User();
+            u3.Email = "EmailC@mail.com";
+
+            _service.AddUser(u1);
+            _service.AddUser(u2);
+            _service.AddUser(u3);
+
+            // Act
+            Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.DeleteUser("mail@mail.com"));
+
+            // Assert
             Assert.AreEqual("No existe un user con el Email especificado", ex.Message);
         }
         
@@ -144,13 +159,13 @@ namespace Services.Tests
         {
             // Arrange
             User user1 = new User();
-            user1.Email = "EmailA";
+            user1.Email = "EmailA@mail.com";
             User user2 = new User();
-            user2.Email = "EmailB";
+            user2.Email = "EmailB@mail.com";
             
 
-            _repo.AddUser(user1);
-            _repo.AddUser(user2);
+            _service.AddUser(user1);
+            _service.AddUser(user2);
 
             // Act
             List<User> users = _service.GetAll();

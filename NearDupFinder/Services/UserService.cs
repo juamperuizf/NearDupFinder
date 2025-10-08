@@ -26,15 +26,21 @@ public class UserService
 
     private void ValidateDuplicateUser(User user)
     {
-        int index = 0;
-        while (index < _userList.GetAll().Count)
+        User userNull = SearchUser(user.Email);
+        if (userNull != null)
         {
-            if (_userList.GetAll()[index].Email == user.Email)
-            {
-                throw new ArgumentException("El user ya fue agregado a la lista");
-            }
-            index++;
+            throw new ArgumentException("El user ya fue agregado a la lista");
         }
+    }
+    
+    private User ValidateReturnUserExistsWithEmail(string email)
+    {
+        User user = SearchUser(email);
+        if (user == null)
+        {
+            throw new ArgumentException("No existe un user con el Email especificado");
+        }
+        return user;   
     }
     public void AddUser(User user)
     {
@@ -48,10 +54,13 @@ public class UserService
         // User.ValidateEmail(email);
         return _userList.SearchUser(email);
     }
+
     
-    public void DeleteUser(string Email)
+    
+    public void DeleteUser(string email)
     {
-        _userList.DeleteUser(Email);
+        User user = ValidateReturnUserExistsWithEmail(email);
+        _userList.DeleteUser(user);
     }
     
     

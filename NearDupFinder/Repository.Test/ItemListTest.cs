@@ -50,7 +50,7 @@ public class ItemListTest
         Item item = new Item("titulo", "desc", new Catalogue());
         _list.AddItem(item);
 
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.AddItem(item));
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.AddItem(item));
         Assert.AreEqual("El item ya fue agregado a la lista", ex.Message);
     }
 

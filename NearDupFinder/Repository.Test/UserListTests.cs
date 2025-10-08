@@ -95,11 +95,11 @@ public class UserListTests
         // Arrange
 
         User u1 = new User();
-        u1.Name = "nameA";
+        u1.Email = "EmailA@mail.com";
         User u2 = new User();
-        u2.Name = "nameB";
+        u2.Email = "EmailB@mail.com";
         User u3 = new User();
-        u3.Name = "nameC";
+        u3.Email = "EmailC@mail.com";
 
         _list.AddUser(u1);
         _list.AddUser(u2);
@@ -107,51 +107,30 @@ public class UserListTests
 
 
         // Act
-        _list.DeleteUser(u1.Name);
+        _list.DeleteUser(u1);
 
         // Assert
-        Assert.AreNotEqual(u1, _list.SearchUser(u1.Name));
-        Assert.AreEqual(u2, _list.SearchUser(u2.Name));
-        Assert.AreEqual(u3, _list.SearchUser(u3.Name));
+        Assert.AreNotEqual(u1, _list.SearchUser(u1.Email));
+        Assert.AreEqual(u2, _list.SearchUser(u2.Email));
+        Assert.AreEqual(u3, _list.SearchUser(u3.Email));
         Assert.AreEqual(2, _list.GetAll().Count);
     }
     
-    [TestMethod]
-    public void DeleteUser_WhenUserDoesNotExist_ShouldThrowException()
-    {
-        // Arrange
-
-        User u1 = new User();
-        u1.Name = "nameA";
-        User u2 = new User();
-        u2.Name = "nameB";
-        User u3 = new User();
-        u3.Name = "nameC";
-
-        _list.AddUser(u1);
-        _list.AddUser(u2);
-        _list.AddUser(u3);
-
-        // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.DeleteUser("EsteNameNoExiste"));
-
-        // Assert
-        Assert.AreEqual("No existe un user con el name especificado", ex.Message);
-    }
+    
     
     [TestMethod]
     public void DeleteUser_WhenAllUsersDeleted_ShouldLeaveEmptyList()
     {
         User u1 = new User();
-        u1.Name = "nameA";
+        u1.Email = "EmailA@mail.com";
         User u2 = new User();
-        u2.Name = "nameB";
+        u2.Email = "EmailB@mail.com";
 
         _list.AddUser(u1);
         _list.AddUser(u2);
 
-        _list.DeleteUser(u1.Name);
-        _list.DeleteUser(u2.Name);
+        _list.DeleteUser(u1);
+        _list.DeleteUser(u2);
 
         Assert.AreEqual(0, _list.GetAll().Count);
     }

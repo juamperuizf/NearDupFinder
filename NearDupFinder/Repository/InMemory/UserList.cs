@@ -31,12 +31,8 @@ public class UserList : IUserList
         return null; 
     }
 
-    public void DeleteUser(string name)
+    public void DeleteUser(User user)
     {
-        User user = SearchUser(name); 
-        if (user == null)
-            throw new ArgumentException("No existe un user con el name especificado");
-
         _users.Remove(user);
     }
     

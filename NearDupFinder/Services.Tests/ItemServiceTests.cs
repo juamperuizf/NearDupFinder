@@ -41,6 +41,7 @@ namespace Services.Tests
             Assert.AreEqual("El repositorio no puede ser nulo", ex.Message);
         }
         
+        
         [TestMethod]
         public void AddItem_WhenValidItem_ShouldBeAddedToCatalogue()
         {
@@ -161,6 +162,26 @@ namespace Services.Tests
             // Assert
             CollectionAssert.AreEqual(new List<Item> { item1, item2 }, items);
         }
+        
+        [TestMethod]
+        public void CreateItem_WhenValidParameters_ShouldAddItemToCatalogue()
+        {
+            // Arrange
+            string title = "Titulo";
+            string description = "Descripcion";
+
+            //Act
+            Item createdItem = _service.CreateItem(title, description, _catalogue);
+            
+            //Arrange
+            Assert.IsNotNull(createdItem);
+            
+            Assert.AreEqual(title, createdItem.Title);
+            Assert.AreEqual(description, createdItem.Description);
+            
+            CollectionAssert.Contains(_catalogue.Items, createdItem);
+        }
+
         
     }
 }

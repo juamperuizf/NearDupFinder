@@ -54,7 +54,18 @@ namespace Services.Tests
             CollectionAssert.AreEqual(new List<Item>{ item }, _catalogue.Items);
         }
         
-        
+        [TestMethod]
+        public void AddItem_WhenItemIsNull_ShouldThrowException()
+        {
+            // Arrange
+            Item item = null;
+
+            // Act
+            var ex = Assert.ThrowsException<ArgumentException>(() => _service.AddItem(_catalogue, item));
+
+            // Assert
+            Assert.AreEqual("El item no puede ser nulo", ex.Message);
+        }
 
     }
 }

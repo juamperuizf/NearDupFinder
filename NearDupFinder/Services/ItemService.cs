@@ -22,6 +22,11 @@ public class ItemService
 
     public void AddItem(Catalogue catalogue, Item item)
     {
+        if (item == null)
+        {
+            throw new ArgumentException("El item no puede ser nulo");
+        }
+
         catalogue.AddItem(item);
     }
     

@@ -183,6 +183,17 @@ public class CatalogueTests
         Assert.AreEqual("El item a eliminar no existe", ex.Message);
     }
     
+    [TestMethod]
+    public void CreateCatalogue_WhenParametersAreValid_ShouldCreatePairInfoList()
+    {
+        // Arrange
+
+        // Act
+        Catalogue catalogue = new Catalogue();
+
+        // Assert
+        CollectionAssert.AreEqual(catalogue.Items, new List<PairInfo>() );
+    } 
 }
 
 

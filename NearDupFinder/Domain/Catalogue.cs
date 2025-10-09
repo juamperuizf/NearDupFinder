@@ -6,6 +6,7 @@ public class Catalogue
     private string _description;
     private List<Cluster> _clusters = new List<Cluster>();
     private List<Item> _items = new List<Item>();
+    private List<PairInfo> _pairs = new List<PairInfo>();
 
     public string Title
     {
@@ -50,6 +51,12 @@ public class Catalogue
     {
         get => _items;
         set => _items = value;
+    }
+    
+    public List<PairInfo> Pairs
+    {
+        get => _pairs;
+        set => _pairs = value;
     }
     
     public void AddCluster(Cluster cluster)

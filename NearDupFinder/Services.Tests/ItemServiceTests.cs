@@ -67,5 +67,16 @@ namespace Services.Tests
             Assert.AreEqual("El item no puede ser nulo", ex.Message);
         }
 
+        [TestMethod]
+        public void AddItem_WhenDuplicateItem_ShouldThrowException()
+        {
+            Item item = new Item("titulo", "desc", _catalogue);
+            _service.AddItem(_catalogue, item);
+
+            Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.AddItem(_catalogue, item));
+            Assert.AreEqual("El item ya fue agregado a este catalogo", ex.Message);
+        }
+        
+        
     }
 }

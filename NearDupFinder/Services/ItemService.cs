@@ -20,13 +20,20 @@ public class ItemService
         }
     }
 
-    public void AddItem(Catalogue catalogue, Item item)
+    private void ValidateItemNull(Item item)
     {
         if (item == null)
         {
             throw new ArgumentException("El item no puede ser nulo");
         }
-
+    }
+    public void AddItem(Catalogue catalogue, Item item)
+    {
+        ValidateItemNull(item);
+        if (catalogue.Items.Contains(item))
+        {
+            throw new ArgumentException("El item ya fue agregado a este catalogo");
+        }
         catalogue.AddItem(item);
     }
     

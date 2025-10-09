@@ -146,7 +146,21 @@ namespace Services.Tests
             Assert.AreEqual("No existe un item con el ID especificado", ex.Message);
         }
 
-        
+        [TestMethod]
+        public void GetAll_ShouldReturnAllItemsFromRepository()
+        {
+            // Arrange
+            Item item1 = new Item("t1", "d1", _catalogue);
+            Item item2 = new Item("t2", "d2",  _catalogue);
+            _service.AddItem( _catalogue, item1);
+            _service.AddItem( _catalogue, item2);
+
+            // Act
+            List<Item> items = _service.GetAllItems(_catalogue);
+
+            // Assert
+            CollectionAssert.AreEqual(new List<Item> { item1, item2 }, items);
+        }
         
     }
 }

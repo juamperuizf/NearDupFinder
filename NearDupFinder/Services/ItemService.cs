@@ -66,5 +66,9 @@ public class ItemService
        
         catalogue.DeleteItem(SearchNotNullItem(catalogue, id));
     }
-    
+
+    public List<Item> GetAllItems(Catalogue catalogue)
+    {
+        return catalogue.Items;
+    }
 }

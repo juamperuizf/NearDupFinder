@@ -124,5 +124,29 @@ namespace Services.Tests
             Assert.IsNull(_service.SearchItem(_catalogue, item1.Id));
             Assert.AreEqual(1, _catalogue.Items.Count);
         }
+        
+        [TestMethod]
+        public void DeleteItem_WhenItemDoesNotExist_ShouldThrowException()
+        {
+            // Arrange
+
+            
+            Item i1 = new Item("titulo", "desc", _catalogue);
+            Item i2 = new Item("titulo", "desc", _catalogue);
+            Item i3 = new Item("titulo", "desc", _catalogue);
+
+            _service.AddItem(_catalogue, i1);
+            _service.AddItem(_catalogue, i2);
+            _service.AddItem(_catalogue, i3);
+
+            // Act
+            Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.DeleteItem(_catalogue, 4));
+
+            // Assert
+            Assert.AreEqual("No existe un item con el ID especificado", ex.Message);
+        }
+
+        
+        
     }
 }

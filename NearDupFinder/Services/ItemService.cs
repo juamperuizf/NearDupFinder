@@ -50,6 +50,10 @@ public class ItemService
     
     public void DeleteItem(Catalogue catalogue, int id)
     {
+        if (SearchItem(catalogue, id) == null)
+        {
+            throw new ArgumentException("No existe un item con el ID especificado");
+        }
         catalogue.DeleteItem(SearchItem(catalogue, id));
     }
     

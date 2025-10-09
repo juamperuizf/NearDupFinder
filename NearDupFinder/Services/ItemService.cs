@@ -8,11 +8,16 @@ public class ItemService
 
     public ItemService(ICatalogueList catalogueRepository)
     {
-        if (catalogueRepository == null)
+        ValidateRepository(catalogueRepository);
+        _catalogueRepository = catalogueRepository;
+    }
+
+    private static void ValidateRepository(ICatalogueList repository)
+    {
+        if (repository == null)
         {
             throw new ArgumentException("El repositorio no puede ser nulo");
         }
-        _catalogueRepository = catalogueRepository;
     }
 
     

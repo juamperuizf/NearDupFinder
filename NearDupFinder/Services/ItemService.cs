@@ -20,6 +20,10 @@ public class ItemService
         }
     }
 
+    public void AddItem(Catalogue catalogue, Item item)
+    {
+        catalogue.AddItem(item);
+    }
     
     
 }

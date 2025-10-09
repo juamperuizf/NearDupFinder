@@ -40,6 +40,21 @@ namespace Services.Tests
             // Assert
             Assert.AreEqual("El repositorio no puede ser nulo", ex.Message);
         }
+        
+        [TestMethod]
+        public void AddItem_WhenValidItem_ShouldBeAddedToCatalogue()
+        {
+            // Arrange
+            Item item = new Item("Titulo", "Descripcion", _catalogue);
+
+            // Act
+            _service.AddItem(_catalogue, item);
+
+            // Assert
+            CollectionAssert.AreEqual(new List<Item>{ item }, _catalogue.Items);
+        }
+        
+        
 
     }
 }

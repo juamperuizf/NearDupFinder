@@ -102,5 +102,12 @@ namespace Services.Tests
             Assert.IsNull(result);
         }
         
+        [TestMethod]
+        public void SearchItem_WhenListIsEmpty_ShouldReturnNull()
+        {
+            Item result = _service.SearchItem(_catalogue, 1);
+            Assert.IsNull(result);
+        }
+        
     }
 }

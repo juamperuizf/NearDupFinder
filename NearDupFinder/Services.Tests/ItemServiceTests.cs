@@ -203,5 +203,20 @@ namespace Services.Tests
             Assert.AreEqual(newDescription, _service.SearchItem(_catalogue, item.Id).Description);
             Assert.AreEqual(null, _service.SearchItem(_catalogue, item.Id).Brand);
         }
+        
+        [TestMethod]
+        public void EditItem_WhenItemDoesNotExist_ShouldThrowException()
+        {
+            // Arrange
+            int nonExistentItemId = 99999;
+            string newTitle = "NuevoTitulo";
+            string newDescription = "NuevaDescripcion";
+
+            // Act
+            var ex = Assert.ThrowsException<ArgumentException>(() =>
+                _service.EditItem( nonExistentItemId, newTitle, newDescription, _catalogue));
+            //Assert
+            Assert.AreEqual("No existe un item con el ID especificado", ex.Message);
+        }
     }
 }

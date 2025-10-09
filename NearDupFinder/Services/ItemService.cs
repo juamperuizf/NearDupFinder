@@ -75,7 +75,7 @@ public class ItemService
     }
     public Item EditItem(int id, string title,  string description, Catalogue catalogue, string brand = null, string model = null, string  category = null)
     {
-        Item item = SearchItem(catalogue, id);
+        Item item = SearchNotNullItem(catalogue, id);
         item.Title = title;
         item.Description = description;
         item.Catalogue = catalogue;

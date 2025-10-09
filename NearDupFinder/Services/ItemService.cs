@@ -73,6 +73,17 @@ public class ItemService
         AddItem(catalogue, item);
         return item;
     }
+    public Item EditItem(int id, string title,  string description, Catalogue catalogue, string brand = null, string model = null, string  category = null)
+    {
+        Item item = SearchItem(catalogue, id);
+        item.Title = title;
+        item.Description = description;
+        item.Catalogue = catalogue;
+        item.Brand = brand;
+        item.Model = model;
+        item.Category = category;
+        return item;
+    }
 
     public List<Item> GetAllItems(Catalogue catalogue)
     {

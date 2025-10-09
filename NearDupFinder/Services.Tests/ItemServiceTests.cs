@@ -182,6 +182,26 @@ namespace Services.Tests
             CollectionAssert.Contains(_catalogue.Items, createdItem);
         }
 
-        
+        [TestMethod]
+        public void EditItem_WhenItemExists_ShouldUpdateFields()
+        {
+            // Arrange
+            Item item = new Item("TituloOriginal", "DescripcionOriginal", _catalogue, "brand");
+            _service.AddItem(_catalogue, item);
+
+            string newTitle = "TituloEditado";
+            string newDescription = "DescripcionEditada";
+
+            // Act
+            Item editedItem = _service.EditItem( item.Id, newTitle, newDescription, _catalogue);
+
+            // Assert
+            Assert.AreEqual(newTitle, editedItem.Title);
+            Assert.AreEqual(newDescription, editedItem.Description);
+            
+            Assert.AreEqual(newTitle, _service.SearchItem(_catalogue, item.Id).Title);
+            Assert.AreEqual(newDescription, _service.SearchItem(_catalogue, item.Id).Description);
+            Assert.AreEqual(null, _service.SearchItem(_catalogue, item.Id).Brand);
+        }
     }
 }

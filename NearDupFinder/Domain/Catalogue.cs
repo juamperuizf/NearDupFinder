@@ -5,6 +5,7 @@ public class Catalogue
     private string _title;
     private string _description;
     private List<Cluster> _clusters = new List<Cluster>();
+    private List<Item> _items = new List<Item>();
 
     public string Title
     {
@@ -45,6 +46,12 @@ public class Catalogue
         set => _clusters = value;
     }
     
+    public List<Item> Items
+    {
+        get => _items;
+        set => _items = value;
+    }
+    
     public void AddCluster(Cluster cluster)
     {
         this.Clusters.Add(cluster);
@@ -59,16 +66,32 @@ public class Catalogue
         this.Clusters.Remove(cluster);
     }
     
+    public void AddItem(Item item)
+    {
+        this.Items.Add(item);
+    }
+    
+    public void RemoveItem(Item item)
+    {
+        if (!this.Items.Contains(item))
+        {
+            throw new InvalidOperationException("El item a eliminar no existe");
+        }
+        this.Items.Remove(item);
+    }
+    
     public Catalogue(string title, string description)
     {
         this.Title = title;
         this.Description = description;
         this.Clusters = new List<Cluster>();
+        this.Items = new List<Item>();
 
     }
 
     public Catalogue()
     {
         this.Clusters = new List<Cluster>();
+        this.Items = new List<Item>();
     }
 }

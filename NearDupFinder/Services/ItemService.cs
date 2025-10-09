@@ -42,6 +42,22 @@ public class ItemService
         ValidateDuplicateItem(catalogue, item);
         catalogue.AddItem(item);
     }
+
+    public Item SearchItem(Catalogue catalogue, int id)
+    {
+        
+        int index = 0;
+        while (index < catalogue.Items.Count)
+        {
+            if (catalogue.Items[index].Id == id)
+            {
+                return catalogue.Items[index];
+            }
+            index++;
+        }
+
+        return null; 
+    }
     
     
 }

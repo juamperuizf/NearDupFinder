@@ -71,6 +71,7 @@ public class Catalogue
         this.Items.Add(item);
     }
     
+    
     public void RemoveItem(Item item)
     {
         if (!this.Items.Contains(item))

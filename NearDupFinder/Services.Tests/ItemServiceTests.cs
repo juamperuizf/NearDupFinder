@@ -77,6 +77,17 @@ namespace Services.Tests
             Assert.AreEqual("El item ya fue agregado a este catalogo", ex.Message);
         }
         
-        
+        [TestMethod]
+        public void SearchItem_WhenItemExists_ShouldReturnItem()
+        {
+            
+            Item item = new Item("titulo", "desc", _catalogue);
+            _service.AddItem(_catalogue, item);
+
+            Item result = _service.SearchItem(_catalogue, item.Id);
+
+            Assert.AreEqual(item, result);
+        }
+
     }
 }

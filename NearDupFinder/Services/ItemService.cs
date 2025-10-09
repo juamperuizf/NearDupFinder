@@ -27,6 +27,19 @@ public class ItemService
             throw new ArgumentException("El item no puede ser nulo");
         }
     }
+
+    private Item SearchNotNullItem(Catalogue catalogue, int id)
+    {
+        Item item = SearchItem(catalogue, id);
+        if ( item == null)
+        {
+            throw new ArgumentException("No existe un item con el ID especificado");
+        }
+        else
+        {
+            return item;
+        }
+    }
     
     private void ValidateDuplicateItem(Catalogue catalogue, Item item)
     {
@@ -50,11 +63,8 @@ public class ItemService
     
     public void DeleteItem(Catalogue catalogue, int id)
     {
-        if (SearchItem(catalogue, id) == null)
-        {
-            throw new ArgumentException("No existe un item con el ID especificado");
-        }
-        catalogue.DeleteItem(SearchItem(catalogue, id));
+       
+        catalogue.DeleteItem(SearchNotNullItem(catalogue, id));
     }
     
 }

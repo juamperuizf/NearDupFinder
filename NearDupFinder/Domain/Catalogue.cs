@@ -72,12 +72,9 @@ public class Catalogue
     }
     
     
-    public void RemoveItem(Item item)
+    public void DeleteItem(Item item)
     {
-        if (!this.Items.Contains(item))
-        {
-            throw new InvalidOperationException("El item a eliminar no existe");
-        }
+       
         this.Items.Remove(item);
     }
     

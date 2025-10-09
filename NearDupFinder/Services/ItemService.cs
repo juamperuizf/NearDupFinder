@@ -48,6 +48,9 @@ public class ItemService
         return catalogue.Items.FirstOrDefault(item => item.Id == id);
     }
     
-    
+    public void DeleteItem(Catalogue catalogue, int id)
+    {
+        catalogue.DeleteItem(SearchItem(catalogue, id));
+    }
     
 }

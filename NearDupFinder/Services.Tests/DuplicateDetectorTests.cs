@@ -391,7 +391,7 @@ public class DuplicateDetectorTests
             string descriptionA = "Smartphone con pantalla AMOLED y camara triple";
             string categoryA = "Celulares";
             
-                Item itemA = new Item(titleA, descriptionA, _catalogue, brandA, modelA, categoryA );
+                 Item itemA = new Item(titleA, descriptionA, _catalogue, brandA, modelA, categoryA );
             
             string titleB = "Samsung Galaxy S21 celular";
             string brandB = "Samsung";
@@ -467,6 +467,19 @@ public class DuplicateDetectorTests
 
         // Assert
         CollectionAssert.AreEqual(new List< PairInfo>{  pairInfo }, _catalogue. Pairs);
+    }
+    
+    [TestMethod]
+    public void AddPairInfo_WhenPairInfoIsNull_ShouldThrowException()
+    {
+        // Arrange
+        PairInfo pairInfo = null;
+
+        // Act
+        var ex = Assert.ThrowsException<ArgumentException>(() => _service.AddPairInfo(_catalogue, pairInfo));
+
+        // Assert
+        Assert.AreEqual("El pairInfo no puede ser nulo", ex.Message);
     }
 
     

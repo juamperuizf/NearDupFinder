@@ -85,12 +85,18 @@ public class Catalogue
         this.Items.Remove(item);
     }
     
+    public void AddPairInfo(PairInfo pairInfo)
+    {
+        this.Pairs.Add(pairInfo);
+    }
+    
     public Catalogue(string title, string description)
     {
         this.Title = title;
         this.Description = description;
         this.Clusters = new List<Cluster>();
         this.Items = new List<Item>();
+        this.Pairs = new List<PairInfo>();
 
     }
 
@@ -98,5 +104,6 @@ public class Catalogue
     {
         this.Clusters = new List<Cluster>();
         this.Items = new List<Item>();
+        this.Pairs = new List<PairInfo>();
     }
 }

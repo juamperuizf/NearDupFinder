@@ -194,6 +194,22 @@ public class CatalogueTests
         // Assert
         CollectionAssert.AreEqual(catalogue.Items, new List<PairInfo>() );
     } 
+    
+    [TestMethod]
+    public void AddPairInfo_WhenPairInfoIsValid_ShouldAddToList()
+    {
+        // Arrange
+        PairInfo pairInfo = new PairInfo(1 ,2);
+        Catalogue catalogue = new Catalogue();
+        
+        // Act
+        catalogue.AddPairInfo(pairInfo);
+
+        // Assert
+        Assert.AreEqual(1, catalogue.Pairs.Count);
+        Assert.IsTrue(catalogue.Pairs.Contains(pairInfo));
+    }
+    
 }
 
 

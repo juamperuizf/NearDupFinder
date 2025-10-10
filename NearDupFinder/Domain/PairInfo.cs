@@ -61,4 +61,10 @@ public class PairInfo
     {
 
     }
+    
+    public PairInfo(int idA, int idB)
+    {
+        this.IdA = idA;
+        this.IdB = idB;
+    }
 }

@@ -6,6 +6,7 @@ public class Catalogue
     private string _description;
     private List<Cluster> _clusters = new List<Cluster>();
     private List<Item> _items = new List<Item>();
+    private List<PairInfo> _pairs = new List<PairInfo>();
 
     public string Title
     {
@@ -52,6 +53,12 @@ public class Catalogue
         set => _items = value;
     }
     
+    public List<PairInfo> Pairs
+    {
+        get => _pairs;
+        set => _pairs = value;
+    }
+    
     public void AddCluster(Cluster cluster)
     {
         this.Clusters.Add(cluster);
@@ -78,12 +85,24 @@ public class Catalogue
         this.Items.Remove(item);
     }
     
+    public void AddPairInfo(PairInfo pairInfo)
+    {
+        this.Pairs.Add(pairInfo);
+    }
+    
+    public void DeletePairInfo(PairInfo pairInfo)
+    {
+       
+        this.Pairs.Remove(pairInfo);
+    }
+    
     public Catalogue(string title, string description)
     {
         this.Title = title;
         this.Description = description;
         this.Clusters = new List<Cluster>();
         this.Items = new List<Item>();
+        this.Pairs = new List<PairInfo>();
 
     }
 
@@ -91,5 +110,6 @@ public class Catalogue
     {
         this.Clusters = new List<Cluster>();
         this.Items = new List<Item>();
+        this.Pairs = new List<PairInfo>();
     }
 }

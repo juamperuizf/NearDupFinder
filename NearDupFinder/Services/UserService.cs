@@ -4,7 +4,7 @@ using Domain;
 
 public class UserService
 {
-    private readonly IUserList _userList;
+    private IUserList _userList;
 
     public UserService(IUserList userList)
     {

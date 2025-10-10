@@ -46,19 +46,19 @@ public class Catalogue
         get => _clusters;
         set => _clusters = value;
     }
-    
+
     public List<Item> Items
     {
         get => _items;
         set => _items = value;
     }
-    
+
     public List<PairInfo> Pairs
     {
         get => _pairs;
         set => _pairs = value;
     }
-    
+
     public void AddCluster(Cluster cluster)
     {
         this.Clusters.Add(cluster);
@@ -70,23 +70,46 @@ public class Catalogue
         {
             throw new InvalidOperationException("El cluster a eliminar no existe");
         }
+
         this.Clusters.Remove(cluster);
     }
-    
+
     public void AddItem(Item item)
     {
+        ValidateDuplicateItem(item);
         this.Items.Add(item);
     }
-    
-    
-    public void DeleteItem(Item item)
+
+    public Item SearchItem(int id)
     {
-       
-        this.Items.Remove(item);
+        return this.Items.FirstOrDefault(item => item.Id == id);
+    }
+    private void ValidateNullItem(int id)
+    {
+        if (!this.Items.Contains(SearchItem(id)))
+        {
+            throw new ArgumentException("No existe un item con el ID especificado");
+        }
+    }
+
+
+    
+    public void DeleteItem(int id)
+    {
+        ValidateNullItem(id);
+        this.Items.Remove(SearchItem(id));
     }
     
+    private void ValidateDuplicatePairInfo(PairInfo pairInfo)
+    {
+        if (this.Pairs.Contains(pairInfo))
+        {
+            throw new ArgumentException("El pairInfo ya fue agregado");
+        }
+    }
     public void AddPairInfo(PairInfo pairInfo)
     {
+        ValidateDuplicatePairInfo(pairInfo);
         this.Pairs.Add(pairInfo);
     }
     
@@ -96,23 +119,35 @@ public class Catalogue
         this.Pairs.Remove(pairInfo);
     }
     
-    public Catalogue(string title, string description)
+    private void ValidateDuplicateItem(Item item)
     {
-        this.Title = title;
-        this.Description = description;
-        this.Clusters = new List<Cluster>();
-        this.Items = new List<Item>();
-        this.Pairs = new List<PairInfo>();
-
-    }
-
-    public Catalogue()
-    {
-        this.Clusters = new List<Cluster>();
-        this.Items = new List<Item>();
-        this.Pairs = new List<PairInfo>();
+        if (this.Items.Contains(item))
+        {
+            throw new ArgumentException("El item ya fue agregado a este catalogo");
+        }
     }
     
+    public Item CreateItem(string title,  string description, Catalogue catalogue, string brand = null, string model = null, string  category = null)
+    {
+        Item item = new Item(title, description, catalogue, brand, model, category);
+        AddItem(item);
+        return item;
+    }
+    
+    public Item EditItem(int id, string title,  string description, Catalogue catalogue, string brand = null, string model = null, string  category = null)
+    {
+        
+        Item item = SearchItem(id);
+        item.Title = title;
+        item.Description = description;
+        item.Catalogue = catalogue;
+        item.Brand = brand;
+        item.Model = model;
+        item.Category = category;
+        return item;
+    }
+
+   
     public PairInfo CreatePairInfo(Item itemA, Item itemB) 
     {
 
@@ -183,4 +218,22 @@ public class Catalogue
         
         return pi;
     } 
+    
+    public Catalogue(string title, string description)
+    {
+        this.Title = title;
+        this.Description = description;
+        this.Clusters = new List<Cluster>();
+        this.Items = new List<Item>();
+        this.Pairs = new List<PairInfo>();
+
+    }
+
+    public Catalogue()
+    {
+        this.Clusters = new List<Cluster>();
+        this.Items = new List<Item>();
+        this.Pairs = new List<PairInfo>();
+    }
+
 }

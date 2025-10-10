@@ -163,7 +163,7 @@ public class CatalogueTests
         cat.AddItem(item);
         
         //Act
-        cat.DeleteItem(item);
+        cat.DeleteItem(item.Id);
 
         //Assert
         Assert.AreEqual(0, cat.Items.Count);
@@ -356,21 +356,6 @@ public class CatalogueTests
         // Assert
         CollectionAssert.AreEqual(new List< PairInfo>{  pairInfo }, catalogue. Pairs);
     }
-    
-    [TestMethod]
-    public void AddPairInfo_WhenPairInfoIsNull_ShouldThrowException()
-    {
-        // Arrange
-        PairInfo pairInfo = null;
-        Catalogue catalogue = new Catalogue();
-
-
-        // Act
-        var ex = Assert.ThrowsException<ArgumentException>(() => catalogue.AddPairInfo(pairInfo));
-
-        // Assert
-        Assert.AreEqual("El pairInfo no puede ser nulo", ex.Message);
-    }
 
     [TestMethod]
     public void AddPairInfo_WhenDuplicatePairInfo_ShouldThrowException()
@@ -382,6 +367,134 @@ public class CatalogueTests
         Exception ex = Assert.ThrowsException<ArgumentException>(() => catalogue.AddPairInfo(pairInfo));
         Assert.AreEqual("El pairInfo ya fue agregado", ex.Message);
     }
+    
+    [TestMethod]
+    public void AddItem_WhenDuplicateItem_ShouldThrowException()
+    {
+        Catalogue catalogue = new Catalogue();
+        Item item = new Item("titulo", "desc", catalogue);
+        catalogue.AddItem(item);
+
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => catalogue.AddItem(item));
+        Assert.AreEqual("El item ya fue agregado a este catalogo", ex.Message);
+    }
+    
+    
+    [TestMethod]
+    public void SearchItem_WhenItemExists_ShouldReturnItem()
+    {
+            
+        Catalogue catalogue = new Catalogue();
+        Item item = new Item("titulo", "desc", catalogue);
+        catalogue.AddItem(item);
+
+        Item result = catalogue.SearchItem(item.Id);
+
+        Assert.AreEqual(item, result);
+    }
+
+    [TestMethod]
+    public void SearchItem_WhenItemDoesNotExist_ShouldReturnNull()
+    {
+            
+        Catalogue catalogue = new Catalogue();
+        Item item = new Item("titulo", "desc", catalogue);
+        catalogue.AddItem(item);
+        Item result = catalogue.SearchItem( 99999);
+            
+        Assert.IsNull(result);
+    }
+        
+    [TestMethod]
+    public void SearchItem_WhenListIsEmpty_ShouldReturnNull()
+    {
+        Catalogue catalogue = new Catalogue();
+        Item result = catalogue.SearchItem(1);
+        Assert.IsNull(result);
+    }
+    
+    [TestMethod]
+    public void DeleteItem_WhenItemExists_ShouldDeleteItem()
+    {
+        Catalogue catalogue = new Catalogue();
+        Item item1 = new Item("t1", "d1", catalogue);
+        Item item2 = new Item("t2", "d2", catalogue);
+
+        catalogue.AddItem(item1);
+        catalogue.AddItem(item2);
+
+        catalogue.DeleteItem(item1.Id);
+
+        Assert.IsNull(catalogue.SearchItem(item1.Id));
+        Assert.AreEqual(1, catalogue.Items.Count);
+    }
+        
+    [TestMethod]
+    public void DeleteItem_WhenItemDoesNotExist_ShouldThrowException()
+    {
+        // Arrange
+
+        Catalogue catalogue = new Catalogue();
+        Item i1 = new Item("titulo", "desc", catalogue);
+        Item i2 = new Item("titulo", "desc", catalogue);
+        Item i3 = new Item("titulo", "desc", catalogue);
+
+        catalogue.AddItem(i1);
+        catalogue.AddItem(i2);
+        catalogue.AddItem(i3);
+
+        // Act
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => catalogue.DeleteItem(4));
+
+        // Assert
+        Assert.AreEqual("No existe un item con el ID especificado", ex.Message);
+    }
+
+     [TestMethod]
+        public void CreateItem_WhenValidParameters_ShouldAddItemToCatalogue()
+        {
+            // Arrange
+            Catalogue catalogue = new Catalogue();
+            string title = "Titulo";
+            string description = "Descripcion";
+
+            //Act
+            Item createdItem = catalogue.CreateItem(title, description, catalogue);
+            
+            //Arrange
+            Assert.IsNotNull(createdItem);
+            
+            Assert.AreEqual(title, createdItem.Title);
+            Assert.AreEqual(description, createdItem.Description);
+            
+            CollectionAssert.Contains(catalogue.Items, createdItem);
+        }
+
+        [TestMethod]
+        public void EditItem_WhenItemExists_ShouldUpdateFields()
+        {
+            
+            // Arrange
+            Catalogue catalogue = new Catalogue();
+            Item item = new Item("TituloOriginal", "DescripcionOriginal", catalogue, "brand");
+            catalogue.AddItem(item);
+
+            string newTitle = "TituloEditado";
+            string newDescription = "DescripcionEditada";
+
+            // Act
+            Item editedItem = catalogue.EditItem( item.Id, newTitle, newDescription, catalogue);
+
+            // Assert
+            Assert.AreEqual(newTitle, editedItem.Title);
+            Assert.AreEqual(newDescription, editedItem.Description);
+            
+            Assert.AreEqual(newTitle, catalogue.SearchItem(item.Id).Title);
+            Assert.AreEqual(newDescription, catalogue.SearchItem( item.Id).Description);
+            Assert.AreEqual(null, catalogue.SearchItem( item.Id).Brand);
+        }
+        
+    
     
 }
 

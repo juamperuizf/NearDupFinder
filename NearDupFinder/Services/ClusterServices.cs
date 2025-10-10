@@ -6,78 +6,51 @@ public class ClusterServices
 {
     public void ConfirmDuplicate(Catalogue catalogue, Item itemA, Item itemB)
     {
-       Cluster clusterItemA = FindCluster(catalogue, itemA);
-       Cluster clusterItemB = FindCluster(catalogue, itemB);
+        Cluster clusterItemA = FindCluster(catalogue, itemA);
+        Cluster clusterItemB = FindCluster(catalogue, itemB);
 
-       if (clusterItemA == null && clusterItemB == null)
-       {
+        if (clusterItemA == null && clusterItemB == null)
+        {
             Cluster newCluster = new Cluster(itemA, itemB);
             catalogue.AddCluster(newCluster);
-       }
-       
-       else if (clusterItemA != null && clusterItemB == null)
-       {
-           clusterItemA.AddMember(itemB);
-       }
-       
-       else if (clusterItemA == null && clusterItemB != null)
-       {
-           clusterItemB.AddMember(itemA);
-       }
-       else if (clusterItemA !=  clusterItemB)
-       {
-           MergeCluster( clusterItemA, clusterItemB);
-           catalogue.Clusters.Remove(clusterItemA);
-       }
-       else
-       {
-           return;
-       }
+        }
+
+        else if (clusterItemA != null && clusterItemB == null)
+        {
+            clusterItemA.AddMember(itemB);
+        }
+
+        else if (clusterItemA == null && clusterItemB != null)
+        {
+            clusterItemB.AddMember(itemA);
+        }
+        else if (clusterItemA != clusterItemB)
+        {
+            MergeCluster(catalogue, clusterItemA, clusterItemB);
+            catalogue.Clusters.Remove(clusterItemB);
+        }
+        else
+        {
+            return;
+        }
 
     }
-    private Cluster FindCluster(Catalogue catalogue, Item item)
+
+    
+    private void MergeCluster(Catalogue catalogue, Cluster cluster1, Cluster cluster2)
     {
-       for (int clusterIndex = 0; clusterIndex < catalogue.Clusters.Count; clusterIndex++)
-       {
-           Cluster currCluster = catalogue.Clusters[clusterIndex];
-           for (int itemIndex = 0; itemIndex < currCluster.Members.Count; itemIndex++)
-           {
-               Item currItem = currCluster.Members[itemIndex];
-
-               if (currItem.Id == item.Id)
-               {
-                   return currCluster;
-               }
-           }
-       }
-       
-       return null;
+        catalogue.MergeCluster(cluster1, cluster2);
     }
 
-    private void MergeCluster(Cluster clusterA, Cluster clusterB)
+private Cluster FindCluster(Catalogue catalogue, Item item)
     {
-       var itemsToMove = clusterA.Members.ToList();
-
-       foreach (var item in itemsToMove)
-       {
-           clusterB.AddMember(item);
-       }
+      
+      return catalogue.FindCluster(item);
     }
+    
 
-   public void RemoveFromCluster(Catalogue catalogue, Item item)
+   public void RemoveItemFromCluster(Catalogue catalogue, Item item)
    {
-       Cluster cluster = FindCluster(catalogue, item);
-       
-       if (cluster == null)
-       {
-           return;
+      catalogue.RemoveItemFromCluster(item);
        }
-       
-       cluster.RemoveMember(item);
-
-       if (cluster.Members.Count < 2)
-       {
-           catalogue.Clusters.Remove(cluster);
-       }
-   }
 }

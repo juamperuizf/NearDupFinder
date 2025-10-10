@@ -494,8 +494,104 @@ public class CatalogueTests
             Assert.AreEqual(null, catalogue.SearchItem( item.Id).Brand);
         }
         
-    
-    
+        [TestMethod]
+        public void MergeCluster_ShouldMoveAllMembersFromClusterAtoClusterB()
+        {
+            // Arrange
+            Catalogue catalogue = new Catalogue();
+            var item1 = new Item("Item1", "Desc1", catalogue);
+            var item2 = new Item("Item2", "Desc2", catalogue);
+            var item3 = new Item("Item3", "Desc3", catalogue);
+
+            var clusterA = new Cluster();
+            clusterA.AddMember(item1);
+           
+            var clusterB = new Cluster();
+            clusterA.AddMember(item2);
+            clusterB.AddMember(item3);
+
+            // Act
+            catalogue.MergeCluster(clusterA, clusterB);
+
+            // Assert
+            CollectionAssert.Contains(clusterA.Members, item1);
+            CollectionAssert.Contains(clusterA.Members, item2);
+            Assert.AreEqual(3, clusterA.Members.Count);
+        }
+        [TestMethod]
+        public void FindCluster_WhenItemInCluster_ShouldReturnCluster()
+        {
+            // Arrange
+            Catalogue catalogue = new Catalogue();
+            var item1 = new Item("Item1", "Desc1", catalogue);
+            var cluster = new Cluster();
+            cluster.AddMember(item1);
+            catalogue.Clusters.Add(cluster);
+            
+            // Act
+            Cluster result = catalogue.FindCluster(item1);
+
+            // Assert
+            Assert.AreEqual(result, cluster);
+        }
+        [TestMethod]
+        public void FindCluster_WhenItemNotInAnyCluster_ShouldReturnNull()
+        {
+            // Arrange
+            Catalogue catalogue = new Catalogue();
+            var item1 = new Item("Item1", "Desc1", catalogue);
+            var cluster = new Cluster();
+            cluster.AddMember(item1);
+            catalogue.Clusters.Add(cluster);
+
+            var newItem = new Item("NewItem", "DescNew", catalogue);
+
+            // Act
+            Cluster result = catalogue.FindCluster(newItem);
+
+            // Assert
+            Assert.IsNull(result);
+        }
+
+        [TestMethod]
+        public void RemoveItemFromCluster_WhenItemExists_ShouldRemoveItemButKeepCluster()
+        {
+            // Arrange
+            Catalogue catalogue = new Catalogue();
+            var item1 = new Item("Item1", "Desc1", catalogue);
+            var item2 = new Item("Item2", "Desc2", catalogue);
+
+            var cluster = new Cluster();
+            cluster.AddMember(item1);
+            cluster.AddMember(item2);
+            catalogue.Clusters.Add(cluster);
+
+            // Act
+            catalogue.RemoveItemFromCluster(item1);
+
+            // Assert
+            CollectionAssert.DoesNotContain(cluster.Members, item1);
+            CollectionAssert.Contains(cluster.Members, item2);
+            Assert.AreEqual(1, cluster.Members.Count);
+        }
+        
+        [TestMethod]
+        public void RemoveItemFromCluster_WhenClusterHasOneMember_ShouldRemoveCluster()
+        {
+            // Arrange
+            Catalogue catalogue = new Catalogue();
+            var item = new Item("Item", "Desc", catalogue);
+            var cluster = new Cluster();
+            cluster.AddMember(item);
+            catalogue.Clusters.Add(cluster);
+
+            // Act
+            catalogue.RemoveItemFromCluster(item);
+
+            // Assert
+            Assert.AreEqual(0, catalogue.Clusters.Count);
+        }
+
 }
 
 

@@ -482,6 +482,16 @@ public class DuplicateDetectorTests
         Assert.AreEqual("El pairInfo no puede ser nulo", ex.Message);
     }
 
+    [TestMethod]
+    public void AddPairInfo_WhenDuplicatePairInfo_ShouldThrowException()
+    {
+        PairInfo pairInfo = new PairInfo(1,2);
+        _service.AddPairInfo(_catalogue, pairInfo);
+
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.AddPairInfo(_catalogue, pairInfo));
+        Assert.AreEqual("El pairInfo ya fue agregado", ex.Message);
+    }
+    
     
 } 
 

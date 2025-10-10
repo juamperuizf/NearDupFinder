@@ -159,6 +159,11 @@ public class DuplicateDetector
     public void AddPairInfo(Catalogue catalogue, PairInfo pairInfo)
     {
        ValidatePairInfoNull(pairInfo);
+       Item item = SearchPairInfo(catalogue, id);
+       if ( item == null)
+       {
+           throw new ArgumentException("No existe un item con el ID especificado");
+       }
         catalogue.AddPairInfo(pairInfo);
     }
     

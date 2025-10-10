@@ -456,6 +456,20 @@ public class DuplicateDetectorTests
         
     }
     
+    [TestMethod]
+    public void AddItem_WhenValidPairInfo_ShouldBeAddedToCatalogue()
+    {
+        // Arrange
+         PairInfo pairInfo = new  PairInfo(1, 2);
+
+        // Act
+        _service.AddPairInfo(_catalogue, pairInfo);
+
+        // Assert
+        CollectionAssert.AreEqual(new List< PairInfo>{  pairInfo }, _catalogue. Pairs);
+    }
+
+    
 } 
 
 

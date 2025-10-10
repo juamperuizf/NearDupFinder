@@ -148,9 +148,12 @@ public class DuplicateDetector
         }
 
     }
-    
-    
-    
+
+
+    public void AddPairInfo(Catalogue catalogue, PairInfo pairInfo)
+    {
+        catalogue.AddPairInfo(pairInfo);
+    }
     
     
     

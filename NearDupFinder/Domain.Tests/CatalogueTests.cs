@@ -163,7 +163,7 @@ public class CatalogueTests
         cat.AddItem(item);
         
         //Act
-        cat.DeleteItem(item);
+        cat.DeleteItem(item.Id);
 
         //Assert
         Assert.AreEqual(0, cat.Items.Count);
@@ -211,6 +211,387 @@ public class CatalogueTests
         //Assert
         Assert.AreEqual(0, catalogue.Pairs.Count);
     }
+     
+    [TestMethod]
+    public void CalculatePairInfoType_WhenScoreIs065_ShouldReturnPosibleDuplicado()
+    {
+     
+        // Arrange
+         
+        
+        // Act
+        DuplicateDetector detector = new DuplicateDetector();
+        string result = detector.CalculatePairInfoType(0.65);         
+
+        // Assert
+        Assert.AreEqual("POSIBLE DUPLICADO",result);;   
+        
+    }
+    
+    [TestMethod]
+    public void CalculatePairInfoType_WhenScoreIs075_ShouldReturnDuplicadoSugerido()
+    {
+     
+        // Arrange
+         
+        
+        // Act
+        DuplicateDetector detector = new DuplicateDetector();
+        string result = detector.CalculatePairInfoType(0.75);         
+
+        // Assert
+        Assert.AreEqual("DUPLICADO SUGERIDO",result);;   
+        
+    }
+    
+    [TestMethod]
+    public void CalculatePairInfoType_WhenScoreIs059_ShouldReturnNoDuplicado()
+    {
+     
+        // Arrange
+         
+        
+        // Act
+        DuplicateDetector detector = new DuplicateDetector();
+        string result = detector.CalculatePairInfoType(0.59);         
+
+        // Assert
+        Assert.AreEqual("NO DUPLICADO",result);;   
+        
+    }
+  
+    
+    [TestMethod]
+
+    public void CreatePairInfo_WhenAllParametersValid_ShouldCreatePairInfo()
+    {
+     
+        // Arrange
+        
+            string titleA = "Celular Samsung Galaxy S21";
+            string brandA = "Samsung";
+            string modelA = "Galaxy S21";
+            string descriptionA = "Smartphone con pantalla AMOLED y camara triple";
+            string categoryA = "Celulares";
+            Catalogue catalogue = new Catalogue();
+
+            
+                 Item itemA = new Item(titleA, descriptionA, catalogue, brandA, modelA, categoryA );
+            
+            string titleB = "Samsung Galaxy S21 celular";
+            string brandB = "Samsung";
+            string modelB = "Galaxy S21";
+            string descriptionB = "Celular con camara triple y pantalla amoled";
+            string categoryB = "Celulares";
+            
+                Item itemB = new Item(titleB, descriptionB, catalogue, brandB, modelB, categoryB);
+        
+
+        // Act
+        PairInfo pi = catalogue.CreatePairInfo(itemA, itemB);         
+
+        // Assert
+        Assert.IsNotNull(pi);
+        Assert.AreEqual(1, pi.JaccardTitle);
+        Assert.AreEqual(0.714, pi.JaccardDescription, 0.001);
+        Assert.AreEqual(1, pi.BrandEq);
+        Assert.AreEqual(1, pi.ModelEq);
+        Assert.AreEqual(0.9, pi.Score, 0.001);
+        CollectionAssert.AreEqual(new List<string> {"celular", "samsung", "galaxy", "s21"}, pi.TokensTitleA);
+        CollectionAssert.AreEqual(new List<string> {"samsung", "galaxy", "s21", "celular"}, pi.TokensTitleB);
+        CollectionAssert.AreEqual(new List<string> {"celular", "samsung", "galaxy", "s21"}, pi.TokensTitleShared);
+        CollectionAssert.AreEqual(new List<string> {"smartphone", "con", "pantalla", "amoled", "camara", "triple"}, pi.TokensDescriptionA);
+        CollectionAssert.AreEqual(new List<string> {"celular", "con", "camara", "triple", "pantalla", "amoled"}, pi.TokensDescriptionB);
+        CollectionAssert.AreEqual(new List<string> {"con", "pantalla", "amoled", "camara", "triple"}, pi.TokensDescriptionShared);
+        Assert.AreEqual("DUPLICADO SUGERIDO",pi.Type );
+        
+    }
+    
+    
+    [TestMethod]
+    public void CreatePairInfo_WhenDifferentCatalogue_ShouldThrowException()
+    {
+        
+        // Arrange
+        
+        
+        Catalogue catalogueB = new Catalogue("catalogueTitleB", "catalogueDescriptionB");
+        
+            string titleA = "Celular Samsung Galaxy S21";
+            string brandA = "Samsung";
+            string modelA = "Galaxy S21";
+            string descriptionA = "Smartphone con pantalla AMOLED y camara triple";
+            string categoryA = "Celulares";
+            Catalogue catalogue = new Catalogue();
+
+            
+                Item itemA = new Item(titleA, descriptionA, catalogue, brandA, modelA, categoryA );
+            
+            string titleB = "Samsung Galaxy S21 celular";
+            string brandB = "Samsung";
+            string modelB = "Galaxy S21";
+            string descriptionB = "Celular con camara triple y pantalla amoled";
+            string categoryB = "Celulares";
+            
+                Item itemB = new Item(titleB, descriptionB, catalogueB, brandB, modelB, categoryB);
+        
+
+        Exception ex = Assert.ThrowsException<ArgumentException> (() => catalogue.CreatePairInfo(itemA, itemB));
+
+        // Assert
+        Assert.AreEqual("Los items son de diferente catalogo", ex.Message);
+        
+    }
+    
+    [TestMethod]
+    public void AddItem_WhenValidPairInfo_ShouldBeAddedToCatalogue()
+    {
+        // Arrange
+         PairInfo pairInfo = new  PairInfo(1, 2);
+
+        // Act
+        Catalogue catalogue = new Catalogue();
+        catalogue.AddPairInfo( pairInfo);
+
+        // Assert
+        CollectionAssert.AreEqual(new List< PairInfo>{  pairInfo }, catalogue. Pairs);
+    }
+
+    [TestMethod]
+    public void AddPairInfo_WhenDuplicatePairInfo_ShouldThrowException()
+    {
+        PairInfo pairInfo = new PairInfo(1,2);
+        Catalogue catalogue = new Catalogue();
+        catalogue.AddPairInfo( pairInfo);
+
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => catalogue.AddPairInfo(pairInfo));
+        Assert.AreEqual("El pairInfo ya fue agregado", ex.Message);
+    }
+    
+    [TestMethod]
+    public void AddItem_WhenDuplicateItem_ShouldThrowException()
+    {
+        Catalogue catalogue = new Catalogue();
+        Item item = new Item("titulo", "desc", catalogue);
+        catalogue.AddItem(item);
+
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => catalogue.AddItem(item));
+        Assert.AreEqual("El item ya fue agregado a este catalogo", ex.Message);
+    }
+    
+    
+    [TestMethod]
+    public void SearchItem_WhenItemExists_ShouldReturnItem()
+    {
+            
+        Catalogue catalogue = new Catalogue();
+        Item item = new Item("titulo", "desc", catalogue);
+        catalogue.AddItem(item);
+
+        Item result = catalogue.SearchItem(item.Id);
+
+        Assert.AreEqual(item, result);
+    }
+
+    [TestMethod]
+    public void SearchItem_WhenItemDoesNotExist_ShouldReturnNull()
+    {
+            
+        Catalogue catalogue = new Catalogue();
+        Item item = new Item("titulo", "desc", catalogue);
+        catalogue.AddItem(item);
+        Item result = catalogue.SearchItem( 99999);
+            
+        Assert.IsNull(result);
+    }
+        
+    [TestMethod]
+    public void SearchItem_WhenListIsEmpty_ShouldReturnNull()
+    {
+        Catalogue catalogue = new Catalogue();
+        Item result = catalogue.SearchItem(1);
+        Assert.IsNull(result);
+    }
+    
+    [TestMethod]
+    public void DeleteItem_WhenItemExists_ShouldDeleteItem()
+    {
+        Catalogue catalogue = new Catalogue();
+        Item item1 = new Item("t1", "d1", catalogue);
+        Item item2 = new Item("t2", "d2", catalogue);
+
+        catalogue.AddItem(item1);
+        catalogue.AddItem(item2);
+
+        catalogue.DeleteItem(item1.Id);
+
+        Assert.IsNull(catalogue.SearchItem(item1.Id));
+        Assert.AreEqual(1, catalogue.Items.Count);
+    }
+        
+    [TestMethod]
+    public void DeleteItem_WhenItemDoesNotExist_ShouldThrowException()
+    {
+        // Arrange
+
+        Catalogue catalogue = new Catalogue();
+        Item i1 = new Item("titulo", "desc", catalogue);
+        Item i2 = new Item("titulo", "desc", catalogue);
+        Item i3 = new Item("titulo", "desc", catalogue);
+
+        catalogue.AddItem(i1);
+        catalogue.AddItem(i2);
+        catalogue.AddItem(i3);
+
+        // Act
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => catalogue.DeleteItem(4));
+
+        // Assert
+        Assert.AreEqual("No existe un item con el ID especificado", ex.Message);
+    }
+
+     [TestMethod]
+        public void CreateItem_WhenValidParameters_ShouldAddItemToCatalogue()
+        {
+            // Arrange
+            Catalogue catalogue = new Catalogue();
+            string title = "Titulo";
+            string description = "Descripcion";
+
+            //Act
+            Item createdItem = catalogue.CreateItem(title, description, catalogue);
+            
+            //Arrange
+            Assert.IsNotNull(createdItem);
+            
+            Assert.AreEqual(title, createdItem.Title);
+            Assert.AreEqual(description, createdItem.Description);
+            
+            CollectionAssert.Contains(catalogue.Items, createdItem);
+        }
+
+        [TestMethod]
+        public void EditItem_WhenItemExists_ShouldUpdateFields()
+        {
+            
+            // Arrange
+            Catalogue catalogue = new Catalogue();
+            Item item = new Item("TituloOriginal", "DescripcionOriginal", catalogue, "brand");
+            catalogue.AddItem(item);
+
+            string newTitle = "TituloEditado";
+            string newDescription = "DescripcionEditada";
+
+            // Act
+            Item editedItem = catalogue.EditItem( item.Id, newTitle, newDescription, catalogue);
+
+            // Assert
+            Assert.AreEqual(newTitle, editedItem.Title);
+            Assert.AreEqual(newDescription, editedItem.Description);
+            
+            Assert.AreEqual(newTitle, catalogue.SearchItem(item.Id).Title);
+            Assert.AreEqual(newDescription, catalogue.SearchItem( item.Id).Description);
+            Assert.AreEqual(null, catalogue.SearchItem( item.Id).Brand);
+        }
+        
+        [TestMethod]
+        public void MergeCluster_ShouldMoveAllMembersFromClusterAtoClusterB()
+        {
+            // Arrange
+            Catalogue catalogue = new Catalogue();
+            var item1 = new Item("Item1", "Desc1", catalogue);
+            var item2 = new Item("Item2", "Desc2", catalogue);
+            var item3 = new Item("Item3", "Desc3", catalogue);
+
+            var clusterA = new Cluster();
+            clusterA.AddMember(item1);
+           
+            var clusterB = new Cluster();
+            clusterA.AddMember(item2);
+            clusterB.AddMember(item3);
+
+            // Act
+            catalogue.MergeCluster(clusterA, clusterB);
+
+            // Assert
+            CollectionAssert.Contains(clusterA.Members, item1);
+            CollectionAssert.Contains(clusterA.Members, item2);
+            Assert.AreEqual(3, clusterA.Members.Count);
+        }
+        [TestMethod]
+        public void FindCluster_WhenItemInCluster_ShouldReturnCluster()
+        {
+            // Arrange
+            Catalogue catalogue = new Catalogue();
+            var item1 = new Item("Item1", "Desc1", catalogue);
+            var cluster = new Cluster();
+            cluster.AddMember(item1);
+            catalogue.Clusters.Add(cluster);
+            
+            // Act
+            Cluster result = catalogue.FindCluster(item1);
+
+            // Assert
+            Assert.AreEqual(result, cluster);
+        }
+        [TestMethod]
+        public void FindCluster_WhenItemNotInAnyCluster_ShouldReturnNull()
+        {
+            // Arrange
+            Catalogue catalogue = new Catalogue();
+            var item1 = new Item("Item1", "Desc1", catalogue);
+            var cluster = new Cluster();
+            cluster.AddMember(item1);
+            catalogue.Clusters.Add(cluster);
+
+            var newItem = new Item("NewItem", "DescNew", catalogue);
+
+            // Act
+            Cluster result = catalogue.FindCluster(newItem);
+
+            // Assert
+            Assert.IsNull(result);
+        }
+
+        [TestMethod]
+        public void RemoveItemFromCluster_WhenItemExists_ShouldRemoveItemButKeepCluster()
+        {
+            // Arrange
+            Catalogue catalogue = new Catalogue();
+            var item1 = new Item("Item1", "Desc1", catalogue);
+            var item2 = new Item("Item2", "Desc2", catalogue);
+
+            var cluster = new Cluster();
+            cluster.AddMember(item1);
+            cluster.AddMember(item2);
+            catalogue.Clusters.Add(cluster);
+
+            // Act
+            catalogue.RemoveItemFromCluster(item1);
+
+            // Assert
+            CollectionAssert.DoesNotContain(cluster.Members, item1);
+            CollectionAssert.Contains(cluster.Members, item2);
+            Assert.AreEqual(1, cluster.Members.Count);
+        }
+        
+        [TestMethod]
+        public void RemoveItemFromCluster_WhenClusterHasOneMember_ShouldRemoveCluster()
+        {
+            // Arrange
+            Catalogue catalogue = new Catalogue();
+            var item = new Item("Item", "Desc", catalogue);
+            var cluster = new Cluster();
+            cluster.AddMember(item);
+            catalogue.Clusters.Add(cluster);
+
+            // Act
+            catalogue.RemoveItemFromCluster(item);
+
+            // Assert
+            Assert.AreEqual(0, catalogue.Clusters.Count);
+        }
+
 }
 
 

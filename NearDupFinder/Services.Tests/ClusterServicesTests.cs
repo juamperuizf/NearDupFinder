@@ -126,7 +126,7 @@ public class ClusterServicesTests
         service.ConfirmDuplicate(catalogue, itemA, itemB);
         service.ConfirmDuplicate(catalogue, itemC, itemA);
         
-        service.RemoveFromCluster(catalogue, itemA);
+        service.RemoveItemFromCluster(catalogue, itemA);
         
         //Assert
         
@@ -147,11 +147,12 @@ public class ClusterServicesTests
         var service = new ClusterServices();
         
         service.ConfirmDuplicate(catalogue, itemA, itemB);
-        service.RemoveFromCluster(catalogue, itemA);
-        service.RemoveFromCluster(catalogue, itemB);
+        service.RemoveItemFromCluster(catalogue, itemA);
+        service.RemoveItemFromCluster(catalogue, itemB);
         
         Assert.AreEqual(0, catalogue.Clusters.Count);
         
     }
+    
 
 }

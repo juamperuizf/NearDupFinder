@@ -81,12 +81,11 @@ public class Cluster
     {
         if(_members.Contains(item))
             throw new ArgumentException("El item seleccionado ya pertenece al cluster");
-        
+        /*
         if (item.Catalogue != _members[0].Catalogue)
             throw new ArgumentException("El item seleccionado no pertenece al catálogo");
-        
+        */
         _members.Add(item);
-        SelectCanonical();
     }
 
     public void RemoveMember(Item item)
@@ -95,8 +94,18 @@ public class Cluster
             throw new ArgumentException("El item seleccionado no pertenece al cluster");
         
         _members.Remove(item);
-        SelectCanonical();
+        if (item == _canonical)
+        {
+            SelectCanonical();
+        }
     }
-    
+
+    public List<Item> GetAllItems()
+    {
+        return _members;
+    }
+    public Cluster()
+    {
+    }
 
 }

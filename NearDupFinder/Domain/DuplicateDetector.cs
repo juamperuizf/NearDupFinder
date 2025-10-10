@@ -1,28 +1,15 @@
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
-using Repository.Interfaces; 
-using Domain;
 
-namespace Services;
+namespace Domain;
 
 public class DuplicateDetector
 {
     
-    private readonly ICatalogueList _catalogueRepository;
+    private readonly Catalogue _catalogue;
 
-    public DuplicateDetector(ICatalogueList catalogueRepository)
-    {
-        ValidateRepository(catalogueRepository);
-        _catalogueRepository = catalogueRepository;
-    }
-    private static void ValidateRepository(ICatalogueList repository)
-    {
-        if (repository == null)
-        {
-            throw new ArgumentException("El repositorio no puede ser nulo");
-        }
-    }
+    public DuplicateDetector() { }
 
 
     public string Normalizate(string input) // Paso 1
@@ -156,92 +143,5 @@ public class DuplicateDetector
             throw new ArgumentException("El pairInfo no puede ser nulo");
         }
     }
-    public void AddPairInfo(Catalogue catalogue, PairInfo pairInfo)
-    {
-       ValidatePairInfoNull(pairInfo);
-       Item item = SearchPairInfo(catalogue, id);
-       if ( item == null)
-       {
-           throw new ArgumentException("No existe un item con el ID especificado");
-       }
-        catalogue.AddPairInfo(pairInfo);
-    }
-    
-    
-    
-    public PairInfo CreatePairInfo(Item itemA, Item itemB) 
-    {
-
-        
-         int idA = itemA.Id;
-         int idB = itemB.Id;
-         
-         if (itemA.Catalogue != itemB.Catalogue){
-          throw new ArgumentException ("Los items son de diferente catalogo");
-         }
-
-         //TITLE
-         string titleA = itemA.Title;
-         string titleB = itemB.Title;
-         titleA = Normalizate(titleA);
-         titleB = Normalizate(titleB);
-         List<string> tokensTitleA = Tokenize(titleA);
-         List<string> tokensTitleB = Tokenize(titleB);
-         double jaccardTitle = CalculateJaccard(tokensTitleA, tokensTitleB);
-         List<string> sharedTokensTitle = SharedTokens(tokensTitleA, tokensTitleB);
-
-         //DESCRIPTION
-         string descriptionA = itemA.Description;
-         string descriptionB = itemB.Description;
-         descriptionA = Normalizate(descriptionA);
-         descriptionB = Normalizate(descriptionB);
-         List<string> tokensDescriptionA = Tokenize(descriptionA);
-         List<string> tokensDescriptionB = Tokenize(descriptionB);
-         double jaccardDescription = CalculateJaccard(tokensDescriptionA, tokensDescriptionB);
-         List<string> sharedTokensDescription = SharedTokens(tokensDescriptionA, tokensDescriptionB);
-
-         // BRAND
-         string brandA = itemA.Brand;
-         string brandB = itemB.Brand;
-         double brandEq = CalculateBrandEq(brandA, brandB);
-
-         // MODEL
-         string modelA = itemA.Brand;
-         string modelB = itemB.Brand;
-         double modelEq = CalculateModelEq(modelA, modelB);
-
-        //SCORE
-        double score = CalculateScore(jaccardTitle, jaccardDescription, brandEq,  modelEq );
-        //TYPE
-        string type = CalculatePairInfoType(score);
-
-
-       //PairInfo
-        PairInfo pi = new PairInfo
-        (
-            idA,
-            idB,
-            jaccardTitle,
-            jaccardDescription,
-            brandEq,
-            modelEq,
-            score,
-            tokensTitleA,
-            tokensTitleB,
-            sharedTokensTitle,
-            tokensDescriptionA,
-            tokensDescriptionB,
-            sharedTokensDescription,
-            type
-        );
-        
-        
-
-        return pi;
-
-    } 
- 
-    
-    
     
 }

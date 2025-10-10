@@ -112,4 +112,75 @@ public class Catalogue
         this.Items = new List<Item>();
         this.Pairs = new List<PairInfo>();
     }
+    
+    public PairInfo CreatePairInfo(Item itemA, Item itemB) 
+    {
+
+        
+         int idA = itemA.Id;
+         int idB = itemB.Id;
+         
+         if (itemA.Catalogue != itemB.Catalogue){
+          throw new ArgumentException ("Los items son de diferente catalogo");
+         }
+
+         DuplicateDetector detector = new DuplicateDetector();
+
+         //TITLE
+         string titleA = itemA.Title;
+         string titleB = itemB.Title;
+         titleA = detector.Normalizate(titleA);
+         titleB = detector.Normalizate(titleB);
+         List<string> tokensTitleA = detector.Tokenize(titleA);
+         List<string> tokensTitleB = detector.Tokenize(titleB);
+         double jaccardTitle = detector.CalculateJaccard(tokensTitleA, tokensTitleB);
+         List<string> sharedTokensTitle = detector.SharedTokens(tokensTitleA, tokensTitleB);
+
+         //DESCRIPTION
+         string descriptionA = itemA.Description;
+         string descriptionB = itemB.Description;
+         descriptionA = detector.Normalizate(descriptionA);
+         descriptionB = detector.Normalizate(descriptionB);
+         List<string> tokensDescriptionA = detector.Tokenize(descriptionA);
+         List<string> tokensDescriptionB = detector.Tokenize(descriptionB);
+         double jaccardDescription = detector.CalculateJaccard(tokensDescriptionA, tokensDescriptionB);
+         List<string> sharedTokensDescription = detector.SharedTokens(tokensDescriptionA, tokensDescriptionB);
+
+         // BRAND
+         string brandA = itemA.Brand;
+         string brandB = itemB.Brand;
+         double brandEq = detector.CalculateBrandEq(brandA, brandB);
+
+         // MODEL
+         string modelA = itemA.Brand;
+         string modelB = itemB.Brand;
+         double modelEq = detector.CalculateModelEq(modelA, modelB);
+
+        //SCORE
+        double score = detector.CalculateScore(jaccardTitle, jaccardDescription, brandEq,  modelEq );
+        //TYPE
+        string type = detector.CalculatePairInfoType(score);
+
+
+       //PairInfo
+        PairInfo pi = new PairInfo
+        (
+            idA,
+            idB,
+            jaccardTitle,
+            jaccardDescription,
+            brandEq,
+            modelEq,
+            score,
+            tokensTitleA,
+            tokensTitleB,
+            sharedTokensTitle,
+            tokensDescriptionA,
+            tokensDescriptionB,
+            sharedTokensDescription,
+            type
+        );
+        
+        return pi;
+    } 
 }

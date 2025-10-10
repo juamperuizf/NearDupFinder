@@ -1,12 +1,29 @@
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
+using Repository.Interfaces; 
 using Domain;
 
 namespace Services;
 
 public class DuplicateDetector
 {
+    
+    private readonly ICatalogueList _catalogueRepository;
+
+    public DuplicateDetector(ICatalogueList catalogueRepository)
+    {
+        ValidateRepository(catalogueRepository);
+        _catalogueRepository = catalogueRepository;
+    }
+    private static void ValidateRepository(ICatalogueList repository)
+    {
+        if (repository == null)
+        {
+            throw new ArgumentException("El repositorio no puede ser nulo");
+        }
+    }
+
 
     public string Normalizate(string input) // Paso 1
     {
@@ -131,6 +148,25 @@ public class DuplicateDetector
         }
 
     }
+
+    private void ValidatePairInfoNull(PairInfo pairInfo)
+    {
+        if (pairInfo == null)
+        {
+            throw new ArgumentException("El pairInfo no puede ser nulo");
+        }
+    }
+    public void AddPairInfo(Catalogue catalogue, PairInfo pairInfo)
+    {
+       ValidatePairInfoNull(pairInfo);
+       Item item = SearchPairInfo(catalogue, id);
+       if ( item == null)
+       {
+           throw new ArgumentException("No existe un item con el ID especificado");
+       }
+        catalogue.AddPairInfo(pairInfo);
+    }
+    
     
     
     public PairInfo CreatePairInfo(Item itemA, Item itemB) 
@@ -198,6 +234,8 @@ public class DuplicateDetector
             sharedTokensDescription,
             type
         );
+        
+        
 
         return pi;
 

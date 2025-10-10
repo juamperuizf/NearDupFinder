@@ -15,13 +15,13 @@ public class DuplicateDetectorTests
     }
     
     [TestMethod]
-    public void CreateDuplicateDetector_WithValidRepository_ShouldCreateService()
+    public void CreateDuplicateDetector_ShouldCreateDetector()
     {
         // Act
-        DuplicateDetector service = new DuplicateDetector();
+        DuplicateDetector detector = new DuplicateDetector();
 
         // Assert
-        Assert.IsNotNull(service);
+        Assert.IsNotNull(detector);
     }
 
     

@@ -90,6 +90,12 @@ public class Catalogue
         this.Pairs.Add(pairInfo);
     }
     
+    public void DeletePairInfo(PairInfo pairInfo)
+    {
+       
+        this.Pairs.Remove(pairInfo);
+    }
+    
     public Catalogue(string title, string description)
     {
         this.Title = title;

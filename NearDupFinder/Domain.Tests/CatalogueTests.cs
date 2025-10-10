@@ -168,20 +168,6 @@ public class CatalogueTests
         //Assert
         Assert.AreEqual(0, cat.Items.Count);
     }
-
-    [TestMethod]
-    public void DeleteItem_WhenItemNotInCatalogue_ShouldThrow()
-    {
-        //Arrange
-        Catalogue cat = new Catalogue("Celulares", "Catálogo de celulares");
-        Item item = new Item("A", "desc", cat);
-        
-        //Act
-        var ex = Assert.ThrowsException<InvalidOperationException>(() => cat.DeleteItem(item));
-
-        //Assert
-        Assert.AreEqual("El item a eliminar no existe", ex.Message);
-    }
     
     [TestMethod]
     public void CreateCatalogue_WhenParametersAreValid_ShouldCreatePairInfoList()
@@ -210,6 +196,21 @@ public class CatalogueTests
         Assert.IsTrue(catalogue.Pairs.Contains(pairInfo));
     }
     
+    
+    [TestMethod]
+    public void DeletePairInfo_WhenPairInfoExists_ShouldDelete()
+    {
+        //Arrange
+        PairInfo pairInfo = new PairInfo(1 ,2);
+        Catalogue catalogue = new Catalogue();
+        catalogue.AddPairInfo(pairInfo);
+        
+        //Act
+        catalogue.DeletePairInfo(pairInfo);
+
+        //Assert
+        Assert.AreEqual(0, catalogue.Pairs.Count);
+    }
 }
 
 

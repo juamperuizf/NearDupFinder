@@ -1,0 +1,56 @@
+@page "/User"
+@using Domain
+@using Services
+@using Repository
+
+@* @inject UserService UserServiceInjected *@
+
+
+<h3>User</h3>
+
+
+
+<EditForm Model="@user" OnValidSubmit="OnSubmit">
+    <div class="form-group">
+        <label for="name">Name</label>
+        <input type="text" class="form-control" id="title" @bind="user.Name"/>
+    </div>
+    <div class="form-group">
+        <label for="surname">Surname</label>
+        <input type="text" id="director" @bind="user.Surname" class="form-control"/>
+    </div>
+    <div class="form-group">
+        <label for="email">Email</label>
+        <input type="text" id="email" @bind="user.Email" class="form-control"/>
+    </div>
+    <div class="form-group">
+        <label for="birthDate">Birth Date</label>
+        <input type="date" id="birthDate" name="birthDate" @bind="user.BirthDate" class="form-control"/>
+    </div>
+    <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" @bind="user.Password" class="form-control"/>
+    </div>
+    <div class="form-group">
+        <label for="password">Rewrite Password</label>
+        <input type="password" id="rePassword" @bind="user.Password" class="form-control"/>
+    </div>
+    <button type="submit" class="btn btn-primary mt-2">Save</button>
+</EditForm>
+
+@code {
+    private User user;
+
+    protected override void OnInitialized()
+    {
+        user = new User();
+    }
+
+    public void OnSubmit()
+    {
+       
+    }
+
+    
+
+}

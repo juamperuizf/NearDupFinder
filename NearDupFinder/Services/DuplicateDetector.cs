@@ -149,13 +149,16 @@ public class DuplicateDetector
 
     }
 
-
-    public void AddPairInfo(Catalogue catalogue, PairInfo pairInfo)
+    private void ValidatePairInfoNull(PairInfo pairInfo)
     {
         if (pairInfo == null)
         {
             throw new ArgumentException("El pairInfo no puede ser nulo");
         }
+    }
+    public void AddPairInfo(Catalogue catalogue, PairInfo pairInfo)
+    {
+       ValidatePairInfoNull(pairInfo);
         catalogue.AddPairInfo(pairInfo);
     }
     

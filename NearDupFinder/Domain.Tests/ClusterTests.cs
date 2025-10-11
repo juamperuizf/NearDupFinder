@@ -249,7 +249,7 @@ public class ClusterTests
     }
     
     [TestMethod]
-    public void UpdateCanonical_WhenCanonicalFieldsAreAlreadyFilled_ShouldNotChangeAnyField()
+    public void UpdateCanonicalFromItem_WhenCanonicalFieldsAreAlreadyFilled_ShouldNotChangeAnyField()
     {
         // Arrange
         var catalogue = new Catalogue();
@@ -275,6 +275,8 @@ public class ClusterTests
         Assert.AreEqual(originalModel, cluster.Canonical.Model);
         Assert.AreEqual(originalCategory, cluster.Canonical.Category);
     }
+    
+    
 
 }
 

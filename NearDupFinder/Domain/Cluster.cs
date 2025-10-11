@@ -81,8 +81,8 @@ public class Cluster
             }
         }
     }
-
-    private void UpdateCanonicalFromItem (Item canonical, Item newItem)
+    
+    private void UpdateCanonicalFromItem (Item newItem)
     {
         if (string.IsNullOrWhiteSpace(_canonical.Brand))
         {
@@ -98,6 +98,42 @@ public class Cluster
         }
 
     }
+    public void UpdateCanonical ()
+    {
+        if (string.IsNullOrWhiteSpace(_canonical.Brand))
+        {
+            var longestBrand = _members
+                .Where(i => !string.IsNullOrWhiteSpace(i.Brand))
+                .OrderByDescending(i => i.Brand.Length)
+                .FirstOrDefault()?.Brand;
+
+            if (!string.IsNullOrWhiteSpace(longestBrand))
+                _canonical.Brand = longestBrand;
+        }
+
+        if (string.IsNullOrWhiteSpace(_canonical.Model))
+        {
+            var longestModel = _members
+                .Where(i => !string.IsNullOrWhiteSpace(i.Model))
+                .OrderByDescending(i => i.Model.Length)
+                .FirstOrDefault()?.Model;
+
+            if (!string.IsNullOrWhiteSpace(longestModel))
+                _canonical.Model = longestModel;
+        }
+
+        if (string.IsNullOrWhiteSpace(_canonical.Category))
+        {
+            var longestCategory = _members
+                .Where(i => !string.IsNullOrWhiteSpace(i.Category))
+                .OrderByDescending(i => i.Category.Length)
+                .FirstOrDefault()?.Category;
+
+            if (!string.IsNullOrWhiteSpace(longestCategory))
+                _canonical.Category = longestCategory;
+        }
+
+    }
 
     public void AddMember(Item item)
     {
@@ -108,10 +144,17 @@ public class Cluster
             throw new ArgumentException("El item seleccionado no pertenece al catálogo");
         */
         _members.Add(item);
-        UpdateCanonicalFromItem(_canonical, item);
         
     }
-    
+    public void AddMemberOnlyOneItem(Item item)
+    {
+        if(_members.Contains(item))
+            throw new ArgumentException("El item seleccionado ya pertenece al cluster");
+        
+        AddMember(item);
+        UpdateCanonicalFromItem(item);
+        
+    }
 
     public void RemoveMember(Item item)
     {

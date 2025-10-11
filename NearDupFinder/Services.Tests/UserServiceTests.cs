@@ -221,7 +221,31 @@ namespace Services.Tests
             Assert.AreEqual("Usuario no encontrado", result.ErrorMessage);
         }
 
+        [TestMethod]
+        public void Login_WhenPasswordIncorrect_ShouldReturnError()
+        {
+            // Arrange
+            var user = new User();
+            user.Name = "Juan";
+            user.Surname = "Perez";
+            user.Email = "juan@mail.com";
+            user.Password = "ABab12@#%";
+            user.UserRole = User.Role.Supervisor;
+            _service.AddUser(user);
 
+            var dto = new LoginDto
+            {
+                Email = "juan@mail.com",
+                Password = "wABab12@#%"
+            };
+
+            // Act
+            var result = _service.Login(dto);
+
+            // Assert
+            Assert.IsFalse(result.Success);
+            Assert.AreEqual("Contraseña incorrecta", result.ErrorMessage);
+        }
         
     }
 }

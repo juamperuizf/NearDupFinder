@@ -18,7 +18,6 @@ public class UserService
 
         _userList = userList;
     }
-    
     private void ValidateNullUser(User user)
     {
         if (user == null)
@@ -67,7 +66,7 @@ public class UserService
     public LoginResponseDto Login(LoginDto dto)
     {
         var user = SearchUser(dto.Email);
-        
+
         if (user == null)
         {
             return new LoginResponseDto
@@ -77,6 +76,14 @@ public class UserService
             };
         }
 
+        if (user.Password != dto.Password)
+        {
+            return new LoginResponseDto
+            {
+                Success = false,
+                ErrorMessage = "Contraseña incorrecta"
+            };
+        }
 
         return new LoginResponseDto
         {

@@ -21,10 +21,10 @@ public class ItemService
         return catalogue.CreateItem(item.Title, item.Description, catalogue, item.Brand, item.Model, item.Category);
          
     }
-    public void EditItem(ItemDto dto, Catalogue catalogue)
+    public Item EditItem(ItemDto dto, Catalogue catalogue)
     {
         Item item = dto.ToDomain(catalogue);
-        catalogue.EditItem(item.Id, item.Title, item.Description, catalogue, item.Brand, item.Model, item.Category);
+        return catalogue.EditItem(item.Id, item.Title, item.Description, catalogue, item.Brand, item.Model, item.Category);
     }
 
     public List<Item> GetAllItems(Catalogue catalogue)

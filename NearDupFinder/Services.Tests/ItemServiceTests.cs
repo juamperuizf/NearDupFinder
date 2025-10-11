@@ -106,18 +106,17 @@ namespace Services.Tests
             Item item = new Item("TituloOriginal", "DescripcionOriginal", _catalogue, "brand");
             _catalogue.AddItem(item);
 
-            string newTitle = "TituloEditado";
-            string newDescription = "DescripcionEditada";
-
             // Act
-            Item editedItem = _catalogue.EditItem( item.Id, newTitle, newDescription, _catalogue);
+            _dto.Id = item.Id;
+            Item editedItem = _service.EditItem(_dto, _catalogue);
+        
 
-            // Assert
-            Assert.AreEqual(newTitle, editedItem.Title);
-            Assert.AreEqual(newDescription, editedItem.Description);
+        // Assert
+            Assert.AreEqual(_dto.Title, editedItem.Title);
+            Assert.AreEqual(_dto.Description, editedItem.Description);
             
-            Assert.AreEqual(newTitle, _catalogue.SearchItem(item.Id).Title);
-            Assert.AreEqual(newDescription, _catalogue.SearchItem(item.Id).Description);
+            Assert.AreEqual(_dto.Title, _catalogue.SearchItem(item.Id).Title);
+            Assert.AreEqual(_dto.Description, _catalogue.SearchItem(item.Id).Description);
             Assert.AreEqual(null, _catalogue.SearchItem(item.Id).Brand);
         }
         

@@ -84,7 +84,6 @@ public class ItemDTOTests
             Assert.AreEqual(dto.Category, item.Category);
         }
         
-        
     }
     
 }

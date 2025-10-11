@@ -247,5 +247,15 @@ namespace Services.Tests
             Assert.AreEqual("Contraseña incorrecta", result.ErrorMessage);
         }
         
+        [TestMethod]
+        public void Login_WhenDtoIsNull_ShouldThrowException()
+        {
+            // Act
+            var ex = Assert.ThrowsException<ArgumentException>(() => _service.Login(null));
+
+            // Assert
+            Assert.AreEqual("El DTO no puede ser nulo", ex.Message);
+        }
+
     }
 }

@@ -65,6 +65,9 @@ public class UserService
     
     public LoginResponseDto Login(LoginDto dto)
     {
+        if (dto == null)
+            throw new ArgumentException("El DTO no puede ser nulo");
+            
         var user = SearchUser(dto.Email);
 
         if (user == null)

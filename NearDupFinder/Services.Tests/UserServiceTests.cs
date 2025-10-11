@@ -202,6 +202,25 @@ namespace Services.Tests
             Assert.AreEqual("Admin", result.Role);
             Assert.IsNull(result.ErrorMessage);
         }
+        
+        [TestMethod]
+        public void Login_WhenUserDoesNotExist_ShouldReturnError()
+        {
+            // Arrange
+            var dto = new LoginDto
+            {
+                Email = "noexiste@mail.com",
+                Password = "ABab12@#%"
+            };
+
+            // Act
+            var result = _service.Login(dto);
+
+            // Assert
+            Assert.IsFalse(result.Success);
+            Assert.AreEqual("Usuario no encontrado", result.ErrorMessage);
+        }
+
 
         
     }

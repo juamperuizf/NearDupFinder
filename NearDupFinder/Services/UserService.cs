@@ -67,6 +67,16 @@ public class UserService
     public LoginResponseDto Login(LoginDto dto)
     {
         var user = SearchUser(dto.Email);
+        
+        if (user == null)
+        {
+            return new LoginResponseDto
+            {
+                Success = false,
+                ErrorMessage = "Usuario no encontrado"
+            };
+        }
+
 
         return new LoginResponseDto
         {

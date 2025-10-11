@@ -2,6 +2,7 @@ using Repository;
 using Services;
 using Domain;
 using Repository.Interfaces;
+using Services.DTOs;
 
 namespace Services.Tests
 {
@@ -78,7 +79,6 @@ namespace Services.Tests
             //Assert
             Assert.AreEqual("El user no puede ser nulo", ex.Message);
         }
-
         
         [TestMethod]
         public void SearchUser_WhenUserExists_ShouldReturnUser()
@@ -173,6 +173,36 @@ namespace Services.Tests
             // Assert
             CollectionAssert.AreEqual(new List<User> { user1, user2 }, users);
         }
+        
+        [TestMethod]
+        public void Login_WhenUserExistsAndPasswordMatches_ShouldReturnSuccessTrue()
+        {
+            // Arrange
+            var user = new User();
+            user.Name = "Admin";
+            user.Surname = "Root";
+            user.Email = "admin@mail.com";
+            user.Password = "ABab12@#%";
+            user.UserRole = User.Role.Admin;
+            _service.AddUser(user);
+
+            var dto = new LoginDto
+            {
+                Email = "admin@mail.com",
+                Password = "ABab12@#%"
+            };
+
+            // Act
+            var result = _service.Login(dto);
+
+            // Assert
+            Assert.IsTrue(result.Success);
+            Assert.AreEqual("Admin", result.Name);
+            Assert.AreEqual("Root", result.Surname);
+            Assert.AreEqual("Admin", result.Role);
+            Assert.IsNull(result.ErrorMessage);
+        }
+
         
     }
 }

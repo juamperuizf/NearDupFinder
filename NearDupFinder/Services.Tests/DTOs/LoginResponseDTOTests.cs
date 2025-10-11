@@ -19,4 +19,26 @@ public class LoginResponseDtoTests
         Assert.IsFalse(dto.Success);
         Assert.IsNull(dto.ErrorMessage);
     }
+    
+    [TestMethod]
+    public void Properties_ShouldBeSettable()
+    {
+        // Arrange
+        var dto = new LoginResponseDto();
+
+        // Act
+        dto.Name = "Juan";
+        dto.Surname = "Pérez";
+        dto.Role = "Admin";
+        dto.Success = true;
+        dto.ErrorMessage = "Error test";
+
+        // Assert
+        Assert.AreEqual("Juan", dto.Name);
+        Assert.AreEqual("Pérez", dto.Surname);
+        Assert.AreEqual("Admin", dto.Role);
+        Assert.IsTrue(dto.Success);
+        Assert.AreEqual("Error test", dto.ErrorMessage);
+    }
+
 }

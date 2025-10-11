@@ -1,4 +1,7 @@
+using Services.DTOs;
+
 namespace Services;
+using Services.DTOs;
 using Repository.Interfaces; 
 using Domain;
 
@@ -23,7 +26,6 @@ public class UserService
             throw new ArgumentException("El user no puede ser nulo");
         }
     }
-
     private void ValidateDuplicateUser(User user)
     {
         User userNull = SearchUser(user.Email);
@@ -32,7 +34,6 @@ public class UserService
             throw new ArgumentException("El user ya fue agregado a la lista");
         }
     }
-    
     private User ValidateReturnUserExistsWithEmail(string email)
     {
         User user = SearchUser(email);
@@ -48,24 +49,32 @@ public class UserService
         ValidateDuplicateUser(user);
         _userList.AddUser(user);
     }
-    
     public User SearchUser(string email)
     {
         // User.ValidateEmail(email);
         return _userList.SearchUser(email);
     }
-
-    
-    
     public void DeleteUser(string email)
     {
         User user = ValidateReturnUserExistsWithEmail(email);
         _userList.DeleteUser(user);
     }
-    
-    
     public List<User> GetAll()
     {
         return _userList.GetAll();
     }
+    
+    public LoginResponseDto Login(LoginDto dto)
+    {
+        var user = SearchUser(dto.Email);
+
+        return new LoginResponseDto
+        {
+            Success = true,
+            Name = user.Name,
+            Surname = user.Surname,
+            Role = user.UserRole.ToString()
+        };
+    }
+
 }

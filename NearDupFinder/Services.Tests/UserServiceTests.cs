@@ -1,6 +1,7 @@
 using Repository;
 using Services;
 using Domain;
+using Services.DTOs;
 using Repository.Interfaces;
 
 namespace Services.Tests
@@ -11,12 +12,15 @@ namespace Services.Tests
 
         private IUserList _repo;
         private UserService _service;
+        private UserDto _dto;
 
         [TestInitialize]
         public void Setup()
         {
             _repo = new UserList();
             _service = new UserService(_repo);
+            User user = new User("Jane", "Smith", "jane@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            _dto = UserDto.ToDto(user);
         }
 
         [TestMethod]
@@ -172,6 +176,25 @@ namespace Services.Tests
 
             // Assert
             CollectionAssert.AreEqual(new List<User> { user1, user2 }, users);
+        }
+        
+        [TestMethod]
+        public void CreateUser_WhenValidDto_ShouldCreateUserWithCorrectData()
+        {
+            // Arrange
+            
+            string password = "Password123.";
+
+            // Act
+            User createdUser = _service.CreateUser(_dto, password);
+
+            // Assert
+            Assert.IsNotNull(createdUser);
+            Assert.AreEqual(_dto.Name, createdUser.Name);
+            Assert.AreEqual(_dto.Surname, createdUser.Surname);
+            Assert.AreEqual(_dto.Email, createdUser.Email);
+            Assert.AreEqual(_dto.BirthDate, createdUser.BirthDate);
+            Assert.IsTrue(createdUser.UserRole == User.Role.Admin || createdUser.UserRole == User.Role.AdminSupervisor);
         }
         
     }

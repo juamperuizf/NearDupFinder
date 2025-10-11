@@ -1,5 +1,6 @@
 namespace Services;
 using Repository.Interfaces; 
+using Services.DTOs;
 using Domain;
 
 public class UserService
@@ -42,6 +43,14 @@ public class UserService
         }
         return user;   
     }
+
+    public User CreateUser(UserDto dto, string password)
+    {
+        User user = dto.ToDomain(password);
+        User newUser = new User(user.Name, user.Surname, user.Email, user.BirthDate, password, user.UserRole);
+        AddUser(newUser);
+        return newUser;
+    }
     public void AddUser(User user)
     {
         ValidateNullUser(user);
@@ -55,7 +64,6 @@ public class UserService
         return _userList.SearchUser(email);
     }
 
-    
     
     public void DeleteUser(string email)
     {

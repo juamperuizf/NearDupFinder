@@ -98,41 +98,25 @@ public class Cluster
         }
 
     }
-    public void UpdateCanonical ()
+    private string GetLongestValue(Func<Item, string> selector)
+    {
+        return _members
+            .Select(selector)
+            .Where(v => !string.IsNullOrWhiteSpace(v))
+            .OrderByDescending(v => v.Length)
+            .FirstOrDefault();
+    }
+
+    public void UpdateCanonical()
     {
         if (string.IsNullOrWhiteSpace(_canonical.Brand))
-        {
-            var longestBrand = _members
-                .Where(i => !string.IsNullOrWhiteSpace(i.Brand))
-                .OrderByDescending(i => i.Brand.Length)
-                .FirstOrDefault()?.Brand;
-
-            if (!string.IsNullOrWhiteSpace(longestBrand))
-                _canonical.Brand = longestBrand;
-        }
+            _canonical.Brand = GetLongestValue(i => i.Brand);
 
         if (string.IsNullOrWhiteSpace(_canonical.Model))
-        {
-            var longestModel = _members
-                .Where(i => !string.IsNullOrWhiteSpace(i.Model))
-                .OrderByDescending(i => i.Model.Length)
-                .FirstOrDefault()?.Model;
-
-            if (!string.IsNullOrWhiteSpace(longestModel))
-                _canonical.Model = longestModel;
-        }
+            _canonical.Model = GetLongestValue(i => i.Model);
 
         if (string.IsNullOrWhiteSpace(_canonical.Category))
-        {
-            var longestCategory = _members
-                .Where(i => !string.IsNullOrWhiteSpace(i.Category))
-                .OrderByDescending(i => i.Category.Length)
-                .FirstOrDefault()?.Category;
-
-            if (!string.IsNullOrWhiteSpace(longestCategory))
-                _canonical.Category = longestCategory;
-        }
-
+            _canonical.Category = GetLongestValue(i => i.Category);
     }
 
     public void AddMember(Item item)

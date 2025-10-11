@@ -15,10 +15,11 @@ public class ItemService
         catalogue.DeleteItem(id);
     }
     
-    public void CreateItem(ItemDto dto, Catalogue catalogue)
+    public Item CreateItem(ItemDto dto, Catalogue catalogue)
     {
         Item item = dto.ToDomain(catalogue);
-        catalogue.CreateItem(item.Title, item.Description, catalogue, item.Brand, item.Model, item.Category);
+        return catalogue.CreateItem(item.Title, item.Description, catalogue, item.Brand, item.Model, item.Category);
+         
     }
     public void EditItem(ItemDto dto, Catalogue catalogue)
     {

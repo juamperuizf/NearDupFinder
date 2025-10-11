@@ -1,6 +1,8 @@
+using System.Reflection;
 using Repository;
 using Services;
 using Domain;
+using Services.DTOs;
 using Repository.Interfaces;
 
 namespace Services.Tests
@@ -10,12 +12,15 @@ namespace Services.Tests
     {
         private ItemService _service;
         private Catalogue _catalogue;
-
+        private ItemDto _dto;
+        
         [TestInitialize]
         public void Setup()
         {
             _catalogue = new Catalogue();
             _service = new ItemService();
+            Item item = new Item( "Titulo", "Descripcion", _catalogue);
+            _dto = ItemDto.ToDto(item);
         }
 
         [TestMethod]
@@ -79,17 +84,17 @@ namespace Services.Tests
         public void CreateItem_WhenValidParameters_ShouldAddItemToCatalogue()
         {
             // Arrange
-            string title = "Titulo";
-            string description = "Descripcion";
+            
+            
 
             //Act
-            Item createdItem = _catalogue.CreateItem(title, description, _catalogue);
+            Item createdItem = _service.CreateItem(_dto, _catalogue);
             
             //Arrange
             Assert.IsNotNull(createdItem);
             
-            Assert.AreEqual(title, createdItem.Title);
-            Assert.AreEqual(description, createdItem.Description);
+            Assert.AreEqual(_dto.Title, createdItem.Title);
+            Assert.AreEqual(_dto.Description, createdItem.Description);
             
             CollectionAssert.Contains(_catalogue.Items, createdItem);
         }

@@ -34,4 +34,23 @@ public class CatalogueDtoTests
 
         Assert.AreEqual(catalogue.Items[0].Title, dto.Item[0].Title);
     }
+    
+    [TestMethod]
+    public void ToDomain_ShouldCreateCatalogueWithCorrectTitleAndDescription()
+    {
+        // Arrange
+        var dto = new CatalogueDto
+        {
+            Title = "Catalogo Ejemplo",
+            Description = "Descripcion de prueba"
+        };
+
+        // Act
+        Catalogue catalogue = dto.ToDomain();
+
+        // Assert
+        Assert.IsNotNull(catalogue);
+        Assert.AreEqual(dto.Title, catalogue.Title);
+        Assert.AreEqual(dto.Description, catalogue.Description);
+    }
 }

@@ -25,5 +25,14 @@ public class CatalogueDto
             Pairs = catalogue.Pairs.Select(PairInfoDto.ToDto).ToList()
         };
     }
+    
+    public Catalogue ToDomain()
+    {
+        var catalogue = new Catalogue(
+            Title,
+            Description
+        );
 
+        return catalogue;
+    }
 }

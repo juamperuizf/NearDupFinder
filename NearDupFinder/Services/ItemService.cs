@@ -1,5 +1,6 @@
 namespace Services;
 using Repository.Interfaces; 
+using Services.DTOs;
 using Domain;
 
 public class ItemService
@@ -14,15 +15,16 @@ public class ItemService
         catalogue.DeleteItem(id);
     }
     
-    public void CreateItem(string title,  string description, Catalogue catalogue, string brand = null, string model = null, string  category = null)
+    public Item CreateItem(ItemDto dto, Catalogue catalogue)
     {
-        catalogue.CreateItem(title, description, catalogue, brand, model, category);
+        Item item = dto.ToDomain(catalogue);
+        return catalogue.CreateItem(item.Title, item.Description, catalogue, item.Brand, item.Model, item.Category);
+         
     }
-    public void EditItem(int id, string title,  string description, Catalogue catalogue, string brand = null, string model = null, string  category = null)
+    public Item EditItem(ItemDto dto, Catalogue catalogue)
     {
-        
-        catalogue.EditItem(id, title, description, catalogue, brand, model, category);
-        
+        Item item = dto.ToDomain(catalogue);
+        return catalogue.EditItem(item.Id, item.Title, item.Description, catalogue, item.Brand, item.Model, item.Category);
     }
 
     public List<Item> GetAllItems(Catalogue catalogue)

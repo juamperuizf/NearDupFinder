@@ -27,4 +27,9 @@ public class ItemDto
             Category = item.Category
         };
     }
+    
+    public Item ToNewDomain(Catalogue catalogue)
+    {
+        return new Item(Title, Description, catalogue, Brand, Model, Category);
+    }
 }

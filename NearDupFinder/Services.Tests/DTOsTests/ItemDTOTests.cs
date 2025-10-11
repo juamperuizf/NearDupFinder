@@ -27,4 +27,33 @@ public class ItemDTOTests
             Assert.AreEqual(item.Category, dto.Category);
         }
     }
+    [TestMethod]
+    public void ToNewDomain_ShouldCreateNewItemWithCorrectFields()
+    {
+        // Arrange
+        var catalogue = new Catalogue { Title = "Catálogo Test" };
+        var dto = new ItemDto
+        {
+            Title = "Título",
+            Description = "Descripción",
+            CatalogueTitle = catalogue.Title,
+            Brand = "BrandX",
+            Model = "ModelY",
+            Category = "CategoryZ"
+        };
+
+        // Act
+        var item = dto.ToNewDomain(catalogue);
+
+        // Assert
+        Assert.AreEqual(dto.Title, item.Title);
+        Assert.AreEqual(dto.Description, item.Description);
+        Assert.AreEqual(catalogue, item.Catalogue);
+        Assert.AreEqual(dto.Brand, item.Brand);
+        Assert.AreEqual(dto.Model, item.Model);
+        Assert.AreEqual(dto.Category, item.Category);
+
+        // Como es autoincremental, el Id debería ser distinto de 0 (nuevo Item)
+        Assert.AreNotEqual(0, item.Id);
+    }
 }

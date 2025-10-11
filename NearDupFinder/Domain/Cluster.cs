@@ -156,6 +156,7 @@ public class Cluster
         if (item == _canonical)
         {
             SelectCanonical();
+            UpdateCanonical();
         }
     }
 

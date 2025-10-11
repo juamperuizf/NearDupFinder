@@ -13,7 +13,7 @@ public class Item
     private string _category;
     private Catalogue _catalogue;
     
-    public int Id { get; private set; }
+    public int Id { get;  set; }
     public string Title 
     {
         get => _title;

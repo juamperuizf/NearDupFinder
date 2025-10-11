@@ -1,5 +1,4 @@
 using Domain;
-
 namespace Services.DTOs;
 
 public class ItemDto
@@ -27,9 +26,24 @@ public class ItemDto
             Category = item.Category
         };
     }
-    
-    public Item ToNewDomain(Catalogue catalogue)
+
+    public Item ToDomain(Catalogue catalogue)
     {
-        return new Item(Title, Description, catalogue, Brand, Model, Category);
+            var item = new Item(
+                Title,
+                Description,
+                catalogue,
+                Brand,
+                Model,
+                Category
+            );
+
+            if (Id != 0)
+            {
+                item.Id = Id;
+            }
+
+            return item;
     }
+    
 }

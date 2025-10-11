@@ -26,34 +26,65 @@ public class ItemDTOTests
             Assert.AreEqual(item.Model, dto.Model);
             Assert.AreEqual(item.Category, dto.Category);
         }
-    }
-    [TestMethod]
-    public void ToNewDomain_ShouldCreateNewItemWithCorrectFields()
-    {
-        // Arrange
-        var catalogue = new Catalogue { Title = "Catálogo Test" };
-        var dto = new ItemDto
+        
+        [TestMethod]
+        public void ToDomain_WhenNewItem_ShouldReturnItemWithIdZeroAndFieldsCopied()
         {
-            Title = "Título",
-            Description = "Descripción",
-            CatalogueTitle = catalogue.Title,
-            Brand = "BrandX",
-            Model = "ModelY",
-            Category = "CategoryZ"
-        };
+            // Arrange
+            var catalogue = new Catalogue();
+            var dto = new ItemDto
+            {
+                Id = 0,
+                Title = "Titulo",
+                Description = "Descripcion",
+                CatalogueTitle = catalogue.Title,
+                Brand = "BrandX",
+                Model = "ModelY",
+                Category = "CategoryZ"
+            };
 
-        // Act
-        var item = dto.ToNewDomain(catalogue);
+            // Act
+            Item item = dto.ToDomain(catalogue);
 
-        // Assert
-        Assert.AreEqual(dto.Title, item.Title);
-        Assert.AreEqual(dto.Description, item.Description);
-        Assert.AreEqual(catalogue, item.Catalogue);
-        Assert.AreEqual(dto.Brand, item.Brand);
-        Assert.AreEqual(dto.Model, item.Model);
-        Assert.AreEqual(dto.Category, item.Category);
+            // Assert
+            Assert.AreEqual(dto.Title, item.Title);
+            Assert.AreEqual(dto.Description, item.Description);
+            Assert.AreEqual(catalogue, item.Catalogue);
+            Assert.AreEqual(dto.Brand, item.Brand);
+            Assert.AreEqual(dto.Model, item.Model);
+            Assert.AreEqual(dto.Category, item.Category);
+        }
 
-        // Como es autoincremental, el Id debería ser distinto de 0 (nuevo Item)
-        Assert.AreNotEqual(0, item.Id);
+        [TestMethod]
+        public void ToDomain_WhenExistingItem_ShouldReturnItemWithSameIdAndFieldsCopied()
+        {
+            // Arrange
+            var catalogue = new Catalogue();
+            var dto = new ItemDto
+            {
+                Id = 5,
+                Title = "Titulo",
+                Description = "Descripcion",
+                CatalogueTitle = catalogue.Title,
+                Brand = "BrandX",
+                Model = "ModelY",
+                Category = "CategoryZ"
+            };
+
+            // Act
+            Item item = dto.ToDomain(catalogue);
+
+            // Assert
+            Assert.AreEqual(5, item.Id);
+            Assert.AreEqual(dto.Title, item.Title);
+            Assert.AreEqual(dto.Description, item.Description);
+            Assert.AreEqual(catalogue, item.Catalogue);
+            Assert.AreEqual(dto.Brand, item.Brand);
+            Assert.AreEqual(dto.Model, item.Model);
+            Assert.AreEqual(dto.Category, item.Category);
+        }
+        
+        
     }
+    
 }

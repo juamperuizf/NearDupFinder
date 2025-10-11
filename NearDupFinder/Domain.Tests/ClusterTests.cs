@@ -248,7 +248,33 @@ public class ClusterTests
         Assert.AreEqual("Category", cluster.Canonical.Category);
     }
     
-    
+    [TestMethod]
+    public void UpdateCanonical_WhenCanonicalFieldsAreAlreadyFilled_ShouldNotChangeAnyField()
+    {
+        // Arrange
+        var catalogue = new Catalogue();
+        var canonical = new Item("Titulo Canonico", "Descripcion Canonica", catalogue, "BrandX", "ModelX", "CategoryX");
+        var item1 = new Item("Titulo", "Descripcion", catalogue, "BrandY", "ModelY", "CategoryY");
+        var cluster = new Cluster(canonical, item1);
+
+        // Guardamos valores originales
+        string originalTitle = cluster.Canonical.Title;
+        string originalDescription = cluster.Canonical.Description;
+        string originalBrand = cluster.Canonical.Brand;
+        string originalModel = cluster.Canonical.Model;
+        string originalCategory = cluster.Canonical.Category;
+
+        // Act
+        var newItem = new Item("Otro Titulo", "Otra Descripcion", catalogue, "BrandZ", "ModelZ", "CategoryZ");
+        cluster.AddMember(newItem);
+
+        // Assert - nada debería haber cambiado
+        Assert.AreEqual(originalTitle, cluster.Canonical.Title);
+        Assert.AreEqual(originalDescription, cluster.Canonical.Description);
+        Assert.AreEqual(originalBrand, cluster.Canonical.Brand);
+        Assert.AreEqual(originalModel, cluster.Canonical.Model);
+        Assert.AreEqual(originalCategory, cluster.Canonical.Category);
+    }
 
 }
 

@@ -82,6 +82,22 @@ public class Cluster
         }
     }
 
+    private void UpdateCanonicalFromItem (Item canonical, Item newItem)
+    {
+        if (string.IsNullOrWhiteSpace(_canonical.Brand))
+        {
+            _canonical.Brand = newItem.Brand;
+        }
+        if (string.IsNullOrWhiteSpace(_canonical.Model))
+        {
+            _canonical.Model = newItem.Model;
+        }
+        if (string.IsNullOrWhiteSpace(_canonical.Category))
+        {
+            _canonical.Category = newItem.Category;
+        }
+
+    }
 
     public void AddMember(Item item)
     {
@@ -92,20 +108,8 @@ public class Cluster
             throw new ArgumentException("El item seleccionado no pertenece al catálogo");
         */
         _members.Add(item);
-        SelectCanonical();
-        if (string.IsNullOrWhiteSpace(_canonical.Brand))
-        {
-            _canonical.Brand = item.Brand;
-        }
-        if (string.IsNullOrWhiteSpace(_canonical.Model))
-        {
-            _canonical.Model = item.Model;
-        }
-        if (string.IsNullOrWhiteSpace(_canonical.Category))
-        {
-            _canonical.Category = item.Category;
-        }
-
+        UpdateCanonicalFromItem(_canonical, item);
+        
     }
     
 

@@ -227,7 +227,7 @@ public class ClusterTests
     }
     
     [TestMethod]
-    public void UpdateCanonical_WhenCanonicalFieldsEmpty_ShouldCopyAllFieldsFromItem()
+    public void UpdateCanonicalFromItem_WhenCanonicalFieldsEmpty_ShouldCopyAllFieldsFromItem()
     {
         // Arrange
         var catalogue = new Catalogue();
@@ -247,6 +247,7 @@ public class ClusterTests
         Assert.AreEqual("ModelY", cluster.Canonical.Model);
         Assert.AreEqual("Category", cluster.Canonical.Category);
     }
+    
     
 
 }

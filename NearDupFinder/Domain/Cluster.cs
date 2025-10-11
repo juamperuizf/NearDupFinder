@@ -7,7 +7,11 @@ public class Cluster
 
     public List<Item> Members => _members;
 
-    public Item Canonical { get; private set; }
+    public Item Canonical
+    {
+        get => _canonical;
+        private set => _canonical = value;
+    }
 
     
     public Cluster(Item itemA, Item itemB)
@@ -17,8 +21,10 @@ public class Cluster
 
         _members.Add(itemA);
         _members.Add(itemB);
-        
         SelectCanonical();
+        
+        
+        
     }
 
     private void SelectCanonical()
@@ -86,7 +92,22 @@ public class Cluster
             throw new ArgumentException("El item seleccionado no pertenece al catálogo");
         */
         _members.Add(item);
+        SelectCanonical();
+        if (string.IsNullOrWhiteSpace(_canonical.Brand))
+        {
+            _canonical.Brand = item.Brand;
+        }
+        if (string.IsNullOrWhiteSpace(_canonical.Model))
+        {
+            _canonical.Model = item.Model;
+        }
+        if (string.IsNullOrWhiteSpace(_canonical.Category))
+        {
+            _canonical.Category = item.Category;
+        }
+
     }
+    
 
     public void RemoveMember(Item item)
     {

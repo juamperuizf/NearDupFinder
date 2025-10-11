@@ -7,7 +7,11 @@ public class Cluster
 
     public List<Item> Members => _members;
 
-    public Item Canonical { get; private set; }
+    public Item Canonical
+    {
+        get => _canonical;
+        private set => _canonical = value;
+    }
 
     
     public Cluster(Item itemA, Item itemB)
@@ -17,8 +21,17 @@ public class Cluster
 
         _members.Add(itemA);
         _members.Add(itemB);
-        
         SelectCanonical();
+        if (itemA == _canonical)
+        {
+            UpdateCanonicalFromItem(itemB);
+        }
+        else
+        {
+            UpdateCanonicalFromItem(itemA);
+        }
+        
+        
     }
 
     private void SelectCanonical()
@@ -75,7 +88,43 @@ public class Cluster
             }
         }
     }
+    
+    private void UpdateCanonicalFromItem (Item newItem)
+    {
+        if (string.IsNullOrWhiteSpace(_canonical.Brand))
+        {
+            _canonical.Brand = newItem.Brand;
+        }
+        if (string.IsNullOrWhiteSpace(_canonical.Model))
+        {
+            _canonical.Model = newItem.Model;
+        }
+        if (string.IsNullOrWhiteSpace(_canonical.Category))
+        {
+            _canonical.Category = newItem.Category;
+        }
 
+    }
+    private string GetLongestValue(Func<Item, string> selector)
+    {
+        return _members
+            .Select(selector)
+            .Where(v => !string.IsNullOrWhiteSpace(v))
+            .OrderByDescending(v => v.Length)
+            .FirstOrDefault();
+    }
+
+    public void UpdateCanonical()
+    {
+        if (string.IsNullOrWhiteSpace(_canonical.Brand))
+            _canonical.Brand = GetLongestValue(i => i.Brand);
+
+        if (string.IsNullOrWhiteSpace(_canonical.Model))
+            _canonical.Model = GetLongestValue(i => i.Model);
+
+        if (string.IsNullOrWhiteSpace(_canonical.Category))
+            _canonical.Category = GetLongestValue(i => i.Category);
+    }
 
     public void AddMember(Item item)
     {
@@ -86,6 +135,16 @@ public class Cluster
             throw new ArgumentException("El item seleccionado no pertenece al catálogo");
         */
         _members.Add(item);
+        
+    }
+    public void AddMemberOnlyOneItem(Item item)
+    {
+        if(_members.Contains(item))
+            throw new ArgumentException("El item seleccionado ya pertenece al cluster");
+        
+        AddMember(item);
+        UpdateCanonicalFromItem(item);
+        
     }
 
     public void RemoveMember(Item item)
@@ -97,6 +156,7 @@ public class Cluster
         if (item == _canonical)
         {
             SelectCanonical();
+            UpdateCanonical();
         }
     }
 

@@ -220,6 +220,7 @@ public class Catalogue
 
         this.Clusters.Remove(cluster);
     }
+    
     public void MergeCluster(Cluster clusterA, Cluster clusterB)
     {
         var itemsToMove = clusterB.Members.ToList();
@@ -228,9 +229,8 @@ public class Catalogue
         {
             clusterA.AddMember(item);
         }
+        clusterA.UpdateCanonical();
     }
-    
-    
     
     public Cluster FindCluster(Item item)
     {

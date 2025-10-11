@@ -166,7 +166,7 @@ public class User
         set => _role = value;
     }
 
-    public User(string name, string surname, string email, string password, Role role )
+    public User(string name, string surname, string email, DateTime birthDate, string password, Role role )
     {
         this.Name = name;
         this.Surname = surname;

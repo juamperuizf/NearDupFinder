@@ -8,7 +8,7 @@ public class ItemDTOTests
     public class ItemDtoTests
     {
         [TestMethod]
-        public void ToDto_ShouldCopyAllFieldsCorrectly()
+        public void ItemToDto_ShouldCopyAllFieldsCorrectly()
         {
             // Arrange
             var catalogue = new Catalogue();

@@ -22,7 +22,14 @@ public class Cluster
         _members.Add(itemA);
         _members.Add(itemB);
         SelectCanonical();
-        
+        if (itemA == _canonical)
+        {
+            UpdateCanonicalFromItem(itemB);
+        }
+        else
+        {
+            UpdateCanonicalFromItem(itemA);
+        }
         
         
     }

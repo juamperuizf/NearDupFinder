@@ -29,5 +29,4 @@ public class LoginDtoTests
         Assert.AreEqual("user@example.com", dto.Email);
         Assert.AreEqual("1234", dto.Password);
     }
-
 }

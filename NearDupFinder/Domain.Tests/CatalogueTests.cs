@@ -196,7 +196,6 @@ public class CatalogueTests
         Assert.IsTrue(catalogue.Pairs.Contains(pairInfo));
     }
     
-    
     [TestMethod]
     public void DeletePairInfo_WhenPairInfoExists_ShouldDelete()
     {
@@ -259,7 +258,6 @@ public class CatalogueTests
         Assert.AreEqual("NO DUPLICADO",result);;   
         
     }
-  
     
     [TestMethod]
 

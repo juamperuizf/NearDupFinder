@@ -58,9 +58,7 @@ public class Catalogue
         get => _pairs;
         set => _pairs = value;
     }
-
-
-
+    
     public void AddItem(Item item)
     {
         ValidateDuplicateItem(item);
@@ -71,6 +69,7 @@ public class Catalogue
     {
         return this.Items.FirstOrDefault(item => item.Id == id);
     }
+    
     private void ValidateNullItem(int id)
     {
         if (!this.Items.Contains(SearchItem(id)))
@@ -78,8 +77,6 @@ public class Catalogue
             throw new ArgumentException("No existe un item con el ID especificado");
         }
     }
-
-
     
     public void DeleteItem(int id)
     {
@@ -174,8 +171,8 @@ public class Catalogue
          double brandEq = detector.CalculateBrandEq(brandA, brandB);
 
          // MODEL
-         string modelA = itemA.Brand;
-         string modelB = itemB.Brand;
+         string modelA = itemA.Model;
+         string modelB = itemB.Model;
          double modelEq = detector.CalculateModelEq(modelA, modelB);
 
         //SCORE

@@ -222,6 +222,29 @@ namespace ServicesTests
             Assert.IsNotNull(result);
             Assert.AreEqual(0, result.Count);
         }
+        
+        [TestMethod]
+        public void GetAllPairInfos_WhenCatalogueHasPairs_ShouldReturnAllAsDtos()
+        {
+            // Arrange
+            var cat = new Catalogue("Celulares", "Desc 1");
+            var item1 = cat.CreateItem("iPhone 13", "Apple iPhone 13", cat, "Apple", "13", "Smartphone");
+            var item2 = cat.CreateItem("iPhone 13 128GB", "iPhone Apple 13 128", cat, "Apple", "13", "Smartphone");
+
+            var pair = cat.CreatePairInfo(item1, item2);
+            cat.AddPairInfo(pair);
+            var catDto = CatalogueDto.ToDto(cat);
+
+            // Act
+            var result = _service.GetAllPairInfos(catDto);
+
+            // Assert
+            Assert.AreEqual(1, result.Count, "Debe haber un solo par registrado.");
+            Assert.AreEqual(pair.IdA, result[0].IdA);
+            Assert.AreEqual(pair.IdB, result[0].IdB);
+            Assert.AreEqual(pair.Score, result[0].Score, 1e-6, "El score del DTO debe coincidir con el del dominio.");
+        }
+
 
 
     }

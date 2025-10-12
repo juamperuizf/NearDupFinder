@@ -387,5 +387,32 @@ namespace Services.Tests
             Assert.IsFalse(user.MustChangePassword);
         }
         
+        [TestMethod]
+        public void ChangePassword_WhenNewOrConfirmPasswordIsEmpty_ShouldThrowException()
+        {
+            // Arrange
+            string newPassword = "";
+            string confirmPassword = "SomePassword";
+            string email = "user@example.com";
+            string password = "Password123!";
+            var user = new User("Name", "Surname", email, DateTime.Now.AddYears(-25), password, User.Role.Admin);
+            _service.AddUser(user);
+            
+            // Act
+            Exception ex = Assert.ThrowsException<ArgumentException>(() =>
+                _service.ChangePassword(user, newPassword, confirmPassword)
+            );
+
+            // Assert
+            Assert.AreEqual("Debe ingresar la nueva contraseña en ambos campos", ex.Message);
+
+           
+            ex = Assert.ThrowsException<ArgumentException>(() =>
+                _service.ChangePassword(user, "SomePassword", "")
+            );
+
+            Assert.AreEqual("Debe ingresar la nueva contraseña en ambos campos", ex.Message);
+        }
+        
     }
 }

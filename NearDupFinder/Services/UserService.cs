@@ -121,6 +121,9 @@ public class UserService
     
     public void ChangePassword(User user, string newPassword, string confirmPassword)
     {
+        if (string.IsNullOrWhiteSpace(newPassword) || string.IsNullOrWhiteSpace(confirmPassword))
+            throw new ArgumentException("Debe ingresar la nueva contraseña en ambos campos");
+        
         user.Password = newPassword;
         user.MustChangePassword = false;
     }

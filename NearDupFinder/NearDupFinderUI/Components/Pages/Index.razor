@@ -1,0 +1,10 @@
+@page "/"
+@inject NavigationManager Navigation
+
+<!-- Redirige automaticamente a UserUI -->
+@code {
+    protected override void OnInitialized()
+    {
+        Navigation.NavigateTo("/User", true);
+    }
+}

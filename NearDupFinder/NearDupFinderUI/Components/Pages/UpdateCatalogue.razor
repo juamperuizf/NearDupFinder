@@ -1,0 +1,50 @@
+@page "/UpdateCatalogue"
+@using Domain
+@using Repository
+
+@inject CatalogueList CatalogueListInjected
+@inject NavigationManager NavigationManagerInjected
+
+<h3>Update Catalogue</h3>
+
+<EditForm Model="@cat" OnValidSubmit="OnSubmit">
+    <div class="form-group">
+        <label for="title">Títle</label>
+        <input type="text" class="form-control" id="title" @bind="cat.Title" disabled/>
+        <ValidationMessage For="@(() => cat.Title)"/>
+    </div>
+    <div class="form-group">
+        <label for="director">Director</label>
+        <input type="text" id="director" @bind="cat.Description" class="form-control"/>
+        <ValidationMessage For="@(() => cat.Description)"/>
+    </div>
+    <button type="submit" class="btn btn-primary mt-2">Update Catalogue</button>
+    <button type="button" class="btn btn-secondary mt-2" @onclick="OnCancel">Cancel</button>
+</EditForm>
+
+@code {
+
+    public Catalogue cat { get; set; }
+    
+    [Parameter]
+    public string catalogueTitle { get; set; }
+
+    protected override void OnInitialized()
+    {
+        //cat = CatalogueListInjected.GetCatalogueByTitle(catalogueTitle);
+    }
+
+    public void OnSubmit()
+    {
+        //CatalogueListInjected.UpdateCatalogue(cat);
+        NavigationManagerInjected.NavigateTo("/GetCatalogues");
+    }
+
+    public void OnCancel()
+    {
+        NavigationManagerInjected.NavigateTo("/GetCatalogues");
+    }
+
+
+
+}

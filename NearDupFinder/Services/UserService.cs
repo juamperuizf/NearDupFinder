@@ -124,6 +124,9 @@ public class UserService
         if (string.IsNullOrWhiteSpace(newPassword) || string.IsNullOrWhiteSpace(confirmPassword))
             throw new ArgumentException("Debe ingresar la nueva contraseña en ambos campos");
         
+        if (newPassword != confirmPassword)
+            throw new ArgumentException("Las nuevas contraseñas no coinciden");
+        
         user.Password = newPassword;
         user.MustChangePassword = false;
     }

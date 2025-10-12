@@ -414,5 +414,25 @@ namespace Services.Tests
             Assert.AreEqual("Debe ingresar la nueva contraseña en ambos campos", ex.Message);
         }
         
+        
+        [TestMethod]
+        public void ChangePassword_WhenPasswordsDoNotMatch_ShouldThrowException()
+        {
+            // Arrange
+            string newPassword = "Password123.";
+            string confirmPassword = "Password456.";
+            string email = "user@example.com";
+            string password = "Password123!";
+            var user = new User("Name", "Surname", email, DateTime.Now.AddYears(-25), password, User.Role.Admin);
+            _service.AddUser(user);
+
+            // Act
+            Exception ex = Assert.ThrowsException<ArgumentException>(() =>
+                _service.ChangePassword(user, newPassword, confirmPassword)
+            );
+
+            // Assert
+            Assert.AreEqual("Las contraseñas no coinciden", ex.Message);
+        }
     }
 }

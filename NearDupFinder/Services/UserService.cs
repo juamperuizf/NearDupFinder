@@ -101,7 +101,13 @@ public class UserService
         return existingUser;
     }
     
+    public User Login(string email, string password)
+    {
     
+        User user = SearchUser(email);
+        return user;
+    }
+
 
     public List<User> GetAll()
     {

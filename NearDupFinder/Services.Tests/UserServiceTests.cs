@@ -272,5 +272,27 @@ namespace Services.Tests
             Assert.AreEqual("No se encontró el usuario a editar", ex.Message);
         }
         
+        [TestMethod]
+        public void Login_WhenEmailAndPasswordAreCorrect_ShouldReturnUser()
+        {
+            // Arrange
+            string email = "test@example.com";
+            string password = "Password123";
+            string hashedPassword = User.HashPassword(password);
+
+            User user = new User("John", "Doe", email, DateTime.Now.AddYears(-25), hashedPassword, User.Role.Admin)
+            {
+                MustChangePassword = false
+            };
+            _service.AddUser(user);
+
+            // Act
+            var result = _service.Login(email, password);
+
+            // Assert
+            Assert.IsNotNull(result);
+            Assert.AreEqual(email, result.Email);
+        }
+        
     }
 }

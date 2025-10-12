@@ -36,6 +36,8 @@ public class CatalogueServices
 
     public void DeleteCatalogue(CatalogueDto dto)
     {
+        if (dto == null)
+            throw new NullReferenceException("El catálogo a eliminar no puede ser nulo");
         _repository.DeleteCatalogue(dto.Title);
     }
 

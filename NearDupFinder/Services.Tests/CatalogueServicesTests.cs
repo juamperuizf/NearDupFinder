@@ -163,5 +163,13 @@ namespace ServicesTests
             
         }
 
+        [TestMethod]
+        public void DeleteCatalogue_WhenDtoIsNull_ShouldThrowException()
+        {
+            CatalogueDto dto = null;
+            var ex = Assert.ThrowsException<NullReferenceException>(() => _service.DeleteCatalogue(dto));
+            Assert.AreEqual(ex.Message, "El catálogo a eliminar no puede ser nulo");
+        }
+
     }
 }

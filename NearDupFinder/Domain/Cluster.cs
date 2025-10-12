@@ -34,7 +34,7 @@ public class Cluster
         
     }
 
-    private void SelectCanonical()
+    public void SelectCanonical()
     {
 
         List<Item> candidates = new List<Item> { _members[0] };

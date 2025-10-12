@@ -226,6 +226,7 @@ public class Catalogue
         {
             clusterA.AddMember(item);
         }
+        clusterA.SelectCanonical();
         clusterA.UpdateCanonical();
     }
     

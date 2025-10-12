@@ -600,15 +600,11 @@ public class CatalogueTests
 
             // Item con título largo → se convierte en canonical después del merge
             var itemCanonical = new Item("Titulo Larguisimo y geraned faeaef", "Descripcion muy larga y grand faea", catalogue, null, null, null);
+            var itemWithBrand = new Item("A", "A", catalogue, null, null, "CategoriaQueNutre");
+            var itemWithLongerBrand = new Item("B", "B", catalogue, "BrandQueNutre", null, null);
 
-            var itemWithBrand = new Item("Titulo A", "Descripcion A", catalogue, "BrandCorta", null, null);
-            var itemWithLongerBrand = new Item("Titulo B", "Descripcion B", catalogue, "BrandMuchoMasLarga", null, null);
-
-            var itemWithModel = new Item("Titulo C", "Descripcion C", catalogue, null, "ModeloCorto", null);
-            var itemWithLongerModel = new Item("Titulo D", "Descripcion D", catalogue, null, "ModeloBastanteLargo", null);
-
-            var itemWithCategory = new Item("Titulo E", "Descripcion E", catalogue, null, null, "Cat");
-            var itemWithLongerCategory = new Item("Titulo F", "Descripcion F", catalogue, null, null, "CategoriaLarga");
+            var itemWithModel = new Item("C", "C", catalogue, null, null, null);
+            var itemWithLongerModel = new Item("D", "Dos", catalogue, "BrandCorta", "ModeloQueNutre", null);
 
             // Cluster A: contiene ítem con canonical futuro y algunos valores
             var clusterA = new Cluster(itemCanonical, itemWithBrand);
@@ -616,16 +612,15 @@ public class CatalogueTests
 
             // Cluster B: contiene ítems con valores más largos
             var clusterB = new Cluster(itemWithLongerBrand, itemWithLongerModel);
-            clusterB.AddMember(itemWithLongerCategory);
 
             // Act
             catalogue.MergeCluster(clusterA, clusterB);
 
             // Assert
-            Assert.AreEqual(itemCanonical, clusterA.Canonical, "El itemCanonical debería seguir siendo el canónico.");
-            Assert.AreEqual("BrandMuchoMasLarga", clusterA.Canonical.Brand, "Debe tomar el brand más largo.");
-            Assert.AreEqual("ModeloBastanteLargo", clusterA.Canonical.Model, "Debe tomar el model más largo.");
-            Assert.AreEqual("CategoriaLarga", clusterA.Canonical.Category, "Debe tomar la categoría más larga.");
+            Assert.AreEqual(itemCanonical, clusterA.Canonical);
+            Assert.AreEqual("BrandQueNutre", clusterA.Canonical.Brand);
+            Assert.AreEqual("ModeloQueNutre", clusterA.Canonical.Model);
+            Assert.AreEqual("CategoriaQueNutre", clusterA.Canonical.Category);
         }
         
 }

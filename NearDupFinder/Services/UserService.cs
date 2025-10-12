@@ -96,6 +96,7 @@ public class UserService
         existingUser.UserRole = dto.EsAdmin ? 
             (existingUser.UserRole == User.Role.AdminSupervisor ? User.Role.AdminSupervisor : User.Role.Admin) 
             : User.Role.Supervisor;
+        existingUser.MustChangePassword = true;
 
         return existingUser;
     }

@@ -19,7 +19,8 @@ namespace Services.Tests
         {
             _repo = new UserList();
             _service = new UserService(_repo);
-            User user = new User("Jane", "Smith", "jane@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            DateTime BirthDate = new DateTime(2004, 1, 1);
+            User user = new User("Jane", "Smith", "jane@mail.com", BirthDate , "Passs456.", User.Role.Admin);
             _dto = UserDto.ToDto(user);
         }
 
@@ -184,7 +185,7 @@ namespace Services.Tests
             // Arrange
             
             string password = "Password123.";
-            User admin = new User("Jane", "Smith", "jane@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
 
 
             // Act
@@ -206,7 +207,7 @@ namespace Services.Tests
             // Arrange
 
             string password = "Password123.";
-            User sup = new User("Jane", "Smith", "jane@mail.com", new DateTime(2004, 1, 1), "Passs456.",
+            User sup = new User("Jane", "Smith", "sup@mail.com", new DateTime(2004, 1, 1), "Passs456.",
                 User.Role.Supervisor);
 
 
@@ -218,5 +219,26 @@ namespace Services.Tests
             // Assert
             Assert.AreEqual(ex.Message, "Solo un admin puede crear usuarios" );
             }
+        
+        [TestMethod]
+        public void EditUser_AdminCanEditUser_ShouldUpdateFields()
+        {
+            // Arrange
+            string newPassword = "Newpass123.";
+            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            User user = new User("aaaa", "bbbbb", "jane@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            _service.AddUser(user);
+
+            // Act
+            User edited = _service.EditUser(_dto, newPassword, admin);
+
+            // Assert
+            Assert.AreEqual("Jane", edited.Name);
+            Assert.AreEqual("Smith", edited.Surname);
+            Assert.AreEqual(User.HashPassword(newPassword), edited.Password);
+            Assert.IsTrue(edited.MustChangePassword);
+        }
+        
+        
     }
 }

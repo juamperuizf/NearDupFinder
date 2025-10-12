@@ -49,6 +49,20 @@ namespace ServicesTests
             Assert.AreEqual(0, _repo.Catalogues.Count);
         }
 
-        
+        [TestMethod]
+        public void CreateCatalogue_WhenAlreadyExists_ShouldThrowException()
+        {
+            // Arrange
+            var dto = new CatalogueDto { Title = "Celulares", Description = "Desc" };
+            _service.CreateCatalogue(dto);
+
+            // Act
+            var ex = Assert.ThrowsException<ArgumentException>(() => _service.CreateCatalogue(dto));
+
+            // Assert
+            Assert.AreEqual("El catalogue ya fue agregado a la lista", ex.Message);
+            Assert.AreEqual(1, _repo.Catalogues.Count);
+        }
+
     }
 }

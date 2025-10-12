@@ -4,7 +4,6 @@ namespace Services.DTOs;
 
 public class CatalogueDto
 {
- 
     public string Title { get; set; } = null!;
     public string Description { get; set; } = null!;
     

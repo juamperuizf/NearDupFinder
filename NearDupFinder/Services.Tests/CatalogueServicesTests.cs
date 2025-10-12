@@ -145,6 +145,23 @@ namespace ServicesTests
             Assert.IsNull(_repo.SearchCatalogue("Electrónica"));
         }
 
+        [TestMethod]
+        public void DeleteCatalogue_WhenNotFound_ShouldThrowException()
+        {
+            //Arrange
+            var  dto = new CatalogueDto
+            {
+                Title = "Inexistente" , 
+                Description = "Una desc"
+            };
+            
+            //Act
+            var ex = Assert.ThrowsException<ArgumentException>(() => _service.DeleteCatalogue(dto));
+            
+            //Assert
+            Assert.AreEqual(ex.Message, "No existe un catalogue con el titulo especificado");
+            
+        }
 
     }
 }

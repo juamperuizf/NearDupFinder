@@ -500,21 +500,18 @@ public class CatalogueTests
             var item1 = new Item("Item1", "Desc1", catalogue);
             var item2 = new Item("Item2", "Desc2", catalogue);
             var item3 = new Item("Item3", "Desc3", catalogue);
-
-            var clusterA = new Cluster();
-            clusterA.AddMember(item1);
-           
-            var clusterB = new Cluster();
-            clusterA.AddMember(item2);
-            clusterB.AddMember(item3);
+            var item4 = new Item("Item4","Desc4", catalogue );
+            
+            var clusterA = new Cluster(item1,item2);
+            var clusterB = new Cluster(item3,item4);
 
             // Act
             catalogue.MergeCluster(clusterA, clusterB);
 
             // Assert
             CollectionAssert.Contains(clusterA.Members, item1);
-            CollectionAssert.Contains(clusterA.Members, item2);
-            Assert.AreEqual(3, clusterA.Members.Count);
+            CollectionAssert.Contains(clusterA.Members, item3);
+            Assert.AreEqual(4, clusterA.Members.Count);
         }
         [TestMethod]
         public void FindCluster_WhenItemInCluster_ShouldReturnCluster()

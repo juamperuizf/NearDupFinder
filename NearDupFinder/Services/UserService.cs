@@ -101,7 +101,36 @@ public class UserService
         return existingUser;
     }
     
+    public User Login(string email, string password)
+    {
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+            throw new ArgumentException("Email y contraseña son requeridos");
+        
+        User user = SearchUser(email);
+        if (user == null)
+            throw new ArgumentException("Usuario no encontrado");
+
+        if (user.Password != User.HashPassword(password))
+            throw new UnauthorizedAccessException("Contraseña incorrecta");
+        
+        if (user.MustChangePassword)
+            throw new UnauthorizedAccessException("Debe cambiar la contraseña antes de ingresar");
+        
+        return user;
+    }
     
+    public void ChangePassword(User user, string newPassword, string confirmPassword)
+    {
+        if (string.IsNullOrWhiteSpace(newPassword) || string.IsNullOrWhiteSpace(confirmPassword))
+            throw new ArgumentException("Debe ingresar la nueva contraseña en ambos campos");
+        
+        if (newPassword != confirmPassword)
+            throw new ArgumentException("Las nuevas contraseñas no coinciden");
+        
+        user.Password = newPassword;
+        user.MustChangePassword = false;
+    }
+
 
     public List<User> GetAll()
     {

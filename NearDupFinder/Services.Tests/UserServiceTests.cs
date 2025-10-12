@@ -272,5 +272,167 @@ namespace Services.Tests
             Assert.AreEqual("No se encontró el usuario a editar", ex.Message);
         }
         
+        [TestMethod]
+        public void Login_WhenEmailAndPasswordAreCorrect_ShouldReturnUser()
+        {
+            // Arrange
+            string email = "test@example.com";
+            string password = "Password123";
+            string hashedPassword = User.HashPassword(password);
+
+            User user = new User("John", "Doe", email, DateTime.Now.AddYears(-25), hashedPassword, User.Role.Admin)
+            {
+                MustChangePassword = false
+            };
+            _service.AddUser(user);
+
+            // Act
+            var result = _service.Login(email, password);
+
+            // Assert
+            Assert.IsNotNull(result);
+            Assert.AreEqual(email, result.Email);
+        }
+        
+        [TestMethod]
+        public void Login_WhenPasswordIncorrect_ShouldThrowUnauthorizedAccessException()
+        {
+            // Arrange
+            string email = "john@example.com";
+            string wrongPassword = "WrongPassword";
+            User user = new User("John", "Doe", email, DateTime.Now.AddYears(-25), "Passs123.", User.Role.Admin);
+            _service.AddUser(user);
+            
+            // Act
+            Exception ex = Assert.ThrowsException<UnauthorizedAccessException>(() =>
+                _service.Login(email, wrongPassword)
+            );
+
+            // Assert
+            Assert.AreEqual("Contraseña incorrecta", ex.Message);
+        }
+        
+        [TestMethod]
+        public void Login_WhenEmailOrPasswordIsNullOrWhiteSpace_ShouldThrowArgumentException()
+        {
+            // Arrange
+            string emptyEmail = "";
+            string password = "SomePassword";
+
+            // Act
+            Exception ex1 = Assert.ThrowsException<ArgumentException>(() =>
+                _service.Login(emptyEmail, password)
+            );
+
+            Exception ex2 = Assert.ThrowsException<ArgumentException>(() =>
+                    _service.Login("user@example.com", "   ") // solo espacios
+            );
+
+            // Assert
+            Assert.AreEqual("Email y contraseña son requeridos", ex1.Message);
+            Assert.AreEqual("Email y contraseña son requeridos", ex2.Message);
+        }
+        [TestMethod]
+        public void Login_WhenUserNotFound_ShouldThrowArgumentException()
+        {
+            // Arrange
+            string email = "nonexistent@example.com";
+            string password = "password123";
+
+            // Act
+            Exception ex = Assert.ThrowsException<ArgumentException>(() =>
+                _service.Login(email, password)
+            );
+
+            // Assert
+            Assert.AreEqual("Usuario no encontrado", ex.Message);
+        }
+        [TestMethod]
+        public void Login_WhenUserMustChangePassword_ShouldThrowException()
+        {
+            // Arrange
+            string email = "user@example.com";
+            string password = "Password123!";
+            
+            var user = new User("Name", "Surname", email, DateTime.Now.AddYears(-25), password, User.Role.Admin)
+            {
+                MustChangePassword = true
+            };
+            
+            _service.AddUser(user);
+    
+            // Act 
+            Exception ex = Assert.ThrowsException<UnauthorizedAccessException>(() => _service.Login(email, password));
+           
+            //Assert
+            Assert.AreEqual("Debe cambiar la contraseña antes de ingresar", ex.Message);
+        }
+        
+        [TestMethod]
+        public void ChangePassword_WhenValid_ShouldUpdatePasswordAndUnsetFlag()
+        {
+            // Arrange
+            string newPassword = "NewPass456.";
+            string confirmPassword = "NewPass456.";
+            string email = "user@example.com";
+            string password = "Password123!";
+            var user = new User("Name", "Surname", email, DateTime.Now.AddYears(-25), password, User.Role.Admin);
+            _service.AddUser(user);
+
+            // Act
+            _service.ChangePassword(user, newPassword, confirmPassword);
+
+            // Assert
+            Assert.AreEqual(User.HashPassword(newPassword), user.Password);
+            Assert.IsFalse(user.MustChangePassword);
+        }
+        
+        [TestMethod]
+        public void ChangePassword_WhenNewOrConfirmPasswordIsEmpty_ShouldThrowException()
+        {
+            // Arrange
+            string newPassword = "";
+            string confirmPassword = "SomePassword";
+            string email = "user@example.com";
+            string password = "Password123!";
+            var user = new User("Name", "Surname", email, DateTime.Now.AddYears(-25), password, User.Role.Admin);
+            _service.AddUser(user);
+            
+            // Act
+            Exception ex = Assert.ThrowsException<ArgumentException>(() =>
+                _service.ChangePassword(user, newPassword, confirmPassword)
+            );
+
+            // Assert
+            Assert.AreEqual("Debe ingresar la nueva contraseña en ambos campos", ex.Message);
+
+           
+            ex = Assert.ThrowsException<ArgumentException>(() =>
+                _service.ChangePassword(user, "SomePassword", "")
+            );
+
+            Assert.AreEqual("Debe ingresar la nueva contraseña en ambos campos", ex.Message);
+        }
+        
+        
+        [TestMethod]
+        public void ChangePassword_WhenPasswordsDoNotMatch_ShouldThrowException()
+        {
+            // Arrange
+            string newPassword = "Password123.";
+            string confirmPassword = "Password456.";
+            string email = "user@example.com";
+            string password = "Password123!";
+            var user = new User("Name", "Surname", email, DateTime.Now.AddYears(-25), password, User.Role.Admin);
+            _service.AddUser(user);
+
+            // Act
+            Exception ex = Assert.ThrowsException<ArgumentException>(() =>
+                _service.ChangePassword(user, newPassword, confirmPassword)
+            );
+
+            // Assert
+            Assert.AreEqual("Las contraseñas no coinciden", ex.Message);
+        }
     }
 }

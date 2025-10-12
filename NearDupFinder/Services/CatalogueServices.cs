@@ -20,5 +20,19 @@ public class CatalogueServices
         var catalogue = dto.ToDomain();
         _repository.AddCatalogue(catalogue);
     }
+    
+    public void EditCatalogue(CatalogueDto dto)
+    {
+        if (dto == null)
+            throw new ArgumentException("El catálogo no puede ser nulo");
+
+        var existing = _repository.SearchCatalogue(dto.Title);
+        if (existing == null)
+            throw new ArgumentException("No existe un catálogo con el título especificado");
+
+        // actualizar campos permitidos
+        existing.Description = dto.Description;
+    }
+
 
 }

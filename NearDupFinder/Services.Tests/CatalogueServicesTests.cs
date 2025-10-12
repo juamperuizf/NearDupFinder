@@ -78,6 +78,27 @@ namespace ServicesTests
             Assert.AreEqual(0, _repo.Catalogues.Count);
         }
 
+        [TestMethod]
+        public void EditCatalogue_WhenExists_ShouldModifyValues()
+        {
+            // Arrange
+            var existing = new Catalogue("Electrónica", "Vieja descripción");
+            _repo.AddCatalogue(existing);
+
+            var dto = new CatalogueDto
+            {
+                Title = "Electrónica",
+                Description = "Nueva descripción"
+            };
+
+            // Act
+            _service.EditCatalogue(dto);
+            var result = _repo.SearchCatalogue("Electrónica");
+
+            // Assert
+            Assert.AreEqual("Nueva descripción", result.Description);
+            Assert.AreEqual("Electrónica", result.Title);
+        }
 
     }
 }

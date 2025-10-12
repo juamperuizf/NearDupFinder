@@ -519,8 +519,9 @@ public class CatalogueTests
             // Arrange
             Catalogue catalogue = new Catalogue();
             var item1 = new Item("Item1", "Desc1", catalogue);
-            var cluster = new Cluster();
-            cluster.AddMember(item1);
+            var item2 = new Item("Item2", "Desc2", catalogue);
+            var cluster = new Cluster(item1,item2);
+            
             catalogue.Clusters.Add(cluster);
             
             // Act

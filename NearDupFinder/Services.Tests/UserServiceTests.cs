@@ -184,9 +184,12 @@ namespace Services.Tests
             // Arrange
             
             string password = "Password123.";
+            User admin = new User("Jane", "Smith", "jane@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+
 
             // Act
-            User createdUser = _service.CreateUser(_dto, password);
+            
+            User createdUser = _service.CreateUser(_dto, password, admin );
 
             // Assert
             Assert.IsNotNull(createdUser);
@@ -196,6 +199,24 @@ namespace Services.Tests
             Assert.AreEqual(_dto.BirthDate, createdUser.BirthDate);
             Assert.IsTrue(createdUser.UserRole == User.Role.Admin || createdUser.UserRole == User.Role.AdminSupervisor);
         }
-        
+
+        [TestMethod]
+        public void CreateUser_WhenSupervisorTriesValidDto_ShouldThrowException()
+        {
+            // Arrange
+
+            string password = "Password123.";
+            User sup = new User("Jane", "Smith", "jane@mail.com", new DateTime(2004, 1, 1), "Passs456.",
+                User.Role.Supervisor);
+
+
+            // Act
+            Exception ex =
+                Assert.ThrowsException<UnauthorizedAccessException>(() => _service.CreateUser(_dto, password, sup));
+
+
+            // Assert
+            Assert.AreEqual(ex.Message, "Solo un admin puede crear usuarios" );
+            }
     }
 }

@@ -206,6 +206,23 @@ namespace ServicesTests
             Assert.AreEqual("Desc 2", result[1].Description);
         }
 
+        [TestMethod]
+        public void GetAllPairInfos_WhenCatalogHasLessThanTwoItems_ShouldReturnEmptyList()
+        {
+            // Arrange
+            var cat = new Catalogue("Celulares", "Desc 1");
+            var item = new Item("iPhone 13", "Apple iPhone 13 128GB", cat);
+            cat.AddItem(item);
+            var catDto = CatalogueDto.ToDto(cat);
+
+            // Act
+            var result = _service.GetAllPairInfos(catDto);
+
+            // Assert
+            Assert.IsNotNull(result);
+            Assert.AreEqual(0, result.Count);
+        }
+
 
     }
 }

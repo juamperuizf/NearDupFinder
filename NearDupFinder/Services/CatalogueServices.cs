@@ -51,8 +51,12 @@ public class CatalogueServices
         }
         
         return cataloguesDtos;
-    } 
+    }
 
+    public List<PairInfoDto> GetAllPairInfos(CatalogueDto dto)
+    {
+            return new List<PairInfoDto>();
+    }
 
 
 }

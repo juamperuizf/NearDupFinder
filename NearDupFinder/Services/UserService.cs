@@ -130,10 +130,12 @@ public class UserService
         user.Password = newPassword;
         user.MustChangePassword = false;
     }
-
-
+    
+    
     public List<User> GetAll()
     {
         return _userList.GetAll();
     }
+    
+    
 }

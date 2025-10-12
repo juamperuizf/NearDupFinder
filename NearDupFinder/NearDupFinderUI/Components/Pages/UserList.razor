@@ -1,0 +1,85 @@
+@page "/UserList"
+@using Services
+@using Repository
+
+@inject NavigationManager Navigation
+@inject UserService UserServiceInjected
+
+
+<h3>Users</h3>
+
+@if (users == null || users.Count == 0)
+{
+    <p>No users found.</p>
+}
+else
+{
+    <table class="table table-striped table-hover">
+        <thead>
+        <tr>
+            <th>Name</th>
+            <th>Surname</th>
+            <th>Email</th>
+            <th>Birth Date</th>
+            <th>Role</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var u in users)
+        {
+            <tr>
+                <td>@u.Name</td>
+                <td>@u.Surname</td>
+                <td>@u.Email</td>
+                <td>@u.BirthDate.ToString("dd/MM/yyyy")</td>
+                <td>@u.Role</td>
+                <td>
+                    <button class="btn btn-sm btn-primary" @onclick="() => EditUser(u.Id)">
+                        Edit
+                    </button>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    
+@code {
+    private List<Services.DTOs.UserDto> users = new();
+
+    protected override void OnInitialized()
+    {
+        LoadUsers();
+    }
+
+    private void LoadUsers()
+    {
+        var domainUsers = UserService.GetAll();
+        users = domainUsers.Select(u => new Services.DTOs.UserDto
+        {
+            Name = u.Name,
+            Surname = u.Surname,
+            Email = u.Email,
+            BirthDate = u.BirthDate,
+            EsAdmin = (u.UserRole == Domain.User.Role.Admin || u.UserRole == Domain.User.Role.AdminSupervisor)
+        }).ToList();
+    }
+
+    private void EditUser(string email)
+    {
+        NavigationManager.NavigateTo($"/users/edit/{email}");
+    }
+
+    private void DeleteUser(string email)
+    {
+        try
+        {
+            UserService.DeleteUser(email);
+            LoadUsers();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al eliminar: {ex.Message}");
+        }
+    }
+}

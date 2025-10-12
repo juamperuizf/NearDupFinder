@@ -34,7 +34,7 @@ public class Cluster
         
     }
 
-    private void SelectCanonical()
+    public void SelectCanonical()
     {
 
         List<Item> candidates = new List<Item> { _members[0] };
@@ -130,10 +130,7 @@ public class Cluster
     {
         if(_members.Contains(item))
             throw new ArgumentException("El item seleccionado ya pertenece al cluster");
-        /*
-        if (item.Catalogue != _members[0].Catalogue)
-            throw new ArgumentException("El item seleccionado no pertenece al catálogo");
-        */
+        
         _members.Add(item);
         
     }

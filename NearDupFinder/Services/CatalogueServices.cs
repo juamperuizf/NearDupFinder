@@ -24,15 +24,16 @@ public class CatalogueServices
     public void EditCatalogue(CatalogueDto dto)
     {
         if (dto == null)
-            throw new ArgumentException("El catálogo no puede ser nulo");
+            throw new NullReferenceException("El catálogo no puede ser nulo");
 
         var existing = _repository.SearchCatalogue(dto.Title);
+
         if (existing == null)
             throw new ArgumentException("No existe un catálogo con el título especificado");
-
-
+        
         existing.Description = dto.Description;
     }
+
 
 
 }

@@ -115,6 +115,18 @@ namespace ServicesTests
             Assert.AreEqual("No existe un catálogo con el título especificado", ex.Message);
         }
 
+        [TestMethod]
+        public void EditCatalogue_WhenDtoIsNull_ShouldThrowException()
+        {
+            // Arrange
+            CatalogueDto dto = null;
+
+            // Act
+            var ex = Assert.ThrowsException<NullReferenceException>(() => _service.EditCatalogue(dto));
+
+            // Assert
+            Assert.AreEqual("El catálogo no puede ser nulo", ex.Message);
+        }
 
     }
 }

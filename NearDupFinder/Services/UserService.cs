@@ -103,7 +103,9 @@ public class UserService
     
     public User Login(string email, string password)
     {
-    
+        if (SearchUser(email).Password != User.HashPassword(password))
+            throw new UnauthorizedAccessException("Contraseña incorrecta");
+        
         User user = SearchUser(email);
         return user;
     }

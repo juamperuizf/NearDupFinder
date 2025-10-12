@@ -294,5 +294,23 @@ namespace Services.Tests
             Assert.AreEqual(email, result.Email);
         }
         
+        [TestMethod]
+        public void Login_WhenPasswordIncorrect_ShouldThrowUnauthorizedAccessException()
+        {
+            // Arrange
+            string email = "john@example.com";
+            string wrongPassword = "WrongPassword";
+            User user = new User("John", "Doe", email, DateTime.Now.AddYears(-25), "Passs123.", User.Role.Admin);
+            _service.AddUser(user);
+            
+            // Act
+            Exception ex = Assert.ThrowsException<UnauthorizedAccessException>(() =>
+                _service.Login(email, wrongPassword)
+            );
+
+            // Assert
+            Assert.AreEqual("Contraseña incorrecta", ex.Message);
+        }
+        
     }
 }

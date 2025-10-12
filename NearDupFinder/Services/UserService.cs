@@ -113,9 +113,13 @@ public class UserService
         if (user.Password != User.HashPassword(password))
             throw new UnauthorizedAccessException("Contraseña incorrecta");
         
+        if (user.MustChangePassword)
+            throw new UnauthorizedAccessException("Debe cambiar la contraseña antes de ingresar");
         
         return user;
     }
+    
+    
 
 
     public List<User> GetAll()

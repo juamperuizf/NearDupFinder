@@ -347,5 +347,26 @@ namespace Services.Tests
             // Assert
             Assert.AreEqual("Usuario no encontrado", ex.Message);
         }
+        [TestMethod]
+        public void Login_WhenUserMustChangePassword_ShouldThrowException()
+        {
+            // Arrange
+            string email = "user@example.com";
+            string password = "Password123!";
+            
+            var user = new User("Name", "Surname", email, DateTime.Now.AddYears(-25), password, User.Role.Admin)
+            {
+                MustChangePassword = true
+            };
+            
+            _service.AddUser(user);
+    
+            // Act 
+            Exception ex = Assert.ThrowsException<UnauthorizedAccessException>(() => _service.Login(email, password));
+           
+            //Assert
+            Assert.AreEqual("Debe cambiar la contraseña antes de ingresar", ex.Message);
+        }
+        
     }
 }

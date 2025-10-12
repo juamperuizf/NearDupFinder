@@ -171,5 +171,18 @@ namespace ServicesTests
             Assert.AreEqual(ex.Message, "El catálogo a eliminar no puede ser nulo");
         }
 
+        [TestMethod]
+        public void GetAllCatalogues_WhenRepositoryEmpty_ShouldReturnEmptyList()
+        {
+            // Arrange
+
+            // Act
+            var result = _service.GetAllCatalogues();
+
+            // Assert
+            Assert.IsNotNull(result);
+            Assert.AreEqual(0, result.Count);
+        }
+
     }
 }

@@ -41,6 +41,18 @@ public class CatalogueServices
         _repository.DeleteCatalogue(dto.Title);
     }
 
+    public List<CatalogueDto> GetAllCatalogues()
+    {
+        List<CatalogueDto> cataloguesDtos = new List<CatalogueDto>();
+        foreach (var cat in (_repository.Catalogues))
+        {
+            var catDto = CatalogueDto.ToDto(cat);
+            cataloguesDtos.Add(catDto);
+        }
+        
+        return cataloguesDtos;
+    } 
+
 
 
 }

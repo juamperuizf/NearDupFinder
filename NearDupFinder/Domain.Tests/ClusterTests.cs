@@ -204,7 +204,7 @@ public class ClusterTests
         var cluster = new Cluster(canonical,item1);
         
         // Act
-        cluster.AddMember(item2);
+        cluster.AddMemberOnlyOneItem(item2);
         
         // Assert
         Assert.AreEqual("titulo canonico", cluster.Canonical.Title);

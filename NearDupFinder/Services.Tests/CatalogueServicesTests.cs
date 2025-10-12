@@ -233,16 +233,18 @@ namespace ServicesTests
 
             var pair = cat.CreatePairInfo(item1, item2);
             cat.AddPairInfo(pair);
+            
+            _repo.AddCatalogue(cat);
             var catDto = CatalogueDto.ToDto(cat);
 
             // Act
             var result = _service.GetAllPairInfos(catDto);
 
             // Assert
-            Assert.AreEqual(1, result.Count, "Debe haber un solo par registrado.");
+            Assert.AreEqual(1, result.Count);
             Assert.AreEqual(pair.IdA, result[0].IdA);
             Assert.AreEqual(pair.IdB, result[0].IdB);
-            Assert.AreEqual(pair.Score, result[0].Score, 1e-6, "El score del DTO debe coincidir con el del dominio.");
+            Assert.AreEqual(pair.Score, result[0].Score);
         }
 
 

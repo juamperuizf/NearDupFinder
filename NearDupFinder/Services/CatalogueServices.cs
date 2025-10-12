@@ -1,3 +1,4 @@
+using Domain;
 using Repository.Interfaces;
 using Services.DTOs;
 
@@ -55,7 +56,16 @@ public class CatalogueServices
 
     public List<PairInfoDto> GetAllPairInfos(CatalogueDto dto)
     {
-            return new List<PairInfoDto>();
+            List<PairInfoDto> pairInfos =  new List<PairInfoDto>();
+            var catalogue = _repository.SearchCatalogue(dto.Title);
+
+            foreach (var pi in catalogue.Pairs)
+            {
+                var pairInfoDto = PairInfoDto.ToDto(pi);
+                pairInfos.Add(pairInfoDto);
+            }
+            
+            return pairInfos;
     }
 
 

@@ -36,5 +36,19 @@ namespace ServicesTests
             Assert.AreEqual("General", result.Description);
         }
         
+        [TestMethod]
+        public void CreateCatalogue_WhenTitleIsInvalid_ShouldThrow()
+        {
+            // Arrange
+            var dto = new CatalogueDto { Title = "", Description = "General" };
+
+            // Act & Assert
+            var ex = Assert.ThrowsException<ArgumentException>(() => _service.CreateCatalogue(dto));
+
+            Assert.AreEqual(ex.Message,"El título no puede ser vacío");
+            Assert.AreEqual(0, _repo.Catalogues.Count);
+        }
+
+        
     }
 }

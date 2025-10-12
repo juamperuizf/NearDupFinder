@@ -127,6 +127,24 @@ namespace ServicesTests
             // Assert
             Assert.AreEqual("El catálogo no puede ser nulo", ex.Message);
         }
+        
+        [TestMethod]
+        public void DeleteCatalogue_WhenExists_ShouldDelete()
+        {
+            // Arrange
+            var existing = new Catalogue("Electrónica", "General");
+            _repo.AddCatalogue(existing);
+
+            var dto = new CatalogueDto { Title = "Electrónica" };
+
+            // Act
+            _service.DeleteCatalogue(dto);
+
+            // Assert
+            Assert.AreEqual(0, _repo.Catalogues.Count);
+            Assert.IsNull(_repo.SearchCatalogue("Electrónica"));
+        }
+
 
     }
 }

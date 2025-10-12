@@ -34,6 +34,11 @@ public class CatalogueServices
         existing.Description = dto.Description;
     }
 
+    public void DeleteCatalogue(CatalogueDto dto)
+    {
+        _repository.DeleteCatalogue(dto.Title);
+    }
+
 
 
 }

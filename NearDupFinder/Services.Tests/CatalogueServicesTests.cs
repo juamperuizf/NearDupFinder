@@ -99,6 +99,22 @@ namespace ServicesTests
             Assert.AreEqual("Nueva descripción", result.Description);
             Assert.AreEqual("Electrónica", result.Title);
         }
+        
+        [TestMethod]
+        public void EditCatalogue_WhenNotFound_ShouldThrowException()
+        {
+            // Arrange
+            var dto = new CatalogueDto
+            {
+                Title = "Inexistente",
+                Description = "No debería existir"
+            };
+
+            // Act & Assert
+            var ex = Assert.ThrowsException<ArgumentException>(() => _service.EditCatalogue(dto));
+            Assert.AreEqual("No existe un catálogo con el título especificado", ex.Message);
+        }
+
 
     }
 }

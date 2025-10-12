@@ -30,7 +30,7 @@ public class CatalogueServices
         if (existing == null)
             throw new ArgumentException("No existe un catálogo con el título especificado");
 
-        // actualizar campos permitidos
+
         existing.Description = dto.Description;
     }
 

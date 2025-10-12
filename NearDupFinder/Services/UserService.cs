@@ -1,5 +1,6 @@
 namespace Services;
 using Repository.Interfaces; 
+using Services.DTOs;
 using Domain;
 
 public class UserService
@@ -42,6 +43,19 @@ public class UserService
         }
         return user;   
     }
+
+    public User CreateUser(UserDto dto, string password, User actingUser)
+    {
+        
+        if (actingUser.UserRole != User.Role.Admin && actingUser.UserRole != User.Role.AdminSupervisor)
+        {
+            throw new UnauthorizedAccessException("Solo un admin puede crear usuarios");
+        }
+        User user = dto.ToDomain(password);
+        User newUser = new User(user.Name, user.Surname, user.Email, user.BirthDate, password, user.UserRole);
+        AddUser(newUser);
+        return newUser;
+    }
     public void AddUser(User user)
     {
         ValidateNullUser(user);
@@ -56,14 +70,39 @@ public class UserService
     }
 
     
-    
     public void DeleteUser(string email)
     {
         User user = ValidateReturnUserExistsWithEmail(email);
         _userList.DeleteUser(user);
     }
+
+    public User EditUser(UserDto dto, string password, User actingUser)
+    {
+        
+        if (actingUser.UserRole != User.Role.Admin && actingUser.UserRole != User.Role.AdminSupervisor)
+        {
+            throw new UnauthorizedAccessException("Solo un admin puede editar usuarios");
+        }
+        
+        User existingUser = SearchUser(dto.Email); 
+        if (existingUser == null)
+            throw new ArgumentException("No se encontró el usuario a editar");
+
+        
+        existingUser.Name = dto.Name;
+        existingUser.Surname = dto.Surname;
+        existingUser.BirthDate = dto.BirthDate;
+        existingUser.Password = password; 
+        existingUser.UserRole = dto.EsAdmin ? 
+            (existingUser.UserRole == User.Role.AdminSupervisor ? User.Role.AdminSupervisor : User.Role.Admin) 
+            : User.Role.Supervisor;
+        existingUser.MustChangePassword = true;
+
+        return existingUser;
+    }
     
     
+
     public List<User> GetAll()
     {
         return _userList.GetAll();

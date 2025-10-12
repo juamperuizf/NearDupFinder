@@ -15,7 +15,9 @@ public class User
     private DateTime _birthDate;
     private string _password;
     private Role _role;
-
+    private bool _mustChangePassword;
+    
+    public bool MustChangePassword { get; set; } = false;
     public string Name
     {
         get => _name;
@@ -116,8 +118,6 @@ public class User
         get => _birthDate;
         set
         {
-            if (value == default)
-                throw new ArgumentException("La fecha de nacimiento es obligatoria");
             if (value > DateTime.Today)
                 throw new ArgumentException("La fecha de nacimiento no es válida");
             _birthDate = value;
@@ -146,7 +146,7 @@ public class User
     }
 
     //Generado por la IA
-    private string HashPassword(string password)
+    public static string HashPassword(string password)
     {
         using var sha256 = SHA256.Create();
         var bytes = Encoding.UTF8.GetBytes(password);
@@ -166,7 +166,7 @@ public class User
         set => _role = value;
     }
 
-    public User(string name, string surname, string email, string password, Role role )
+    public User(string name, string surname, string email, DateTime birthDate, string password, Role role )
     {
         this.Name = name;
         this.Surname = surname;

@@ -1,6 +1,7 @@
 using Repository;
 using Services;
 using Domain;
+using Services.DTOs;
 using Repository.Interfaces;
 
 namespace Services.Tests
@@ -11,12 +12,16 @@ namespace Services.Tests
 
         private IUserList _repo;
         private UserService _service;
+        private UserDto _dto;
 
         [TestInitialize]
         public void Setup()
         {
             _repo = new UserList();
             _service = new UserService(_repo);
+            DateTime BirthDate = new DateTime(2004, 1, 1);
+            User user = new User("Jane", "Smith", "jane@mail.com", BirthDate , "Passs456.", User.Role.Admin);
+            _dto = UserDto.ToDto(user);
         }
 
         [TestMethod]
@@ -172,6 +177,99 @@ namespace Services.Tests
 
             // Assert
             CollectionAssert.AreEqual(new List<User> { user1, user2 }, users);
+        }
+        
+        [TestMethod]
+        public void CreateUser_WhenValidDto_ShouldCreateUserWithCorrectData()
+        {
+            // Arrange
+            
+            string password = "Password123.";
+            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+
+
+            // Act
+            
+            User createdUser = _service.CreateUser(_dto, password, admin );
+
+            // Assert
+            Assert.IsNotNull(createdUser);
+            Assert.AreEqual(_dto.Name, createdUser.Name);
+            Assert.AreEqual(_dto.Surname, createdUser.Surname);
+            Assert.AreEqual(_dto.Email, createdUser.Email);
+            Assert.AreEqual(_dto.BirthDate, createdUser.BirthDate);
+            Assert.IsTrue(createdUser.UserRole == User.Role.Admin || createdUser.UserRole == User.Role.AdminSupervisor);
+        }
+
+        [TestMethod]
+        public void CreateUser_WhenSupervisorTriesValidDto_ShouldThrowException()
+        {
+            // Arrange
+
+            string password = "Password123.";
+            User sup = new User("Jane", "Smith", "sup@mail.com", new DateTime(2004, 1, 1), "Passs456.",
+                User.Role.Supervisor);
+
+
+            // Act
+            Exception ex =
+                Assert.ThrowsException<UnauthorizedAccessException>(() => _service.CreateUser(_dto, password, sup));
+
+
+            // Assert
+            Assert.AreEqual(ex.Message, "Solo un admin puede crear usuarios" );
+            }
+        
+        [TestMethod]
+        public void EditUser_AdminCanEditUser_ShouldUpdateFields()
+        {
+            // Arrange
+            string newPassword = "Newpass123.";
+            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            User user = new User("aaaa", "bbbbb", "jane@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            _service.AddUser(user);
+
+            // Act
+            User edited = _service.EditUser(_dto, newPassword, admin);
+
+            // Assert
+            Assert.AreEqual("Jane", edited.Name);
+            Assert.AreEqual("Smith", edited.Surname);
+            Assert.AreEqual(User.HashPassword(newPassword), edited.Password);
+            Assert.IsTrue(edited.MustChangePassword);
+        }
+
+        [TestMethod]
+        public void EditUser_WhenSupCanEditUser_ShouldThrowException()
+        {
+            // Arrange
+            string newPassword = "Newpass123.";
+            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.",
+                User.Role.Admin);
+            User user = new User("aaaa", "bbbbb", "jane@mail.com", new DateTime(2004, 1, 1), "Passs456.",
+                User.Role.Admin);
+            _service.AddUser(user);
+
+            // Act
+            Exception ex =
+                Assert.ThrowsException<UnauthorizedAccessException>(() => _service.EditUser(_dto, newPassword, admin));
+            
+            //Assert
+            Assert.AreEqual(ex.Message, "Solo un admin puede editar usuarios");
+    }
+        [TestMethod]
+        public void EditUser_WhenUserDoesNotExist_ShouldThrowException()
+        {
+            // Arrange
+            string newPassword = "Newpass123.";
+            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.",
+                User.Role.Admin);
+            User user = new User("aaaa", "bbbbb", "jane@mail.com", new DateTime(2004, 1, 1), "Passs456.",
+                User.Role.Admin);
+
+            // Act & Assert
+            Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.EditUser(_dto, newPassword, admin));
+            Assert.AreEqual("No se encontró el usuario a editar", ex.Message);
         }
         
     }

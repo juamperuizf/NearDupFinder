@@ -555,10 +555,10 @@ public class CatalogueTests
             Catalogue catalogue = new Catalogue();
             var item1 = new Item("Item1", "Desc1", catalogue);
             var item2 = new Item("Item2", "Desc2", catalogue);
-
-            var cluster = new Cluster();
-            cluster.AddMember(item1);
-            cluster.AddMember(item2);
+            var item3 = new Item("Item3", "Desc3", catalogue);
+            
+            var cluster = new Cluster(item1,item2);
+            cluster.AddMember(item3);
             catalogue.Clusters.Add(cluster);
 
             // Act
@@ -567,7 +567,9 @@ public class CatalogueTests
             // Assert
             CollectionAssert.DoesNotContain(cluster.Members, item1);
             CollectionAssert.Contains(cluster.Members, item2);
-            Assert.AreEqual(1, cluster.Members.Count);
+            CollectionAssert.Contains(cluster.Members, item3);
+
+            Assert.AreEqual(2, cluster.Members.Count);
         }
         
         [TestMethod]

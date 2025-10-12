@@ -14,6 +14,9 @@ public class CatalogueServices
 
     public void CreateCatalogue(CatalogueDto dto)
     {
+        if (dto == null)
+            throw new NullReferenceException("El catálogo no puede ser nulo");
+        
         var catalogue = dto.ToDomain();
         _repository.AddCatalogue(catalogue);
     }

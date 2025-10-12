@@ -63,6 +63,21 @@ namespace ServicesTests
             Assert.AreEqual("El catalogue ya fue agregado a la lista", ex.Message);
             Assert.AreEqual(1, _repo.Catalogues.Count);
         }
+        
+        [TestMethod]
+        public void CreateCatalogue_WhenDtoIsNull_ShouldThrowException()
+        {
+            // Arrange
+            CatalogueDto dto = null;
+
+            // Act
+            var ex = Assert.ThrowsException<NullReferenceException>(() => _service.CreateCatalogue(dto));
+
+            // Assert
+            Assert.AreEqual("El catálogo no puede ser nulo", ex.Message);
+            Assert.AreEqual(0, _repo.Catalogues.Count);
+        }
+
 
     }
 }

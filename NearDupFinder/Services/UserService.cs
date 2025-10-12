@@ -103,6 +103,9 @@ public class UserService
     
     public User Login(string email, string password)
     {
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+            throw new ArgumentException("Email y contraseña son requeridos");
+        
         if (SearchUser(email).Password != User.HashPassword(password))
             throw new UnauthorizedAccessException("Contraseña incorrecta");
         

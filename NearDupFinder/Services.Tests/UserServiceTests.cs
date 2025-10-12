@@ -312,5 +312,26 @@ namespace Services.Tests
             Assert.AreEqual("Contraseña incorrecta", ex.Message);
         }
         
+        [TestMethod]
+        public void Login_WhenEmailOrPasswordIsNullOrWhiteSpace_ShouldThrowArgumentException()
+        {
+            // Arrange
+            string emptyEmail = "";
+            string password = "SomePassword";
+
+            // Act
+            Exception ex1 = Assert.ThrowsException<ArgumentException>(() =>
+                _service.Login(emptyEmail, password)
+            );
+
+            Exception ex2 = Assert.ThrowsException<ArgumentException>(() =>
+                    _service.Login("user@example.com", "   ") // solo espacios
+            );
+
+            // Assert
+            Assert.AreEqual("Email y contraseña son requeridos", ex1.Message);
+            Assert.AreEqual("Email y contraseña son requeridos", ex2.Message);
+        }
+        
     }
 }

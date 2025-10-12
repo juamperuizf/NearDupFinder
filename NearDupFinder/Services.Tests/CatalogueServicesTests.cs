@@ -183,6 +183,29 @@ namespace ServicesTests
             Assert.IsNotNull(result);
             Assert.AreEqual(0, result.Count);
         }
+        
+        [TestMethod]
+        public void GetAllCatalogues_WhenRepositoryHasCatalogues_ShouldReturnAllAsDtos()
+        {
+            // Arrange
+            var cat1 = new Catalogue("Celulares", "Desc 1");
+            var cat2 = new Catalogue("Computadoras", "Desc 2");
+            _repo.AddCatalogue(cat1);
+            _repo.AddCatalogue(cat2);
+
+            // Act
+            var result = _service.GetAllCatalogues();
+
+            // Assert
+            Assert.AreEqual(2, result.Count);
+
+            Assert.AreEqual("Celulares", result[0].Title);
+            Assert.AreEqual("Computadoras", result[1].Title);
+
+            Assert.AreEqual("Desc 1", result[0].Description);
+            Assert.AreEqual("Desc 2", result[1].Description);
+        }
+
 
     }
 }

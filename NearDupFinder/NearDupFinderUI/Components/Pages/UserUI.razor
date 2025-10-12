@@ -3,6 +3,7 @@
 @using Services
 @using Repository
 
+@inject NavigationManager Navigation
 @* @inject UserService UserServiceInjected *@
 
 
@@ -36,6 +37,7 @@
         <input type="password" id="rePassword" @bind="user.Password" class="form-control"/>
     </div>
     <button type="submit" class="btn btn-primary mt-2">Save</button>
+    <button type="button" class="btn btn-danger mt-2" @onclick="OnCancel">Cancel</button>
 </EditForm>
 
 @code {
@@ -51,6 +53,9 @@
        
     }
 
-    
+    public void OnCancel()
+    {
+        //Navigation.NavigateTo("/Login");
+    }
 
 }

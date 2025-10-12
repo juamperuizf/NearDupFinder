@@ -238,7 +238,39 @@ namespace Services.Tests
             Assert.AreEqual(User.HashPassword(newPassword), edited.Password);
             Assert.IsTrue(edited.MustChangePassword);
         }
-        
-        
+
+        [TestMethod]
+        public void EditUser_WhenSupCanEditUser_ShouldThrowException()
+        {
+            // Arrange
+            string newPassword = "Newpass123.";
+            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.",
+                User.Role.Admin);
+            User user = new User("aaaa", "bbbbb", "jane@mail.com", new DateTime(2004, 1, 1), "Passs456.",
+                User.Role.Admin);
+            _service.AddUser(user);
+
+            // Act
+            Exception ex =
+                Assert.ThrowsException<UnauthorizedAccessException>(() => _service.EditUser(_dto, newPassword, admin));
+            
+            //Assert
+            Assert.AreEqual(ex.Message, "Solo un admin puede editar usuarios");
+    }
+        [TestMethod]
+        public void EditUser_WhenUserDoesNotExist_ShouldThrowException()
+        {
+            // Arrange
+            string newPassword = "Newpass123.";
+            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.",
+                User.Role.Admin);
+            User user = new User("aaaa", "bbbbb", "jane@mail.com", new DateTime(2004, 1, 1), "Passs456.",
+                User.Role.Admin);
+
+            // Act & Assert
+            Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.EditUser(_dto, newPassword, admin));
+            Assert.AreEqual("No se encontró el usuario a editar", ex.Message);
+        }
+
     }
 }

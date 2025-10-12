@@ -246,6 +246,27 @@ namespace ServicesTests
             Assert.AreEqual(pair.IdB, result[0].IdB);
             Assert.AreEqual(pair.Score, result[0].Score);
         }
+        
+        [TestMethod]
+        public void GetAllPairInfos_WhenCatalogueNotExistsInMemory_ShouldThrowException()
+        {
+            // Arrange
+            var cat = new Catalogue("Celulares", "Desc 1");
+            var item1 = cat.CreateItem("iPhone 13", "Apple iPhone 13", cat, "Apple", "13", "Smartphone");
+            var item2 = cat.CreateItem("iPhone 13 128GB", "iPhone Apple 13 128", cat, "Apple", "13", "Smartphone");
+
+            var pair = cat.CreatePairInfo(item1, item2);
+            cat.AddPairInfo(pair);
+            
+            var catDto = CatalogueDto.ToDto(cat);
+            
+            //Act
+            var ex = Assert.ThrowsException<NullReferenceException>(() => _service.GetAllPairInfos(catDto));
+            
+            //Assert
+            Assert.AreEqual(ex.Message, "El catálogo no existe");
+            
+        }
 
 
 

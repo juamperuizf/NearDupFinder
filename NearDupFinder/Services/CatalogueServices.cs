@@ -59,6 +59,9 @@ public class CatalogueServices
             List<PairInfoDto> pairInfos =  new List<PairInfoDto>();
             var catalogue = _repository.SearchCatalogue(dto.Title);
 
+            if (catalogue == null)
+                throw new NullReferenceException("El catálogo no existe");
+            
             foreach (var pi in catalogue.Pairs)
             {
                 var pairInfoDto = PairInfoDto.ToDto(pi);

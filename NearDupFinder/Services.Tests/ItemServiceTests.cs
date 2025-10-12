@@ -5,7 +5,7 @@ using Domain;
 using Services.DTOs;
 using Repository.Interfaces;
 
-namespace Services.Tests
+namespace ServicesTests
 {
     [TestClass]
     public class ItemServiceTests

@@ -259,9 +259,6 @@ public class Catalogue
         
     }
     
-    
-    
-    
     public Catalogue(string title, string description)
     {
         this.Title = title;

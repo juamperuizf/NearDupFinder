@@ -271,6 +271,6 @@ namespace Services.Tests
             Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.EditUser(_dto, newPassword, admin));
             Assert.AreEqual("No se encontró el usuario a editar", ex.Message);
         }
-
+        
     }
 }

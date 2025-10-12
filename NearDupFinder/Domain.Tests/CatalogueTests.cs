@@ -575,13 +575,14 @@ public class CatalogueTests
         {
             // Arrange
             Catalogue catalogue = new Catalogue();
-            var item = new Item("Item", "Desc", catalogue);
-            var cluster = new Cluster();
-            cluster.AddMember(item);
+            var item1 = new Item("Item1", "Desc", catalogue);
+            var item2 =  new Item("Item2", "Desc2", catalogue);
+            
+            var cluster = new Cluster(item1, item2);
             catalogue.Clusters.Add(cluster);
 
             // Act
-            catalogue.RemoveItemFromCluster(item);
+            catalogue.RemoveItemFromCluster(item2);
 
             // Assert
             Assert.AreEqual(0, catalogue.Clusters.Count);

@@ -119,7 +119,11 @@ public class UserService
         return user;
     }
     
-    
+    public void ChangePassword(User user, string newPassword, string confirmPassword)
+    {
+        user.Password = newPassword;
+        user.MustChangePassword = false;
+    }
 
 
     public List<User> GetAll()

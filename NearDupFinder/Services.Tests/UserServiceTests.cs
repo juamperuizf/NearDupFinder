@@ -368,5 +368,24 @@ namespace Services.Tests
             Assert.AreEqual("Debe cambiar la contraseña antes de ingresar", ex.Message);
         }
         
+        [TestMethod]
+        public void ChangePassword_WhenValid_ShouldUpdatePasswordAndUnsetFlag()
+        {
+            // Arrange
+            string newPassword = "NewPass456.";
+            string confirmPassword = "NewPass456.";
+            string email = "user@example.com";
+            string password = "Password123!";
+            var user = new User("Name", "Surname", email, DateTime.Now.AddYears(-25), password, User.Role.Admin);
+            _service.AddUser(user);
+
+            // Act
+            _service.ChangePassword(user, newPassword, confirmPassword);
+
+            // Assert
+            Assert.AreEqual(User.HashPassword(newPassword), user.Password);
+            Assert.IsFalse(user.MustChangePassword);
+        }
+        
     }
 }

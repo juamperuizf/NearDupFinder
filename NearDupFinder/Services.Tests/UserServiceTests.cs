@@ -332,6 +332,20 @@ namespace Services.Tests
             Assert.AreEqual("Email y contraseña son requeridos", ex1.Message);
             Assert.AreEqual("Email y contraseña son requeridos", ex2.Message);
         }
-        
+        [TestMethod]
+        public void Login_WhenUserNotFound_ShouldThrowArgumentException()
+        {
+            // Arrange
+            string email = "nonexistent@example.com";
+            string password = "password123";
+
+            // Act
+            Exception ex = Assert.ThrowsException<ArgumentException>(() =>
+                _service.Login(email, password)
+            );
+
+            // Assert
+            Assert.AreEqual("Usuario no encontrado", ex.Message);
+        }
     }
 }

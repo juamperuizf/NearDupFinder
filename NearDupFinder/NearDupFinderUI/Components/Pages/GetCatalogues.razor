@@ -1,0 +1,72 @@
+@page "/GetCatalogues"
+@using Domain
+@using Repository
+
+@inject CatalogueList CatalogueListInjected
+@inject NavigationManager Navigation
+
+
+@if (catalogues is null || catalogues.Count==0)
+{
+    <h1>No Catalogues</h1>
+    
+    <div>
+        <button type="button" class="btn btn-danger mt-2" @onclick="OnCancel">Cancel</button>
+    </div>
+}
+else
+{
+
+    <h1>Catalogue List</h1>
+    
+    <table class="table">
+        <thead>
+        <tr>
+            <th>Title</th>
+            <th>Description</th>
+            <th>Update</th>
+            <th>Delete</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var cat in catalogues)
+        {
+            <tr>
+                <td>@cat.Title</td>
+                <td>@cat.Description</td>
+                <td><button type="button" class="btn btn-primary" @onclick="() => OnUpdate(cat.Title)">Update</button></td>
+                <td><button type="button" class="btn btn-secondary" @onclick="() => OnDelete(cat.Title)">Delete</button></td>
+                <button type="button" class="btn btn-danger mt-2" @onclick="OnCancel">Cancel</button>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+@code {
+    
+    private List<Catalogue> catalogues;
+    
+    protected override void OnInitialized()
+    {
+        //catalogues = CatalogueListInjected;
+    }
+
+    public void OnUpdate(string title)
+    {
+        string catalogueTitle = title;
+        Navigation.NavigateTo("UpdateCatalogue/" + catalogueTitle);
+    }
+    
+    public void OnDelete(string title)
+    {
+        
+    }
+
+    public void OnCancel()
+    {
+        Navigation.NavigateTo("/Catalogue");
+    }
+
+
+}

@@ -88,6 +88,12 @@ public class UserService
         if (existingUser == null)
             throw new ArgumentException("No se encontró el usuario a editar");
        
+        if (existingUser.UserRole == User.Role.Admin || existingUser.UserRole == User.Role.AdminSupervisor)
+        {
+            int totalAdmins = _userList.GetAll().Count(u => u.UserRole == User.Role.Admin || u.UserRole == User.Role.AdminSupervisor);
+            if (totalAdmins == 1 && !dto.EsAdmin)
+                throw new InvalidOperationException("No se puede cambiar el rol del último admin a supervisor");
+        }
         
         existingUser.Name = dto.Name;
         existingUser.Surname = dto.Surname;

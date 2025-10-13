@@ -113,26 +113,21 @@ public class CatalogueServices
     }
 
 
-    public void RemoveDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto)
+    public void DiscardDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto)
     {
         var catalogue = _repository.SearchCatalogue(catalogueDto.Title);
 
         if (catalogue == null)
-        {
             throw new NullReferenceException("El catálogo no existe");
-        }
 
-        var itemA = catalogue.Items.FirstOrDefault(i => i.Id == pairDto.IdA);
-        var itemB = catalogue.Items.FirstOrDefault(i => i.Id == pairDto.IdB);
+        var pair = catalogue.Pairs.FirstOrDefault(p => 
+            (p.IdA == pairDto.IdA && p.IdB == pairDto.IdB) ||
+            (p.IdA == pairDto.IdB && p.IdB == pairDto.IdA));
+        
 
-        if (itemA == null || itemB == null)
-        {
-            throw new ArgumentException("No se encontraron los ítems dentro del catálogo.");
-        }
-
-        catalogue.RemoveItemFromCluster(itemA);
-        catalogue.RemoveItemFromCluster(itemB);
+        catalogue.DeletePairInfo(pair);
     }
+
     
 
 

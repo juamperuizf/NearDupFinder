@@ -44,5 +44,32 @@ public class UserList : IUserList
     public UserList()
     {
         this.Users = new List<User>();
+        
+        _users.Add(new User(
+            name: "Juan",
+            surname: "Pérez",
+            email: "juanperez@example.com",
+            birthDate: new DateTime(1990, 5, 20),
+            password: "1234P.kkk",
+            role: User.Role.Admin
+        ));
+
+        _users.Add(new User(
+            name: "Ana",
+            surname: "García",
+            email: "anagarcia@example.com",
+            birthDate: new DateTime(1995, 3, 15),
+            password: "1abcdP.kkk",
+            role: User.Role.Supervisor
+        ));
+
+        _users.Add(new User(
+            name: "Luis",
+            surname: "Martínez",
+            email: "luismartinez@example.com",
+            birthDate: new DateTime(1988, 7, 10),
+            password: "1passP.kkk",
+            role: User.Role.AdminSupervisor
+        ));
     }
 }

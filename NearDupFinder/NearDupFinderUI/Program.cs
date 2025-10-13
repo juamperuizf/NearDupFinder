@@ -2,6 +2,8 @@
 
 using NearDupFinderUI.Components;
 using Repository;
+using Services;
+using Repository.Interfaces;
 
 
 
@@ -11,7 +13,9 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 
+builder.Services.AddSingleton<IUserList, UserList>();
 builder.Services.AddSingleton<CatalogueList>();
+builder.Services.AddSingleton<UserService>();
 
 var app = builder.Build();
 

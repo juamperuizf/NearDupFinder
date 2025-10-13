@@ -76,7 +76,7 @@ public class UserService
         _userList.DeleteUser(user);
     }
 
-    public User EditUser(UserDto dto, string password, User actingUser)
+    public User EditUser(UserDto dto, string password, bool passwordChanged, User actingUser)
     {
         
         if (actingUser.UserRole != User.Role.Admin && actingUser.UserRole != User.Role.AdminSupervisor)
@@ -87,16 +87,19 @@ public class UserService
         User existingUser = SearchUser(dto.Email); 
         if (existingUser == null)
             throw new ArgumentException("No se encontró el usuario a editar");
-
+       
         
         existingUser.Name = dto.Name;
         existingUser.Surname = dto.Surname;
         existingUser.BirthDate = dto.BirthDate;
-        existingUser.Password = password; 
+        if(passwordChanged){
+            existingUser.Password = password;
+            existingUser.MustChangePassword = true;
+        }
         existingUser.UserRole = dto.EsAdmin ? 
             (existingUser.UserRole == User.Role.AdminSupervisor ? User.Role.AdminSupervisor : User.Role.Admin) 
             : User.Role.Supervisor;
-        existingUser.MustChangePassword = true;
+        
 
         return existingUser;
     }
@@ -131,6 +134,10 @@ public class UserService
         user.MustChangePassword = false;
     }
     
+    public List<UserDto> GetAllUserDto()
+    {
+        return UserDto.GetAllUserDto(_userList.GetAll());
+    }
     
     public List<User> GetAll()
     {

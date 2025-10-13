@@ -53,7 +53,8 @@ namespace Services.DTOs
                 Surname = u.Surname,
                 Email = u.Email,
                 BirthDate = u.BirthDate,
-                EsAdmin = (u.UserRole == User.Role.Admin || u.UserRole == User.Role.AdminSupervisor)
+                EsAdmin = (u.UserRole == User.Role.Admin || u.UserRole == User.Role.AdminSupervisor),
+                EsSupervisor = (u.UserRole == User.Role.Supervisor || u.UserRole == User.Role.AdminSupervisor)
             }).ToList();
         }
     }

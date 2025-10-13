@@ -1,13 +1,14 @@
 using Domain;
+using Services;
 using Services.DTOs;
-
+using Services.CatalogueServices;
 namespace Services;
 
 public class ClusterServices
 {
     public void ConfirmDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto)
     {
-        var catalogue = catalogueDto.ToDomain();
+        var catalogue = CatalogueServices.SearchCatalogue(catalogueDto.Title);
         var itemA = catalogue.Items.FirstOrDefault(i => i.Id == pairDto.IdA);
         var itemB = catalogue.Items.FirstOrDefault(i => i.Id == pairDto.IdB);
 
@@ -60,7 +61,6 @@ public class ClusterServices
       return catalogue.FindCluster(item);
     }
 
-    // NUEVO: para botón "No es duplicado"
     public void RemoveDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto)
     {
         var catalogue = catalogueDto.ToDomain();

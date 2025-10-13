@@ -128,14 +128,15 @@ public class UserService
         return user;
     }
     
-    public void ChangePassword(User user, string newPassword, string confirmPassword)
+    public void ChangePassword(string email, string newPassword, string confirmPassword)
     {
         if (string.IsNullOrWhiteSpace(newPassword) || string.IsNullOrWhiteSpace(confirmPassword))
             throw new ArgumentException("Debe ingresar la nueva contraseña en ambos campos");
         
         if (newPassword != confirmPassword)
             throw new ArgumentException("Las nuevas contraseñas no coinciden");
-        
+
+        User user = SearchUser(email);
         user.Password = newPassword;
         user.MustChangePassword = false;
     }

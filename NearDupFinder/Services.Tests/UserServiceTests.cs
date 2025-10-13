@@ -381,7 +381,7 @@ namespace Services.Tests
             _service.AddUser(user);
 
             // Act
-            _service.ChangePassword(user, newPassword, confirmPassword);
+            _service.ChangePassword(user.Email, newPassword, confirmPassword);
 
             // Assert
             Assert.AreEqual(User.HashPassword(newPassword), user.Password);
@@ -401,7 +401,7 @@ namespace Services.Tests
             
             // Act
             Exception ex = Assert.ThrowsException<ArgumentException>(() =>
-                _service.ChangePassword(user, newPassword, confirmPassword)
+                _service.ChangePassword(user.Email, newPassword, confirmPassword)
             );
 
             // Assert
@@ -409,7 +409,7 @@ namespace Services.Tests
 
            
             ex = Assert.ThrowsException<ArgumentException>(() =>
-                _service.ChangePassword(user, "SomePassword", "")
+                _service.ChangePassword(user.Email, "SomePassword", "")
             );
 
             Assert.AreEqual("Debe ingresar la nueva contraseña en ambos campos", ex.Message);
@@ -429,7 +429,7 @@ namespace Services.Tests
 
             // Act
             Exception ex = Assert.ThrowsException<ArgumentException>(() =>
-                _service.ChangePassword(user, newPassword, confirmPassword)
+                _service.ChangePassword(user.Email, newPassword, confirmPassword)
             );
 
             // Assert

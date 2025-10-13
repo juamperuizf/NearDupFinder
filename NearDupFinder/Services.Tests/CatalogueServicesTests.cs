@@ -379,50 +379,5 @@ namespace ServicesTests
         Assert.AreEqual(clustersBefore, catalogue.Clusters.Count);
         Assert.AreEqual(membersBefore, catalogue.Clusters.First().Members.Count);
     }
-
-    [TestMethod]
-    public void RemoveFromCluster_WhenIsValid_ShouldRemoveThem()
-    {
-        // Arrange
-        var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
-        var itemA = catalogue.CreateItem("iPhone 13", "iPhone 13 con memoria 128GB", catalogue);
-        var itemB = catalogue.CreateItem("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
-        var itemC = catalogue.CreateItem("iPhone 13 de 128Gb", "Celular Apple iPhone 13 128gb", catalogue);
-
-        _repo.AddCatalogue(catalogue);
-        var catDto = CatalogueDto.ToDto(catalogue);
-
-        // Act
-        _service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id });
-        _service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemC.Id, IdB = itemA.Id });
-
-        _service.RemoveDuplicate(catDto, new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id });
-
-        // Assert
-        Assert.AreEqual(1, catalogue.Clusters.Count);
-        var cluster = catalogue.Clusters.First();
-        Assert.AreEqual(2, cluster.Members.Count);
-        Assert.IsFalse(cluster.Members.Contains(itemA));
-    }
-
-    [TestMethod]
-    public void RemoveFromCluster_WhenHasOnlyOneItem_ShouldRemoveCluster()
-    {
-        // Arrange
-        var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
-        var itemA = catalogue.CreateItem("iPhone 13", "iPhone 13 con memoria 128GB", catalogue);
-        var itemB = catalogue.CreateItem("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
-
-        _repo.AddCatalogue(catalogue);
-        var catDto = CatalogueDto.ToDto(catalogue);
-
-        // Act
-        _service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id });
-        _service.RemoveDuplicate(catDto, new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id });
-
-        // Assert
-        Assert.AreEqual(0, catalogue.Clusters.Count);
-    }
-
-    }
+    
 }

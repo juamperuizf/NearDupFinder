@@ -83,7 +83,36 @@ public class ItemDTOTests
             Assert.AreEqual(dto.Model, item.Model);
             Assert.AreEqual(dto.Category, item.Category);
         }
-        
+        [TestMethod]
+        public void GetAllItemDto_WhenGivenAListOfItems_ShouldReturnMappedDtos()
+        {
+            // Arrange
+            var catalogue = new Catalogue();
+            var item1 = new Item("Title1", "Description1", catalogue, "BrandX1", "ModelY1", "CategoryZ1");
+            var item2 = new Item("Title2", "Description2", catalogue, "BrandX2", "ModelY2", "CategoryZ2");
+            var item3 = new Item("Title3", "Description3", catalogue, "BrandX3", "ModelY3", "CategoryZ3");
+            List<Item> itemList = new List<Item> { item1, item2, item3 };
+            
+            // Act
+            var dtos = ItemDto.GetAllItemDto(itemList);
+
+            // Assert
+            Assert.AreEqual(itemList.Count, dtos.Count);
+
+            Assert.AreEqual("Title1", dtos[0].Title);
+            Assert.AreEqual("Description1", dtos[0].Description);
+            Assert.AreEqual(catalogue.Title, dtos[0].CatalogueTitle);
+            Assert.AreEqual("BrandX1", dtos[0].Brand);
+            Assert.AreEqual("ModelY1", dtos[0].Model);
+            Assert.AreEqual("CategoryZ1", dtos[0].Category);
+            Assert.AreEqual("Title2", dtos[1].Title);
+            Assert.AreEqual("Description2", dtos[1].Description);
+            Assert.AreEqual(catalogue.Title, dtos[1].CatalogueTitle);
+            Assert.AreEqual("BrandX2", dtos[1].Brand);
+            Assert.AreEqual("ModelY2", dtos[1].Model);
+            Assert.AreEqual("CategoryZ2", dtos[1].Category);
+           
+        }
     }
     
 }

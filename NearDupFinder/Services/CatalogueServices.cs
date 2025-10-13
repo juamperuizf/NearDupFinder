@@ -168,8 +168,27 @@ public class CatalogueServices
         return catalogue.Items;
     }
     
+    public List<Item> GetAllGlobalItems()
+    {
+        var allItems = new List<Item>();
+        var catalogues = _repository.Catalogues;
+
+        foreach (var catalogue in catalogues)
+        {
+            var items = GetAllItems(catalogue); 
+            allItems.AddRange(items);
+        }
+
+        return allItems;
+    }
+    
     public List<ItemDto> GetAllItemDto(string title)
     {
         return ItemDto.GetAllItemDto(GetAllItems(SearchCatalogue(title)));
+    }
+    
+    public List<ItemDto> GetAllGlobalItemDto()
+    {
+        return ItemDto.GetAllItemDto(GetAllGlobalItems());
     }
 }

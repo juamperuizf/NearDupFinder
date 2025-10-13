@@ -43,6 +43,12 @@ public class ItemList : IItemList
 
     public ItemList()
     {
+        
+
         this.Items = new List<Item>();
+        
+        
+        
     }
-}
+    }
+

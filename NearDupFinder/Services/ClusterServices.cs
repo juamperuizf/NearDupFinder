@@ -35,22 +35,20 @@ public class ClusterServices
         }
 
     }
-
     
     private void MergeCluster(Catalogue catalogue, Cluster cluster1, Cluster cluster2)
     {
         catalogue.MergeCluster(cluster1, cluster2);
     }
 
-private Cluster FindCluster(Catalogue catalogue, Item item)
+    private Cluster FindCluster(Catalogue catalogue, Item item)
     {
       
       return catalogue.FindCluster(item);
     }
-    
 
    public void RemoveItemFromCluster(Catalogue catalogue, Item item)
    {
       catalogue.RemoveItemFromCluster(item);
-       }
+    }
 }

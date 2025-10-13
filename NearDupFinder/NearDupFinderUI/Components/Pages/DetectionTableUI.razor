@@ -1,86 +1,107 @@
 @page "/detection-table"
 @using Services
 @using Services.DTOs
+
 @inject CatalogueServices CatalogueServices
+@inject ClusterServices ClusterServices
 
 <h3>Listado de detecciones</h3>
 
 <table class="table table-striped">
     <thead>
-    <tr>
-        <th>Catálogo</th>
-        <th>Ítem A</th>
-        <th>Ítem B</th>
-        <th>Score</th>
-        <th>Detalle por campo</th>
-        <th>Acciones</th>
-    </tr>
+        <tr>
+            <th>Catálogo</th>
+            <th>Ítem A</th>
+            <th>Ítem B</th>
+            <th>Score</th>
+            <th>Detalle por campo</th>
+            <th>Acciones</th>
+        </tr>
     </thead>
     <tbody>
-    @foreach (var p in pares)
-    {
-        <tr>
-            <td>Catálogo genérico</td>
-            <td>@p.IdA</td>
-            <td>@p.IdB</td>
-            <td>@p.Score.ToString("0.00")</td>
-            <td>
-                Título: @p.JaccardTitle.ToString("0.00") <br />
-                Descripción: @p.JaccardDescription.ToString("0.00") <br />
-                Marca: @(p.BrandEq == 1 ? "igual" : "distinta") <br />
-                Modelo: @(p.ModelEq == 1 ? "igual" : "distinto")
-            </td>
-            <td>
-                <button class="btn btn-success btn-sm">Confirmar</button>
-                <button class="btn btn-danger btn-sm">No es duplicado</button>
-                <button class="btn btn-secondary btn-sm">Comparar</button>
-            </td>
-        </tr>
-    }
+        @if (pares.Count == 0)
+        {
+            <tr>
+                <td colspan="6" class="text-center text-muted">No hay detecciones</td>
+            </tr>
+        }
+        else
+        {
+            @foreach (var d in pares)
+            {
+                <tr>
+                    <td>@d.CatalogueTitle</td>
+                    <td>@d.Pair.IdA</td>
+                    <td>@d.Pair.IdB</td>
+                    <td>@d.Pair.Score.ToString("0.00")</td>
+                    <td>
+                        Título: @d.Pair.JaccardTitle.ToString("0.00") <br />
+                        Descripción: @d.Pair.JaccardDescription.ToString("0.00") <br />
+                        Marca: @(d.Pair.BrandEq == 1 ? "igual" : "distinta") <br />
+                        Modelo: @(d.Pair.ModelEq == 1 ? "igual" : "distinto")
+                    </td>
+                    <td>
+                        <button class="btn btn-success btn-sm" @onclick="@(() => Confirmar(d))">Confirmar</button>
+                        <button class="btn btn-danger btn-sm" @onclick="@(() => NoDuplicado(d))">No es duplicado</button>
+                        <button class="btn btn-secondary btn-sm" @onclick="@(() => Comparar(d))">Comparar</button>
+                    </td>
+                </tr>
+            }
+        }
     </tbody>
-
 </table>
 
 @code {
-    // Acá más adelante:
-    // - vamos a inyectar CatalogueServices
-    // - obtener los catálogos
-    // - recorrer cada catálogo y sus pares con GetAllPairInfos
-    
-    // Lista de pares detectados
-    private List<PairInfoDto> pares = new();
-
-    protected override void OnInitialized()
+    private class PairDisplay
     {
-        // Cargar datos de ejemplo (mock)
-        pares = new List<PairInfoDto>
-        {
-            new PairInfoDto
-            {
-                IdA = 1,
-                IdB = 2,
-                JaccardTitle = 0.92,
-                JaccardDescription = 0.85,
-                BrandEq = 1,
-                ModelEq = 0,
-                Score = 0.90,
-                Type = "Posible duplicado"
-            },
-            new PairInfoDto
-            {
-                IdA = 3,
-                IdB = 4,
-                JaccardTitle = 0.70,
-                JaccardDescription = 0.50,
-                BrandEq = 0,
-                ModelEq = 0,
-                Score = 0.55,
-                Type = "Baja similitud"
-            }
-        };}
-    
-        
+        public string CatalogueTitle { get; set; } = string.Empty;
+        public PairInfoDto Pair { get; set; } = new PairInfoDto();
     }
 
-    // Por ahora no usamos CatalogueService
+    private List<PairDisplay> pares = new();
+    
+    protected override void OnInitialized()
+    {
+        var catalogos = CatalogueServices.GetAllCatalogues();
+
+        foreach (var cat in catalogos)
+        {
+            var paresDeCat = CatalogueServices.GetAllPairInfos(cat);
+
+            foreach (var p in paresDeCat)
+            {
+                pares.Add(new PairDisplay
+                {
+                    CatalogueTitle = cat.Title,
+                    Pair = p
+                });
+            }
+        }
+    }
+
+    private void Confirmar(PairDisplay d)
+    {
+        var catalogo = CatalogueServices.GetAllCatalogues()
+            .FirstOrDefault(c => c.Title == d.CatalogueTitle);
+
+        var itemA = catalogo.Items.FirstOrDefault(i => i.Id == d.Pair.IdA);
+        var itemB = catalogo.Items.FirstOrDefault(i => i.Id == d.Pair.IdB);
+        
+
+        ClusterServices.ConfirmDuplicate(catalogo.ToDomain(), itemA, itemB);
+    }
+
+
+    private void NoDuplicado(PairDisplay d)
+    {
+        Console.WriteLine($"Marcado como no duplicado: ({d.Pair.IdA}, {d.Pair.IdB})");
+        // Ejemplo: lo quitamos de la lista (solo para ver el efecto)
+        pares.Remove(d);
+    }
+
+    private void Comparar(PairDisplay d)
+    {
+        Console.WriteLine($"Abrir vista de comparación de ({d.Pair.IdA}, {d.Pair.IdB})");
+        // Después haremos un modal lado a lado
+    }
 }

@@ -1,12 +1,10 @@
 @page "/GetCatalogues"
 @using Domain
 @using Repository
-@using Services
-@using Services.DTOs
 
 @inject CatalogueList CatalogueListInjected
 @inject NavigationManager Navigation
-@inject CatalogueServices CatalogueServicesInjected
+
 
 @if (catalogues is null || catalogues.Count==0)
 {
@@ -47,11 +45,11 @@ else
 
 @code {
     
-    private List<CatalogueDto> catalogues = new();
+    private List<Catalogue> catalogues;
     
     protected override void OnInitialized()
     {
-        catalogues = CatalogueServicesInjected.GetAllCatalogues();
+        //catalogues = CatalogueListInjected;
     }
 
     public void OnUpdate(string title)

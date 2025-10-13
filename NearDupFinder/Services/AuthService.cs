@@ -12,4 +12,10 @@ public class AuthService
             LoggedUserEmail = email;
         }
 
+        public void Logout()
+        {
+            IsLoggedIn = false;
+            LoggedUserEmail = null;
+        }
+        
 }

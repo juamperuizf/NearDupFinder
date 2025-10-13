@@ -30,5 +30,19 @@ public class AuthServiceTests
         Assert.IsTrue(authService.IsLoggedIn);
         Assert.AreEqual(email, authService.LoggedUserEmail);
     }
-    
+    [TestMethod]
+    public void Logout_ShouldSetIsLoggedInFalse_AndClearEmail()
+    {
+        // Arrange
+        var authService = new AuthService();
+        string email = "test@example.com";
+        authService.Login(email);
+
+        // Act
+        authService.Logout();
+
+        // Assert
+        Assert.IsFalse(authService.IsLoggedIn);
+        Assert.IsNull(authService.LoggedUserEmail);
+    }
 }

@@ -211,8 +211,8 @@ namespace ServicesTests
         {
             // Arrange
             var cat = new Catalogue("Celulares", "Desc 1");
-            var item = new Item("iPhone 13", "Apple iPhone 13 128GB", cat);
-            cat.AddItem(item);
+            cat.CreateItem("iPhone 13", "Apple iPhone 13 128GB",cat);
+            _repo.AddCatalogue(cat);
             var catDto = CatalogueDto.ToDto(cat);
 
             // Act

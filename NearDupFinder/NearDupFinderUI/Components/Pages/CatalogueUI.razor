@@ -48,7 +48,7 @@
         try
         {
             CatalogueServiceInjected.CreateCatalogue(CatalogueDto.ToDto(catalogue));
-            Navigation.NavigateTo("/User");
+            Navigation.NavigateTo("/Catalogue");
         }
         catch (ArgumentException e)
         {

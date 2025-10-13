@@ -71,5 +71,9 @@ public class CatalogueServices
             return pairInfos;
     }
 
-
+    
+    // public Movie GetMovieByTitle(string title)
+    // {
+    //     return _movieRepository.GetMovieByTitle(title);
+    // }
 }

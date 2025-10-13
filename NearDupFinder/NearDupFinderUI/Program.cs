@@ -17,6 +17,7 @@ builder.Services.AddScoped<Repository.Interfaces.IUserList, Repository.UserList>
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<Repository.Interfaces.ICatalogueList, Repository.CatalogueList>();
 builder.Services.AddScoped<CatalogueServices>();
+builder.Services.AddSingleton<CatalogueList>();
 
 
 var app = builder.Build();

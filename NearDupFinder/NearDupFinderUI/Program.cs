@@ -6,10 +6,7 @@ using Services;
 using Repository.Interfaces;
 
 
-
-
 var builder = WebApplication.CreateBuilder(args);
-
 
 // Add services to the container.
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
@@ -18,7 +15,6 @@ builder.Services.AddScoped<Repository.Interfaces.IUserList, Repository.UserList>
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<Repository.Interfaces.ICatalogueList, Repository.CatalogueList>();
 builder.Services.AddScoped<CatalogueServices>();
-
 
 var app = builder.Build();
 

@@ -70,6 +70,73 @@ public class CatalogueServices
             
             return pairInfos;
     }
+    
+
+    public void ConfirmDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto)
+    {
+        var catalogue = _repository.SearchCatalogue(catalogueDto.Title);
+
+        if (catalogue == null)
+        {
+            throw new NullReferenceException("El catálogo no existe");
+        }
+
+        var itemA = catalogue.Items.FirstOrDefault(i => i.Id == pairDto.IdA);
+        var itemB = catalogue.Items.FirstOrDefault(i => i.Id == pairDto.IdB);
+
+        if (itemA == null || itemB == null)
+        {
+            throw new ArgumentException("No se encontraron los ítems dentro del catálogo.");
+        }
+
+        var clusterItemA = catalogue.FindCluster(itemA);
+        var clusterItemB = catalogue.FindCluster(itemB);
+
+        if (clusterItemA == null && clusterItemB == null)
+        {
+            var newCluster = new Cluster(itemA, itemB);
+            catalogue.AddCluster(newCluster);
+        }
+        else if (clusterItemA != null && clusterItemB == null)
+        {
+            clusterItemA.AddMember(itemB);
+        }
+        else if (clusterItemA == null && clusterItemB != null)
+        {
+            clusterItemB.AddMember(itemA);
+        }
+        else if (clusterItemA != clusterItemB)
+        {
+            catalogue.MergeCluster(clusterItemA, clusterItemB);
+            catalogue.Clusters.Remove(clusterItemB);
+        }
+    }
 
 
+    public void DiscardDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto)
+    {
+        var catalogue = _repository.SearchCatalogue(catalogueDto.Title);
+
+        if (catalogue == null)
+            throw new NullReferenceException("El catálogo no existe");
+
+        var pair = catalogue.Pairs.FirstOrDefault(p =>
+            (p.IdA == pairDto.IdA && p.IdB == pairDto.IdB) ||
+            (p.IdA == pairDto.IdB && p.IdB == pairDto.IdA));
+
+        if (pair == null)
+            throw new ArgumentException("El par no existe en el catálogo.");
+
+        catalogue.DeletePairInfo(pair);
+    }
+
+
+    
+
+
+    public void RemoveItemFromCluster(Catalogue catalogue, Item item)
+    {
+        catalogue.RemoveItemFromCluster(item);
+    }
+    
 }

@@ -89,11 +89,6 @@ public class CatalogueServices
             throw new ArgumentException("No se encontraron los ítems dentro del catálogo.");
         }
 
-    
-    // public Movie GetMovieByTitle(string title)
-    // {
-    //     return _movieRepository.GetMovieByTitle(title);
-    // }
         var clusterItemA = catalogue.FindCluster(itemA);
         var clusterItemB = catalogue.FindCluster(itemB);
 

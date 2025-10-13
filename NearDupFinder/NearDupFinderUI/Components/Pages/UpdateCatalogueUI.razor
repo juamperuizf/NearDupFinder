@@ -1,15 +1,15 @@
 @page "/UpdateCatalogue"
 @using Domain
-@using Repository
+@using Services
 
-@inject CatalogueList CatalogueListInjected
+@inject CatalogueServices CatalogueServicesInjected
 @inject NavigationManager NavigationManagerInjected
 
 <h3>Update Catalogue</h3>
 
 <EditForm Model="@cat" OnValidSubmit="OnSubmit">
     <div class="form-group">
-        <label for="title">Títle</label>
+        <label for="title">Title</label>
         <input type="text" class="form-control" id="title" @bind="cat.Title" disabled/>
         <ValidationMessage For="@(() => cat.Title)"/>
     </div>
@@ -31,7 +31,7 @@
 
     protected override void OnInitialized()
     {
-        //cat = CatalogueListInjected.GetCatalogueByTitle(catalogueTitle);
+        cat = CatalogueServicesInjected.GetCatalogue(catalogueTitle);
     }
 
     public void OnSubmit()

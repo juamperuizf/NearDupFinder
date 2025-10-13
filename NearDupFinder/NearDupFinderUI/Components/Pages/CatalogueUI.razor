@@ -1,10 +1,20 @@
 @page "/Catalogue"
 @using Domain
+@using Services
+@using Services.DTOs
 
 @inject NavigationManager Navigation
+@inject CatalogueServices CatalogueServiceInjected
 
 <h3>Catalogue</h3>
 
+@if (alertVisible)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <strong>@alertMessage</strong>
+        <button type="button" class="btn-close" aria-label="Close" @onclick="ToggleAlertVisibility"></button>
+    </div>
+}
 
 <EditForm Model="@catalogue" OnValidSubmit="OnSubmit">
     <div class="form-group">
@@ -26,6 +36,8 @@
 
 @code {
     private Catalogue catalogue = new();
+    private bool alertVisible = false;
+    private string alertMessage = "";
 
     protected override void OnInitialized(){
     }
@@ -33,7 +45,16 @@
     
     private void OnSubmit()
     {
-        
+        try
+        {
+            CatalogueServiceInjected.CreateCatalogue(CatalogueDto.ToDto(catalogue));
+            Navigation.NavigateTo("/User");
+        }
+        catch (ArgumentException e)
+        {
+            alertVisible = true;
+            alertMessage = e.Message;
+        }
     }
     
     public void OnSeeCatalogues()
@@ -46,4 +67,9 @@
         Navigation.NavigateTo("/");
     }
 
+    
+    private void ToggleAlertVisibility()
+    {
+        alertVisible = !alertVisible;
+    }
 }

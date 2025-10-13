@@ -60,6 +60,20 @@ public class ClusterServices
       return catalogue.FindCluster(item);
     }
 
+    // NUEVO: para botón "No es duplicado"
+    public void RemoveDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto)
+    {
+        var catalogue = catalogueDto.ToDomain();
+        var itemA = catalogue.Items.FirstOrDefault(i => i.Id == pairDto.IdA);
+        var itemB = catalogue.Items.FirstOrDefault(i => i.Id == pairDto.IdB);
+
+        if (itemA == null || itemB == null)
+            throw new ArgumentException("No se encontraron los ítems dentro del catálogo.");
+
+        RemoveItemFromCluster(catalogue, itemA);
+        RemoveItemFromCluster(catalogue, itemB);
+    }
+
    public void RemoveItemFromCluster(Catalogue catalogue, Item item)
    {
       catalogue.RemoveItemFromCluster(item);

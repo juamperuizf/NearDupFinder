@@ -125,17 +125,18 @@ public class ClusterServicesTests
         var itemA = new Item("iPhone 13", "iPhone 13 con memoria 128GB", catalogue);
         var itemB = new Item("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
         var itemC = new Item("iPhone 13 de 128Gb", "Celular Apple iPhone 13 128gb", catalogue);
-        
+
         var service = new ClusterServices();
-        
-        //Act
-        service.ConfirmDuplicate(catalogue, itemA, itemB);
-        service.ConfirmDuplicate(catalogue, itemC, itemA);
-        
-        service.RemoveItemFromCluster(catalogue, itemA);
-        
-        //Assert
-        
+        var dto = CatalogueDto.ToDto(catalogue);
+
+        // Act
+        service.ConfirmDuplicate(dto, new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id });
+        service.ConfirmDuplicate(dto, new PairInfoDto { IdA = itemC.Id, IdB = itemA.Id });
+
+        // Quitamos A y verificamos que quede B y C
+        service.RemoveDuplicate(dto, new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id });
+
+        // Assert
         Assert.AreEqual(1, catalogue.Clusters.Count);
         Cluster cluster = catalogue.Clusters.First();
         Assert.AreEqual(2, cluster.Members.Count);
@@ -149,16 +150,15 @@ public class ClusterServicesTests
         var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
         var itemA = new Item("iPhone 13", "iPhone 13 con memoria 128GB", catalogue);
         var itemB = new Item("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
-                
-        var service = new ClusterServices();
-        
-        service.ConfirmDuplicate(catalogue, itemA, itemB);
-        service.RemoveItemFromCluster(catalogue, itemA);
-        service.RemoveItemFromCluster(catalogue, itemB);
-        
-        Assert.AreEqual(0, catalogue.Clusters.Count);
-        
-    }
-    
 
+        var service = new ClusterServices();
+        var dto = CatalogueDto.ToDto(catalogue);
+
+        // Act
+        service.ConfirmDuplicate(dto, new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id });
+        service.RemoveDuplicate(dto, new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id });
+
+        // Assert
+        Assert.AreEqual(0, catalogue.Clusters.Count);
+    }
 }

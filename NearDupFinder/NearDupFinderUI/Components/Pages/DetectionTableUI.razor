@@ -3,7 +3,6 @@
 @using Services.DTOs
 
 @inject CatalogueServices CatalogueServices
-@inject ClusterServices ClusterServices
 
 <h3>Listado de detecciones</h3>
 
@@ -51,6 +50,9 @@
     </tbody>
 </table>
 
+
+
+
 @code {
     private class PairDisplay
     {
@@ -62,9 +64,9 @@
     
     protected override void OnInitialized()
     {
-        var catalogos = CatalogueServices.GetAllCatalogues();
+        var catsDto = CatalogueServices.GetAllCatalogues();
 
-        foreach (var cat in catalogos)
+        foreach (var cat in catsDto)
         {
             var paresDeCat = CatalogueServices.GetAllPairInfos(cat);
 
@@ -81,27 +83,38 @@
 
     private void Confirmar(PairDisplay d)
     {
-        var catalogo = CatalogueServices.GetAllCatalogues()
+        var catDto = CatalogueServices.GetAllCatalogues()
             .FirstOrDefault(c => c.Title == d.CatalogueTitle);
 
-        var itemA = catalogo.Items.FirstOrDefault(i => i.Id == d.Pair.IdA);
-        var itemB = catalogo.Items.FirstOrDefault(i => i.Id == d.Pair.IdB);
+        if (catDto == null)
+        {
+            return;
+        }
+
+        CatalogueServices.ConfirmDuplicate(catDto, d.Pair);
+
+        pares.Remove(d);
         
 
-        ClusterServices.ConfirmDuplicate(catalogo.ToDomain(), itemA, itemB);
     }
-
 
     private void NoDuplicado(PairDisplay d)
     {
-        Console.WriteLine($"Marcado como no duplicado: ({d.Pair.IdA}, {d.Pair.IdB})");
-        // Ejemplo: lo quitamos de la lista (solo para ver el efecto)
+        var catDto = CatalogueServices.GetAllCatalogues()
+            .FirstOrDefault(c => c.Title == d.CatalogueTitle);
+
+        if (catDto == null)
+        {
+            return;
+        }
+
+        CatalogueServices.DiscardDuplicate(catDto, d.Pair);
         pares.Remove(d);
+        
     }
 
     private void Comparar(PairDisplay d)
     {
-        Console.WriteLine($"Abrir vista de comparación de ({d.Pair.IdA}, {d.Pair.IdB})");
-        // Después haremos un modal lado a lado
+
     }
 }

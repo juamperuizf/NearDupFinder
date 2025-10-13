@@ -1,0 +1,106 @@
+@page "/UserList"
+@using Services
+@using Services.DTOs
+@using Repository
+
+@inject NavigationManager Navigation
+@inject UserService UserServiceInjected
+
+
+<h3>Users</h3>
+
+@if (users == null || users.Count == 0)
+{
+    <p>No users found.</p>
+}
+else
+{
+    <table class="table table-striped table-hover">
+        <thead>
+        <tr>
+            <th>Name</th>
+            <th>Surname</th>
+            <th>Email</th>
+            <th>Birth Date</th>
+            <th>Role</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var u in users)
+        {
+            <tr>
+                <td>@u.Name</td>
+                <td>@u.Surname</td>
+                <td>@u.Email</td>
+                <td>@u.BirthDate.ToString("dd/MM/yyyy")</td>
+                <td>
+                    <span class="@RoleClass(u.EsAdmin, u.EsSupervisor)">
+                        @Role(u.EsAdmin, u.EsSupervisor)
+                    </span>
+                </td>
+                <td>
+                    <button class="btn btn-sm btn-primary me-1" @onclick="() => EditUser(u.Email)">
+                        Edit
+                    </button>
+                    <button class="btn btn-sm btn-danger" @onclick="() => DeleteUser(u.Email)">
+                        Delete
+                    </button>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+
+    <button class="btn btn-secondary mt-2" @onclick="GoBack">Back to Home</button>
+}
+
+@code {
+    private List<Services.DTOs.UserDto> users = new();
+
+    protected override void OnInitialized()
+    {
+        LoadUsers();
+    }
+
+    private void LoadUsers()
+    {
+        users = UserServiceInjected.GetAllUserDto();
+    }
+
+    private string Role(bool EsAdmin, bool EsSupervisor)
+    {
+        if (EsAdmin && EsSupervisor) return "Admin & Supervisor";
+        if (EsAdmin) return "Admin";
+        return "Supervisor";
+    }
+    private string RoleClass(bool esAdmin, bool esSupervisor)
+    {
+        if (esAdmin && esSupervisor) return "badge bg-warning text-dark";
+        if (esAdmin) return "badge bg-danger";
+        return "badge bg-primary"; 
+    }
+    
+
+    private void DeleteUser(string email)
+    {
+        try
+        {
+            UserServiceInjected.DeleteUser(email);
+            LoadUsers();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al eliminar: {ex.Message}");
+        }
+    }
+    
+    private void EditUser(string email)
+    {
+        Navigation.NavigateTo($"/users/edit/{email}");
+    }
+    private void GoBack()
+    {
+        Navigation.NavigateTo("/"); // Home o ruta principal
+    }
+}

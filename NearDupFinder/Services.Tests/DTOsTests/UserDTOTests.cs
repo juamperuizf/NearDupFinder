@@ -42,5 +42,34 @@ namespace Services.Tests.DTOsTests
             Assert.AreEqual(adminSupervisor.BirthDate, dtoAdminSupervisor.BirthDate);
             Assert.IsTrue(dtoAdminSupervisor.EsAdmin);
         }
+        
+        [TestMethod]
+        public void GetAllUserDto_WhenGivenAListOfUsers_ShouldReturnMappedDtos()
+        {
+            // Arrange
+            DateTime birthDate = new DateTime(1990, 5, 20);
+            User user1 = new User("Juan", "Perez", "juan@mail.com", birthDate, "1234aBcd.", User.Role.Supervisor);
+            User user2 = new User("Ana", "Gomez", "ana@mail.com", new DateTime(1995, 8, 15), "abCd5fdfd.d",
+                User.Role.Admin);
+            User user3 = new User("Luis", "Lopez", "luis@mail.com", new DateTime(1985, 1, 10), "dsfds2.Dxyz",
+                User.Role.AdminSupervisor);
+            List<User> users = new List<User>() { user1, user2, user3 };
+            
+
+            // Act
+            List<UserDto> dtos = UserDto.GetAllUserDto(users);
+
+            // Assert
+            Assert.AreEqual(users.Count, dtos.Count);
+
+            Assert.AreEqual("Juan", dtos[0].Name);
+            Assert.AreEqual("Perez", dtos[0].Surname);
+            Assert.AreEqual("juan@mail.com", dtos[0].Email);
+            Assert.AreEqual(birthDate, dtos[0].BirthDate);
+            Assert.IsFalse(dtos[0].EsAdmin); // Supervisor no es admin
+
+            Assert.IsTrue(dtos[1].EsAdmin);  // Admin
+            Assert.IsTrue(dtos[2].EsAdmin);  // AdminSupervisor
+        }
     }
 }

@@ -45,5 +45,17 @@ namespace Services.DTOs
                 role
             );
         }
+        public static List<UserDto> GetAllUserDto(List<User> users)
+        {
+            return users.Select(u => new UserDto
+            {
+                Name = u.Name,
+                Surname = u.Surname,
+                Email = u.Email,
+                BirthDate = u.BirthDate,
+                EsAdmin = (u.UserRole == User.Role.Admin || u.UserRole == User.Role.AdminSupervisor),
+                EsSupervisor = (u.UserRole == User.Role.Supervisor || u.UserRole == User.Role.AdminSupervisor)
+            }).ToList();
+        }
     }
 }

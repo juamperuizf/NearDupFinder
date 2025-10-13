@@ -3,6 +3,8 @@
 using NearDupFinderUI.Components;
 using Repository;
 using Services;
+using Repository.Interfaces;
+
 
 
 var builder = WebApplication.CreateBuilder(args);

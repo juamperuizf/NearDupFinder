@@ -171,6 +171,7 @@ public class User
         this.Name = name;
         this.Surname = surname;
         this.Email = email;
+        this.BirthDate = birthDate;
         this.Password = password;
         this.UserRole = role;
     }

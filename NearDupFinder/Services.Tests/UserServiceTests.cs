@@ -21,6 +21,7 @@ namespace Services.Tests
             _service = new UserService(_repo);
             DateTime BirthDate = new DateTime(2004, 1, 1);
             User user = new User("Jane", "Smith", "jane@mail.com", BirthDate , "Passs456.", User.Role.Admin);
+            _service.AddUser(user);
             _dto = UserDto.ToDto(user);
         }
 
@@ -230,7 +231,7 @@ namespace Services.Tests
             _service.AddUser(user);
 
             // Act
-            User edited = _service.EditUser(_dto, newPassword, admin);
+            User edited = _service.EditUser(_dto, newPassword, true, admin);
 
             // Assert
             Assert.AreEqual("Jane", edited.Name);
@@ -252,7 +253,7 @@ namespace Services.Tests
 
             // Act
             Exception ex =
-                Assert.ThrowsException<UnauthorizedAccessException>(() => _service.EditUser(_dto, newPassword, admin));
+                Assert.ThrowsException<UnauthorizedAccessException>(() => _service.EditUser(_dto, newPassword, false, admin));
             
             //Assert
             Assert.AreEqual(ex.Message, "Solo un admin puede editar usuarios");
@@ -268,7 +269,7 @@ namespace Services.Tests
                 User.Role.Admin);
 
             // Act & Assert
-            Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.EditUser(_dto, newPassword, admin));
+            Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.EditUser(_dto, newPassword,false, admin));
             Assert.AreEqual("No se encontró el usuario a editar", ex.Message);
         }
         
@@ -434,5 +435,32 @@ namespace Services.Tests
             // Assert
             Assert.AreEqual("Las contraseñas no coinciden", ex.Message);
         }
+        [TestMethod]
+        public void EditUser_CannotChangeLastAdminToSupervisor_ShouldThrowException()
+        {
+            // Arrange
+            
+            var actingUser = _service.SearchUser("jane@mail.com"); 
+            var dto = new UserDto
+            {
+                Name = "Admin Mod",
+                Surname = "Uno Mod",
+                Email = "jane@mail.com",
+                BirthDate = new DateTime(1990, 1, 1),
+                EsAdmin = false, 
+                EsSupervisor = true
+            };
+            
+            // Act
+            Exception ex = Assert.ThrowsException<InvalidOperationException>(() =>
+                _service.EditUser(dto, "newpassword", false,  actingUser)
+            );
+
+            // Assert
+            Assert.AreEqual("No se puede cambiar el rol del último admin a supervisor", ex.Message);
+        }
+        
+        
+        
     }
 }

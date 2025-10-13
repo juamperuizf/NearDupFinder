@@ -42,6 +42,11 @@ public class CatalogueServices
         _repository.DeleteCatalogue(dto.Title);
     }
 
+    public Catalogue SearchCatalogue(string title)
+    {
+        return _repository.SearchCatalogue(title);
+    }
+
     public List<CatalogueDto> GetAllCatalogues()
     {
         List<CatalogueDto> cataloguesDtos = new List<CatalogueDto>();
@@ -139,4 +144,32 @@ public class CatalogueServices
         catalogue.RemoveItemFromCluster(item);
     }
     
+    
+    public void DeleteItem(int id, string title)
+    {
+        Catalogue catalogue = SearchCatalogue(title);
+        catalogue.DeleteItem(id);
+    }
+    
+    public Item CreateItem(ItemDto dto, Catalogue catalogue)
+    {
+        Item item = dto.ToDomain(catalogue);
+        return catalogue.CreateItem(item.Title, item.Description, catalogue, item.Brand, item.Model, item.Category);
+         
+    }
+    public Item EditItem(ItemDto dto, Catalogue catalogue)
+    {
+        Item item = dto.ToDomain(catalogue);
+        return catalogue.EditItem(item.Id, item.Title, item.Description, catalogue, item.Brand, item.Model, item.Category);
+    }
+
+    public List<Item> GetAllItems(Catalogue catalogue)
+    {
+        return catalogue.Items;
+    }
+    
+    public List<ItemDto> GetAllItemDto(string title)
+    {
+        return ItemDto.GetAllItemDto(GetAllItems(SearchCatalogue(title)));
+    }
 }

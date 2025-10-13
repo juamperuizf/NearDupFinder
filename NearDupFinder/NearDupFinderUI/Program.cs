@@ -22,6 +22,8 @@ builder.Services.AddScoped<CatalogueServices>();
 var app = builder.Build();
 
 
+//usar Service ->  builder.Services.AddSingleton<UserService>();
+
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {

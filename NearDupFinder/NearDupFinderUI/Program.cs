@@ -13,9 +13,10 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 
-builder.Services.AddSingleton<IUserList, UserList>();
+builder.Services.AddScoped<Repository.Interfaces.IUserList, Repository.UserList>();
+builder.Services.AddScoped<UserService>();
 builder.Services.AddSingleton<CatalogueList>();
-builder.Services.AddSingleton<UserService>();
+
 
 var app = builder.Build();
 

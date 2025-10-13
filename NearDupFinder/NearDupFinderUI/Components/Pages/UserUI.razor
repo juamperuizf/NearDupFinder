@@ -1,24 +1,29 @@
 @page "/User"
 @using Domain
 @using Services
-@using Repository
 
 @inject NavigationManager Navigation
-@* @inject UserService UserServiceInjected *@
+@inject UserService UserServiceInjected 
 
 
 <h3>User</h3>
 
-
+@if (alertVisible)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <strong>@alertMessage</strong>
+        <button type="button" class="btn-close" aria-label="Close" @onclick="ToggleAlertVisibility"></button>
+    </div>
+}
 
 <EditForm Model="@user" OnValidSubmit="OnSubmit">
     <div class="form-group">
         <label for="name">Name</label>
-        <input type="text" class="form-control" id="title" @bind="user.Name"/>
+        <input type="text" class="form-control" id="name" @bind="user.Name"/>
     </div>
     <div class="form-group">
         <label for="surname">Surname</label>
-        <input type="text" id="director" @bind="user.Surname" class="form-control"/>
+        <input type="text" id="surname" @bind="user.Surname" class="form-control"/>
     </div>
     <div class="form-group">
         <label for="email">Email</label>
@@ -42,6 +47,8 @@
 
 @code {
     private User user;
+    private bool alertVisible = false;
+    private string alertMessage = "";
 
     protected override void OnInitialized()
     {
@@ -50,6 +57,16 @@
 
     public void OnSubmit()
     {
+        try
+        {
+            UserServiceInjected.AddUser(user);
+            Navigation.NavigateTo("/User");
+        }
+        catch (ArgumentException e)
+        {
+            alertVisible = true;
+            alertMessage = e.Message;
+        }
        
     }
 
@@ -57,5 +74,9 @@
     {
         //Navigation.NavigateTo("/Login");
     }
-
+    
+    private void ToggleAlertVisibility()
+    {
+        alertVisible = !alertVisible;
+    }
 }

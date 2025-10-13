@@ -196,7 +196,6 @@ public class CatalogueTests
         Assert.IsTrue(catalogue.Pairs.Contains(pairInfo));
     }
     
-    
     [TestMethod]
     public void DeletePairInfo_WhenPairInfoExists_ShouldDelete()
     {
@@ -259,7 +258,6 @@ public class CatalogueTests
         Assert.AreEqual("NO DUPLICADO",result);;   
         
     }
-  
     
     [TestMethod]
 
@@ -502,21 +500,18 @@ public class CatalogueTests
             var item1 = new Item("Item1", "Desc1", catalogue);
             var item2 = new Item("Item2", "Desc2", catalogue);
             var item3 = new Item("Item3", "Desc3", catalogue);
-
-            var clusterA = new Cluster();
-            clusterA.AddMember(item1);
-           
-            var clusterB = new Cluster();
-            clusterA.AddMember(item2);
-            clusterB.AddMember(item3);
+            var item4 = new Item("Item4","Desc4", catalogue );
+            
+            var clusterA = new Cluster(item1,item2);
+            var clusterB = new Cluster(item3,item4);
 
             // Act
             catalogue.MergeCluster(clusterA, clusterB);
 
             // Assert
             CollectionAssert.Contains(clusterA.Members, item1);
-            CollectionAssert.Contains(clusterA.Members, item2);
-            Assert.AreEqual(3, clusterA.Members.Count);
+            CollectionAssert.Contains(clusterA.Members, item3);
+            Assert.AreEqual(4, clusterA.Members.Count);
         }
         [TestMethod]
         public void FindCluster_WhenItemInCluster_ShouldReturnCluster()
@@ -524,8 +519,9 @@ public class CatalogueTests
             // Arrange
             Catalogue catalogue = new Catalogue();
             var item1 = new Item("Item1", "Desc1", catalogue);
-            var cluster = new Cluster();
-            cluster.AddMember(item1);
+            var item2 = new Item("Item2", "Desc2", catalogue);
+            var cluster = new Cluster(item1,item2);
+            
             catalogue.Clusters.Add(cluster);
             
             // Act
@@ -540,8 +536,9 @@ public class CatalogueTests
             // Arrange
             Catalogue catalogue = new Catalogue();
             var item1 = new Item("Item1", "Desc1", catalogue);
-            var cluster = new Cluster();
-            cluster.AddMember(item1);
+            var item2 = new Item("Item2", "Desc2", catalogue);
+            var cluster = new Cluster(item1,item2);
+            
             catalogue.Clusters.Add(cluster);
 
             var newItem = new Item("NewItem", "DescNew", catalogue);
@@ -560,10 +557,10 @@ public class CatalogueTests
             Catalogue catalogue = new Catalogue();
             var item1 = new Item("Item1", "Desc1", catalogue);
             var item2 = new Item("Item2", "Desc2", catalogue);
-
-            var cluster = new Cluster();
-            cluster.AddMember(item1);
-            cluster.AddMember(item2);
+            var item3 = new Item("Item3", "Desc3", catalogue);
+            
+            var cluster = new Cluster(item1,item2);
+            cluster.AddMember(item3);
             catalogue.Clusters.Add(cluster);
 
             // Act
@@ -572,7 +569,9 @@ public class CatalogueTests
             // Assert
             CollectionAssert.DoesNotContain(cluster.Members, item1);
             CollectionAssert.Contains(cluster.Members, item2);
-            Assert.AreEqual(1, cluster.Members.Count);
+            CollectionAssert.Contains(cluster.Members, item3);
+
+            Assert.AreEqual(2, cluster.Members.Count);
         }
         
         [TestMethod]
@@ -580,13 +579,14 @@ public class CatalogueTests
         {
             // Arrange
             Catalogue catalogue = new Catalogue();
-            var item = new Item("Item", "Desc", catalogue);
-            var cluster = new Cluster();
-            cluster.AddMember(item);
+            var item1 = new Item("Item1", "Desc", catalogue);
+            var item2 =  new Item("Item2", "Desc2", catalogue);
+            
+            var cluster = new Cluster(item1, item2);
             catalogue.Clusters.Add(cluster);
 
             // Act
-            catalogue.RemoveItemFromCluster(item);
+            catalogue.RemoveItemFromCluster(item2);
 
             // Assert
             Assert.AreEqual(0, catalogue.Clusters.Count);
@@ -600,15 +600,11 @@ public class CatalogueTests
 
             // Item con título largo → se convierte en canonical después del merge
             var itemCanonical = new Item("Titulo Larguisimo y geraned faeaef", "Descripcion muy larga y grand faea", catalogue, null, null, null);
+            var itemWithBrand = new Item("A", "A", catalogue, null, null, "CategoriaQueNutre");
+            var itemWithLongerBrand = new Item("B", "B", catalogue, "BrandQueNutre", null, null);
 
-            var itemWithBrand = new Item("Titulo A", "Descripcion A", catalogue, "BrandCorta", null, null);
-            var itemWithLongerBrand = new Item("Titulo B", "Descripcion B", catalogue, "BrandMuchoMasLarga", null, null);
-
-            var itemWithModel = new Item("Titulo C", "Descripcion C", catalogue, null, "ModeloCorto", null);
-            var itemWithLongerModel = new Item("Titulo D", "Descripcion D", catalogue, null, "ModeloBastanteLargo", null);
-
-            var itemWithCategory = new Item("Titulo E", "Descripcion E", catalogue, null, null, "Cat");
-            var itemWithLongerCategory = new Item("Titulo F", "Descripcion F", catalogue, null, null, "CategoriaLarga");
+            var itemWithModel = new Item("C", "C", catalogue, null, null, null);
+            var itemWithLongerModel = new Item("D", "Dos", catalogue, "BrandCorta", "ModeloQueNutre", null);
 
             // Cluster A: contiene ítem con canonical futuro y algunos valores
             var clusterA = new Cluster(itemCanonical, itemWithBrand);
@@ -616,16 +612,15 @@ public class CatalogueTests
 
             // Cluster B: contiene ítems con valores más largos
             var clusterB = new Cluster(itemWithLongerBrand, itemWithLongerModel);
-            clusterB.AddMember(itemWithLongerCategory);
 
             // Act
             catalogue.MergeCluster(clusterA, clusterB);
 
             // Assert
-            Assert.AreEqual(itemCanonical, clusterA.Canonical, "El itemCanonical debería seguir siendo el canónico.");
-            Assert.AreEqual("BrandMuchoMasLarga", clusterA.Canonical.Brand, "Debe tomar el brand más largo.");
-            Assert.AreEqual("ModeloBastanteLargo", clusterA.Canonical.Model, "Debe tomar el model más largo.");
-            Assert.AreEqual("CategoriaLarga", clusterA.Canonical.Category, "Debe tomar la categoría más larga.");
+            Assert.AreEqual(itemCanonical, clusterA.Canonical);
+            Assert.AreEqual("BrandQueNutre", clusterA.Canonical.Brand);
+            Assert.AreEqual("ModeloQueNutre", clusterA.Canonical.Model);
+            Assert.AreEqual("CategoriaQueNutre", clusterA.Canonical.Category);
         }
         
 }

@@ -6,9 +6,7 @@ using Services;
 using Repository.Interfaces;
 
 
-
 var builder = WebApplication.CreateBuilder(args);
-
 
 // Add services to the container.
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
@@ -19,9 +17,10 @@ builder.Services.AddScoped<Repository.Interfaces.ICatalogueList, Repository.Cata
 builder.Services.AddScoped<CatalogueServices>();
 builder.Services.AddSingleton<CatalogueList>();
 
-
 var app = builder.Build();
 
+
+//usar Service ->  builder.Services.AddSingleton<UserService>();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

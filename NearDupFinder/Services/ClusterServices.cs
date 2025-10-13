@@ -1,10 +1,23 @@
 using Domain;
+using Services.DTOs;
 
 namespace Services;
 
 public class ClusterServices
 {
-    public void ConfirmDuplicate(Catalogue catalogue, Item itemA, Item itemB)
+    public void ConfirmDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto)
+    {
+        var catalogue = catalogueDto.ToDomain();
+        var itemA = catalogue.Items.FirstOrDefault(i => i.Id == pairDto.IdA);
+        var itemB = catalogue.Items.FirstOrDefault(i => i.Id == pairDto.IdB);
+
+        if (itemA == null || itemB == null)
+            throw new ArgumentException("No se encontraron los ítems dentro del catálogo.");
+
+        ConfirmDuplicateInternal(catalogue, itemA, itemB);
+    }
+
+    public void ConfirmDuplicateInternal(Catalogue catalogue, Item itemA, Item itemB)
     {
         Cluster clusterItemA = FindCluster(catalogue, itemA);
         Cluster clusterItemB = FindCluster(catalogue, itemB);

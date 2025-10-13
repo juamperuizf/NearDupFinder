@@ -1,4 +1,5 @@
 using Domain;
+using Services.DTOs;
 
 namespace Services.Tests;
 
@@ -14,9 +15,11 @@ public class ClusterServicesTests
         var itemB = new Item("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
 
         var service = new ClusterServices();
+        var catalogueDto = CatalogueDto.ToDto(catalogue);
+        var pairDto = new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id };
 
         // Act
-        service.ConfirmDuplicate(catalogue, itemA, itemB);
+        service.ConfirmDuplicate(catalogueDto, pairDto);
 
         // Assert
         Assert.AreEqual(1, catalogue.Clusters.Count);

@@ -1,8 +1,10 @@
 @page "/login"
+
 @using Services
 @using System.ComponentModel.DataAnnotations
 @inject UserService UserServiceInjected
 @inject NavigationManager Navigation
+@inject Services.AuthService AuthService
 
 <h3>Login</h3>
 
@@ -50,7 +52,9 @@
             }
             else
             {
-                Navigation.NavigateTo("/");
+                
+                AuthService.Login(loginModel.Email);
+                Navigation.NavigateTo("/Home");
             }
         }
         catch (Exception ex)

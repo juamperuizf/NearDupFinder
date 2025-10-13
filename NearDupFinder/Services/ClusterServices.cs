@@ -1,14 +1,16 @@
 using Domain;
 using Services;
 using Services.DTOs;
-using Services.CatalogueServices;
+using Repository.Interfaces;
 namespace Services;
 
 public class ClusterServices
 {
+    private readonly ICatalogueList _repo;
+
     public void ConfirmDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto)
     {
-        var catalogue = CatalogueServices.SearchCatalogue(catalogueDto.Title);
+        var catalogue = _repo.SearchCatalogue(catalogueDto.Title);
         var itemA = catalogue.Items.FirstOrDefault(i => i.Id == pairDto.IdA);
         var itemB = catalogue.Items.FirstOrDefault(i => i.Id == pairDto.IdB);
 

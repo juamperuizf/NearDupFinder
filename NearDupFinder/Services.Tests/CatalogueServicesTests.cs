@@ -386,7 +386,6 @@ namespace ServicesTests
             // Arrange
             var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
 
-            // 👉 agregamos brand y model para evitar nulls
             var itemA = catalogue.CreateItem("iPhone 13", "iPhone 13 con memoria 128GB", catalogue, "Apple", "13");
             var itemB = catalogue.CreateItem("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue, "Apple", "13");
 
@@ -402,6 +401,26 @@ namespace ServicesTests
 
             // Assert
             Assert.AreEqual(0, catalogue.Pairs.Count);
+        }
+        [TestMethod]
+        public void DiscardDuplicate_WhenPairDoesNotExist_ShouldThrow()
+        {
+            // Arrange
+            var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
+
+            var itemA = catalogue.CreateItem("iPhone 13", "iPhone 13 con memoria 128GB", catalogue, "Apple", "13");
+            var itemB = catalogue.CreateItem("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue, "Apple", "13");
+
+            _repo.AddCatalogue(catalogue);
+
+            var catDto = CatalogueDto.ToDto(catalogue);
+            var pairDto = new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id };
+
+            // Act & Assert
+            var ex = Assert.ThrowsException<ArgumentException>(() =>
+                _service.DiscardDuplicate(catDto, pairDto));
+
+            Assert.AreEqual("El par no existe en el catálogo.", ex.Message);
         }
 
     }

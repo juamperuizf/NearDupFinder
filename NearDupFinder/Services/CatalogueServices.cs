@@ -120,13 +120,19 @@ public class CatalogueServices
         if (catalogue == null)
             throw new NullReferenceException("El catálogo no existe");
 
-        var pair = catalogue.Pairs.FirstOrDefault(p => 
+        // Buscamos el PairInfo correspondiente
+        var pair = catalogue.Pairs.FirstOrDefault(p =>
             (p.IdA == pairDto.IdA && p.IdB == pairDto.IdB) ||
             (p.IdA == pairDto.IdB && p.IdB == pairDto.IdA));
-        
 
+        // Si no existe, lanzamos excepción
+        if (pair == null)
+            throw new ArgumentException("El par no existe en el catálogo.");
+
+        // Lo removemos de la lista del catálogo
         catalogue.DeletePairInfo(pair);
     }
+
 
     
 

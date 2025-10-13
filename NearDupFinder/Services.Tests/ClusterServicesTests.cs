@@ -80,17 +80,17 @@ public class ClusterServicesTests
         var itemD = new Item("iphone 13 128 Gb", "Smartphone apple iPhone 13 128 Gb", catalogue);
 
         var service = new ClusterServices();
+        var dto = CatalogueDto.ToDto(catalogue);
 
         // Act
-        service.ConfirmDuplicate(catalogue, itemA, itemB);
-        service.ConfirmDuplicate(catalogue, itemC, itemD);
-        
-        service.ConfirmDuplicate(catalogue, itemA, itemC);
+        service.ConfirmDuplicate(dto, new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id });
+        service.ConfirmDuplicate(dto, new PairInfoDto { IdA = itemC.Id, IdB = itemD.Id });
+        service.ConfirmDuplicate(dto, new PairInfoDto { IdA = itemA.Id, IdB = itemC.Id });
 
         // Assert
         Assert.AreEqual(1, catalogue.Clusters.Count);
         Cluster cluster = catalogue.Clusters.First();
-        Assert.AreEqual(4,cluster.Members.Count);
+        Assert.AreEqual(4, cluster.Members.Count);
     }
 
     [TestMethod]

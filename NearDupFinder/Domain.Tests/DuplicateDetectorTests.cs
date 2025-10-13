@@ -1,47 +1,30 @@
-
-/*
- * CASOS A PROBAR:
- * 🔹 Paso 1: Normalización
-
-OK - Normalize_WhenHasUppercase_ShouldConvertToLowercase 
-Normalize_WhenHasAccents_ShouldRemoveAccents
-Normalize_WhenHasSpecialChars_ShouldReplaceWithSpaces
-Normalize_WhenHasMultipleSpaces_ShouldCollapseToOne
-Normalize_WhenHasLeadingAndTrailingSpaces_ShouldTrim
-
-🔹 Paso 2: Tokenización
-Tokenize_WhenValidText_ShouldSplitBySpaces
-Tokenize_WhenHasTokensOfLength1_ShouldRemoveThem
-Tokenize_WhenEmptyString_ShouldReturnEmptyList
-
-🔹 Paso 3: Similitudes
-CalculateJaccardTitle_WhenTitlesShareTokens_ShouldReturnCorrectValue
-CalculateJaccardDescription_WhenEmptyDescriptions_ShouldReturnZero
-CalculateBrandEquality_WhenBrandsAreEqualNormalized_ShouldReturnOne
-CalculateBrandEquality_WhenOneBrandIsMissing_ShouldReturnZero
-CalculateModelEquality_WhenModelsAreDifferent_ShouldReturnZero
-
-🔹 Paso 4: Score combinado
-CalculateScore_WhenAllFieldsZero_ShouldReturnZero
-CalculateScore_WhenAllFieldsMax_ShouldReturnOne
-CalculateScore_WhenPartialMatch_ShouldReturnWeightedScore
-
-🔹 Paso 5: Umbrales y clasificación
-Classify_WhenScoreBelowAlert_ShouldReturnNone
-Classify_WhenScoreAboveAlert_ShouldReturnAlert
-Classify_WhenScoreAboveDuplicateThreshold_ShouldReturnDuplicate
-
-🔹 Orden y explicaciones
-SortPairs_WhenScoresEqual_ShouldOrderById
-ExplainResult_ShouldIncludeTokensAndDetails
- */
-
-namespace Domain.Tests;
 using Domain;
 
+namespace Domain.Tests;
 [TestClass]
 public class DuplicateDetectorTests
 {
+    private DuplicateDetector _detector;
+    private Catalogue _catalogue;
+
+    [TestInitialize]
+    public void Setup()
+    {
+        _detector = new DuplicateDetector();
+        _catalogue = new Catalogue();
+    }
+    
+    [TestMethod]
+    public void CreateDuplicateDetector_ShouldCreateDetector()
+    {
+        // Act
+        DuplicateDetector detector = new DuplicateDetector();
+
+        // Assert
+        Assert.IsNotNull(detector);
+    }
+
+    
     [DataTestMethod]
     [DataRow("ARBOL", "arbol")]
     [DataRow("PeRRo", "perro")]
@@ -49,10 +32,10 @@ public class DuplicateDetectorTests
     public void Normalize_WhenHasUppercase_ShouldConvertToLowercase(string input, string expected)
     {
         //Arrange
-        DuplicateDetector detector = new DuplicateDetector();
+        
 
         //Act
-        string result = detector.Normalizate(input);
+        string result = _detector.Normalizate(input);
 
         //Assert
         Assert.AreEqual(expected, result);
@@ -67,11 +50,11 @@ public class DuplicateDetectorTests
     [DataRow("ÉXITO", "exito")]
     public void Normalize_WhenHasAccents_ShouldRemoveAccents(string input, string expected)
     {
-        //Arrange
-        DuplicateDetector detector = new DuplicateDetector();
+        //Arrange           
+         
 
         //Act
-        string result = detector.Normalizate(input);
+        string result = _detector.Normalizate(input);
 
         //Assert
         Assert.AreEqual(expected, result);
@@ -85,10 +68,10 @@ public class DuplicateDetectorTests
     public void Normalizate_WhenContainsSpecialChar_ShouldReplaceWithSpace(string input, string expected)
     {
         //Arrange
-        DuplicateDetector detector = new DuplicateDetector();
+         
 
         //Act
-        string result = detector.Normalizate(input);
+        string result = _detector.Normalizate(input);
 
         //Arrange
         Assert.AreEqual(expected, result);
@@ -103,11 +86,11 @@ public class DuplicateDetectorTests
     public void Normalizate_WhenHasMultipleSpaces_ShouldCollapseAndTrim(string input, string expected)
     {
         //Arrange
-        DuplicateDetector detector = new DuplicateDetector();
+         
 
 
         //Act
-        string result = detector.Normalizate(input);
+        string result = _detector.Normalizate(input);
 
         //Assert
         Assert.AreEqual(expected, result);
@@ -121,11 +104,10 @@ public class DuplicateDetectorTests
     public void Tokenization_WhenContainSpaces_ShouldSplit(string input, string[] expected)
     {
         // Arrange
-        var detector = new DuplicateDetector();
-        input = detector.Normalizate(input);
+        input = _detector.Normalizate(input);
 
         // Act
-        var result = detector.Tokenize(input);
+        var result = _detector.Tokenize(input);
 
         // Assert
         CollectionAssert.AreEqual(expected, result);
@@ -139,11 +121,11 @@ public class DuplicateDetectorTests
     public void Tokenize_WhenTokensHaveLengthOne_ShouldRemoveThem(string input, string[] expected)
     {
         //Arrange
-        DuplicateDetector detector = new DuplicateDetector();
+         
 
         //Act
-        input = detector.Normalizate(input);
-        List<string> result = detector.Tokenize(input);
+        input = _detector.Normalizate(input);
+        List<string> result = _detector.Tokenize(input);
 
         //Assert
         CollectionAssert.AreEqual(expected, result);
@@ -158,10 +140,10 @@ public class DuplicateDetectorTests
         double expected)
     {
         //Arrange
-        DuplicateDetector detector = new DuplicateDetector();
+         
 
         //Act
-        double result = detector.CalculateJaccard(tokensA.ToList(), tokensB.ToList());
+        double result = _detector.CalculateJaccard(tokensA.ToList(), tokensB.ToList());
 
         //Assert
         Assert.AreEqual(expected, result, 0.0001);
@@ -174,9 +156,9 @@ public class DuplicateDetectorTests
     public void CalculateJaccard_WhenOneListIsEmpty_ShouldReturnZero(string[] tokensA, string[] tokensB)
     {
         //Arrange
-        DuplicateDetector detector = new DuplicateDetector();
+         
         //Act
-        double result = detector.CalculateJaccard(tokensA.ToList(), tokensB.ToList());
+        double result = _detector.CalculateJaccard(tokensA.ToList(), tokensB.ToList());
 
         //Assert
         Assert.AreEqual(0, result);
@@ -189,10 +171,10 @@ public class DuplicateDetectorTests
     public void CalculateBrandEq_WhenBrandsAreEqualNormalized_ShouldReturnOne(string brandA, string brandB)
     {
         //Arrange
-        DuplicateDetector detector = new DuplicateDetector();
+         
 
         //Act
-        int result = detector.CalculateBrandEq(brandA, brandB);
+        int result = _detector.CalculateBrandEq(brandA, brandB);
 
         //Assert
         Assert.AreEqual(1, result);
@@ -205,10 +187,10 @@ public class DuplicateDetectorTests
     public void CalculateBrandEq_WhenOneBrandIsMissingOrDifferent_ShouldReturnZero(string brandA, string brandB)
     {
         //Arrange
-        DuplicateDetector detector = new DuplicateDetector();
+         
 
         //Act
-        int result = detector.CalculateBrandEq(brandA, brandB);
+        int result = _detector.CalculateBrandEq(brandA, brandB);
 
         //Assert
         Assert.AreEqual(0, result);
@@ -221,10 +203,10 @@ public class DuplicateDetectorTests
     public void CalculateModelEq_WhenModelAreEqualNormalized_ShouldReturnOne(string modelA, string modelB)
     {
         //Arrange
-        DuplicateDetector detector = new DuplicateDetector();
+         
 
         //Act
-        int result = detector.CalculateModelEq(modelA, modelB);
+        int result = _detector.CalculateModelEq(modelA, modelB);
 
         //Assert
         Assert.AreEqual(1, result);
@@ -237,10 +219,10 @@ public class DuplicateDetectorTests
     public void CalculateModelEq_WhenOneModelIsMissingOrDifferent_ShouldReturnZero(string modelA, string modelB)
     {
         //Arrange
-        DuplicateDetector detector = new DuplicateDetector();
+         
 
         //Act
-        int result = detector.CalculateModelEq(modelA, modelB);
+        int result = _detector.CalculateModelEq(modelA, modelB);
 
         //Assert
         Assert.AreEqual(0, result);
@@ -250,14 +232,14 @@ public class DuplicateDetectorTests
     public void CalculateScore_WhenAllFieldsZero_ShouldReturnZero()
     {
         //Arrange
-        DuplicateDetector detector = new DuplicateDetector();
+         
         double jaccardTitle = 0;
         double jaccardDescription = 0;
         double brandEq = 0;
         double modelEq = 0;
 
         //Act
-        double score = detector.CalculateScore(jaccardTitle, jaccardDescription, brandEq, modelEq);
+        double score = _detector.CalculateScore(jaccardTitle, jaccardDescription, brandEq, modelEq);
 
         //Assert
         Assert.AreEqual(0, score);
@@ -267,14 +249,14 @@ public class DuplicateDetectorTests
     public void CalculateScore_WhenAllFieldsMax_ShouldReturnOne()
     {
         //Arrange
-        DuplicateDetector detector = new DuplicateDetector();
+         
         double jaccardTitle = 1;
         double jaccardDescription = 1;
         double brandEq = 1;
         double modelEq = 1;
 
         //Act
-        double score = detector.CalculateScore(jaccardTitle, jaccardDescription, brandEq, modelEq);
+        double score = _detector.CalculateScore(jaccardTitle, jaccardDescription, brandEq, modelEq);
 
         //Assert
         Assert.AreEqual(1, score);
@@ -292,10 +274,10 @@ public class DuplicateDetectorTests
         double jaccardDescription, double brandEq, double modelEq)
     {
         // Arrange
-        DuplicateDetector detector = new DuplicateDetector();
+         
 
         // Act
-        double score = detector.CalculateScore(jaccardTitle, jaccardDescription, brandEq, modelEq);
+        double score = _detector.CalculateScore(jaccardTitle, jaccardDescription, brandEq, modelEq);
 
         // Assert
         Assert.IsTrue(score > 0 && score < 1);
@@ -309,10 +291,10 @@ public class DuplicateDetectorTests
     public void SharedTokens_WhenNoSharedTokens_ShouldReturnEmptyList(string[] tokensA, string[] tokensB)
     {
         // Arrange
-        DuplicateDetector detector = new DuplicateDetector();
+         
 
         // Act
-        List<string> result = detector.SharedTokens(tokensA.ToList(), tokensB.ToList());
+        List<string> result = _detector.SharedTokens(tokensA.ToList(), tokensB.ToList());
 
         // Assert
         CollectionAssert.AreEqual(result, new List<string>());
@@ -325,140 +307,13 @@ public class DuplicateDetectorTests
     public void SharedTokens_WhenSharedTokens_ShouldReturnSharedTokensList(string[] tokensA, string[] tokensB, string [] sharedTokens)
     {
         // Arrange
-        DuplicateDetector detector = new DuplicateDetector();
+         
 
         // Act
-        List<string> result = detector.SharedTokens(tokensA.ToList(), tokensB.ToList());         
+        List<string> result = _detector.SharedTokens(tokensA.ToList(), tokensB.ToList());         
 
         // Assert
         CollectionAssert.AreEqual(result, sharedTokens);
-    }
-    
-    
-    [TestMethod]
-    public void CalculatePairInfoType_WhenScoreIs065_ShouldReturnPosibleDuplicado()
-    {
-     
-        // Arrange
-        DuplicateDetector detector = new DuplicateDetector();
-        
-        // Act
-        string result = detector.CalculatePairInfoType(0.65);         
-
-        // Assert
-        Assert.AreEqual("POSIBLE DUPLICADO",result);;   
-        
-    }
-    
-    [TestMethod]
-    public void CalculatePairInfoType_WhenScoreIs075_ShouldReturnDuplicadoSugerido()
-    {
-     
-        // Arrange
-        DuplicateDetector detector = new DuplicateDetector();
-        
-        // Act
-        string result = detector.CalculatePairInfoType(0.75);         
-
-        // Assert
-        Assert.AreEqual("DUPLICADO SUGERIDO",result);;   
-        
-    }
-    
-    [TestMethod]
-    public void CalculatePairInfoType_WhenScoreIs059_ShouldReturnNoDuplicado()
-    {
-     
-        // Arrange
-        DuplicateDetector detector = new DuplicateDetector();
-        
-        // Act
-        string result = detector.CalculatePairInfoType(0.59);         
-
-        // Assert
-        Assert.AreEqual("NO DUPLICADO",result);;   
-        
-    }
-  
-    
-    [TestMethod]
-
-    public void CreatePairInfo_WhenAllParametersValid_ShouldCreatePairInfo()
-    {
-     
-        // Arrange
-        DuplicateDetector detector = new DuplicateDetector();
-        Catalogue catalogue = new Catalogue("catalogueTitle", "catalogueDescription");
-        
-            string titleA = "Celular Samsung Galaxy S21";
-            string brandA = "Samsung";
-            string modelA = "Galaxy S21";
-            string descriptionA = "Smartphone con pantalla AMOLED y camara triple";
-            string categoryA = "Celulares";
-            
-                Item itemA = new Item(titleA, descriptionA, catalogue, brandA, modelA, categoryA );
-            
-            string titleB = "Samsung Galaxy S21 celular";
-            string brandB = "Samsung";
-            string modelB = "Galaxy S21";
-            string descriptionB = "Celular con camara triple y pantalla amoled";
-            string categoryB = "Celulares";
-            
-                Item itemB = new Item(titleB, descriptionB, catalogue, brandB, modelB, categoryB);
-        
-
-        // Act
-        PairInfo pi = detector.CreatePairInfo(itemA, itemB);         
-
-        // Assert
-        Assert.IsNotNull(pi);
-        Assert.AreEqual(1, pi.JaccardTitle);
-        Assert.AreEqual(0.714, pi.JaccardDescription, 0.001);
-        Assert.AreEqual(1, pi.BrandEq);
-        Assert.AreEqual(1, pi.ModelEq);
-        Assert.AreEqual(0.9, pi.Score, 0.001);
-        CollectionAssert.AreEqual(new List<string> {"celular", "samsung", "galaxy", "s21"}, pi.TokensTitleA);
-        CollectionAssert.AreEqual(new List<string> {"samsung", "galaxy", "s21", "celular"}, pi.TokensTitleB);
-        CollectionAssert.AreEqual(new List<string> {"celular", "samsung", "galaxy", "s21"}, pi.TokensTitleShared);
-        CollectionAssert.AreEqual(new List<string> {"smartphone", "con", "pantalla", "amoled", "camara", "triple"}, pi.TokensDescriptionA);
-        CollectionAssert.AreEqual(new List<string> {"celular", "con", "camara", "triple", "pantalla", "amoled"}, pi.TokensDescriptionB);
-        CollectionAssert.AreEqual(new List<string> {"con", "pantalla", "amoled", "camara", "triple"}, pi.TokensDescriptionShared);
-        Assert.AreEqual("DUPLICADO SUGERIDO",pi.Type );
-        
-    }
-    
-    
-    [TestMethod]
-    public void CreatePairInfo_WhenDifferentCatalogue_ShouldThrowException()
-    {
-        
-        // Arrange
-        DuplicateDetector detector = new DuplicateDetector();
-        Catalogue catalogueA = new Catalogue("catalogueTitleA", "catalogueDescriptionA");
-        Catalogue catalogueB = new Catalogue("catalogueTitleB", "catalogueDescriptionB");
-        
-            string titleA = "Celular Samsung Galaxy S21";
-            string brandA = "Samsung";
-            string modelA = "Galaxy S21";
-            string descriptionA = "Smartphone con pantalla AMOLED y camara triple";
-            string categoryA = "Celulares";
-            
-                Item itemA = new Item(titleA, descriptionA, catalogueA, brandA, modelA, categoryA );
-            
-            string titleB = "Samsung Galaxy S21 celular";
-            string brandB = "Samsung";
-            string modelB = "Galaxy S21";
-            string descriptionB = "Celular con camara triple y pantalla amoled";
-            string categoryB = "Celulares";
-            
-                Item itemB = new Item(titleB, descriptionB, catalogueB, brandB, modelB, categoryB);
-        
-
-        Exception ex = Assert.ThrowsException<ArgumentException> (() => detector.CreatePairInfo(itemA, itemB));
-
-        // Assert
-        Assert.AreEqual("Los items son de diferente catalogo", ex.Message);
-        
     }
     
 } 

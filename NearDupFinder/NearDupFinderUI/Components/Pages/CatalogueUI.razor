@@ -1,0 +1,75 @@
+@page "/Catalogue"
+@using Domain
+@using Services
+@using Services.DTOs
+
+@inject NavigationManager Navigation
+@inject CatalogueServices CatalogueServiceInjected
+
+<h3>Catalogue</h3>
+
+@if (alertVisible)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <strong>@alertMessage</strong>
+        <button type="button" class="btn-close" aria-label="Close" @onclick="ToggleAlertVisibility"></button>
+    </div>
+}
+
+<EditForm Model="@catalogue" OnValidSubmit="OnSubmit">
+    <div class="form-group">
+        <label for="title">Title</label>
+        <input type="text" class="form-control" id="title" @bind="catalogue.Title" />
+    </div>
+    <div class="form-group">
+        <label for="description">Description</label>
+        <input type="text" id="description" @bind="catalogue.Description" class="form-control" />
+    </div>
+    <div>
+        <button type="submit" class="btn btn-primary mt-2">Save</button>
+        <button type="button" class="btn btn-danger mt-2" @onclick="OnCancel">Cancel</button>
+        <button type="submit" class="btn btn-primary mt-2" @onclick="OnSeeCatalogues" >See Catalogues</button>
+    </div>
+</EditForm>
+
+
+
+@code {
+    private Catalogue catalogue = new();
+    private bool alertVisible = false;
+    private string alertMessage = "";
+
+    protected override void OnInitialized(){
+    }
+
+    
+    private void OnSubmit()
+    {
+        try
+        {
+            CatalogueServiceInjected.CreateCatalogue(CatalogueDto.ToDto(catalogue));
+            Navigation.NavigateTo("/User");
+        }
+        catch (ArgumentException e)
+        {
+            alertVisible = true;
+            alertMessage = e.Message;
+        }
+    }
+    
+    public void OnSeeCatalogues()
+    {
+        Navigation.NavigateTo("/GetCatalogues");
+    }
+    
+    public void OnCancel()
+    {
+        Navigation.NavigateTo("/");
+    }
+
+    
+    private void ToggleAlertVisibility()
+    {
+        alertVisible = !alertVisible;
+    }
+}

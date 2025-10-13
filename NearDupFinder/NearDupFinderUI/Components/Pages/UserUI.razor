@@ -1,0 +1,82 @@
+@page "/User"
+@using Domain
+@using Services
+
+@inject NavigationManager Navigation
+@inject UserService UserServiceInjected 
+
+
+<h3>User</h3>
+
+@if (alertVisible)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <strong>@alertMessage</strong>
+        <button type="button" class="btn-close" aria-label="Close" @onclick="ToggleAlertVisibility"></button>
+    </div>
+}
+
+<EditForm Model="@user" OnValidSubmit="OnSubmit">
+    <div class="form-group">
+        <label for="name">Name</label>
+        <input type="text" class="form-control" id="name" @bind="user.Name"/>
+    </div>
+    <div class="form-group">
+        <label for="surname">Surname</label>
+        <input type="text" id="surname" @bind="user.Surname" class="form-control"/>
+    </div>
+    <div class="form-group">
+        <label for="email">Email</label>
+        <input type="text" id="email" @bind="user.Email" class="form-control"/>
+    </div>
+    <div class="form-group">
+        <label for="birthDate">Birth Date</label>
+        <input type="date" id="birthDate" name="birthDate" @bind="user.BirthDate" class="form-control"/>
+    </div>
+    <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" @bind="user.Password" class="form-control"/>
+    </div>
+    <div class="form-group">
+        <label for="password">Rewrite Password</label>
+        <input type="password" id="rePassword" @bind="user.Password" class="form-control"/>
+    </div>
+    <button type="submit" class="btn btn-primary mt-2">Save</button>
+    <button type="button" class="btn btn-danger mt-2" @onclick="OnCancel">Cancel</button>
+</EditForm>
+
+@code {
+    private User user;
+    private bool alertVisible = false;
+    private string alertMessage = "";
+
+    protected override void OnInitialized()
+    {
+        user = new User();
+    }
+
+    public void OnSubmit()
+    {
+        try
+        {
+            UserServiceInjected.AddUser(user);
+            Navigation.NavigateTo("/User");
+        }
+        catch (ArgumentException e)
+        {
+            alertVisible = true;
+            alertMessage = e.Message;
+        }
+       
+    }
+
+    public void OnCancel()
+    {
+        //Navigation.NavigateTo("/Login");
+    }
+    
+    private void ToggleAlertVisibility()
+    {
+        alertVisible = !alertVisible;
+    }
+}

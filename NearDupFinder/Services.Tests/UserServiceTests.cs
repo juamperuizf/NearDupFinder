@@ -1,0 +1,466 @@
+using Repository;
+using Services;
+using Domain;
+using Services.DTOs;
+using Repository.Interfaces;
+
+namespace Services.Tests
+{
+    [TestClass]
+    public class UserServiceTests
+    {
+
+        private IUserList _repo;
+        private UserService _service;
+        private UserDto _dto;
+
+        [TestInitialize]
+        public void Setup()
+        {
+            _repo = new UserList();
+            _service = new UserService(_repo);
+            DateTime BirthDate = new DateTime(2004, 1, 1);
+            User user = new User("Jane", "Smith", "jane@mail.com", BirthDate , "Passs456.", User.Role.Admin);
+            _service.AddUser(user);
+            _dto = UserDto.ToDto(user);
+        }
+
+        [TestMethod]
+        public void CreateUserService_WithValidRepository_ShouldCreateService()
+        {
+            // Arrange
+
+
+            // Act
+
+
+            // Assert
+            Assert.IsNotNull(_service);
+        }
+        
+        [TestMethod]
+        public void CreateUserService_WithNullRepository_ShouldThrowException()
+        {
+            //Arrange
+            // Act
+            // Assert
+            var ex = Assert.ThrowsException<ArgumentException>(() => new UserService(null));
+            Assert.AreEqual("El repositorio no puede ser nulo", ex.Message);
+        }
+        
+        [TestMethod]
+        public void AddUser_ShouldDelegateToRepository()
+        {
+            User user = new User();
+            user.Email = "Email@mail.com";
+            _service.AddUser(user);
+
+            CollectionAssert.AreEqual(new List<User> { user }, _service.GetAll());
+        }
+        
+        [TestMethod]
+        public void AddUser_WhenDuplicateUser_ShouldThrowException()
+        {
+
+            // Arrange
+            User user = new User();
+            user.Email = "Email@mail.com";
+            _service.AddUser(user);
+
+            // Act
+            Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.AddUser(user));
+
+            // Assert
+            Assert.AreEqual("El user ya fue agregado a la lista", ex.Message);
+
+        }
+ 
+        [TestMethod]
+        public void AddUser_WhenUserIsNull_ShouldThrowException()
+        {
+            //Arrange
+            //Act
+            Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.AddUser(null));
+            //Assert
+            Assert.AreEqual("El user no puede ser nulo", ex.Message);
+        }
+
+        
+        [TestMethod]
+        public void SearchUser_WhenUserExists_ShouldReturnUser()
+        {
+            User user = new User();
+            user.Email = "mail@mail.com";
+            _service.AddUser(user);
+
+            User result = _service.SearchUser(user.Email);
+
+            Assert.AreEqual(user, result);
+        }
+        
+        [TestMethod]
+        public void SearchUser_WhenUserDoesNotExist_ShouldReturnNull()
+        {
+            User user = new User();
+            user.Email = "Email@mail.com";
+            _service.AddUser(user);
+            
+            User result = _service.SearchUser("EsteEmailNoExiste@mail.com");
+            
+            Assert.IsNull(result);
+        }
+        
+        [TestMethod]
+        public void SearchUser_WhenListIsEmpty_ShouldReturnNull()
+        {
+            
+            User result = _service.SearchUser("Email@mail.com");
+            
+            Assert.IsNull(result);
+        }
+        
+        [TestMethod]
+        public void DeleteUser_WhenUserExists_ShouldDeleteUser()
+        {
+            User user1 = new User();
+            user1.Email = "EmailA@mail.com";
+            User user2 = new User();
+            user2.Email = "EmailB@mail.com";
+            
+
+            _service.AddUser(user1);
+            _service.AddUser(user2);
+
+            _service.DeleteUser(user1.Email);
+
+            Assert.IsNull(_service.SearchUser(user1.Email));
+            Assert.AreEqual(1, _service.GetAll().Count);
+        }
+        
+        [TestMethod]
+        public void DeleteUser_WhenUserDoesNotExist_ShouldThrowException()
+        {
+            // Arrange
+
+            User u1 = new User();
+            u1.Email = "EmailA@mail.com";
+            User u2 = new User();
+            u2.Email = "EmailB@mail.com";
+            User u3 = new User();
+            u3.Email = "EmailC@mail.com";
+
+            _service.AddUser(u1);
+            _service.AddUser(u2);
+            _service.AddUser(u3);
+
+            // Act
+            Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.DeleteUser("mail@mail.com"));
+
+            // Assert
+            Assert.AreEqual("No existe un user con el Email especificado", ex.Message);
+        }
+        
+        [TestMethod]
+        public void GetAll_ShouldReturnAllUsersFromRepository()
+        {
+            // Arrange
+            User user1 = new User();
+            user1.Email = "EmailA@mail.com";
+            User user2 = new User();
+            user2.Email = "EmailB@mail.com";
+            
+
+            _service.AddUser(user1);
+            _service.AddUser(user2);
+
+            // Act
+            List<User> users = _service.GetAll();
+
+            // Assert
+            CollectionAssert.AreEqual(new List<User> { user1, user2 }, users);
+        }
+        
+        [TestMethod]
+        public void CreateUser_WhenValidDto_ShouldCreateUserWithCorrectData()
+        {
+            // Arrange
+            
+            string password = "Password123.";
+            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+
+
+            // Act
+            
+            User createdUser = _service.CreateUser(_dto, password, admin );
+
+            // Assert
+            Assert.IsNotNull(createdUser);
+            Assert.AreEqual(_dto.Name, createdUser.Name);
+            Assert.AreEqual(_dto.Surname, createdUser.Surname);
+            Assert.AreEqual(_dto.Email, createdUser.Email);
+            Assert.AreEqual(_dto.BirthDate, createdUser.BirthDate);
+            Assert.IsTrue(createdUser.UserRole == User.Role.Admin || createdUser.UserRole == User.Role.AdminSupervisor);
+        }
+
+        [TestMethod]
+        public void CreateUser_WhenSupervisorTriesValidDto_ShouldThrowException()
+        {
+            // Arrange
+
+            string password = "Password123.";
+            User sup = new User("Jane", "Smith", "sup@mail.com", new DateTime(2004, 1, 1), "Passs456.",
+                User.Role.Supervisor);
+
+
+            // Act
+            Exception ex =
+                Assert.ThrowsException<UnauthorizedAccessException>(() => _service.CreateUser(_dto, password, sup));
+
+
+            // Assert
+            Assert.AreEqual(ex.Message, "Solo un admin puede crear usuarios" );
+            }
+        
+        [TestMethod]
+        public void EditUser_AdminCanEditUser_ShouldUpdateFields()
+        {
+            // Arrange
+            string newPassword = "Newpass123.";
+            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            User user = new User("aaaa", "bbbbb", "jane@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            _service.AddUser(user);
+
+            // Act
+            User edited = _service.EditUser(_dto, newPassword, true, admin);
+
+            // Assert
+            Assert.AreEqual("Jane", edited.Name);
+            Assert.AreEqual("Smith", edited.Surname);
+            Assert.AreEqual(User.HashPassword(newPassword), edited.Password);
+            Assert.IsTrue(edited.MustChangePassword);
+        }
+
+        [TestMethod]
+        public void EditUser_WhenSupCanEditUser_ShouldThrowException()
+        {
+            // Arrange
+            string newPassword = "Newpass123.";
+            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.",
+                User.Role.Admin);
+            User user = new User("aaaa", "bbbbb", "jane@mail.com", new DateTime(2004, 1, 1), "Passs456.",
+                User.Role.Admin);
+            _service.AddUser(user);
+
+            // Act
+            Exception ex =
+                Assert.ThrowsException<UnauthorizedAccessException>(() => _service.EditUser(_dto, newPassword, false, admin));
+            
+            //Assert
+            Assert.AreEqual(ex.Message, "Solo un admin puede editar usuarios");
+    }
+        [TestMethod]
+        public void EditUser_WhenUserDoesNotExist_ShouldThrowException()
+        {
+            // Arrange
+            string newPassword = "Newpass123.";
+            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.",
+                User.Role.Admin);
+            User user = new User("aaaa", "bbbbb", "jane@mail.com", new DateTime(2004, 1, 1), "Passs456.",
+                User.Role.Admin);
+
+            // Act & Assert
+            Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.EditUser(_dto, newPassword,false, admin));
+            Assert.AreEqual("No se encontró el usuario a editar", ex.Message);
+        }
+        
+        [TestMethod]
+        public void Login_WhenEmailAndPasswordAreCorrect_ShouldReturnUser()
+        {
+            // Arrange
+            string email = "test@example.com";
+            string password = "Password123";
+            string hashedPassword = User.HashPassword(password);
+
+            User user = new User("John", "Doe", email, DateTime.Now.AddYears(-25), hashedPassword, User.Role.Admin)
+            {
+                MustChangePassword = false
+            };
+            _service.AddUser(user);
+
+            // Act
+            var result = _service.Login(email, password);
+
+            // Assert
+            Assert.IsNotNull(result);
+            Assert.AreEqual(email, result.Email);
+        }
+        
+        [TestMethod]
+        public void Login_WhenPasswordIncorrect_ShouldThrowUnauthorizedAccessException()
+        {
+            // Arrange
+            string email = "john@example.com";
+            string wrongPassword = "WrongPassword";
+            User user = new User("John", "Doe", email, DateTime.Now.AddYears(-25), "Passs123.", User.Role.Admin);
+            _service.AddUser(user);
+            
+            // Act
+            Exception ex = Assert.ThrowsException<UnauthorizedAccessException>(() =>
+                _service.Login(email, wrongPassword)
+            );
+
+            // Assert
+            Assert.AreEqual("Contraseña incorrecta", ex.Message);
+        }
+        
+        [TestMethod]
+        public void Login_WhenEmailOrPasswordIsNullOrWhiteSpace_ShouldThrowArgumentException()
+        {
+            // Arrange
+            string emptyEmail = "";
+            string password = "SomePassword";
+
+            // Act
+            Exception ex1 = Assert.ThrowsException<ArgumentException>(() =>
+                _service.Login(emptyEmail, password)
+            );
+
+            Exception ex2 = Assert.ThrowsException<ArgumentException>(() =>
+                    _service.Login("user@example.com", "   ") // solo espacios
+            );
+
+            // Assert
+            Assert.AreEqual("Email y contraseña son requeridos", ex1.Message);
+            Assert.AreEqual("Email y contraseña son requeridos", ex2.Message);
+        }
+        [TestMethod]
+        public void Login_WhenUserNotFound_ShouldThrowArgumentException()
+        {
+            // Arrange
+            string email = "nonexistent@example.com";
+            string password = "password123";
+
+            // Act
+            Exception ex = Assert.ThrowsException<ArgumentException>(() =>
+                _service.Login(email, password)
+            );
+
+            // Assert
+            Assert.AreEqual("Usuario no encontrado", ex.Message);
+        }
+        [TestMethod]
+        public void Login_WhenUserMustChangePassword_ShouldThrowException()
+        {
+            // Arrange
+            string email = "user@example.com";
+            string password = "Password123!";
+            
+            var user = new User("Name", "Surname", email, DateTime.Now.AddYears(-25), password, User.Role.Admin)
+            {
+                MustChangePassword = true
+            };
+            
+            _service.AddUser(user);
+    
+            // Act 
+            Exception ex = Assert.ThrowsException<UnauthorizedAccessException>(() => _service.Login(email, password));
+           
+            //Assert
+            Assert.AreEqual("Debe cambiar la contraseña antes de ingresar", ex.Message);
+        }
+        
+        [TestMethod]
+        public void ChangePassword_WhenValid_ShouldUpdatePasswordAndUnsetFlag()
+        {
+            // Arrange
+            string newPassword = "NewPass456.";
+            string confirmPassword = "NewPass456.";
+            string email = "user@example.com";
+            string password = "Password123!";
+            var user = new User("Name", "Surname", email, DateTime.Now.AddYears(-25), password, User.Role.Admin);
+            _service.AddUser(user);
+
+            // Act
+            _service.ChangePassword(user, newPassword, confirmPassword);
+
+            // Assert
+            Assert.AreEqual(User.HashPassword(newPassword), user.Password);
+            Assert.IsFalse(user.MustChangePassword);
+        }
+        
+        [TestMethod]
+        public void ChangePassword_WhenNewOrConfirmPasswordIsEmpty_ShouldThrowException()
+        {
+            // Arrange
+            string newPassword = "";
+            string confirmPassword = "SomePassword";
+            string email = "user@example.com";
+            string password = "Password123!";
+            var user = new User("Name", "Surname", email, DateTime.Now.AddYears(-25), password, User.Role.Admin);
+            _service.AddUser(user);
+            
+            // Act
+            Exception ex = Assert.ThrowsException<ArgumentException>(() =>
+                _service.ChangePassword(user, newPassword, confirmPassword)
+            );
+
+            // Assert
+            Assert.AreEqual("Debe ingresar la nueva contraseña en ambos campos", ex.Message);
+
+           
+            ex = Assert.ThrowsException<ArgumentException>(() =>
+                _service.ChangePassword(user, "SomePassword", "")
+            );
+
+            Assert.AreEqual("Debe ingresar la nueva contraseña en ambos campos", ex.Message);
+        }
+        
+        
+        [TestMethod]
+        public void ChangePassword_WhenPasswordsDoNotMatch_ShouldThrowException()
+        {
+            // Arrange
+            string newPassword = "Password123.";
+            string confirmPassword = "Password456.";
+            string email = "user@example.com";
+            string password = "Password123!";
+            var user = new User("Name", "Surname", email, DateTime.Now.AddYears(-25), password, User.Role.Admin);
+            _service.AddUser(user);
+
+            // Act
+            Exception ex = Assert.ThrowsException<ArgumentException>(() =>
+                _service.ChangePassword(user, newPassword, confirmPassword)
+            );
+
+            // Assert
+            Assert.AreEqual("Las contraseñas no coinciden", ex.Message);
+        }
+        [TestMethod]
+        public void EditUser_CannotChangeLastAdminToSupervisor_ShouldThrowException()
+        {
+            // Arrange
+            
+            var actingUser = _service.SearchUser("jane@mail.com"); 
+            var dto = new UserDto
+            {
+                Name = "Admin Mod",
+                Surname = "Uno Mod",
+                Email = "jane@mail.com",
+                BirthDate = new DateTime(1990, 1, 1),
+                EsAdmin = false, 
+                EsSupervisor = true
+            };
+            
+            // Act
+            Exception ex = Assert.ThrowsException<InvalidOperationException>(() =>
+                _service.EditUser(dto, "newpassword", false,  actingUser)
+            );
+
+            // Assert
+            Assert.AreEqual("No se puede cambiar el rol del último admin a supervisor", ex.Message);
+        }
+        
+        
+        
+    }
+}

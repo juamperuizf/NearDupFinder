@@ -276,10 +276,8 @@ namespace ServicesTests
         var itemA = new Item("iPhone 13", "iPhone 13 con memoria 128GB", catalogue);
         var itemB = new Item("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
 
-        var service = new ClusterServices();
-
         // Act
-        service.ConfirmDuplicate(catalogue, itemA, itemB);
+        _service.ConfirmDuplicate(catalogue, itemA, itemB);
 
         // Assert
         Assert.AreEqual(1, catalogue.Clusters.Count);
@@ -293,12 +291,10 @@ namespace ServicesTests
         var itemA = new Item("iPhone 13", "iPhone 13 con memoria 128GB", catalogue);
         var itemB = new Item("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
         var itemC = new Item("iPhone 13 de 128Gb", "Celular Apple iPhone 13 128gb", catalogue);
-
-        var service = new ClusterServices();
-
+        
         // Act
-        service.ConfirmDuplicate(catalogue, itemA, itemB);
-        service.ConfirmDuplicate(catalogue, itemA, itemC);
+        _service.ConfirmDuplicate(catalogue, itemA, itemB);
+        _service.ConfirmDuplicate(catalogue, itemA, itemC);
 
         // Assert
         Assert.AreEqual(1, catalogue.Clusters.Count);
@@ -315,11 +311,9 @@ namespace ServicesTests
         var itemB = new Item("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
         var itemC = new Item("iPhone 13 de 128Gb", "Celular Apple iPhone 13 128gb", catalogue);
 
-        var service = new ClusterServices();
-
         // Act
-        service.ConfirmDuplicate(catalogue, itemB, itemC);
-        service.ConfirmDuplicate(catalogue, itemA, itemB);
+        _service.ConfirmDuplicate(catalogue, itemB, itemC);
+        _service.ConfirmDuplicate(catalogue, itemA, itemB);
 
         // Assert
         Assert.AreEqual(1, catalogue.Clusters.Count);
@@ -336,14 +330,12 @@ namespace ServicesTests
         var itemB = new Item("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
         var itemC = new Item("iPhone 13 de 128Gb", "Celular Apple iPhone 13 128gb", catalogue);
         var itemD = new Item("iphone 13 128 Gb", "Smartphone apple iPhone 13 128 Gb", catalogue);
-
-        var service = new ClusterServices();
-
-        // Act
-        service.ConfirmDuplicate(catalogue, itemA, itemB);
-        service.ConfirmDuplicate(catalogue, itemC, itemD);
         
-        service.ConfirmDuplicate(catalogue, itemA, itemC);
+        // Act
+        _service.ConfirmDuplicate(catalogue, itemA, itemB);
+        _service.ConfirmDuplicate(catalogue, itemC, itemD);
+        
+        _service.ConfirmDuplicate(catalogue, itemA, itemC);
 
         // Assert
         Assert.AreEqual(1, catalogue.Clusters.Count);
@@ -358,15 +350,13 @@ namespace ServicesTests
         var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
         var itemA = new Item("iPhone 13", "iPhone 13 con memoria 128GB", catalogue);
         var itemB = new Item("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
-
-        var service = new ClusterServices();
-
+        
         // Act
-        service.ConfirmDuplicate(catalogue, itemA, itemB);
+        _service.ConfirmDuplicate(catalogue, itemA, itemB);
         int clustersBefore = catalogue.Clusters.Count;
         int membersBefore = catalogue.Clusters.First().Members.Count;
         
-        service.ConfirmDuplicate(catalogue, itemA, itemB);
+        _service.ConfirmDuplicate(catalogue, itemA, itemB);
 
         // Assert
         Assert.AreEqual(clustersBefore, catalogue.Clusters.Count);
@@ -383,13 +373,11 @@ namespace ServicesTests
         var itemB = new Item("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
         var itemC = new Item("iPhone 13 de 128Gb", "Celular Apple iPhone 13 128gb", catalogue);
         
-        var service = new ClusterServices();
-        
         //Act
-        service.ConfirmDuplicate(catalogue, itemA, itemB);
-        service.ConfirmDuplicate(catalogue, itemC, itemA);
+        _service.ConfirmDuplicate(catalogue, itemA, itemB);
+        _service.ConfirmDuplicate(catalogue, itemC, itemA);
         
-        service.RemoveItemFromCluster(catalogue, itemA);
+        _service.RemoveItemFromCluster(catalogue, itemA);
         
         //Assert
         
@@ -406,12 +394,10 @@ namespace ServicesTests
         var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
         var itemA = new Item("iPhone 13", "iPhone 13 con memoria 128GB", catalogue);
         var itemB = new Item("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
-                
-        var service = new ClusterServices();
         
-        service.ConfirmDuplicate(catalogue, itemA, itemB);
-        service.RemoveItemFromCluster(catalogue, itemA);
-        service.RemoveItemFromCluster(catalogue, itemB);
+        _service.ConfirmDuplicate(catalogue, itemA, itemB);
+        _service.RemoveItemFromCluster(catalogue, itemA);
+        _service.RemoveItemFromCluster(catalogue, itemB);
         
         Assert.AreEqual(0, catalogue.Clusters.Count);
         

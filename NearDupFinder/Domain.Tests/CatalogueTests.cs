@@ -445,7 +445,7 @@ public class CatalogueTests
         Exception ex = Assert.ThrowsException<ArgumentException>(() => catalogue.DeleteItem(4));
 
         // Assert
-        Assert.AreEqual("No existe un item con el ID especificado", ex.Message);
+        Assert.AreEqual("No existe un ítem con el ID especificado", ex.Message);
     }
 
      [TestMethod]
@@ -522,7 +522,7 @@ public class CatalogueTests
             var item2 = new Item("Item2", "Desc2", catalogue);
             var cluster = new Cluster(item1,item2);
             
-            catalogue.Clusters.Add(cluster);
+            catalogue.AddCluster(cluster);
             
             // Act
             Cluster result = catalogue.FindCluster(item1);
@@ -539,7 +539,7 @@ public class CatalogueTests
             var item2 = new Item("Item2", "Desc2", catalogue);
             var cluster = new Cluster(item1,item2);
             
-            catalogue.Clusters.Add(cluster);
+            catalogue.AddCluster(cluster);
 
             var newItem = new Item("NewItem", "DescNew", catalogue);
 
@@ -561,7 +561,7 @@ public class CatalogueTests
             
             var cluster = new Cluster(item1,item2);
             cluster.AddMember(item3);
-            catalogue.Clusters.Add(cluster);
+            catalogue.AddCluster(cluster);
 
             // Act
             catalogue.RemoveItemFromCluster(item1);
@@ -583,7 +583,7 @@ public class CatalogueTests
             var item2 =  new Item("Item2", "Desc2", catalogue);
             
             var cluster = new Cluster(item1, item2);
-            catalogue.Clusters.Add(cluster);
+            catalogue.AddCluster(cluster);
 
             // Act
             catalogue.RemoveItemFromCluster(item2);

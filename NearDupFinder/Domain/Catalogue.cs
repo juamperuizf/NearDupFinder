@@ -1,3 +1,5 @@
+using System.Collections;
+
 namespace Domain;
 
 public class Catalogue
@@ -34,6 +36,12 @@ public class Catalogue
         }
     }
     
+    public List<Cluster> Clusters => _clusters;
+    public List<Item> Items => _items;
+    public List<PairInfo> Pairs => _pairs;
+
+
+    
     public void AddItem(Item item)
     {
         EnsureItemIsUnique(item);
@@ -47,7 +55,7 @@ public class Catalogue
     {
         var item = _items.FirstOrDefault(i => i.Id == itemId);
         if (item == null)
-            throw new ArgumentException($"No existe un ítem con el ID {itemId}");
+            throw new ArgumentException("No existe un ítem con el ID especificado");
         return item;
     }
     public void DeleteItem(int itemId)
@@ -92,7 +100,6 @@ public class Catalogue
     {
         _pairs.Remove(pairInfo);
     }
-    
     public PairInfo CreatePairInfo(Item itemA, Item itemB) 
     {
 
@@ -165,12 +172,10 @@ public class Catalogue
     } 
     
     
-    
     public void AddCluster(Cluster cluster)
     {
         _clusters.Add(cluster);
     }
-
     public void RemoveCluster(Cluster cluster)
     {
         if (!_clusters.Contains(cluster))
@@ -178,12 +183,10 @@ public class Catalogue
 
         _clusters.Remove(cluster);
     }
-    
     public Cluster FindCluster(Item item)
     {
         return _clusters.FirstOrDefault(c => c.Members.Any(m => m.Id == item.Id));
     }
-    
     public void MergeCluster(Cluster clusterA, Cluster clusterB)
     {
         var itemsToMove = clusterB.Members.ToList();
@@ -194,7 +197,6 @@ public class Catalogue
         clusterA.SelectCanonical();
         clusterA.UpdateCanonical();
     }
-    
     public void RemoveItemFromCluster(Item item)
     {
         var cluster = FindCluster(item);
@@ -207,13 +209,11 @@ public class Catalogue
             _clusters.Remove(cluster);
         }
     }
-    
     public Catalogue(string title, string description)
     {
         Title = title;
         Description = description;
     }
-
     public Catalogue() { }
 
 }

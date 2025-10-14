@@ -4,9 +4,9 @@ public class Catalogue
 {
     private string _title;
     private string _description;
-    private List<Cluster> _clusters = new List<Cluster>();
-    private List<Item> _items = new List<Item>();
-    private List<PairInfo> _pairs = new List<PairInfo>();
+    private readonly List<Cluster> _clusters = new();
+    private readonly List<Item> _items = new();
+    private readonly List<PairInfo> _pairs = new();
 
     public string Title
     {
@@ -33,45 +33,52 @@ public class Catalogue
             _description = value;
         }
     }
-    public IReadOnlyList<Cluster> Clusters => _clusters.AsReadOnly();
-    public IReadOnlyList<Item> Items => _items.AsReadOnly();
-    public IReadOnlyList<PairInfo> Pairs => _pairs.AsReadOnly();
-    
     
     public void AddItem(Item item)
     {
         EnsureItemIsUnique(item);
-        Items.Add(item);
+        _items.Add(item);
     }
-
     public Item SearchItem(int itemId)
     {
-        return Items.FirstOrDefault(item => item.Id == itemId);
+        return _items.FirstOrDefault(item => item.Id == itemId);
     }
-    
-    private void EnsureItemExists(int itemId)
+    private Item GetItemOrThrow(int itemId)
     {
-        if (!Items.Contains(SearchItem(itemId)))
-            throw new ArgumentException("No existe un item con el ID especificado");
+        var item = _items.FirstOrDefault(i => i.Id == itemId);
+        if (item == null)
+            throw new ArgumentException($"No existe un ítem con el ID {itemId}");
+        return item;
     }
-
     public void DeleteItem(int itemId)
     {
-        EnsureItemExists(itemId);
-        Items.Remove(SearchItem(itemId));
+        var item = GetItemOrThrow(itemId);
+        _items.Remove(item);
     }
-    
-    private void EnsurePairIsUnique(PairInfo pair)
-    {
-        if (Pairs.Contains(pair))
-            throw new ArgumentException("El par ya existe en el catálogo");
-    }
-
     private void EnsureItemIsUnique(Item item)
     {
-        if (Items.Contains(item))
+        if (_items.Contains(item))
             throw new ArgumentException("El ítem ya existe en el catálogo");
     }
+    public Item CreateItem(string title,  string description, Catalogue catalogue, string brand = null, string model = null, string  category = null)
+    {
+        Item item = new Item(title, description, catalogue, brand, model, category);
+        AddItem(item);
+        return item;
+    }
+    public Item EditItem(int id, string title, string description, Catalogue catalogue, string brand = null, string model = null, string category = null)
+    {
+        var item = GetItemOrThrow(id);
+        item.Title = title;
+        item.Description = description;
+        item.Catalogue = catalogue;
+        item.Brand = brand;
+        item.Model = model;
+        item.Category = category;
+        return item;
+    }
+
+    
     
     
     public void AddPairInfo(PairInfo pairInfo)
@@ -94,25 +101,6 @@ public class Catalogue
         }
     }
     
-    public Item CreateItem(string title,  string description, Catalogue catalogue, string brand = null, string model = null, string  category = null)
-    {
-        Item item = new Item(title, description, catalogue, brand, model, category);
-        AddItem(item);
-        return item;
-    }
-    
-    public Item EditItem(int id, string title,  string description, Catalogue catalogue, string brand = null, string model = null, string  category = null)
-    {
-        
-        Item item = SearchItem(id);
-        item.Title = title;
-        item.Description = description;
-        item.Catalogue = catalogue;
-        item.Brand = brand;
-        item.Model = model;
-        item.Category = category;
-        return item;
-    }
 
    
     public PairInfo CreatePairInfo(Item itemA, Item itemB) 
@@ -242,19 +230,19 @@ public class Catalogue
     
     public Catalogue(string title, string description)
     {
-        this.Title = title;
-        this.Description = description;
-        this.Clusters = new List<Cluster>();
-        this.Items = new List<Item>();
-        this.Pairs = new List<PairInfo>();
+        Title = title;
+        Description = description;
+        Clusters = new List<Cluster>();
+        Items = new List<Item>();
+        Pairs = new List<PairInfo>();
 
     }
 
     public Catalogue()
     {
-        this.Clusters = new List<Cluster>();
-        this.Items = new List<Item>();
-        this.Pairs = new List<PairInfo>();
+        Clusters = new List<Cluster>();
+        Items = new List<Item>();
+        Pairs = new List<PairInfo>();
     }
 
 }

@@ -22,17 +22,27 @@ public class CatalogueServices
         _repository.AddCatalogue(catalogue);
     }
     
-    public void EditCatalogue(CatalogueDto dto)
+    public void EditCatalogue(CatalogueDto dto, string oldTitle)
     {
         if (dto == null)
             throw new NullReferenceException("El catálogo no puede ser nulo");
 
-        var existing = _repository.SearchCatalogue(dto.Title);
+        if (string.IsNullOrWhiteSpace(oldTitle))
+            throw new ArgumentException("El título anterior no puede ser nulo o vacío");
+
+        // Decodifica el texto de la URL (por si viene con %20, etc.)
+        oldTitle = Uri.UnescapeDataString(oldTitle).Trim();
+
+        // Busca de forma tolerante (sin tocar el repositorio)
+        var existing = _repository.Catalogues
+            .FirstOrDefault(c => 
+                string.Equals(c.Title.Trim(), oldTitle, StringComparison.OrdinalIgnoreCase));
 
         if (existing == null)
-            throw new ArgumentException("No existe un catálogo con el título especificado");
-        
-        existing.Description = dto.Description;
+            throw new ArgumentException($"No existe un catálogo con el título especificado: '{oldTitle}'");
+
+        existing.Title = dto.Title.Trim();
+        existing.Description = dto.Description?.Trim() ?? string.Empty;
     }
 
     public void DeleteCatalogue(CatalogueDto dto)

@@ -1,48 +1,61 @@
-@page "/UpdateCatalogue"
+@page "/UpdateCatalogue/{catalogueTitle}"
 @using Domain
 @using Repository
+@using Services
+@using Services.DTOs
 
 @inject CatalogueList CatalogueListInjected
-@inject NavigationManager NavigationManagerInjected
+@inject CatalogueServices CatalogueServicesInjected
+@inject NavigationManager Navigation
 
 <h3>Update Catalogue</h3>
 
 <EditForm Model="@cat" OnValidSubmit="OnSubmit">
     <div class="form-group">
-        <label for="title">Títle</label>
-        <input type="text" class="form-control" id="title" @bind="cat.Title" disabled/>
-        <ValidationMessage For="@(() => cat.Title)"/>
+        <label>Title</label>
+        <InputText @bind-Value="cat.Title" class="form-control" />
     </div>
-    <div class="form-group">
-        <label for="director">Director</label>
-        <input type="text" id="director" @bind="cat.Description" class="form-control"/>
-        <ValidationMessage For="@(() => cat.Description)"/>
+
+    <div class="form-group mt-2">
+        <label>Description</label>
+        <InputText @bind-Value="cat.Description" class="form-control" />
     </div>
-    <button type="submit" class="btn btn-primary mt-2">Update Catalogue</button>
-    <button type="button" class="btn btn-secondary mt-2" @onclick="OnCancel">Cancel</button>
+
+    <button type="submit" class="btn btn-success mt-3">Save</button>
+    <button type="button" class="btn btn-secondary mt-3 ms-2" @onclick="GoBack">Cancel</button>
 </EditForm>
 
 @code {
 
-    public Catalogue cat { get; set; }
-    
     [Parameter]
-    public string catalogueTitle { get; set; }
+    public string? catalogueTitle { get; set; }
+
+    private Catalogue cat = new();
+    private string? oldTitle;
 
     protected override void OnInitialized()
     {
-        //cat = CatalogueListInjected.GetCatalogueByTitle(catalogueTitle);
+        if (!string.IsNullOrEmpty(catalogueTitle))
+        {
+            var originalCat = CatalogueServicesInjected.SearchCatalogue(catalogueTitle);
+            cat = new Catalogue
+            {
+                Title = originalCat.Title,
+                Description = originalCat.Description
+            };
+            oldTitle = originalCat.Title;
+        }
     }
 
-    public void OnSubmit()
+    private void OnSubmit()
     {
-        //CatalogueListInjected.UpdateCatalogue(cat);
-        NavigationManagerInjected.NavigateTo("/GetCatalogues");
+        CatalogueServicesInjected.EditCatalogue(CatalogueDto.ToDto(cat), oldTitle!);
+        Navigation.NavigateTo("/GetCatalogues");
     }
 
-    public void OnCancel()
+    private void GoBack()
     {
-        NavigationManagerInjected.NavigateTo("/GetCatalogues");
+        Navigation.NavigateTo("/GetCatalogues");
     }
 
 

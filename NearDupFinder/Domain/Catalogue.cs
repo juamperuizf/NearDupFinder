@@ -78,27 +78,19 @@ public class Catalogue
         return item;
     }
 
-    
-    
-    
+    private void EnsurePairIsUnique(PairInfo pair)
+    {
+        if (_pairs.Contains(pair))
+            throw new ArgumentException("El par ya existe en el catálogo");
+    }
     public void AddPairInfo(PairInfo pairInfo)
     {
         EnsurePairIsUnique(pairInfo);
-        this.Pairs.Add(pairInfo);
+        _pairs.Add(pairInfo);
     }
-    
     public void DeletePairInfo(PairInfo pairInfo)
     {
-       
-        this.Pairs.Remove(pairInfo);
-    }
-    
-    private void ValidateDuplicateItem(Item item)
-    {
-        if (this.Items.Contains(item))
-        {
-            throw new ArgumentException("El item ya fue agregado a este catalogo");
-        }
+        _pairs.Remove(pairInfo);
     }
     
 

@@ -1,8 +1,8 @@
 @page "/ItemList"
-@using Domain
 @using Services
 @using Services.DTOs
 @using Repository
+
 
 @inject NavigationManager Navigation
 @inject CatalogueServices CatalogueServicesInjected
@@ -10,7 +10,31 @@
 
 <h3>Items</h3>
 
-@if (items == null || items.Count == 0)
+
+<div class="mb-3 d-flex gap-3 align-items-end">
+    <div>
+        <label class="form-label">Buscar</label>
+        <input class="form-control" @bind="searchText" placeholder="Título o descripción..." />
+    </div>
+
+
+    <div>
+        <label class="form-label">Categoría</label>
+        <select class="form-select" @bind="selectedCategory">
+            <option value="">Todas</option>
+            @foreach (var cat in categories)
+            {
+                <option value="@cat">@cat</option>
+            }
+        </select>
+    </div>
+
+
+    <button class="btn btn-primary" @onclick="ApplyFilters">Buscar</button>
+</div>
+
+
+@if (filteredItems == null || filteredItems.Count == 0)
 {
     <p>No items found.</p>
 }
@@ -18,57 +42,107 @@ else
 {
     <table class="table table-striped table-hover">
         <thead>
-        <tr>
-            <th>ID</th>
-            <th>Title</th>
-            <th>Description</th>
-            <th>Catalogue</th>
-            <th>Brand</th>
-            <th>Model</th>
-            <th>Category</th>
-            <th></th>
-        </tr>
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Description</th>
+                <th>Catalogue</th>
+                <th>Brand</th>
+                <th>Model</th>
+                <th>Category</th>
+                <th></th>
+            </tr>
         </thead>
         <tbody>
-        @foreach (var i in items)
-        {
-            <tr>
-                <td>@i.Id</td>
-                <td>@i.Title</td>
-                <td>@i.Description</td>
-                <td>@i.CatalogueTitle</td>
-                <td>@i.Brand</td>
-                <td>@i.Model</td>
-                <td>@i.Category</td>
-                <td>
-                    <button class="btn btn-sm btn-primary me-1" @onclick="() => EditItem(i.Id)">
-                        Edit
-                    </button>
-                    <button class="btn btn-sm btn-danger" @onclick="() => DeleteItem(i.Id, i.CatalogueTitle)">
-                        Delete
-                    </button>
-                </td>
-            </tr>
-        }
+            @foreach (var i in filteredItems)
+            {
+                <tr>
+                    <td>@i.Id</td>
+                    <td>@i.Title</td>
+                    <td>@i.Description</td>
+                    <td>@i.CatalogueTitle</td>
+                    <td>@i.Brand</td>
+                    <td>@i.Model</td>
+                    <td>@i.Category</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary me-1" @onclick="() => EditItem(i.Id)">
+                            Edit
+                        </button>
+                        <button class="btn btn-sm btn-danger" @onclick="() => DeleteItem(i.Id, i.CatalogueTitle)">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+            }
         </tbody>
     </table>
+
 
     <button class="btn btn-secondary mt-2" @onclick="GoBack">Back to Home</button>
 }
 
+
 @code {
-    private List<Services.DTOs.ItemDto> items = new();
+    private List<ItemDto> items = new();
+    private List<ItemDto> filteredItems = new();
+    private List<string> categories = new();
+
+
+    private string searchText = string.Empty;
+    private string selectedCategory = string.Empty;
+
 
     protected override void OnInitialized()
     {
         LoadItems();
     }
 
+
     private void LoadItems()
     {
         items = CatalogueServicesInjected.GetAllGlobalItemDto();
+
+
+        categories = items
+            .Select(i => i.Category)
+            .Where(c => !string.IsNullOrWhiteSpace(c))
+            .Distinct()
+            .OrderBy(c => c)
+            .ToList();
+
+
+        filteredItems = new List<ItemDto>(items);
     }
-    
+
+
+    private void ApplyFilters()
+    {
+        string normalizedSearch = Normalize(searchText);
+
+
+        filteredItems = items
+            .Where(i =>
+                (string.IsNullOrEmpty(selectedCategory) || i.Category == selectedCategory) &&
+                (string.IsNullOrEmpty(normalizedSearch) ||
+                 Normalize(i.Title).Contains(normalizedSearch) ||
+                 Normalize(i.Description).Contains(normalizedSearch))
+            )
+            .ToList();
+    }
+
+
+    private static string Normalize(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            return string.Empty;
+
+
+        text = text.ToLowerInvariant();
+        text = text.Normalize(System.Text.NormalizationForm.FormD);
+        var chars = text.Where(c => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark);
+        return new string(chars.ToArray());
+    }
+
 
     private void DeleteItem(int id, string catalogue)
     {
@@ -76,19 +150,26 @@ else
         {
             CatalogueServicesInjected.DeleteItem(id, catalogue);
             LoadItems();
+            ApplyFilters(); // mantiene filtros activos después de eliminar
         }
         catch (Exception ex)
         {
             Console.WriteLine($"Error al eliminar: {ex.Message}");
         }
     }
-    
+
+
     private void EditItem(int id)
     {
         Navigation.NavigateTo($"/items/edit/{id}");
     }
+
+
     private void GoBack()
     {
-        Navigation.NavigateTo("/Home"); 
+        Navigation.NavigateTo("/Home");
     }
 }
+
+
+

@@ -162,16 +162,21 @@ public class CatalogueServices
     {
         oldCatalogue.DeleteItem(item.Id);
         newCatalogue.AddItem(item);
+        item.Catalogue = newCatalogue;
     }
     
     public Item EditItem(ItemDto dto, string Title)
     {
         Catalogue newCatalogue = SearchCatalogue(dto.CatalogueTitle);
         Catalogue oldCatalogue = SearchCatalogue(Title);
-        Item item = dto.ToDomain(oldCatalogue);
-        oldCatalogue.EditItem(item.Id, item.Title, item.Description, oldCatalogue, item.Brand, item.Model, item.Category);
-        ChangeCatalogue(item, oldCatalogue, newCatalogue);
-        return item;
+        Item changedItem = oldCatalogue.EditItem(dto.Id, dto.Title, dto.Description, oldCatalogue, dto.Brand, dto.Model, dto.Category);
+        
+        if (oldCatalogue.Title != newCatalogue.Title)
+        {
+            ChangeCatalogue(changedItem, oldCatalogue, newCatalogue);
+        }
+
+        return changedItem;
     }
 
     public ItemDto SearchItem(int id)

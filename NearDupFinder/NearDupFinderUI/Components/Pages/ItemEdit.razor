@@ -34,12 +34,11 @@ else
         <div class="form-group">
             <label>Catalogue</label>
             <select class="form-control" @bind="itemDto.CatalogueTitle">
-                @if (catalogues != null)
+                @foreach (var catalogue in catalogues)
                 {
-                    @foreach (var catalogue in catalogues)
-                    {
-                        <option value="@catalogue.Title">@catalogue.Title</option>
-                    }
+                    <option value="@catalogue.Title" selected="@(catalogue.Title == itemDto.CatalogueTitle)">
+                        @catalogue.Title
+                    </option>
                 }
             </select>
         </div>
@@ -75,7 +74,7 @@ else
     private List<CatalogueDto> catalogues = new();
     private string oldCatalogue; 
 
-    protected override void OnParametersSet()
+    protected override void OnInitialized()
     {
         LoadItem();
         LoadCatalogues();
@@ -110,11 +109,11 @@ else
     {
        try{
            CatalogueServicesInjected.EditItem(itemDto, oldCatalogue); 
-            Navigation.NavigateTo("/ItemList");
+            Navigation.NavigateTo("/ItemList", forceLoad: true);
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error al guardar usuario: {ex.Message}");
+            Console.WriteLine($"Error al guardar item: {ex.Message}");
         }
     }
 

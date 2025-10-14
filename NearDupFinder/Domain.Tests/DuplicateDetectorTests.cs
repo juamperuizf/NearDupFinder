@@ -361,6 +361,21 @@ public class DuplicateDetectorTests
             result.TokensDescriptionShared);
     }
     
+    [TestMethod]
+    public void BuildPairInfo_WhenItemsFromDifferentCatalogues_ShouldThrowArgumentException()
+    {
+        // Arrange
+        var cat2 = new Catalogue("OtroCat", "desc");
+        var itemA = new Item("iPhone 13", "desc", _catalogue);
+        var itemB = new Item("iPhone 13", "desc", cat2);
+
+        // Act
+        var ex = Assert.ThrowsException<ArgumentException>(() =>
+            _detector.BuildPairInfo(itemA, itemB));
+
+        // Assert
+        Assert.AreEqual("Los ítems deben pertenecer al mismo catálogo", ex.Message);
+    }
     
 } 
 

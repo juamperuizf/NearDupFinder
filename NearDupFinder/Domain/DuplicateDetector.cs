@@ -7,8 +7,6 @@ namespace Domain;
 public class DuplicateDetector
 {
     
-    private readonly Catalogue _catalogue;
-
     public DuplicateDetector() { }
 
 

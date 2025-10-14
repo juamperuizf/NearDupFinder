@@ -1,0 +1,110 @@
+@page "/ClusterList"
+@using NearDupFinderUI.Data
+@using Services
+@using Services.DTOs
+
+
+@inject CatalogueServices CatalogueServicesInjected
+@inject NavigationManager NavigationManager
+
+
+<h3>Clusters</h3>
+
+
+<div class="mb-3 d-flex align-items-center">
+    <select class="form-select me-2" style="width: 250px;" @bind="selectedCatalogue">
+        <option value="">Seleccione catálogo </option>
+        @foreach(var c in catalogues)
+        {
+            <option value="@c.Title">@c.Title</option>
+        }
+    </select>
+    <button class="btn btn-primary" @onclick="LoadClusters">Buscar</button>
+</div>
+
+
+@if (clusters == null || clusters.Count == 0)
+{
+    <p>No clusters encontrados.</p>
+}
+else
+{
+    @foreach (var cluster in clusters)
+    {
+        <div class="card mb-3">
+            <div class="card-header">
+                Canonical: @cluster.Canonical.Title
+            </div>
+            <div class="card-body">
+                <ul>
+                @foreach (var c in clusters)
+                {
+                        <li>
+                            <tr>
+                                <td>@c.Canonical.Id</td>
+                                <td>@c.Canonical.Title</td>
+                                <td>@c.Canonical.Description</td>
+                                <td>@c.Canonical.CatalogueTitle</td>
+                                <td>@c.Canonical.Brand</td>
+                                <td>@c.Canonical.Model</td>
+                                <td>@c.Canonical.Category</td>
+                            <button class="btn btn-sm btn-primary ms-2" @onclick="() => FusionCanonical(cluster)">
+                                Fusionar
+                            </button>
+                            </tr>
+                        </li>
+                }
+                </ul>
+            </div>
+        </div>
+    }
+}
+
+
+@code {
+    private string? selectedCatalogue;
+    private List<CatalogueDto> catalogues = new();
+    private List<ClusterDto> clusters = new();
+
+
+    protected override void OnInitialized()
+    {
+        LoadCatalogues();
+    }
+
+
+    private void LoadCatalogues()
+    {
+        catalogues = CatalogueServicesInjected.GetAllCatalogues();
+    }
+
+
+    private void LoadClusters()
+    {
+        if (!string.IsNullOrEmpty(selectedCatalogue))
+        {
+            clusters = CatalogueServicesInjected.GetAllClusterDto(selectedCatalogue);
+        }
+        else
+        {
+            clusters.Clear();
+        }
+    }
+
+
+    private void FusionCanonical(ClusterDto cluster)
+    {
+        
+        LoadClusters();
+    }
+
+
+    private void GoBack()
+    {
+        NavigationManager.NavigateTo("/Home");
+    }
+}
+
+
+
+

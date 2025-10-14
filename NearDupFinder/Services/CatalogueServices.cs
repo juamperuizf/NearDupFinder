@@ -225,4 +225,10 @@ public class CatalogueServices
     {
         return ItemDto.GetAllItemDto(GetAllGlobalItems());
     }
+
+    public List<ClusterDto> GetAllClusterDto(Catalogue catalogue)
+    {
+        List<Cluster> clusters = catalogue.Clusters;
+        return ClusterDto.GetAllClusterDto(clusters);
+    }
 }

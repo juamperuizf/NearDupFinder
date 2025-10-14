@@ -377,6 +377,19 @@ public class DuplicateDetectorTests
         Assert.AreEqual("Los ítems deben pertenecer al mismo catálogo", ex.Message);
     }
     
+    [TestMethod]
+    public void BuildPairInfo_WhenAnyItemIsNull_ShouldThrowArgumentException()
+    {
+        // Arrange
+        var validItem = new Item("iPhone 13", "desc", _catalogue);
+
+        // Act + Assert
+        var ex1 = Assert.ThrowsException<ArgumentException>(() => _detector.BuildPairInfo(null, validItem));
+        Assert.AreEqual("Los ítems no pueden ser nulos", ex1.Message);
+
+        var ex2 = Assert.ThrowsException<ArgumentException>(() => _detector.BuildPairInfo(validItem, null));
+        Assert.AreEqual("Los ítems no pueden ser nulos", ex2.Message);
+    }
 } 
 
 

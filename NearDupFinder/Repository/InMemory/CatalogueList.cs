@@ -59,6 +59,16 @@ public class CatalogueList : ICatalogueList
     public CatalogueList()
     {
         this.Catalogues = new List<Catalogue>();
+        Catalogue c = new Catalogue("title", "description");
+        Catalogue c2 = new Catalogue("title2", "description2");
+        var item1 = new Item("Title1", "Description1", c, "BrandX1", "ModelY1", "CategoryZ1");
+        var item2 = new Item("Title2", "Description2", c, "BrandX2", "ModelY2", "CategoryZ2");
+        var item3 = new Item("Title3", "Description3", c2, "BrandX3", "ModelY3", "CategoryZ3");
+        c.AddItem(item1);
+        c.AddItem(item2);
+        c2.AddItem(item3);
+        this.Catalogues.Add(c);
+        this.Catalogues.Add(c2);
     }
     
 }

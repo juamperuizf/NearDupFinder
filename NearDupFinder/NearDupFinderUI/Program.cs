@@ -19,6 +19,7 @@ builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddScoped<IUserList, UserList>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddSingleton<ICatalogueList, CatalogueList>();
+builder.Services.AddSingleton<CatalogueList>();
 builder.Services.AddSingleton<Services.CatalogueServices>();
 
 

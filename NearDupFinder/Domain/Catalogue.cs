@@ -1,11 +1,9 @@
-using System.Collections;
-
 namespace Domain;
 
 public class Catalogue
 {
-    private string _title;
-    private string _description;
+    private string _title = string.Empty;
+    private string _description = string.Empty;
     private readonly List<Cluster> _clusters = new();
     private readonly List<Item> _items = new();
     private readonly List<PairInfo> _pairs = new();
@@ -52,13 +50,13 @@ public class Catalogue
         EnsureItemIsUnique(item);
         _items.Add(item);
     }
-    public Item CreateItem(string title,  string description, Catalogue catalogue, string brand = null, string model = null, string  category = null)
+    public Item CreateItem(string title,  string description, Catalogue catalogue, string? brand = null, string? model = null, string?  category = null)
     {
         Item item = new Item(title, description, catalogue, brand, model, category);
         AddItem(item);
         return item;
     }
-    public Item EditItem(int id, string title, string description, Catalogue catalogue, string brand = null, string model = null, string category = null)
+    public Item EditItem(int id, string title, string description, Catalogue catalogue, string? brand = null, string? model = null, string? category = null)
     {
         var item = GetItemOrThrow(id);
         item.Title = title;
@@ -74,7 +72,7 @@ public class Catalogue
         var item = GetItemOrThrow(itemId);
         _items.Remove(item);
     }
-    public Item SearchItem(int itemId)
+    public Item? SearchItem(int itemId)
     {
         return _items.FirstOrDefault(item => item.Id == itemId);
     }
@@ -128,7 +126,7 @@ public class Catalogue
 
         _clusters.Remove(cluster);
     }
-    public Cluster FindCluster(Item item)
+    public Cluster? FindCluster(Item item)
     {
         return _clusters.FirstOrDefault(c => c.Members.Any(m => m.Id == item.Id));
     }

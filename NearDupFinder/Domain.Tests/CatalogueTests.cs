@@ -105,7 +105,7 @@ public class CatalogueTests
         cat.AddCluster(cluster);
         
         //Act
-        cat.RemoveCluster(cluster);
+        cat.DeleteCluster(cluster);
 
         //Assert
         Assert.AreEqual(0, cat.Clusters.Count);
@@ -121,7 +121,7 @@ public class CatalogueTests
         
         //Act
         var cluster = new Cluster(i1, i2);
-        var ex = Assert.ThrowsException<InvalidOperationException>(() => cat.RemoveCluster(cluster));
+        var ex = Assert.ThrowsException<InvalidOperationException>(() => cat.DeleteCluster(cluster));
 
         //Assert
         Assert.AreEqual("El cluster a eliminar no existe", ex.Message);
@@ -386,7 +386,7 @@ public class CatalogueTests
         Item item = new Item("titulo", "desc", catalogue);
         catalogue.AddItem(item);
 
-        Item result = catalogue.SearchItem(item.Id);
+        Item? result = catalogue.SearchItem(item.Id);
 
         Assert.AreEqual(item, result);
     }
@@ -398,7 +398,7 @@ public class CatalogueTests
         Catalogue catalogue = new Catalogue();
         Item item = new Item("titulo", "desc", catalogue);
         catalogue.AddItem(item);
-        Item result = catalogue.SearchItem( 99999);
+        Item? result = catalogue.SearchItem( 99999);
             
         Assert.IsNull(result);
     }
@@ -407,7 +407,7 @@ public class CatalogueTests
     public void SearchItem_WhenListIsEmpty_ShouldReturnNull()
     {
         Catalogue catalogue = new Catalogue();
-        Item result = catalogue.SearchItem(1);
+        Item? result = catalogue.SearchItem(1);
         Assert.IsNull(result);
     }
     
@@ -487,9 +487,9 @@ public class CatalogueTests
             Assert.AreEqual(newTitle, editedItem.Title);
             Assert.AreEqual(newDescription, editedItem.Description);
             
-            Assert.AreEqual(newTitle, catalogue.SearchItem(item.Id).Title);
-            Assert.AreEqual(newDescription, catalogue.SearchItem( item.Id).Description);
-            Assert.AreEqual(null, catalogue.SearchItem( item.Id).Brand);
+            Assert.AreEqual(newTitle, catalogue.SearchItem(item.Id)?.Title);
+            Assert.AreEqual(newDescription, catalogue.SearchItem( item.Id)?.Description);
+            Assert.AreEqual(null, catalogue.SearchItem( item.Id)?.Brand);
         }
         
         [TestMethod]
@@ -525,7 +525,7 @@ public class CatalogueTests
             catalogue.AddCluster(cluster);
             
             // Act
-            Cluster result = catalogue.FindCluster(item1);
+            Cluster? result = catalogue.FindCluster(item1);
 
             // Assert
             Assert.AreEqual(result, cluster);
@@ -544,7 +544,7 @@ public class CatalogueTests
             var newItem = new Item("NewItem", "DescNew", catalogue);
 
             // Act
-            Cluster result = catalogue.FindCluster(newItem);
+            Cluster? result = catalogue.FindCluster(newItem);
 
             // Assert
             Assert.IsNull(result);

@@ -15,6 +15,7 @@
         <input class="form-control" @bind="searchText" placeholder="Title or description..."/>
     </div>
     <button class="btn btn-primary" @onclick="ApplyFilters">Search</button>
+    <button type="button" class="btn btn-success" @onclick="() => CreateCatalogue()"> Create </button>
 </div>
 
 @if (filteredCatalogues is null || filteredCatalogues.Count == 0)
@@ -96,6 +97,11 @@ else
         return new string(chars.ToArray());
     }
 
+    private void CreateCatalogue()
+    {
+        Navigation.NavigateTo($"/Catalogue");
+    }
+    
     private void EditCatalogue(string title)
     {
         Navigation.NavigateTo($"/UpdateCatalogue/{Uri.EscapeDataString(title)}");

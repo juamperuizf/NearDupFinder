@@ -1,13 +1,13 @@
 @page "/ItemList"
+@using NearDupFinderUI.Data
 @using Services
 @using Services.DTOs
-@using Repository
 
 
 @inject NavigationManager Navigation
 @inject CatalogueServices CatalogueServicesInjected
 
-
+<RoleGuard RequireSupervisor="true">
 <h3>Items</h3>
 
 
@@ -31,6 +31,9 @@
 
 
     <button class="btn btn-primary" @onclick="ApplyFilters">Buscar</button>
+    <button type="button" class="btn btn-success" @onclick="() => CreateItem()">
+        Create
+    </button>
 </div>
 
 
@@ -81,7 +84,7 @@ else
     <button class="btn btn-secondary mt-2" @onclick="GoBack">Back to Home</button>
 }
 
-
+</RoleGuard>
 @code {
     private List<ItemDto> items = new();
     private List<ItemDto> filteredItems = new();
@@ -143,7 +146,11 @@ else
         return new string(chars.ToArray());
     }
 
-
+    private void CreateItem()
+    {
+        Navigation.NavigateTo($"/Item");
+    }
+    
     private void DeleteItem(int id, string catalogue)
     {
         try

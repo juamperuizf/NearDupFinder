@@ -1,9 +1,11 @@
 @page "/detection-table"
+@using NearDupFinderUI.Data
 @using Services
 @using Services.DTOs
 
 @inject CatalogueServices CatalogueServices
 
+<RoleGuard RequireSupervisor="true">
 <h3>Listado de detecciones</h3>
 
 <table class="table table-striped">
@@ -49,7 +51,7 @@
         }
     </tbody>
 </table>
-
+</RoleGuard>
 
 
 

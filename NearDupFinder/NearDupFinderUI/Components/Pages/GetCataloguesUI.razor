@@ -1,18 +1,21 @@
 @page "/GetCatalogues"
+@using NearDupFinderUI.Data
 @using Services
 @using Services.DTOs
 
 @inject NavigationManager Navigation
 @inject CatalogueServices CatalogueServicesInjected
 
+<RoleGuard RequireSupervisor="true">
 <h3>Catalogues</h3>
 
 <div class="mb-3 d-flex gap-3 align-items-end">
     <div>
         <label class="form-label">Search</label>
-        <input class="form-control" @bind="searchText" placeholder="Title or description..." />
+        <input class="form-control" @bind="searchText" placeholder="Title or description..."/>
     </div>
     <button class="btn btn-primary" @onclick="ApplyFilters">Search</button>
+    <button type="button" class="btn btn-success" @onclick="() => CreateCatalogue()"> Create </button>
 </div>
 
 @if (filteredCatalogues is null || filteredCatalogues.Count == 0)
@@ -23,35 +26,37 @@ else
 {
     <table class="table table-striped table-hover">
         <thead>
-            <tr>
-                <th>Title</th>
-                <th>Description</th>
-                <th style="width: 160px;"></th>
-            </tr>
+        <tr>
+            <th>Title</th>
+            <th>Description</th>
+            <th style="width: 160px;"></th>
+        </tr>
         </thead>
         <tbody>
-            @foreach (var c in filteredCatalogues)
-            {
-                <tr>
-                    <td>@c.Title</td>
-                    <td>@c.Description</td>
-                    <td class="text-end">
-                        <button class="btn btn-sm btn-primary me-1" @onclick="() => EditCatalogue(c.Title)">
-                            Edit
-                        </button>
-                        <button class="btn btn-sm btn-danger" @onclick="() => DeleteCatalogue(c)">
-                            Delete
-                        </button>
-                    </td>
-                </tr>
-            }
+        @foreach (var c in filteredCatalogues)
+        {
+            <tr>
+                <td>@c.Title</td>
+                <td>@c.Description</td>
+                <td class="text-end">
+                    <button class="btn btn-sm btn-primary me-1" @onclick="() => EditCatalogue(c.Title)">
+                        Edit
+                    </button>
+                    <button class="btn btn-sm btn-danger" @onclick="() => DeleteCatalogue(c)">
+                        Delete
+                    </button>
+                </td>
+            </tr>
+        }
         </tbody>
     </table>
 
     <button class="btn btn-secondary mt-2" @onclick="GoBack">Back to home</button>
-}
+   
+} </RoleGuard>
 
 @code {
+
     private List<CatalogueDto> catalogues = new();
     private List<CatalogueDto> filteredCatalogues = new();
     private string searchText = string.Empty;
@@ -92,6 +97,11 @@ else
         return new string(chars.ToArray());
     }
 
+    private void CreateCatalogue()
+    {
+        Navigation.NavigateTo($"/Catalogue");
+    }
+    
     private void EditCatalogue(string title)
     {
         Navigation.NavigateTo($"/UpdateCatalogue/{Uri.EscapeDataString(title)}");
@@ -99,7 +109,7 @@ else
         // cambiala a: @page "/UpdateCatalogue/{title}"
     }
 
-    
+
     private void DeleteCatalogue(CatalogueDto dto)
     {
         try
@@ -118,4 +128,5 @@ else
     {
         Navigation.NavigateTo("/Home");
     }
+
 }

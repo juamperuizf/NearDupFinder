@@ -1,0 +1,64 @@
+@using NearDupFinderUI.Data
+@inject AuthService AuthService
+@inject SessionLogic SessionLogic
+@inject NavigationManager Navigation
+
+
+
+
+@if (!_checked)
+{
+    <p>Loading...</p>
+}
+else if (_hasAccess)
+{
+    @ChildContent
+}
+else
+{
+    <p class="text-danger">You do not have access to this page.</p>
+}
+
+
+@code {
+    [Parameter] public bool RequireAdmin { get; set; }
+    [Parameter] public bool RequireSupervisor { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+
+    private bool _hasAccess = false;
+    private bool _checked = false;
+
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        
+        var isLogged = await AuthService.IsLoggedInAsync();
+        var isAdmin = await AuthService.IsAdminAsync();
+        var isSupervisor = await AuthService.IsSupervisorAsync();
+
+
+        if (!isLogged)
+        {
+            Navigation.NavigateTo("/Login", forceLoad: true);
+            return;
+        }
+
+
+        if ((RequireAdmin && isAdmin) || (RequireSupervisor && isSupervisor) || (!RequireAdmin && !RequireSupervisor))
+        {
+            _hasAccess = true;
+        }
+
+
+        _checked = true;
+        StateHasChanged();
+    }
+}
+
+
+
+
+
+

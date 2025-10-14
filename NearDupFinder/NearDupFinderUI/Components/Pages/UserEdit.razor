@@ -1,9 +1,11 @@
 @page "/users/edit/{email}"
+@using NearDupFinderUI.Data
 @using Services
 @using Services.DTOs
 @inject UserService UserServiceInjected
 @inject NavigationManager Navigation
 
+<RoleGuard RequireAdmin="true">
 <h3>Edit User</h3>
 
 @if (userDto == null)
@@ -55,6 +57,7 @@ else
         <button type="button" class="btn btn-secondary mt-2 ms-2" @onclick="Cancel">Cancel</button>
     </EditForm>
 }
+</RoleGuard>
 
 @code {
     [Parameter]

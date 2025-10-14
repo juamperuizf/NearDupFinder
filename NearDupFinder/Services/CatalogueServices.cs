@@ -161,10 +161,10 @@ public class CatalogueServices
         catalogue.DeleteItem(id);
     }
     
-    public Item CreateItem(ItemDto dto, Catalogue catalogue)
+    public Item CreateItem(ItemDto dto)
     {
-        Item item = dto.ToDomain(catalogue);
-        return catalogue.CreateItem(item.Title, item.Description, catalogue, item.Brand, item.Model, item.Category);
+        Catalogue catalogue = SearchCatalogue(dto.CatalogueTitle);
+        return catalogue.CreateItem(dto.Title, dto.Description, catalogue, dto.Brand, dto.Model, dto.Category);
          
     }
 

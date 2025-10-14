@@ -9,7 +9,13 @@ public class Catalogue
     private readonly List<Cluster> _clusters = new();
     private readonly List<Item> _items = new();
     private readonly List<PairInfo> _pairs = new();
-
+    
+    public Catalogue(string title, string description)
+    {
+        Title = title;
+        Description = description;
+    }
+    public Catalogue() { }
     public string Title
     {
         get => _title;
@@ -39,34 +45,12 @@ public class Catalogue
     public List<Cluster> Clusters => _clusters;
     public List<Item> Items => _items;
     public List<PairInfo> Pairs => _pairs;
-
-
+    
     
     public void AddItem(Item item)
     {
         EnsureItemIsUnique(item);
         _items.Add(item);
-    }
-    public Item SearchItem(int itemId)
-    {
-        return _items.FirstOrDefault(item => item.Id == itemId);
-    }
-    private Item GetItemOrThrow(int itemId)
-    {
-        var item = _items.FirstOrDefault(i => i.Id == itemId);
-        if (item == null)
-            throw new ArgumentException("No existe un ítem con el ID especificado");
-        return item;
-    }
-    public void DeleteItem(int itemId)
-    {
-        var item = GetItemOrThrow(itemId);
-        _items.Remove(item);
-    }
-    private void EnsureItemIsUnique(Item item)
-    {
-        if (_items.Contains(item))
-            throw new ArgumentException("El ítem ya existe en el catálogo");
     }
     public Item CreateItem(string title,  string description, Catalogue catalogue, string brand = null, string model = null, string  category = null)
     {
@@ -85,21 +69,29 @@ public class Catalogue
         item.Category = category;
         return item;
     }
+    public void DeleteItem(int itemId)
+    {
+        var item = GetItemOrThrow(itemId);
+        _items.Remove(item);
+    }
+    public Item SearchItem(int itemId)
+    {
+        return _items.FirstOrDefault(item => item.Id == itemId);
+    }
+    private Item GetItemOrThrow(int itemId)
+    {
+        var item = _items.FirstOrDefault(i => i.Id == itemId);
+        if (item == null)
+            throw new ArgumentException("No existe un ítem con el ID especificado");
+        return item;
+    }
+    private void EnsureItemIsUnique(Item item)
+    {
+        if (_items.Contains(item))
+            throw new ArgumentException("El ítem ya existe en el catálogo");
+    }
 
-    private void EnsurePairIsUnique(PairInfo pair)
-    {
-        if (_pairs.Contains(pair))
-            throw new ArgumentException("El par ya existe en el catálogo");
-    }
-    public void AddPairInfo(PairInfo pairInfo)
-    {
-        EnsurePairIsUnique(pairInfo);
-        _pairs.Add(pairInfo);
-    }
-    public void DeletePairInfo(PairInfo pairInfo)
-    {
-        _pairs.Remove(pairInfo);
-    }
+    
     public PairInfo CreatePairInfo(Item itemA, Item itemB) 
     {
 
@@ -107,9 +99,9 @@ public class Catalogue
          int idA = itemA.Id;
          int idB = itemB.Id;
          
-         if (itemA.Catalogue != itemB.Catalogue){
+         if (itemA.Catalogue != itemB.Catalogue)
           throw new ArgumentException ("Los items son de diferente catalogo");
-         }
+         
 
          DuplicateDetector detector = new DuplicateDetector();
 
@@ -170,6 +162,20 @@ public class Catalogue
         
         return pi;
     } 
+    public void AddPairInfo(PairInfo pairInfo)
+    {
+        EnsurePairIsUnique(pairInfo);
+        _pairs.Add(pairInfo);
+    }
+    public void DeletePairInfo(PairInfo pairInfo)
+    {
+        _pairs.Remove(pairInfo);
+    }
+    private void EnsurePairIsUnique(PairInfo pair)
+    {
+        if (_pairs.Contains(pair))
+            throw new ArgumentException("El par ya existe en el catálogo");
+    }
     
     
     public void AddCluster(Cluster cluster)
@@ -183,7 +189,7 @@ public class Catalogue
 
         _clusters.Remove(cluster);
     }
-    public Cluster? FindCluster(Item item)
+    public Cluster FindCluster(Item item)
     {
         return _clusters.FirstOrDefault(c => c.Members.Any(m => m.Id == item.Id));
     }
@@ -209,11 +215,5 @@ public class Catalogue
             _clusters.Remove(cluster);
         }
     }
-    public Catalogue(string title, string description)
-    {
-        Title = title;
-        Description = description;
-    }
-    public Catalogue() { }
 
 }

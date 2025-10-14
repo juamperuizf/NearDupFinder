@@ -363,7 +363,7 @@ public class CatalogueTests
         catalogue.AddPairInfo( pairInfo);
 
         Exception ex = Assert.ThrowsException<ArgumentException>(() => catalogue.AddPairInfo(pairInfo));
-        Assert.AreEqual("El pairInfo ya fue agregado", ex.Message);
+        Assert.AreEqual("El par ya existe en el catálogo", ex.Message);
     }
     
     [TestMethod]
@@ -374,7 +374,7 @@ public class CatalogueTests
         catalogue.AddItem(item);
 
         Exception ex = Assert.ThrowsException<ArgumentException>(() => catalogue.AddItem(item));
-        Assert.AreEqual("El item ya fue agregado a este catalogo", ex.Message);
+        Assert.AreEqual("El ítem ya existe en el catálogo", ex.Message);
     }
     
     

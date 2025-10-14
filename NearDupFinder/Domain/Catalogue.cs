@@ -61,39 +61,43 @@ public class Catalogue
     
     public void AddItem(Item item)
     {
-        ValidateDuplicateItem(item);
-        this.Items.Add(item);
+        EnsureItemIsUnique(item);
+        Items.Add(item);
     }
 
-    public Item SearchItem(int id)
+    public Item SearchItem(int itemId)
     {
-        return this.Items.FirstOrDefault(item => item.Id == id);
+        return Items.FirstOrDefault(item => item.Id == itemId);
     }
     
-    private void ValidateNullItem(int id)
+    private void EnsureItemExists(int itemId)
     {
-        if (!this.Items.Contains(SearchItem(id)))
-        {
+        if (!Items.Contains(SearchItem(itemId)))
             throw new ArgumentException("No existe un item con el ID especificado");
-        }
+    }
+
+    public void DeleteItem(int itemId)
+    {
+        EnsureItemExists(itemId);
+        Items.Remove(SearchItem(itemId));
     }
     
-    public void DeleteItem(int id)
+    private void EnsurePairIsUnique(PairInfo pair)
     {
-        ValidateNullItem(id);
-        this.Items.Remove(SearchItem(id));
+        if (Pairs.Contains(pair))
+            throw new ArgumentException("El par ya existe en el catálogo");
+    }
+
+    private void EnsureItemIsUnique(Item item)
+    {
+        if (Items.Contains(item))
+            throw new ArgumentException("El ítem ya existe en el catálogo");
     }
     
-    private void ValidateDuplicatePairInfo(PairInfo pairInfo)
-    {
-        if (this.Pairs.Contains(pairInfo))
-        {
-            throw new ArgumentException("El pairInfo ya fue agregado");
-        }
-    }
+    
     public void AddPairInfo(PairInfo pairInfo)
     {
-        ValidateDuplicatePairInfo(pairInfo);
+        EnsurePairIsUnique(pairInfo);
         this.Pairs.Add(pairInfo);
     }
     

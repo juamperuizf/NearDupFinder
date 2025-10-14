@@ -225,4 +225,20 @@ public class CatalogueServices
     {
         return ItemDto.GetAllItemDto(GetAllGlobalItems());
     }
+
+    public List<ClusterDto> GetAllClusterDto(string title)
+    {
+        Catalogue catalogue = SearchCatalogue(title);
+        List<Cluster> clusters = catalogue.Clusters;
+        return ClusterDto.GetAllClusterDto(clusters);
+    }
+
+    public void FusionCanonical(ItemDto canonicalDto, string catalogueTitle)
+    {
+        Catalogue catalogue = SearchCatalogue(catalogueTitle);
+        Cluster cluster = catalogue.FindCluster(catalogue.SearchItem(canonicalDto.Id));
+        cluster.UpdateCanonical();
+    }
+    
+    
 }

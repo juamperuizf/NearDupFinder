@@ -183,7 +183,7 @@ public class Catalogue
 
         _clusters.Remove(cluster);
     }
-    public Cluster FindCluster(Item item)
+    public Cluster? FindCluster(Item item)
     {
         return _clusters.FirstOrDefault(c => c.Members.Any(m => m.Id == item.Id));
     }

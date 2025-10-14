@@ -544,6 +544,29 @@ namespace ServicesTests
            
         }
         
+        [TestMethod]
+        public void FusionCanonical_ShouldUpdateCanonical_WhenFieldIsMissing()
+        {
+            // Arrange
+            var catalogueList = new CatalogueList();
+            _service = new CatalogueServices(catalogueList);
+            
+            catalogueList.AddCatalogue(_catalogue);
+            Item item =new Item( "Titulo", "Descripcion", _catalogue);
+            _catalogue.AddItem(item);
+            Item otherItem = new Item("OtherTitle", "O", _catalogue, "BrandY", "ModelY", "CategoryY");
+            _catalogue.AddItem(otherItem);
+            Cluster cluster = new Cluster(item, otherItem);
+            _catalogue.AddCluster(cluster);
+            ItemDto dto = ItemDto.ToDto(item);
+
+            // Act
+            _service.FusionCanonical(dto, _catalogue.Title);
+
+            // Assert
+            Assert.AreEqual("BrandY", cluster.Canonical.Brand);
+            Assert.AreEqual("ModelX", cluster.Canonical.Model);
+        }
         
     }
 }

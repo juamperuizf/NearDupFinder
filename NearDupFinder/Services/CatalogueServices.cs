@@ -232,4 +232,13 @@ public class CatalogueServices
         List<Cluster> clusters = catalogue.Clusters;
         return ClusterDto.GetAllClusterDto(clusters);
     }
+
+    public void FusionCanonical(ItemDto canonicalDto, string catalogueTitle)
+    {
+        Catalogue catalogue = SearchCatalogue(catalogueTitle);
+        Cluster cluster = catalogue.FindCluster(catalogue.SearchItem(canonicalDto.Id));
+        cluster.UpdateCanonical();
+    }
+    
+    
 }

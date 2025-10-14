@@ -21,10 +21,13 @@ else
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                 @if (isLogged)
                 {
+                    @if (isAdmin || isSupervisor)
+                    {
                     <li class="nav-item">
                         <NavLink class="nav-link" href="/Home" Match="NavLinkMatch.All">Home</NavLink>
                     </li>
-                    @if (isAdmin)
+                }
+                @if (isAdmin)
                     {
                         <li class="nav-item">
                             <NavLink class="nav-link" href="/UserList">Users</NavLink>
@@ -49,9 +52,13 @@ else
         </div>
 
 
-        @if(isLogged)
+        @if (isLogged)
         {
-            <button class="btn btn-outline-light ms-auto" @onclick="Logout">Logout</button>
+
+            @if (isAdmin || isSupervisor)
+            {
+                <button class="btn btn-outline-light ms-auto" @onclick="Logout">Logout</button>
+            }
         }
     </nav>
 }

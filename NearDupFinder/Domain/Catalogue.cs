@@ -93,8 +93,6 @@ public class Catalogue
         _pairs.Remove(pairInfo);
     }
     
-
-   
     public PairInfo CreatePairInfo(Item itemA, Item itemB) 
     {
 
@@ -166,25 +164,29 @@ public class Catalogue
         return pi;
     } 
     
+    
+    
     public void AddCluster(Cluster cluster)
     {
-        this.Clusters.Add(cluster);
+        _clusters.Add(cluster);
     }
 
     public void RemoveCluster(Cluster cluster)
     {
-        if (!this.Clusters.Contains(cluster))
-        {
+        if (!_clusters.Contains(cluster))
             throw new InvalidOperationException("El cluster a eliminar no existe");
-        }
 
-        this.Clusters.Remove(cluster);
+        _clusters.Remove(cluster);
+    }
+    
+    public Cluster FindCluster(Item item)
+    {
+        return _clusters.FirstOrDefault(c => c.Members.Any(m => m.Id == item.Id));
     }
     
     public void MergeCluster(Cluster clusterA, Cluster clusterB)
     {
         var itemsToMove = clusterB.Members.ToList();
-
         foreach (var item in itemsToMove)
         {
             clusterA.AddMember(item);
@@ -193,48 +195,25 @@ public class Catalogue
         clusterA.UpdateCanonical();
     }
     
-    public Cluster FindCluster(Item item)
-    {
-        return Clusters
-        .FirstOrDefault(cluster => cluster.Members
-            .Any(member => member.Id == item.Id));
-        //tomamos en cuenta nulll?
-    }
     public void RemoveItemFromCluster(Item item)
     {
-        Cluster cluster = FindCluster(item);
-       
+        var cluster = FindCluster(item);
         if (cluster == null)
-        {
             return;
-        }
-       
-        cluster.RemoveMember(item);
 
+        cluster.RemoveMember(item);
         if (cluster.Members.Count < 2)
         {
-            Item lastItem = cluster.GetAllItems()[0];
-            //mandarlo a pairInfo
-            Clusters.Remove(cluster);
+            _clusters.Remove(cluster);
         }
-        
     }
     
     public Catalogue(string title, string description)
     {
         Title = title;
         Description = description;
-        Clusters = new List<Cluster>();
-        Items = new List<Item>();
-        Pairs = new List<PairInfo>();
-
     }
 
-    public Catalogue()
-    {
-        Clusters = new List<Cluster>();
-        Items = new List<Item>();
-        Pairs = new List<PairInfo>();
-    }
+    public Catalogue() { }
 
 }

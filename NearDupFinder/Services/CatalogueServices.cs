@@ -157,10 +157,34 @@ public class CatalogueServices
         return catalogue.CreateItem(item.Title, item.Description, catalogue, item.Brand, item.Model, item.Category);
          
     }
-    public Item EditItem(ItemDto dto, Catalogue catalogue)
+
+    public void ChangeCatalogue(Item item, Catalogue oldCatalogue, Catalogue newCatalogue)
     {
-        Item item = dto.ToDomain(catalogue);
-        return catalogue.EditItem(item.Id, item.Title, item.Description, catalogue, item.Brand, item.Model, item.Category);
+        oldCatalogue.DeleteItem(item.Id);
+        newCatalogue.AddItem(item);
+        item.Catalogue = newCatalogue;
+    }
+    
+    public Item EditItem(ItemDto dto, string Title)
+    {
+        Catalogue newCatalogue = SearchCatalogue(dto.CatalogueTitle);
+        Catalogue oldCatalogue = SearchCatalogue(Title);
+        Item changedItem = oldCatalogue.EditItem(dto.Id, dto.Title, dto.Description, oldCatalogue, dto.Brand, dto.Model, dto.Category);
+        
+        if (oldCatalogue.Title != newCatalogue.Title)
+        {
+            ChangeCatalogue(changedItem, oldCatalogue, newCatalogue);
+        }
+
+        return changedItem;
+    }
+
+    public ItemDto SearchItem(int id)
+    {
+        return ItemDto.ToDto(_repository
+            .Catalogues
+            .SelectMany(c => c.Items)
+            .FirstOrDefault(item => item.Id == id));
     }
 
     public List<Item> GetAllItems(Catalogue catalogue)

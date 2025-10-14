@@ -504,7 +504,7 @@ namespace ServicesTests
 
             // Act
             _dto.Id = item.Id;
-            Item editedItem = _service.EditItem(_dto);
+            Item editedItem = _service.EditItem(_dto, _catalogue.Title);
         
 
         // Assert

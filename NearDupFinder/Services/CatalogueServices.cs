@@ -165,10 +165,10 @@ public class CatalogueServices
         item.Catalogue = newCatalogue;
     }
     
-    public Item EditItem(ItemDto dto, string Title)
+    public Item EditItem(ItemDto dto, string title)
     {
         Catalogue newCatalogue = SearchCatalogue(dto.CatalogueTitle);
-        Catalogue oldCatalogue = SearchCatalogue(Title);
+        Catalogue oldCatalogue = SearchCatalogue(title);
         Item changedItem = oldCatalogue.EditItem(dto.Id, dto.Title, dto.Description, oldCatalogue, dto.Brand, dto.Model, dto.Category);
         
         if (oldCatalogue.Title != newCatalogue.Title)

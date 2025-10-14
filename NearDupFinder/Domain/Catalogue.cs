@@ -14,50 +14,29 @@ public class Catalogue
         set
         {
             if (string.IsNullOrWhiteSpace(value))
-            {
                 throw new ArgumentException("El título no puede ser vacío");
-            }
 
             if (value.Length > 120)
-            {
                 throw new ArgumentException("El título no puede tener más de 120 caracteres");
-            }
 
             _title = value;
         }
     }
-
     public string Description
     {
         get => _description;
         set
         {
             if (value.Length > 400)
-            {
                 throw new ArgumentException("La descripción no puede tener más de 400 caracteres");
-            }
 
             _description = value;
         }
     }
-
-    public List<Cluster> Clusters
-    {
-        get => _clusters;
-        set => _clusters = value;
-    }
-
-    public List<Item> Items
-    {
-        get => _items;
-        set => _items = value;
-    }
-
-    public List<PairInfo> Pairs
-    {
-        get => _pairs;
-        set => _pairs = value;
-    }
+    public IReadOnlyList<Cluster> Clusters => _clusters.AsReadOnly();
+    public IReadOnlyList<Item> Items => _items.AsReadOnly();
+    public IReadOnlyList<PairInfo> Pairs => _pairs.AsReadOnly();
+    
     
     public void AddItem(Item item)
     {

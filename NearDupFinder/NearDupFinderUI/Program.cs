@@ -1,42 +1,54 @@
-
-
-using NearDupFinderUI.Components;
 using Repository;
 using Services;
 using Repository.Interfaces;
+using NearDupFinderUI.Data;
+using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
+using NearDupFinderUI;
 
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+builder.Services.AddRazorPages();
+builder.Services.AddServerSideBlazor();
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 
-builder.Services.AddScoped<Repository.Interfaces.IUserList, Repository.UserList>();
+
+
+// Repositorios y servicios de dominio
+builder.Services.AddScoped<IUserList, UserList>();
 builder.Services.AddScoped<UserService>();
-builder.Services.AddSingleton<Repository.Interfaces.ICatalogueList, Repository.CatalogueList>();
+builder.Services.AddSingleton<ICatalogueList, CatalogueList>();
 builder.Services.AddSingleton<Services.CatalogueServices>();
 
+
+
+// Session storage + SessionLogic
+builder.Services.AddScoped<ProtectedLocalStorage>();
+builder.Services.AddScoped<SessionLogic>();
+
+
+// AuthService debe ser SCOPED porque usa SessionLogic (scoped)
+builder.Services.AddScoped<AuthService>();
 
 
 var app = builder.Build();
 
 
-//usar Service ->  builder.Services.AddSingleton<UserService>();
-
-// Configure the HTTP request pipeline.
+// Middleware estándar
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
 
+app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseAntiforgery();
+app.UseRouting();
+app.MapBlazorHub();
+app.MapFallbackToPage("/_Host");
 
-app.MapRazorComponents<App>()
-    .AddInteractiveServerRenderMode();
 
 app.Run();

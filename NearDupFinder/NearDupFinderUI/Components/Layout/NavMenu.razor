@@ -1,42 +1,91 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">NearDupFinderUI</a>
+﻿@inject NearDupFinderUI.Data.AuthService AuthService
+@inject NavigationManager Nav
+
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3">
+    <a class="navbar-brand" href="/">NearDupFinder</a>
+
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+            aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            @if (isLogged)
+            {
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="/Home" Match="NavLinkMatch.All">Home</NavLink>
+                </li>
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="/User">Users</NavLink>
+                </li>
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="/Catalogue">Catalogues</NavLink>
+                </li>
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="/Item">Items</NavLink>
+                </li>
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="/UserList">UserList</NavLink>
+                </li>
+            }
+        </ul>
+
+
+        @if (isLogged)
+        {
+            <button class="btn btn-outline-light ms-auto" @onclick="Logout">Logout</button>
+        }
     </div>
-</div>
+</nav>
 
-<input type="checkbox" title="Navigation menu" class="navbar-toggler"/>
+@code {
+    private bool isLogged;
 
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
-    <nav class="flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> User
-            </NavLink>
-        </div>
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="Catalogue">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Catalogue
-            </NavLink>
-        </div>
-        
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="Item">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Item
-            </NavLink>
-        </div>
-        
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="detection-table">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Duplicate table
-            </NavLink>
-        </div>
-        
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="ItemList">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Item List
-            </NavLink>
-        </div>
-        
-    </nav>
-</div>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // Suscribirse al evento
+            AuthService.OnLoginChanged += AuthStateChanged;
+
+
+            // Estado inicial
+            isLogged = await AuthService.IsLoggedInAsync();
+            StateHasChanged();
+        }
+    }
+
+
+    private void AuthStateChanged()
+    {
+        // Cuando el login cambia, actualizamos la vista
+        InvokeAsync(async () =>
+        {
+            isLogged = await AuthService.IsLoggedInAsync();
+            StateHasChanged();
+        });
+    }
+
+
+    private async Task Logout()
+    {
+        await AuthService.LogoutAsync();
+        Nav.NavigateTo("/Login");
+    }
+
+
+    public void Dispose()
+    {
+        // Importante: desuscribirse al cerrar el componente
+        AuthService.OnLoginChanged -= AuthStateChanged;
+    }
+}
+
+
+
+

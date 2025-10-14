@@ -1,0 +1,16 @@
+@page "/Home"
+@inject NearDupFinderUI.Data.AuthService AuthService
+@inject NavigationManager Navigation
+
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        if (!await AuthService.IsLoggedInAsync())
+        {
+            Navigation.NavigateTo("/Login");
+        }
+    }
+}
+<h3>Bienvenido 👋</h3>
+<p>Has ingresado correctamente.</p>

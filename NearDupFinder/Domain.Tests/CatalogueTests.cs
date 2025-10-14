@@ -622,7 +622,6 @@ public class CatalogueTests
             Assert.AreEqual("ModeloQueNutre", clusterA.Canonical.Model);
             Assert.AreEqual("CategoriaQueNutre", clusterA.Canonical.Category);
         }
-        
 }
 
 

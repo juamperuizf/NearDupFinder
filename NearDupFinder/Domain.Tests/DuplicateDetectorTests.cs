@@ -316,6 +316,52 @@ public class DuplicateDetectorTests
         CollectionAssert.AreEqual(result, sharedTokens);
     }
     
+    [TestMethod]
+    public void BuildPairInfo_WhenItemsValid_ShouldReturnExpectedPairInfo()
+    {
+        // Arrange
+        var itemA = new Item(
+            "Celular Samsung Galaxy S21",
+            "Smartphone con pantalla AMOLED y camara triple",
+            _catalogue,
+            "Samsung",
+            "Galaxy S21",
+            "Celulares");
+
+        var itemB = new Item(
+            "Samsung Galaxy S21 celular",
+            "Celular con camara triple y pantalla amoled",
+            _catalogue,
+            "Samsung",
+            "Galaxy S21",
+            "Celulares");
+
+        // Act
+        var result = _detector.BuildPairInfo(itemA, itemB);
+
+        // Assert
+        Assert.IsNotNull(result);
+        Assert.AreEqual(itemA.Id, result.IdA);
+        Assert.AreEqual(itemB.Id, result.IdB);
+
+        // Valores calculados (tomados de tus tests de Catalogue)
+        Assert.AreEqual(1.0, result.JaccardTitle, 0.001);
+        Assert.AreEqual(0.714, result.JaccardDescription, 0.001);
+        Assert.AreEqual(1, result.BrandEq);
+        Assert.AreEqual(1, result.ModelEq);
+        Assert.AreEqual(0.9, result.Score, 0.001);
+        Assert.AreEqual("DUPLICADO SUGERIDO", result.Type);
+
+        // Tokens compartidos
+        CollectionAssert.AreEqual(new List<string> {"celular", "samsung", "galaxy", "s21"}, result.TokensTitleA);
+        CollectionAssert.AreEqual(new List<string> {"samsung", "galaxy", "s21", "celular"}, result.TokensTitleB);
+        CollectionAssert.AreEqual(new List<string> {"celular", "samsung", "galaxy", "s21"}, result.TokensTitleShared);
+        CollectionAssert.AreEqual(
+            new List<string> {"con", "pantalla", "amoled", "camara", "triple"},
+            result.TokensDescriptionShared);
+    }
+    
+    
 } 
 
 

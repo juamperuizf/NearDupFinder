@@ -1,57 +1,99 @@
 @page "/Item"
-@using Domain
+@using Services
+@using Services.DTOs
 
 @inject NavigationManager Navigation
+@inject CatalogueServices CatalogueServicesInjected
+
 
 <h3>Item</h3>
 
 <EditForm Model="@item" OnValidSubmit="OnSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
     <div class="form-group">
         <label for="title">Title</label>
-        <input type="text" class="form-control" id="title" @bind="item.Title"/>
+        <InputText id="title" @bind-Value="item.Title" class="form-control" />
+        <ValidationMessage For="@(() => item.Title)" />
     </div>
-    <div class="form-group">
-        <label for="brand">Brand</label>
-        <input type="text" id="brand" @bind="item.Brand" class="form-control"/>
-    </div>
-    <div class="form-group">
-        <label for="model">Model</label>
-        <input type="text" id="model" @bind="item.Model" class="form-control"/>
-    </div>
+
     <div class="form-group">
         <label for="description">Description</label>
-        <input type="text" id="description" @bind="item.Description" class="form-control"/>
+        <InputText id="description" @bind-Value="item.Description" class="form-control" />
+        <ValidationMessage For="@(() => item.Description)" />
     </div>
+
+    <div class="form-group">
+        <label>Catalogue</label>
+        <select class="form-control" @bind="item.CatalogueTitle">
+            <option value="" disabled selected>Seleccione un catálogo</option>
+            @foreach (var catalogue in catalogues)
+            {
+                <option value="@catalogue.Title">@catalogue.Title</option>
+            }
+        </select>
+        <ValidationMessage For="@(() => item.CatalogueTitle)" />
+    </div>
+
+    <div class="form-group">
+        <label for="brand">Brand</label>
+        <InputText id="brand" @bind-Value="item.Brand" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label for="model">Model</label>
+        <InputText id="model" @bind-Value="item.Model" class="form-control" />
+    </div>
+
     <div class="form-group">
         <label for="category">Category</label>
-        <input type="text" id="category" @bind="item.Category" class="form-control"/>
+        <InputText id="category" @bind-Value="item.Category" class="form-control" />
     </div>
-    
-    @* <div class="form-group"> *@
-    @*     <label for="catalogue">Catalogue</label> *@
-    @*     <input type="" id="catalogue" @bind="item.Catalogue" class="form-control"/> *@
-    @* </div> *@
-    
+
     <button type="submit" class="btn btn-primary mt-2">Save</button>
     <button type="button" class="btn btn-danger mt-2" @onclick="OnCancel">Cancel</button>
 </EditForm>
 
+
 @code {
-    private Item item;
+    private ItemDto item = new ItemDto();
+    private List<CatalogueDto> catalogues = new();
 
     protected override void OnInitialized()
     {
-        item = new Item();
+        item = new ItemDto();
+        LoadCatalogues();
     }
-
+    
+    private void LoadCatalogues()
+    {
+        try
+        {
+            catalogues = CatalogueServicesInjected.GetAllCatalogues();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al cargar catálogos: {ex.Message}");
+        }
+    }
+    
     public void OnSubmit()
     {
+        try{
+            CatalogueServicesInjected.CreateItem(item);
+        Navigation.NavigateTo("/ItemList");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al crear item: {ex.Message}");
+        }
        
     }
 
     public void OnCancel()
     {
-        //Navigation.NavigateTo("/User");
+        Navigation.NavigateTo("/ItemList");
     }
 
 }

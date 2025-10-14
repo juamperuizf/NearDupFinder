@@ -22,25 +22,28 @@ else
         </div>
         
         <div class="form-group">
-            <label>Title</label>
-            <input class="form-control" @bind="itemDto.Title" />
+            <label for="title">Title</label>
+            <InputText id="title" @bind-Value="itemDto.Title" class="form-control" />
+            <ValidationMessage For="@(() => itemDto.Title)" />
         </div>
 
         <div class="form-group">
-            <label>Description</label>
-            <input class="form-control" @bind="itemDto.Description" />
+            <label for="description">Description</label>
+            <InputText id="description" @bind-Value="itemDto.Description" class="form-control" />
+            <ValidationMessage For="@(() => itemDto.Description)" />
         </div>
+
 
         <div class="form-group">
             <label>Catalogue</label>
             <select class="form-control" @bind="itemDto.CatalogueTitle">
+                <option value="" disabled selected>Seleccione un catálogo</option>
                 @foreach (var catalogue in catalogues)
                 {
-                    <option value="@catalogue.Title" selected="@(catalogue.Title == itemDto.CatalogueTitle)">
-                        @catalogue.Title
-                    </option>
+                    <option value="@catalogue.Title">@catalogue.Title</option>
                 }
             </select>
+            <ValidationMessage For="@(() => itemDto.CatalogueTitle)" />
         </div>
 
         <div class="form-group">
@@ -64,7 +67,7 @@ else
         <button type="submit" class="btn btn-primary mt-2">Save</button>
         <button type="button" class="btn btn-secondary mt-2 ms-2" @onclick="Cancel">Cancel</button>
     </EditForm>
-}
+
 
 @code {
     [Parameter]

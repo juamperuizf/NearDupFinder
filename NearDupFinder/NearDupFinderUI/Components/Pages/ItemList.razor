@@ -1,7 +1,6 @@
 @page "/ItemList"
 @using Services
 @using Services.DTOs
-@using Repository
 
 
 @inject NavigationManager Navigation
@@ -31,6 +30,9 @@
 
 
     <button class="btn btn-primary" @onclick="ApplyFilters">Buscar</button>
+    <button type="button" class="btn btn-success" @onclick="() => CreateItem()">
+        Create
+    </button>
 </div>
 
 
@@ -143,7 +145,11 @@ else
         return new string(chars.ToArray());
     }
 
-
+    private void CreateItem()
+    {
+        Navigation.NavigateTo($"/Item");
+    }
+    
     private void DeleteItem(int id, string catalogue)
     {
         try

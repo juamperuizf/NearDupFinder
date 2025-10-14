@@ -1,0 +1,120 @@
+@page "/detection-table"
+@using Services
+@using Services.DTOs
+
+@inject CatalogueServices CatalogueServices
+
+<h3>Listado de detecciones</h3>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Catálogo</th>
+            <th>Ítem A</th>
+            <th>Ítem B</th>
+            <th>Score</th>
+            <th>Detalle por campo</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (pares.Count == 0)
+        {
+            <tr>
+                <td colspan="6" class="text-center text-muted">No hay detecciones</td>
+            </tr>
+        }
+        else
+        {
+            @foreach (var d in pares)
+            {
+                <tr>
+                    <td>@d.CatalogueTitle</td>
+                    <td>@d.Pair.IdA</td>
+                    <td>@d.Pair.IdB</td>
+                    <td>@d.Pair.Score.ToString("0.00")</td>
+                    <td>
+                        Título: @d.Pair.JaccardTitle.ToString("0.00") <br />
+                        Descripción: @d.Pair.JaccardDescription.ToString("0.00") <br />
+                        Marca: @(d.Pair.BrandEq == 1 ? "igual" : "distinta") <br />
+                        Modelo: @(d.Pair.ModelEq == 1 ? "igual" : "distinto")
+                    </td>
+                    <td>
+                        <button class="btn btn-success btn-sm" @onclick="@(() => Confirmar(d))">Confirmar</button>
+                        <button class="btn btn-danger btn-sm" @onclick="@(() => NoDuplicado(d))">No es duplicado</button>
+                        <button class="btn btn-secondary btn-sm" @onclick="@(() => Comparar(d))">Comparar</button>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+
+
+
+@code {
+    private class PairDisplay
+    {
+        public string CatalogueTitle { get; set; } = string.Empty;
+        public PairInfoDto Pair { get; set; } = new PairInfoDto();
+    }
+
+    private List<PairDisplay> pares = new();
+    
+    protected override void OnInitialized()
+    {
+        var catsDto = CatalogueServices.GetAllCatalogues();
+
+        foreach (var cat in catsDto)
+        {
+            var paresDeCat = CatalogueServices.GetAllPairInfos(cat);
+
+            foreach (var p in paresDeCat)
+            {
+                pares.Add(new PairDisplay
+                {
+                    CatalogueTitle = cat.Title,
+                    Pair = p
+                });
+            }
+        }
+    }
+
+    private void Confirmar(PairDisplay d)
+    {
+        var catDto = CatalogueServices.GetAllCatalogues()
+            .FirstOrDefault(c => c.Title == d.CatalogueTitle);
+
+        if (catDto == null)
+        {
+            return;
+        }
+
+        CatalogueServices.ConfirmDuplicate(catDto, d.Pair);
+
+        pares.Remove(d);
+        
+
+    }
+
+    private void NoDuplicado(PairDisplay d)
+    {
+        var catDto = CatalogueServices.GetAllCatalogues()
+            .FirstOrDefault(c => c.Title == d.CatalogueTitle);
+
+        if (catDto == null)
+        {
+            return;
+        }
+
+        CatalogueServices.DiscardDuplicate(catDto, d.Pair);
+        pares.Remove(d);
+        
+    }
+
+    private void Comparar(PairDisplay d)
+    {
+
+    }
+}

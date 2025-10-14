@@ -8,7 +8,6 @@ using NearDupFinderUI;
 
 var builder = WebApplication.CreateBuilder(args);
 
-
 // Add services to the container.
 builder.Services.AddRazorPages();
 builder.Services.AddServerSideBlazor();
@@ -19,8 +18,9 @@ builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 // Repositorios y servicios de dominio
 builder.Services.AddScoped<IUserList, UserList>();
 builder.Services.AddScoped<UserService>();
-builder.Services.AddScoped<ICatalogueList, CatalogueList>();
-builder.Services.AddScoped<CatalogueServices>();
+builder.Services.AddSingleton<ICatalogueList, CatalogueList>();
+builder.Services.AddSingleton<Services.CatalogueServices>();
+
 
 
 // Session storage + SessionLogic

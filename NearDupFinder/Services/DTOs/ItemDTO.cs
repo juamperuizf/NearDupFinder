@@ -45,5 +45,9 @@ public class ItemDto
 
             return item;
     }
+    public static List<ItemDto> GetAllItemDto(List<Item> items)
+    {
+        return items.Select(i => ToDto(i)).ToList();
+    }
     
 }

@@ -63,7 +63,8 @@
             else
             {
                 await AuthService.LoginAsync(loginModel.Email);
-                Navigation.NavigateTo("/Home");
+                    Navigation.NavigateTo("/Home");
+               
             }
         }
         catch (Exception ex)

@@ -1,72 +1,94 @@
 ﻿@inject NearDupFinderUI.Data.AuthService AuthService
 @inject NavigationManager Nav
 
-
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3">
-    <a class="navbar-brand" href="/">NearDupFinder</a>
-
-
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
-            aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-    </button>
-
-
-    <div class="collapse navbar-collapse" id="navbarNav">
-        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-            @if (isLogged)
-            {
-                <li class="nav-item">
-                    <NavLink class="nav-link" href="/Home" Match="NavLinkMatch.All">Home</NavLink>
-                </li>
-                <li class="nav-item">
-                    <NavLink class="nav-link" href="/UserList">Users</NavLink>
-                </li>
-                <li class="nav-item">
-                    <NavLink class="nav-link" href="/GetCatalogues">Catalogues</NavLink>
-                </li>
-                <li class="nav-item">
-                    <NavLink class="nav-link" href="/ItemList">Items</NavLink>
-                </li>
-                <li class="nav-item">
-                    <NavLink class="nav-link" href="/detection-table">Duplicate Detection</NavLink>
-                </li>
-            }
-        </ul>
+@if (!isLoaded)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3">
+        <a class="navbar-brand" href="/">NearDupFinder</a>
 
 
-        @if (isLogged)
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                @if (isLogged)
+                {
+                    <li class="nav-item">
+                        <NavLink class="nav-link" href="/Home" Match="NavLinkMatch.All">Home</NavLink>
+                    </li>
+                    @if (isAdmin)
+                    {
+                        <li class="nav-item">
+                            <NavLink class="nav-link" href="/UserList">Users</NavLink>
+                        </li>
+                    }
+
+
+                    @if (isSupervisor)
+                    {
+                        <li class="nav-item">
+                            <NavLink class="nav-link" href="/GetCatalogues">Catalogues</NavLink>
+                        </li>
+                        <li class="nav-item">
+                            <NavLink class="nav-link" href="/ItemList">Items</NavLink>
+                        </li>
+                        <li class="nav-item">
+                            <NavLink class="nav-link" href="/detection-table">Duplicate Detection</NavLink>
+                        </li>
+                    }
+                }
+            </ul>
+        </div>
+
+
+        @if(isLogged)
         {
             <button class="btn btn-outline-light ms-auto" @onclick="Logout">Logout</button>
         }
-    </div>
-</nav>
+    </nav>
+}
+
 
 @code {
     private bool isLogged;
+    private bool isAdmin;
+    private bool isSupervisor;
+    private bool isLoaded = false;
 
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender)
-        {
-            // Suscribirse al evento
-            AuthService.OnLoginChanged += AuthStateChanged;
+        if (!firstRender) return;
 
 
-            // Estado inicial
-            isLogged = await AuthService.IsLoggedInAsync();
-            StateHasChanged();
-        }
+        
+        isLogged = await AuthService.IsLoggedInAsync();
+        isAdmin = await AuthService.IsAdminAsync();
+        isSupervisor = await AuthService.IsSupervisorAsync();
+        isLoaded = true;
+        
+        AuthService.OnLoginChanged += AuthStateChanged;
+
+
+        StateHasChanged();
     }
 
 
     private void AuthStateChanged()
     {
-        // Cuando el login cambia, actualizamos la vista
         InvokeAsync(async () =>
         {
             isLogged = await AuthService.IsLoggedInAsync();
+            isAdmin = await AuthService.IsAdminAsync();
+            isSupervisor = await AuthService.IsSupervisorAsync();
             StateHasChanged();
         });
     }
@@ -75,16 +97,28 @@
     private async Task Logout()
     {
         await AuthService.LogoutAsync();
+        isLogged = false;
+        isAdmin = false;
+        isSupervisor = false;
         Nav.NavigateTo("/Login");
     }
 
 
     public void Dispose()
     {
-        // Importante: desuscribirse al cerrar el componente
         AuthService.OnLoginChanged -= AuthStateChanged;
     }
 }
+
+
+
+
+
+
+
+
+
+
 
 
 

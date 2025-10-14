@@ -1,4 +1,6 @@
 using System.Threading.Tasks;
+using Services;
+using Services.DTOs;
 
 namespace NearDupFinderUI.Data;
 using System;
@@ -8,11 +10,14 @@ using System.Threading.Tasks;
 public class AuthService
 {
     private readonly SessionLogic _session;
+    private readonly UserService _service;
+    private UserDto? _currentUser;
 
 
-    public AuthService(SessionLogic session)
+    public AuthService(SessionLogic session, UserService service)
     {
         _session = session;
+        _service = service;
     }
 
 
@@ -21,8 +26,13 @@ public class AuthService
 
     public async Task LoginAsync(string email)
     {
+        var user = _service.SearchUser(email);
+        if (user == null)
+            throw new Exception ("Usuario no existe");
+        _currentUser = UserDto.ToDto(user);
         await _session.SetCurrentUserAsync(email);
-        OnLoginChanged?.Invoke();
+            OnLoginChanged?.Invoke();
+            
     }
 
 
@@ -37,4 +47,14 @@ public class AuthService
     {
         return await _session.IsUserActiveAsync();
     }
+
+    public async Task<bool> IsAdminAsync()
+    {
+        return _currentUser?.EsAdmin ?? false;
+    }
+    public async Task<bool> IsSupervisorAsync()
+    {
+        return _currentUser?.EsSupervisor ?? false;
+    }
+    
 }

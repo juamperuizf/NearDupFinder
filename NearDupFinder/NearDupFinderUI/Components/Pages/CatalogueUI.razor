@@ -1,11 +1,13 @@
 @page "/Catalogue"
 @using Domain
+@using NearDupFinderUI.Data
 @using Services
 @using Services.DTOs
 
 @inject NavigationManager Navigation
 @inject CatalogueServices CatalogueServiceInjected
 
+<RoleGuard RequireSupervisor="true">
 <h3>Catalogue</h3>
 
 @if (alertVisible)
@@ -31,7 +33,7 @@
         <button type="submit" class="btn btn-primary mt-2" @onclick="OnSeeCatalogues" >See Catalogues</button>
     </div>
 </EditForm>
-
+</RoleGuard>
 
 
 @code {

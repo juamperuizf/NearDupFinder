@@ -1,17 +1,28 @@
+using System.ComponentModel.DataAnnotations;
 using Domain;
 
 namespace Services.DTOs
 {
     public class UserDto
     {
+        [Required(ErrorMessage = "The name is required")]
         public string Name { get; set; } = null!;
-        public string Surname { get; set; } = null!;
-        public string Email { get; set; } = null!;
-        public DateTime BirthDate { get; set; }
-        public bool EsAdmin { get; set; }
-        
-        public bool EsSupervisor { get; set; } 
 
+        [Required(ErrorMessage = "The surname is required")]
+        public string Surname { get; set; } = null!;
+
+        [Required(ErrorMessage = "The Email is required")]
+        [EmailAddress(ErrorMessage = "The Email is not valid")]
+        public string Email { get; set; } = null!;
+
+        [Required(ErrorMessage = "Birthdate is required")]
+        public DateTime BirthDate { get; set; }
+
+        [Required(ErrorMessage = "Should indicate if it is admin")]
+        public bool EsAdmin { get; set; }
+
+        [Required(ErrorMessage = "Should indicate if it is supervisor")]
+        public bool EsSupervisor { get; set; }
 
         public static UserDto ToDto(User user)
         {

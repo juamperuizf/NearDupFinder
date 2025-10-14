@@ -1,4 +1,5 @@
 @page "/UserList"
+@using NearDupFinderUI.Data
 @using Services
 @using Services.DTOs
 @using Repository
@@ -6,7 +7,7 @@
 @inject NavigationManager Navigation
 @inject UserService UserServiceInjected
 
-
+<RoleGuard RequireAdmin="true">
 <h3>Users</h3>
 
 @if (users == null || users.Count == 0)
@@ -54,6 +55,7 @@ else
 
     <button class="btn btn-secondary mt-2" @onclick="GoBack">Back to Home</button>
 }
+</RoleGuard>
 
 @code {
     private List<Services.DTOs.UserDto> users = new();

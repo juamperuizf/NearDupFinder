@@ -1,11 +1,12 @@
 @page "/Item"
+@using NearDupFinderUI.Data
 @using Services
 @using Services.DTOs
 
 @inject NavigationManager Navigation
 @inject CatalogueServices CatalogueServicesInjected
 
-
+<RoleGuard RequireSupervisor="true">
 <h3>Item</h3>
 
 <EditForm Model="@item" OnValidSubmit="OnSubmit">
@@ -54,7 +55,7 @@
     <button type="submit" class="btn btn-primary mt-2">Save</button>
     <button type="button" class="btn btn-danger mt-2" @onclick="OnCancel">Cancel</button>
 </EditForm>
-
+</RoleGuard>
 
 @code {
     private ItemDto item = new ItemDto();

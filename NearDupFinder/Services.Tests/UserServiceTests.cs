@@ -269,13 +269,16 @@ namespace Services.Tests
         {
             // Arrange
             string newPassword = "Newpass123.";
-            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.",
-                User.Role.Admin);
-            User user = new User("aaaa", "bbbbb", "jane@mail.com", new DateTime(2004, 1, 1), "Passs456.",
-                User.Role.Admin);
+            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            _service.AddUser(admin);
+            User user = new User("aaaa", "bbbbb", "edit@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            User u = new User("Jane", "Smith", "edit@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            UserDto dto = UserDto.ToDto(u);
 
-            // Act & Assert
-            Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.EditUser(_dto, newPassword,false, admin.Email));
+            // Act 
+            Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.EditUser(dto, newPassword,false, admin.Email));
+            
+            //Assert
             Assert.AreEqual("No se encontró el usuario a editar", ex.Message);
         }
         

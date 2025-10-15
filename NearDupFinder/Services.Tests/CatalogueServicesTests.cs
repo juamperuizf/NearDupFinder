@@ -215,7 +215,7 @@ namespace ServicesTests
             var cat = new Catalogue("Celulares", "Desc 1");
             var item1 = cat.CreateItem("iPhone 13", "Apple iPhone 13", cat, "Apple", "13", "Smartphone");
             var item2 = cat.CreateItem("iPhone 13 128GB", "iPhone Apple 13 128", cat, "Apple", "13", "Smartphone");
-            var pair = cat.CreatePairInfo(item1, item2);
+            var pair = cat.CreatePairInfoForTests(item1, item2);
             cat.AddPairInfo(pair);
             repo.AddCatalogue(cat);
             var catDto = CatalogueDto.ToDto(cat);
@@ -236,7 +236,7 @@ namespace ServicesTests
             var cat = new Catalogue("Celulares", "Desc 1");
             var item1 = cat.CreateItem("iPhone 13", "Apple iPhone 13", cat, "Apple", "13", "Smartphone");
             var item2 = cat.CreateItem("iPhone 13 128GB", "iPhone Apple 13 128", cat, "Apple", "13", "Smartphone");
-            var pair = cat.CreatePairInfo(item1, item2);
+            var pair = cat.CreatePairInfoForTests(item1, item2);
             cat.AddPairInfo(pair);
             var catDto = CatalogueDto.ToDto(cat);
 
@@ -280,9 +280,9 @@ namespace ServicesTests
             catalogue.Items.Add(item3);
             catalogue.Items.Add(item4);
             catalogue.Items.Add(item5);
-            var pair1 = catalogue.CreatePairInfo(item1, item2);
-            var pair2 = catalogue.CreatePairInfo(item3, item1);
-            var pair3 = catalogue.CreatePairInfo(item4, item5);
+            var pair1 = catalogue.CreatePairInfoForTests(item1, item2);
+            var pair2 = catalogue.CreatePairInfoForTests(item3, item1);
+            var pair3 = catalogue.CreatePairInfoForTests(item4, item5);
             catalogue.AddPairInfo(pair1);
             catalogue.AddPairInfo(pair2);
             catalogue.AddPairInfo(pair3);
@@ -373,13 +373,13 @@ namespace ServicesTests
             var repo = new CatalogueList();
             var service = new CatalogueServices(repo);
             var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
-            var itemA = catalogue.CreateItem("iPhone 13", "iPhone 13 con memoria 128GB", catalogue, "Apple", "13");
-            var itemB = catalogue.CreateItem("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue, "Apple", "13");
-            var pair = catalogue.CreatePairInfo(itemA, itemB);
+            var itemA = new Item ("iPhone 13", "iPhone 13 con memoria 128GB", catalogue, "Apple", "13");
+            var itemB = new Item ("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue, "Apple", "13");
+            var pair = catalogue.CreatePairInfoForTests(itemA, itemB);
             catalogue.AddPairInfo(pair);
             repo.AddCatalogue(catalogue);
             var catDto = CatalogueDto.ToDto(catalogue);
-            var pairDto = new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id };
+            var pairDto = PairInfoDto.ToDto(pair);
 
             service.DiscardDuplicate(catDto, pairDto);
 

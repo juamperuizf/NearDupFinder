@@ -80,7 +80,7 @@ public class Catalogue
     
 
     
-    public PairInfo CreatePairInfo(Item itemA, Item itemB)
+    public PairInfo CreatePairInfoForTests(Item itemA, Item itemB)
     {
         ValidateItemNotNull(itemA, itemB);
         ValidateSameCatalogue(itemA, itemB);

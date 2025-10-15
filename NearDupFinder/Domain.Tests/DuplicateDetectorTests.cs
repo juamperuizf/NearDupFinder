@@ -35,7 +35,7 @@ public class DuplicateDetectorTests
         
 
         //Act
-        string result = _detector.Normalizate(input);
+        string result = _detector.NormalizeText(input);
 
         //Assert
         Assert.AreEqual(expected, result);
@@ -54,7 +54,7 @@ public class DuplicateDetectorTests
          
 
         //Act
-        string result = _detector.Normalizate(input);
+        string result = _detector.NormalizeText(input);
 
         //Assert
         Assert.AreEqual(expected, result);
@@ -71,7 +71,7 @@ public class DuplicateDetectorTests
          
 
         //Act
-        string result = _detector.Normalizate(input);
+        string result = _detector.NormalizeText(input);
 
         //Arrange
         Assert.AreEqual(expected, result);
@@ -90,7 +90,7 @@ public class DuplicateDetectorTests
 
 
         //Act
-        string result = _detector.Normalizate(input);
+        string result = _detector.NormalizeText(input);
 
         //Assert
         Assert.AreEqual(expected, result);
@@ -104,7 +104,7 @@ public class DuplicateDetectorTests
     public void Tokenization_WhenContainSpaces_ShouldSplit(string input, string[] expected)
     {
         // Arrange
-        input = _detector.Normalizate(input);
+        input = _detector.NormalizeText(input);
 
         // Act
         var result = _detector.Tokenize(input);
@@ -124,7 +124,7 @@ public class DuplicateDetectorTests
          
 
         //Act
-        input = _detector.Normalizate(input);
+        input = _detector.NormalizeText(input);
         List<string> result = _detector.Tokenize(input);
 
         //Assert
@@ -174,7 +174,7 @@ public class DuplicateDetectorTests
          
 
         //Act
-        int result = _detector.CalculateBrandSimilarity(brandA, brandB);
+        int result = _detector.CompareBrands(brandA, brandB);
 
         //Assert
         Assert.AreEqual(1, result);
@@ -190,7 +190,7 @@ public class DuplicateDetectorTests
          
 
         //Act
-        int result = _detector.CalculateBrandSimilarity(brandA, brandB);
+        int result = _detector.CompareBrands(brandA, brandB);
 
         //Assert
         Assert.AreEqual(0, result);
@@ -206,7 +206,7 @@ public class DuplicateDetectorTests
          
 
         //Act
-        int result = _detector.CalculateModelSimilarity(modelA, modelB);
+        int result = _detector.CompareModels(modelA, modelB);
 
         //Assert
         Assert.AreEqual(1, result);
@@ -222,7 +222,7 @@ public class DuplicateDetectorTests
          
 
         //Act
-        int result = _detector.CalculateModelSimilarity(modelA, modelB);
+        int result = _detector.CompareModels(modelA, modelB);
 
         //Assert
         Assert.AreEqual(0, result);

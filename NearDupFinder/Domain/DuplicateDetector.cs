@@ -6,33 +6,29 @@ namespace Domain;
 
 public class DuplicateDetector
 {
-
+    private const double WeightTitle = 0.45;
+    private const double WeightDescription = 0.35;
+    private const double WeightBrand = 0.10;
+    private const double WeightModel = 0.10;
     public PairInfo BuildPairInfo(Item itemA, Item itemB)
     {
-        if (itemA is null || itemB is null)
-            throw new ArgumentException("Los ítems no pueden ser nulos");
+        ValidateItems(itemA, itemB);
         
-        if (!ReferenceEquals(itemA.Catalogue, itemB.Catalogue) &&
-            itemA.Catalogue.Title != itemB.Catalogue.Title)
-            throw new ArgumentException("Los ítems deben pertenecer al mismo catálogo");
-        
-
-
         int idA = itemA.Id;
         int idB = itemB.Id;
         
-        var tokensTitleA = Tokenize(Normalizate(itemA.Title));
-        var tokensTitleB = Tokenize(Normalizate(itemB.Title));
+        var tokensTitleA = Tokenize(NormalizeText(itemA.Title));
+        var tokensTitleB = Tokenize(NormalizeText(itemB.Title));
         double jaccardTitle = CalculateJaccard(tokensTitleA, tokensTitleB);
         var sharedTitle = GetSharedTokens(tokensTitleA, tokensTitleB);
 
-        var tokensDescA = Tokenize(Normalizate(itemA.Description));
-        var tokensDescB = Tokenize(Normalizate(itemB.Description));
+        var tokensDescA = Tokenize(NormalizeText(itemA.Description));
+        var tokensDescB = Tokenize(NormalizeText(itemB.Description));
         double jaccardDesc = CalculateJaccard(tokensDescA, tokensDescB);
         var sharedDesc = GetSharedTokens(tokensDescA, tokensDescB);
 
-        double brandEq = CalculateBrandSimilarity(itemA.Brand ?? "", itemB.Brand ?? "");
-        double modelEq = CalculateModelSimilarity(itemA.Model ?? "", itemB.Model ?? "");
+        double brandEq = CompareBrands(itemA.Brand ?? "", itemB.Brand ?? "");
+        double modelEq = CompareModels(itemA.Model ?? "", itemB.Model ?? "");
 
         double score = CalculateScore(jaccardTitle, jaccardDesc, brandEq, modelEq);
         string type = GetPairType(score);
@@ -44,9 +40,8 @@ public class DuplicateDetector
             type
         );
     }
-    
-    
-    public string Normalizate(string? input)
+
+    public string NormalizeText(string? input)
     {
         if (string.IsNullOrWhiteSpace(input))
             return string.Empty;
@@ -58,9 +53,6 @@ public class DuplicateDetector
 
         return result;
     }
-
-    
-    
     public List<string> Tokenize(string input)
     {
         return input
@@ -84,30 +76,26 @@ public class DuplicateDetector
         
         return union == 0 ? 0.0 : intersection / union;
     }
-    public int CalculateBrandSimilarity(string brandA, string brandB)
+    public int CompareBrands(string brandA, string brandB)
     {
-        string brand1 = Normalizate(brandA);
-        string brand2 = Normalizate(brandB);
+        string brand1 = NormalizeText(brandA);
+        string brand2 = NormalizeText(brandB);
 
         return brand1 == brand2 ? 1 : 0;
     }
-    public int CalculateModelSimilarity(string modelA, string modelB)
+    public int CompareModels(string modelA, string modelB)
     {
-        string model1 = Normalizate(modelA);
-        string model2 = Normalizate(modelB);
+        string model1 = NormalizeText(modelA);
+        string model2 = NormalizeText(modelB);
 
         return model1 == model2 ? 1 : 0;
     }
-
-    
     public double CalculateScore(double title, double description, double brand, double model)
     {
-        const double weightTitle = 0.45;
-        const double weightDescription = 0.35;
-        const double weightBrand = 0.10;
-        const double weightModel = 0.10;
-
-        return title * weightTitle + description * weightDescription + brand * weightBrand + model * weightModel;
+        return title * WeightTitle
+               + description * WeightDescription
+               + brand * WeightBrand
+               + model * WeightModel;
     }
     public string GetPairType(double score)
     {
@@ -118,8 +106,16 @@ public class DuplicateDetector
         
         return "POSIBLE DUPLICADO";
     }
-
     
+    private static void ValidateItems(Item itemA, Item itemB)
+    {
+        if (itemA is null || itemB is null)
+            throw new ArgumentException("Los ítems no pueden ser nulos");
+
+        if (!ReferenceEquals(itemA.Catalogue, itemB.Catalogue) &&
+            itemA.Catalogue.Title != itemB.Catalogue.Title)
+            throw new ArgumentException("Los ítems deben pertenecer al mismo catálogo");
+    }
     private static string ToLowerCase(string text) => text?.ToLowerInvariant() ?? string.Empty;
     private static string RemoveDiacritics(string text)
     {

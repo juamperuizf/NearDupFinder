@@ -5,7 +5,7 @@ public class Cluster
     private readonly List<Item> _members = new();
     private Item _canonical;
 
-    public IReadOnlyList<Item> Members => _members;
+    public List<Item> Members => _members;
     public Item Canonical => _canonical;
 
 
@@ -21,74 +21,58 @@ public class Cluster
         UpdateCanonicalFromNonCanonical(itemA, itemB);
     }
 
-    private void UpdateCanonicalFromNonCanonical(Item firstItem, Item secondItem)
+    public void AddMember(Item item)
     {
-        if (firstItem == _canonical)
-            UpdateCanonicalFromItem(secondItem);
+        if(_members.Contains(item))
+            throw new ArgumentException("El item seleccionado ya pertenece al cluster");
         
-        else
-            UpdateCanonicalFromItem(firstItem);
+        _members.Add(item);
+        
     }
-
-    private static void ValidateSameCatalogue(Item itemA, Item itemB)
+    
+    public void AddMemberOnlyOneItem(Item item)
     {
-        if (itemA.Catalogue != itemB.Catalogue)
-            throw new ArgumentException("Los ítems deben pertenecer al mismo catálogo");
+        if(_members.Contains(item))
+            throw new ArgumentException("El item seleccionado ya pertenece al cluster");
+        
+        AddMember(item);
+        UpdateCanonicalFromItem(item);
+        
+    }
+    
+    public void RemoveMember(Item item)
+    {
+        if(!_members.Contains(item))
+            throw new ArgumentException("El item seleccionado no pertenece al cluster");
+        
+        _members.Remove(item);
+        if (item == _canonical)
+        {
+            SelectCanonical();
+            UpdateCanonical();
+        }
+    }
+    
+    public void UpdateCanonical()
+    {
+        if (string.IsNullOrWhiteSpace(_canonical.Brand))
+            _canonical.Brand = GetLongestValue(i => i.Brand);
+
+        if (string.IsNullOrWhiteSpace(_canonical.Model))
+            _canonical.Model = GetLongestValue(i => i.Model);
+
+        if (string.IsNullOrWhiteSpace(_canonical.Category))
+            _canonical.Category = GetLongestValue(i => i.Category);
     }
 
+    
     public void SelectCanonical()
     {
-
-        List<Item> candidates = new List<Item> { _members[0] };
-        int descMaxLength = _members[0].Description.Length;
-
-        for (int i = 1; i < _members.Count; i++)
-        {
-            int currentLength = _members[i].Description.Length;
-
-            if (currentLength > descMaxLength)
-            {
-                candidates = new List<Item> { _members[i] };
-                descMaxLength = currentLength;
-            }
-            else if (currentLength == descMaxLength)
-            {
-                candidates.Add(_members[i]);
-            }
-        }
-        
-        if (candidates.Count > 1)
-        {
-            List<Item> titleCandidates = new List<Item> { candidates[0] };
-            int titleMaxLength = candidates[0].Title.Length;
-
-            for (int i = 1; i < candidates.Count; i++)
-            {
-                int currentLength = candidates[i].Title.Length;
-
-                if (currentLength > titleMaxLength)
-                {
-                    titleCandidates = new List<Item> { candidates[i] };
-                    titleMaxLength = currentLength;
-                }
-                else if (currentLength == titleMaxLength)
-                {
-                    titleCandidates.Add(candidates[i]);
-                }
-            }
-
-            candidates = titleCandidates;
-        }
-
-
-        Canonical = candidates[0];
-        for (int i = 1; i < candidates.Count; i++)
-        {
-            if (candidates[i].Id < Canonical.Id)
-            {
-                Canonical = candidates[i];
-            }
-        }
+        _canonical = _members
+            .OrderByDescending(i => i.Description.Length)
+            .ThenByDescending(i => i.Title.Length)
+            .ThenBy(i => i.Id)
+            .First();
     }
     
     private void UpdateCanonicalFromItem (Item newItem)
@@ -116,53 +100,25 @@ public class Cluster
             .FirstOrDefault();
     }
 
-    public void UpdateCanonical()
+    
+    private void UpdateCanonicalFromNonCanonical(Item firstItem, Item secondItem)
     {
-        if (string.IsNullOrWhiteSpace(_canonical.Brand))
-            _canonical.Brand = GetLongestValue(i => i.Brand);
-
-        if (string.IsNullOrWhiteSpace(_canonical.Model))
-            _canonical.Model = GetLongestValue(i => i.Model);
-
-        if (string.IsNullOrWhiteSpace(_canonical.Category))
-            _canonical.Category = GetLongestValue(i => i.Category);
+        if (firstItem == _canonical)
+            UpdateCanonicalFromItem(secondItem);
+        
+        else
+            UpdateCanonicalFromItem(firstItem);
+    }
+    private static void ValidateSameCatalogue(Item itemA, Item itemB)
+    {
+        if (itemA.Catalogue != itemB.Catalogue)
+            throw new ArgumentException("Los ítems deben pertenecer al mismo catálogo");
     }
 
-    public void AddMember(Item item)
-    {
-        if(_members.Contains(item))
-            throw new ArgumentException("El item seleccionado ya pertenece al cluster");
         
-        _members.Add(item);
-        
-    }
-    public void AddMemberOnlyOneItem(Item item)
-    {
-        if(_members.Contains(item))
-            throw new ArgumentException("El item seleccionado ya pertenece al cluster");
-        
-        AddMember(item);
-        UpdateCanonicalFromItem(item);
-        
-    }
-
-    public void RemoveMember(Item item)
-    {
-        if(!_members.Contains(item))
-            throw new ArgumentException("El item seleccionado no pertenece al cluster");
-        
-        _members.Remove(item);
-        if (item == _canonical)
-        {
-            SelectCanonical();
-            UpdateCanonical();
-        }
-    }
-
     public List<Item> GetAllItems()
     {
         return _members;
     }
-
-
+    
 }

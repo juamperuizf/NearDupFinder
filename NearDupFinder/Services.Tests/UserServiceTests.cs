@@ -250,11 +250,12 @@ namespace Services.Tests
         {
             // Arrange
             string newPassword = "Newpass123.";
-            User sup = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.",
-                User.Role.Supervisor);
-            User user = new User("aaaa", "bbbbb", "jane@mail.com", new DateTime(2004, 1, 1), "Passs456.",
-                User.Role.Admin);
+            User sup = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Supervisor);
+            _service.AddUser(sup);
+            User user = new User("aaaa", "bbbbb", "edit@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
             _service.AddUser(user);
+            User u = new User("Jane", "Smith", "edit@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            UserDto dto = UserDto.ToDto(u);
 
             // Act
             Exception ex =

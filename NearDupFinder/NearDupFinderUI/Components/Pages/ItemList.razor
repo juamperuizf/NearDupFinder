@@ -1,13 +1,13 @@
 @page "/ItemList"
+@using NearDupFinderUI.Data
 @using Services
 @using Services.DTOs
-@using Repository
 
 
 @inject NavigationManager Navigation
 @inject CatalogueServices CatalogueServicesInjected
 
-
+<RoleGuard RequireSupervisor="true">
 <h3>Items</h3>
 
 
@@ -31,6 +31,9 @@
 
 
     <button class="btn btn-primary" @onclick="ApplyFilters">Buscar</button>
+    <button type="button" class="btn btn-success" @onclick="() => CreateItem()">
+        Create
+    </button>
 </div>
 
 
@@ -50,6 +53,7 @@ else
                 <th>Brand</th>
                 <th>Model</th>
                 <th>Category</th>
+                <th>State</th>
                 <th></th>
             </tr>
         </thead>
@@ -64,6 +68,7 @@ else
                     <td>@i.Brand</td>
                     <td>@i.Model</td>
                     <td>@i.Category</td>
+                    <td>@CatalogueServicesInjected.ItemDtoState(i.Id, i.CatalogueTitle)</td>
                     <td>
                         <button class="btn btn-sm btn-primary me-1" @onclick="() => EditItem(i.Id)">
                             Edit
@@ -81,12 +86,11 @@ else
     <button class="btn btn-secondary mt-2" @onclick="GoBack">Back to Home</button>
 }
 
-
+</RoleGuard>
 @code {
     private List<ItemDto> items = new();
     private List<ItemDto> filteredItems = new();
     private List<string> categories = new();
-
 
     private string searchText = string.Empty;
     private string selectedCategory = string.Empty;
@@ -143,14 +147,18 @@ else
         return new string(chars.ToArray());
     }
 
-
+    private void CreateItem()
+    {
+        Navigation.NavigateTo($"/Item");
+    }
+    
     private void DeleteItem(int id, string catalogue)
     {
         try
         {
             CatalogueServicesInjected.DeleteItem(id, catalogue);
             LoadItems();
-            ApplyFilters(); // mantiene filtros activos después de eliminar
+            ApplyFilters(); 
         }
         catch (Exception ex)
         {

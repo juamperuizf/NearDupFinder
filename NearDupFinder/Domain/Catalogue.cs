@@ -102,7 +102,68 @@ public class Catalogue
     {
         _clusters.Add(cluster);
     }
+
     public void DeleteCluster(Cluster cluster)
+        ValidateNullItem(id);
+        Item item = SearchItem(id);
+        
+        
+        
+        Cluster cluster = FindCluster(item);
+        if (cluster.Members.Count == 2)
+        {
+            RemoveCluster(cluster);
+        }
+        else
+        {
+            cluster.RemoveMember(item);
+        }
+        
+        
+        DeleteItemFromPairInfoList(item);
+        
+        this.Items.Remove(item);
+
+    }
+
+
+    private List<PairInfo> PairInfoListWithItem(Item item)
+    {
+        return Pairs
+            .Where(p => p.IdA == item.Id || p.IdB == item.Id)
+            .ToList();
+    }
+    
+    public void DeleteItemFromPairInfoList(Item notCanonical)
+    {
+        List<PairInfo> pairsToDelete = PairInfoListWithItem(notCanonical);
+
+        foreach (var pair in pairsToDelete)
+        {
+            DeletePairInfo(pair);
+        }
+    }
+
+    public string ItemState(int id)
+    {
+        Item item =  SearchItem(id);
+        Cluster cluster = FindCluster(item);
+        if (cluster != null)
+        {
+            return "In cluster";
+        }
+
+        if (PairInfoListWithItem(item).Count != 0)
+        {
+            return "With duplicate candidates";
+        }
+        else
+        {
+            return "No duplicate candidates";
+        }
+    }
+
+    private void ValidateDuplicatePairInfo(PairInfo pairInfo)
     {
         if (!_clusters.Contains(cluster))
             throw new InvalidOperationException("El cluster a eliminar no existe");
@@ -208,8 +269,10 @@ public class Catalogue
         if (value.Length > 400)
             throw new ArgumentException("La descripción no puede tener más de 400 caracteres");
     }
+   
+    
     private static void ValidateItemNotNull(Item itemA, Item itemB)
-    {
+  {
         if (itemA == null || itemB == null)
             throw new ArgumentException("Los ítems no pueden ser nulos");
     }

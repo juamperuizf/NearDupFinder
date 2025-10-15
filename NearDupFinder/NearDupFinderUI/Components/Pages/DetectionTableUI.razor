@@ -1,27 +1,30 @@
 @page "/detection-table"
+@using NearDupFinderUI.Data
 @using Services
 @using Services.DTOs
 
 @inject CatalogueServices CatalogueServices
+@inject NavigationManager Navigation
 
+<RoleGuard RequireSupervisor="true">
 <h3>Listado de detecciones</h3>
 
 <table class="table table-striped">
     <thead>
         <tr>
-            <th>Catálogo</th>
-            <th>Ítem A</th>
-            <th>Ítem B</th>
+            <th>Catalogue</th>
+            <th>Item A</th>
+            <th>Item B</th>
             <th>Score</th>
-            <th>Detalle por campo</th>
-            <th>Acciones</th>
+            <th>Details per field</th>
+            <th>Actions</th>
         </tr>
     </thead>
     <tbody>
         @if (pares.Count == 0)
         {
             <tr>
-                <td colspan="6" class="text-center text-muted">No hay detecciones</td>
+                <td colspan="6" class="text-center text-muted">Did not detect duplicates.</td>
             </tr>
         }
         else
@@ -36,20 +39,20 @@
                     <td>
                         Título: @d.Pair.JaccardTitle.ToString("0.00") <br />
                         Descripción: @d.Pair.JaccardDescription.ToString("0.00") <br />
-                        Marca: @(d.Pair.BrandEq == 1 ? "igual" : "distinta") <br />
-                        Modelo: @(d.Pair.ModelEq == 1 ? "igual" : "distinto")
+                        Marca: @(d.Pair.BrandEq == 1 ? "Same" : "Different") <br />
+                        Modelo: @(d.Pair.ModelEq == 1 ? "Same" : "Different")
                     </td>
                     <td>
-                        <button class="btn btn-success btn-sm" @onclick="@(() => Confirmar(d))">Confirmar</button>
-                        <button class="btn btn-danger btn-sm" @onclick="@(() => NoDuplicado(d))">No es duplicado</button>
-                        <button class="btn btn-secondary btn-sm" @onclick="@(() => Comparar(d))">Comparar</button>
+                        <button class="btn btn-success btn-sm" @onclick="@(() => Confirmar(d))">Confirm duplicate</button>
+                        <button class="btn btn-danger btn-sm" @onclick="@(() => NoDuplicado(d))">Is not a duplicate</button>
+                        <button class="btn btn-secondary btn-sm" @onclick="@(() => Compare(d))">Compare</button>
                     </td>
                 </tr>
             }
         }
     </tbody>
 </table>
-
+</RoleGuard>
 
 
 
@@ -113,8 +116,9 @@
         
     }
 
-    private void Comparar(PairDisplay d)
+    private void Compare(PairDisplay d)
     {
-
+        var encodedTitle = Uri.EscapeDataString(d.CatalogueTitle);
+        Navigation.NavigateTo($"/compare/{encodedTitle}/{d.Pair.IdA}/{d.Pair.IdB}");
     }
 }

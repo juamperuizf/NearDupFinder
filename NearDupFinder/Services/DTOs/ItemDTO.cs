@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Domain;
 namespace Services.DTOs;
 
@@ -5,10 +6,14 @@ public class ItemDto
 {
     public int Id { get; set; }
 
-    public string Title { get; set; } = null!;
-    public string Description { get; set; } = null!;
-    
-    public string CatalogueTitle { get; set; } = null!;
+    [Required(ErrorMessage = "El título es obligatorio")]
+    public string Title { get; set; }
+
+    [Required(ErrorMessage = "La descripción es obligatoria")]
+    public string Description { get; set; }
+
+    [Required(ErrorMessage = "El catálogo es obligatorio")]
+    public string CatalogueTitle { get; set; }
     public string? Brand { get; set; }
     public string? Model { get; set; }
     public string? Category { get; set; }

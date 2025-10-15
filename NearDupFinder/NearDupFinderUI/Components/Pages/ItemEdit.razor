@@ -4,6 +4,7 @@
 @inject CatalogueServices CatalogueServicesInjected
 @inject NavigationManager Navigation
 
+<RoleGuard RequireSupervisor="true">
 <h3>Edit Item</h3>
 
 @if (itemDto == null)
@@ -13,34 +14,37 @@
 else
 {
     <EditForm Model="@itemDto" OnValidSubmit="OnSubmit">
-        <DataAnnotationsValidator />
-        <ValidationSummary />
+        <DataAnnotationsValidator/>
+        <ValidationSummary/>
 
         <div class="form-group">
             <label>Id: </label>
             <span>@id</span>
         </div>
-        
+
         <div class="form-group">
-            <label>Title</label>
-            <input class="form-control" @bind="itemDto.Title" />
+            <label for="title">Title</label>
+            <InputText id="title" @bind-Value="itemDto.Title" class="form-control"/>
+            <ValidationMessage For="@(() => itemDto.Title)"/>
         </div>
 
         <div class="form-group">
-            <label>Description</label>
-            <input class="form-control" @bind="itemDto.Description" />
+            <label for="description">Description</label>
+            <InputText id="description" @bind-Value="itemDto.Description" class="form-control"/>
+            <ValidationMessage For="@(() => itemDto.Description)"/>
         </div>
+
 
         <div class="form-group">
             <label>Catalogue</label>
             <select class="form-control" @bind="itemDto.CatalogueTitle">
+                <option value="" disabled selected>Seleccione un catálogo</option>
                 @foreach (var catalogue in catalogues)
                 {
-                    <option value="@catalogue.Title" selected="@(catalogue.Title == itemDto.CatalogueTitle)">
-                        @catalogue.Title
-                    </option>
+                    <option value="@catalogue.Title">@catalogue.Title</option>
                 }
             </select>
+            <ValidationMessage For="@(() => itemDto.CatalogueTitle)"/>
         </div>
 
         <div class="form-group">
@@ -54,7 +58,7 @@ else
             <input class="form-control" @bind="itemDto.Model"/>
 
         </div>
-        
+
         <div class="form-group">
             <label>Category</label>
             <input class="form-control" @bind="itemDto.Category"/>
@@ -65,6 +69,7 @@ else
         <button type="button" class="btn btn-secondary mt-2 ms-2" @onclick="Cancel">Cancel</button>
     </EditForm>
 }
+</RoleGuard>
 
 @code {
     [Parameter]
@@ -109,7 +114,7 @@ else
     {
        try{
            CatalogueServicesInjected.EditItem(itemDto, oldCatalogue); 
-            Navigation.NavigateTo("/ItemList", forceLoad: true);
+            Navigation.NavigateTo("/ItemList");
         }
         catch (Exception ex)
         {

@@ -1,11 +1,13 @@
 @page "/User"
-@using Domain
+@using NearDupFinderUI.Data
 @using Services
+@using Services.DTOs
 
 @inject NavigationManager Navigation
 @inject UserService UserServiceInjected 
+@inject SessionLogic SessionLogic
 
-
+<RoleGuard RequireAdmin="true">
 <h3>User</h3>
 
 @if (alertVisible)
@@ -17,49 +19,78 @@
 }
 
 <EditForm Model="@user" OnValidSubmit="OnSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
     <div class="form-group">
         <label for="name">Name</label>
-        <input type="text" class="form-control" id="name" @bind="user.Name"/>
+        <InputText id="name" class="form-control" @bind-Value="user.Name" />
+        <ValidationMessage For="@(() => user.Name)" />
     </div>
+
     <div class="form-group">
         <label for="surname">Surname</label>
-        <input type="text" id="surname" @bind="user.Surname" class="form-control"/>
+        <InputText id="surname" class="form-control" @bind-Value="user.Surname" />
+        <ValidationMessage For="@(() => user.Surname)" />
     </div>
+
     <div class="form-group">
         <label for="email">Email</label>
-        <input type="text" id="email" @bind="user.Email" class="form-control"/>
+        <InputText id="email" class="form-control" @bind-Value="user.Email" />
+        <ValidationMessage For="@(() => user.Email)" />
     </div>
+
     <div class="form-group">
         <label for="birthDate">Birth Date</label>
-        <input type="date" id="birthDate" name="birthDate" @bind="user.BirthDate" class="form-control"/>
+        <InputDate @bind-Value="user.BirthDate" id="birthDate" class="form-control" />
+        <ValidationMessage For="@(() => user.BirthDate)" />
     </div>
+
     <div class="form-group">
         <label for="password">Password</label>
-        <input type="password" id="password" @bind="user.Password" class="form-control"/>
+        <InputText id="password" class="form-control" @bind-Value="password" type="password" />
     </div>
+
     <div class="form-group">
-        <label for="password">Rewrite Password</label>
-        <input type="password" id="rePassword" @bind="user.Password" class="form-control"/>
+        <label for="rePassword">Rewrite Password</label>
+        <InputText id="rePassword" class="form-control" @bind-Value="repassword" type="password" />
     </div>
-    <button type="submit" class="btn btn-primary mt-2">Save</button>
-    <button type="button" class="btn btn-danger mt-2" @onclick="OnCancel">Cancel</button>
+
+    <div class="form-check mt-2">
+        <InputCheckbox id="esAdmin" class="form-check-input" @bind-Value="user.EsAdmin" />
+        <label class="form-check-label" for="esAdmin">Es Administrador</label>
+        <ValidationMessage For="@(() => user.EsAdmin)" />
+    </div>
+
+    <div class="form-check mt-2">
+        <InputCheckbox id="esSupervisor" class="form-check-input" @bind-Value="user.EsSupervisor" />
+        <label class="form-check-label" for="esSupervisor">Es Supervisor</label>
+        <ValidationMessage For="@(() => user.EsSupervisor)" />
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-3">Save</button>
+    <button type="button" class="btn btn-danger mt-3" @onclick="OnCancel">Cancel</button>
 </EditForm>
+</RoleGuard>
 
 @code {
-    private User user;
+    private UserDto user;
     private bool alertVisible = false;
     private string alertMessage = "";
+    private string password = "";
+    private string repassword = "";
 
     protected override void OnInitialized()
     {
-        user = new User();
+        user = new UserDto();
     }
 
-    public void OnSubmit()
+    public async Task OnSubmit()
     {
         try
         {
-            UserServiceInjected.AddUser(user);
+            string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
+            UserServiceInjected.CreateUser(user, password, currentUserEmail);
             Navigation.NavigateTo("/User");
         }
         catch (ArgumentException e)
@@ -72,7 +103,7 @@
 
     public void OnCancel()
     {
-        //Navigation.NavigateTo("/Login");
+        Navigation.NavigateTo("/UserList");
     }
     
     private void ToggleAlertVisibility()

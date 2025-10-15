@@ -1,11 +1,13 @@
 @page "/Catalogue"
 @using Domain
+@using NearDupFinderUI.Data
 @using Services
 @using Services.DTOs
 
 @inject NavigationManager Navigation
 @inject CatalogueServices CatalogueServiceInjected
 
+<RoleGuard RequireSupervisor="true">
 <h3>Catalogue</h3>
 
 @if (alertVisible)
@@ -28,10 +30,9 @@
     <div>
         <button type="submit" class="btn btn-primary mt-2">Save</button>
         <button type="button" class="btn btn-danger mt-2" @onclick="OnCancel">Cancel</button>
-        <button type="submit" class="btn btn-primary mt-2" @onclick="OnSeeCatalogues" >See Catalogues</button>
-    </div>
+        </div>
 </EditForm>
-
+</RoleGuard>
 
 
 @code {
@@ -57,14 +58,9 @@
         }
     }
     
-    public void OnSeeCatalogues()
-    {
-        Navigation.NavigateTo("/GetCatalogues");
-    }
-    
     public void OnCancel()
     {
-        Navigation.NavigateTo("/");
+        Navigation.NavigateTo("/GetCatalogues");
     }
 
     

@@ -22,7 +22,7 @@ namespace NearDupFinderUI.Data
             return result.Success && !string.IsNullOrEmpty(result.Value);
         }
 
-
+        
         public async Task<string?> GetCurrentUserAsync()
         {
             var result = await _localStorage.GetAsync<string>(CURRENT_USER_KEY);

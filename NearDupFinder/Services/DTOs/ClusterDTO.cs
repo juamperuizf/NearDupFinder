@@ -15,4 +15,8 @@ using Domain;
              Items = cluster.Members.Select(ItemDto.ToDto).ToList()
          };
      }
+     public static List<ClusterDto> GetAllClusterDto(List<Cluster> clusters)
+     {
+         return clusters.Select(c => ToDto(c)).ToList();
+     }
  }

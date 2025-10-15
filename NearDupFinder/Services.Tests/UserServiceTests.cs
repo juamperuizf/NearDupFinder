@@ -51,11 +51,10 @@ namespace Services.Tests
         [TestMethod]
         public void AddUser_ShouldDelegateToRepository()
         {
-            User user = new User();
-            user.Email = "Email@mail.com";
+            User user = new User("Name", "surnmae", "Email@mail.com",  new DateTime(2004, 01,01), "1abcdP.kkk", User.Role.Admin);
             _service.AddUser(user);
-
-            CollectionAssert.AreEqual(new List<User> { user }, _service.GetAll());
+            Assert.AreEqual(2, _service.GetAll().Count);
+            Assert.AreSame(user, _service.GetAll()[1]);
         }
         
         [TestMethod]

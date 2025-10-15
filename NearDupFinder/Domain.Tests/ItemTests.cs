@@ -8,14 +8,6 @@ using Domain;
 public class ItemTests
 {
 
-    //id
-    //Title
-    //Marca
-    //Modelo
-    //Descripcion
-    //Categoria
-    //Catalogueo
-
     [TestMethod]
     public void CreateItem_WhenNoParameters_ShouldCreateItem()
     {

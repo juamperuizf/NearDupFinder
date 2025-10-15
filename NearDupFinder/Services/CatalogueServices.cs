@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices.JavaScript;
 using Domain;
 using Repository.Interfaces;
 using Services.Audit;
@@ -176,7 +175,7 @@ public class CatalogueServices
 
 
         //Falta CleanCode
-    public void ConfirmDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto)
+    public void ConfirmDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto, string actingUserEmail)
     {
         var catalogue = _repository.SearchCatalogue(catalogueDto.Title);
 
@@ -217,6 +216,13 @@ public class CatalogueServices
             catalogue.MergeCluster(clusterItemA, clusterItemB);
             catalogue.Clusters.Remove(clusterItemB);
         }
+        
+        _auditService.Log(
+            actingUserEmail,
+            "Confirmed duplicate",
+            $"Confirm duplicate of item '{itemA.Id}' and '{itemB.Id}' in catalogue '{itemA.Catalogue.Title}'."
+        );
+        
     }
 
     private void UpdatePairInfoList(Item notCanonical, Catalogue catalogue)

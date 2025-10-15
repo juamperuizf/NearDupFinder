@@ -262,7 +262,7 @@ namespace ServicesTests
             var catDto = CatalogueDto.ToDto(catalogue);
             var pairDto = new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id };
 
-            _service.ConfirmDuplicate(catDto, pairDto);
+            _service.ConfirmDuplicate(catDto, pairDto, _actingUser.Email);
 
             Assert.AreEqual(1, catalogue.Clusters.Count);
             Assert.AreEqual(2, catalogue.Clusters.First().Members.Count);
@@ -302,8 +302,8 @@ namespace ServicesTests
             CatalogueDto catDto = CatalogueDto.ToDto(catalogue);
 
             //Act
-            service.ConfirmDuplicate(catDto, pair1Dto);
-            service.ConfirmDuplicate(catDto, pair2Dto);
+            service.ConfirmDuplicate(catDto, pair1Dto, _actingUser.Email);
+            service.ConfirmDuplicate(catDto, pair2Dto, _actingUser.Email);
 
             Assert.AreEqual(1, catalogue.Clusters.Count);
             var cluster = catalogue.Clusters.First();
@@ -322,8 +322,8 @@ namespace ServicesTests
             repo.AddCatalogue(catalogue);
             var catDto = CatalogueDto.ToDto(catalogue);
 
-            service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemB.Id, IdB = itemC.Id });
-            service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id });
+            service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemB.Id, IdB = itemC.Id }, _actingUser.Email);
+            service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id }, _actingUser.Email);
 
             Assert.AreEqual(1, catalogue.Clusters.Count);
             var cluster = catalogue.Clusters.First();
@@ -343,9 +343,9 @@ namespace ServicesTests
             repo.AddCatalogue(catalogue);
             var catDto = CatalogueDto.ToDto(catalogue);
 
-            service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id });
-            service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemC.Id, IdB = itemD.Id });
-            service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemA.Id, IdB = itemC.Id });
+            service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id }, _actingUser.Email);
+            service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemC.Id, IdB = itemD.Id }, _actingUser.Email);
+            service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemA.Id, IdB = itemC.Id }, _actingUser.Email);
 
             Assert.AreEqual(1, catalogue.Clusters.Count);
             var cluster = catalogue.Clusters.First();
@@ -364,11 +364,11 @@ namespace ServicesTests
             var catDto = CatalogueDto.ToDto(catalogue);
             var pair = new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id };
 
-            service.ConfirmDuplicate(catDto, pair);
+            service.ConfirmDuplicate(catDto, pair, _actingUser.Email);
             int clustersBefore = catalogue.Clusters.Count;
             int membersBefore = catalogue.Clusters.First().Members.Count;
 
-            service.ConfirmDuplicate(catDto, pair);
+            service.ConfirmDuplicate(catDto, pair, _actingUser.Email);
 
             Assert.AreEqual(clustersBefore, catalogue.Clusters.Count);
             Assert.AreEqual(membersBefore, catalogue.Clusters.First().Members.Count);
@@ -553,8 +553,8 @@ namespace ServicesTests
         public void UpdatePairInfoList_WhenItemIsInPairs_ShouldRemoveThosePairs()
         {
             // Arrange
-var catalogue = new Catalogue("title", "descripcion");
-_repo.Catalogues.Add(catalogue);
+        var catalogue = new Catalogue("title", "descripcion");
+        _repo.Catalogues.Add(catalogue);
         
             var item1 = new Item ("Title1", "Description1", catalogue, "BrandX1", "ModelY1", "CategoryZ1");
             var item2 = new Item ("Title2", "Description2", catalogue, "BrandX2", "ModelY2", "CategoryZ2");
@@ -578,7 +578,7 @@ _repo.Catalogues.Add(catalogue);
             // Act
             var catalogueDto = CatalogueDto.ToDto(catalogue);
             var dto = catalogueDto.Pairs.Find(p => p.IdA == item1.Id || p.IdB == item2.Id);
-            _service.ConfirmDuplicate(catalogueDto, dto);
+            _service.ConfirmDuplicate(catalogueDto, dto, _actingUser.Email);
 
             // Assert
             Assert.AreEqual(1, catalogue.Pairs.Count);
@@ -672,5 +672,40 @@ _repo.Catalogues.Add(catalogue);
             Assert.AreEqual(_actingUser.Email, log.UserEmail);
         }
 
+        [TestMethod]
+        public void ConfirmDuplicate_ShouldLogAuditEntry()
+        {
+            // Arrange
+            var catalogue = new Catalogue("titleaaaa", "descripcion");
+            _repo.Catalogues.Add(catalogue);
+        
+            var item1 = new Item ("Title1", "Description", catalogue, "BrandX", "ModelY", "CategoryZ");
+            var item2 = new Item ("Title", "Description", catalogue, "BrandX", "ModelY", "CategoryZ");
+
+            catalogue.Items.Add(item1);
+            catalogue.Items.Add(item2);
+            
+            var pair1 = catalogue.CreatePairInfoForTests(item1, item2);
+
+            catalogue.AddPairInfo(pair1);
+            
+            var catalogueDto = CatalogueDto.ToDto(catalogue);
+            var dto = catalogueDto.Pairs.Find(p => p.IdA == item1.Id || p.IdB == item2.Id);
+
+            
+            // Act
+            _service.ConfirmDuplicate(catalogueDto, dto,  _actingUser.Email);
+
+            // Assert
+            var logs = _auditService.GetAll();
+            Assert.AreEqual(1, logs.Count());
+            var log = logs.First();
+            Assert.AreEqual("Confirmed duplicate", log.Action);
+            Assert.AreEqual(_actingUser.Email, log.UserEmail);
+            StringAssert.Contains(log.Details, $"Confirm duplicate of item '{item1.Id}' and '{item2.Id}' in catalogue '{item1.Catalogue.Title}'.");
+            
+        }
+        
     }
 }
+

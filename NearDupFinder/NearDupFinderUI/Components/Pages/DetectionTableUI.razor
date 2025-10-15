@@ -5,6 +5,7 @@
 
 @inject CatalogueServices CatalogueServices
 @inject NavigationManager Navigation
+@inject SessionLogic SessionLogic
 
 <RoleGuard RequireSupervisor="true">
 <h3>Listado de detecciones</h3>
@@ -84,23 +85,29 @@
         }
     }
 
-    private void Confirmar(PairDisplay d)
+    private async void Confirmar(PairDisplay d)
     {
-        var catDto = CatalogueServices.GetAllCatalogues()
-            .FirstOrDefault(c => c.Title == d.CatalogueTitle);
-
-        if (catDto == null)
+        try
         {
-            return;
+            string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
+            var catDto = CatalogueServices.GetAllCatalogues()
+                .FirstOrDefault(c => c.Title == d.CatalogueTitle);
+
+            if (catDto == null)
+            {
+                return;
+            }
+
+            CatalogueServices.ConfirmDuplicate(catDto, d.Pair, currentUserEmail);
+
+            pares.Remove(d);
         }
-
-        CatalogueServices.ConfirmDuplicate(catDto, d.Pair);
-
-        pares.Remove(d);
-        
-
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al confirmar duplicado: {ex.Message}");
+        }
     }
-
+    
     private void NoDuplicado(PairDisplay d)
     {
         var catDto = CatalogueServices.GetAllCatalogues()

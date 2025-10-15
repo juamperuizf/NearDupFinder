@@ -137,10 +137,10 @@ public class Catalogue
     public void MergeCluster(Cluster clusterA, Cluster clusterB)
     {
         var itemsToMove = clusterB.Members.ToList();
+        
         foreach (var item in itemsToMove)
-        {
             clusterA.AddMember(item);
-        }
+        
         clusterA.SelectCanonical();
         clusterA.UpdateCanonical();
     }

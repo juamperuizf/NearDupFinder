@@ -347,8 +347,8 @@ public class DuplicateDetectorTests
         // Valores calculados (tomados de tus tests de Catalogue)
         Assert.AreEqual(1.0, result.JaccardTitle, 0.001);
         Assert.AreEqual(0.714, result.JaccardDescription, 0.001);
-        Assert.AreEqual(1, result.BrandEq);
-        Assert.AreEqual(1, result.ModelEq);
+        Assert.AreEqual(1, result.BrandSimilarity);
+        Assert.AreEqual(1, result.ModelSimilarity);
         Assert.AreEqual(0.9, result.Score, 0.001);
         Assert.AreEqual("DUPLICADO SUGERIDO", result.Type);
 

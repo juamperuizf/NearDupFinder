@@ -38,8 +38,8 @@ public class PairInfoTests
         Assert.AreEqual(2, pi.IdB);
         Assert.AreEqual(0.5, pi.JaccardTitle);
         Assert.AreEqual(1, pi.JaccardDescription);
-        Assert.AreEqual(1, pi.BrandEq);
-        Assert.AreEqual(1, pi.ModelEq);
+        Assert.AreEqual(1, pi.BrandSimilarity);
+        Assert.AreEqual(1, pi.ModelSimilarity);
         Assert.AreEqual(0.775, pi.Score);
         CollectionAssert.AreEqual(new List<string> {"auto", "rojo"}, pi.TokensTitleA);
         CollectionAssert.AreEqual(new List<string> {"auto", "azul"}, pi.TokensTitleB);

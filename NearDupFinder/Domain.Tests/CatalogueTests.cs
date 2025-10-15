@@ -292,8 +292,8 @@ public class CatalogueTests
         Assert.IsNotNull(pi);
         Assert.AreEqual(1, pi.JaccardTitle);
         Assert.AreEqual(0.714, pi.JaccardDescription, 0.001);
-        Assert.AreEqual(1, pi.BrandEq);
-        Assert.AreEqual(1, pi.ModelEq);
+        Assert.AreEqual(1, pi.BrandSimilarity);
+        Assert.AreEqual(1, pi.ModelSimilarity);
         Assert.AreEqual(0.9, pi.Score, 0.001);
         CollectionAssert.AreEqual(new List<string> {"celular", "samsung", "galaxy", "s21"}, pi.TokensTitleA);
         CollectionAssert.AreEqual(new List<string> {"samsung", "galaxy", "s21", "celular"}, pi.TokensTitleB);

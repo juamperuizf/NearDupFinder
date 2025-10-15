@@ -14,8 +14,8 @@ public class PairInfoDtoTests
             idB: 2,
             jaccardTitle: 0.8,
             jaccardDescription: 0.6,
-            brandEq: 1.0,
-            modelEq: 0.5,
+            brandSimilarity: 1.0,
+            modelSimilarity: 0.5,
             score: 0.7,
             tokensTitleA: new List<string> { "a", "b" },
             tokensTitleB: new List<string> { "b", "c" },
@@ -34,8 +34,8 @@ public class PairInfoDtoTests
         Assert.AreEqual(pairInfo.IdB, dto.IdB);
         Assert.AreEqual(pairInfo.JaccardTitle, dto.JaccardTitle);
         Assert.AreEqual(pairInfo.JaccardDescription, dto.JaccardDescription);
-        Assert.AreEqual(pairInfo.BrandEq, dto.BrandEq);
-        Assert.AreEqual(pairInfo.ModelEq, dto.ModelEq);
+        Assert.AreEqual(pairInfo.BrandSimilarity, dto.BrandEq);
+        Assert.AreEqual(pairInfo.ModelSimilarity, dto.ModelEq);
         Assert.AreEqual(pairInfo.Score, dto.Score);
         CollectionAssert.AreEqual(pairInfo.TokensTitleA, dto.TokensTitleA);
         CollectionAssert.AreEqual(pairInfo.TokensTitleB, dto.TokensTitleB);

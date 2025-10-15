@@ -2,18 +2,14 @@ namespace Domain;
 
 public class Cluster
 {
-    private  List<Item> _members = new List<Item>();
+    private readonly List<Item> _members = new();
     private Item _canonical;
 
-    public List<Item> Members => _members;
+    public IReadOnlyList<Item> Members => _members;
+    public Item Canonical => _canonical;
 
-    public Item Canonical
-    {
-        get => _canonical;
-        private set => _canonical = value;
-    }
 
-    
+    public Cluster() { }
     public Cluster(Item itemA, Item itemB)
     {
         if (itemA.Catalogue != itemB.Catalogue)
@@ -161,8 +157,6 @@ public class Cluster
     {
         return _members;
     }
-    public Cluster()
-    {
-    }
+
 
 }

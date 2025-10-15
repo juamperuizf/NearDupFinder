@@ -36,14 +36,9 @@ public class CatalogueServices
     }
     public List<CatalogueDto> GetAllCatalogues()
     {
-        List<CatalogueDto> cataloguesDtos = new List<CatalogueDto>();
-        foreach (var cat in (_repository.Catalogues))
-        {
-            var catDto = CatalogueDto.ToDto(cat);
-            cataloguesDtos.Add(catDto);
-        }
-
-        return cataloguesDtos;
+        return _repository.Catalogues
+            .Select(CatalogueDto.ToDto)
+            .ToList();
     }
     public Catalogue SearchCatalogue(string title)
     {

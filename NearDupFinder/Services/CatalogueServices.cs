@@ -9,28 +9,31 @@ public class CatalogueServices
     private readonly ICatalogueList _repository;
     private readonly DuplicateDetector _detector;
     
-    public CatalogueServices(ICatalogueList repository, DuplicateDetector detector)
+    public CatalogueServices(ICatalogueList repository)
     {
         _repository = repository;
-        _detector = detector;
+        _detector = new DuplicateDetector();
     }
 
     public void CreateCatalogue(CatalogueDto dto)
     {
-        if (dto == null)
-            throw new NullReferenceException("El catálogo no puede ser nulo");
+        ValidateNotNull(dto, "El catálogo no puede ser nulo");
 
         var catalogue = dto.ToDomain();
         _repository.AddCatalogue(catalogue);
     }
 
-    public void EditCatalogue(CatalogueDto dto, string oldTitle)
+    private static void ValidateNotNull(CatalogueDto dto, string message)
     {
         if (dto == null)
-            throw new NullReferenceException("El catálogo no puede ser nulo");
+            throw new NullReferenceException(message);
+    }
 
-        if (string.IsNullOrWhiteSpace(oldTitle))
-            throw new ArgumentException("El título anterior no puede ser nulo o vacío");
+    public void EditCatalogue(CatalogueDto dto, string oldTitle)
+    {
+        ValidateNotNull(dto , "El catálogo no puede ser nulo");
+
+        ValidateNotEmpty(oldTitle,"El título anterior no puede ser nulo o vacío");
 
         // Decodifica el texto de la URL (por si viene con %20, etc.)
         oldTitle = Uri.UnescapeDataString(oldTitle).Trim();
@@ -46,12 +49,20 @@ public class CatalogueServices
         existing.Title = dto.Title.Trim();
         existing.Description = dto.Description?.Trim() ?? string.Empty;
     }
+
+    private static void ValidateNotEmpty(string value, string message)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            throw new ArgumentException(message);
+    }
+
     public void DeleteCatalogue(CatalogueDto dto)
     {
-        if (dto == null)
-            throw new NullReferenceException("El catálogo a eliminar no puede ser nulo");
+        ValidateNotNull(dto,"El catálogo a eliminar no puede ser nulo");
         _repository.DeleteCatalogue(dto.Title);
     }
+    
+    
     public List<CatalogueDto> GetAllCatalogues()
     {
         List<CatalogueDto> cataloguesDtos = new List<CatalogueDto>();
@@ -172,10 +183,7 @@ public class CatalogueServices
     {
         var catalogue = _repository.SearchCatalogue(catalogueDto.Title);
 
-        if (catalogue == null)
-        {
-            throw new NullReferenceException("El catálogo no existe");
-        }
+        ValidateCatalogueNotNull(catalogue);
 
         var itemA = catalogue.Items.FirstOrDefault(i => i.Id == pairDto.IdA);
         var itemB = catalogue.Items.FirstOrDefault(i => i.Id == pairDto.IdB);
@@ -208,6 +216,14 @@ public class CatalogueServices
         {
             catalogue.MergeCluster(clusterItemA, clusterItemB);
             catalogue.Clusters.Remove(clusterItemB);
+        }
+    }
+
+    private static void ValidateCatalogueNotNull(Catalogue catalogue)
+    {
+        if (catalogue == null)
+        {
+            throw new NullReferenceException("El catálogo no existe");
         }
     }
 

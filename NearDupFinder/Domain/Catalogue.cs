@@ -82,6 +82,10 @@ public class Catalogue
     {
         var item = GetItemOrThrow(itemId);
         _items.Remove(item);
+
+        _pairs.RemoveAll(p => p.IdA == itemId || p.IdB == itemId);
+
+        RemoveItemFromCluster(item);
     }
 
     public Item? SearchItem(int itemId)

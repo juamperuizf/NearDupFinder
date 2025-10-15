@@ -40,7 +40,7 @@ public class CatalogueServices
                 string.Equals(c.Title.Trim(), oldTitle, StringComparison.OrdinalIgnoreCase));
 
         if (existing == null)
-            throw new ArgumentException($"No existe un catálogo con el título especificado: '{oldTitle}'");
+            throw new ArgumentException("No existe un catálogo con el título especificado");
 
         existing.Title = dto.Title.Trim();
         existing.Description = dto.Description?.Trim() ?? string.Empty;

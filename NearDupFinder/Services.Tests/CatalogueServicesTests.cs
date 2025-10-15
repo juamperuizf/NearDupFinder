@@ -108,7 +108,7 @@ namespace ServicesTests
             var service = new CatalogueServices(repo);
             var dto = new CatalogueDto { Title = "Inexistente", Description = "No debería existir" };
 
-            var ex = Assert.ThrowsException<ArgumentException>(() => service.EditCatalogue(dto, null));
+            var ex = Assert.ThrowsException<ArgumentException>(() => service.EditCatalogue(dto, "NoExiste"));
             Assert.AreEqual("No existe un catálogo con el título especificado", ex.Message);
         }
 

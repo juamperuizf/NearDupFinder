@@ -22,7 +22,6 @@ public class Item
             _title = value;
         }
     }
-    
     public string Description
     {
         get => _description;
@@ -33,8 +32,6 @@ public class Item
             _description = value;
         }
     }
-    
-    
     public string? Brand
     {
         get => _brand;
@@ -44,7 +41,6 @@ public class Item
             _brand = value;
         }
     }
-
     public string? Model
     {
         get => _model;
@@ -54,7 +50,6 @@ public class Item
             _model = value;
         }
     }
-
     public string? Category {
         get => _category;
         set
@@ -68,12 +63,13 @@ public class Item
         set => _catalogue = value ?? throw new ArgumentException("El item debe estar asociado a un catalogo");
     }
     
+    
     public Item() { }
 
     public Item(string title, string description, Catalogue catalogue,
         string? brand = null, string? model = null, string? category = null)
     {
-        Id = _nextId++;
+        AssignNextId();
         
         Title = title;
         Description = description;
@@ -82,7 +78,12 @@ public class Item
         Model = model;
         Category = category;
     }
-    
+
+    private int AssignNextId()
+    {
+        return Id = _nextId++;
+    }
+
     private static void ValidateRequired(string? value, string message)
     {
         if (string.IsNullOrWhiteSpace(value))

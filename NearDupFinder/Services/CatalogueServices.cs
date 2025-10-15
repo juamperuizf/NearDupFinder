@@ -7,11 +7,12 @@ namespace Services;
 public class CatalogueServices
 {
     private readonly ICatalogueList _repository;
-    private readonly DuplicateDetector _detector = new();
+    private readonly DuplicateDetector _detector;
     
-    public CatalogueServices(ICatalogueList repository)
+    public CatalogueServices(ICatalogueList repository, DuplicateDetector detector)
     {
         _repository = repository;
+        _detector = detector;
     }
 
     public void CreateCatalogue(CatalogueDto dto)

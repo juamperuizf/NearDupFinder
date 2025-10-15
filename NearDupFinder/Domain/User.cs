@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -80,7 +79,7 @@ public class User
         EnsureNotEmpty(value, field);
         EnsureNotDigits(value, field);
         EnsureNoSpecialChars(value, field);
-        EnsureMaxLength(value, field);
+        EnsureMinLength(value, field);
     }
     private static void ValidateEmail(string value)
     {
@@ -107,18 +106,14 @@ public class User
     }
     private static void ValidatePassword(string value)
     {
-        if (value.Length < 8)
-            throw new ArgumentException("La contraseña debe contener al menos 8 caracteres");
-        if (!value.Any(char.IsUpper))
-            throw new ArgumentException("La contraseña debe contener al menos una mayúscula");
-        if (!value.Any(char.IsLower))
-            throw new ArgumentException("La contraseña debe contener al menos una minúscula");
-        if (!value.Any(char.IsNumber))
-            throw new ArgumentException("La contraseña debe contener al menos un número");
-        if (!value.Any(ch => !char.IsLetterOrDigit(ch)))
-            throw new ArgumentException("La contraseña debe contener al menos un caracter especial");
+        EnsureMinLength(value);
+        EnsureContainsUppercase(value);
+        EnsureContainsLowercase(value);
+        EnsureContainsNumber(value);
+        EnsureContainsSpecialCharacter(value);
     }
     
+
     private static void EnsureNotEmpty(string value, string field)
     {
         if (string.IsNullOrWhiteSpace(value))
@@ -134,19 +129,38 @@ public class User
         if (!Regex.IsMatch(value, @"^[\p{L}\s]+$"))
             throw new ArgumentException($"El {field} no puede tener caracteres especiales");
     }
-    private static void EnsureMaxLength(string value, string field)
+    private static void EnsureMinLength(string value, string field)
     {
         if (value.Length > 30)
             throw new ArgumentOutOfRangeException(field, $"El {field} no puede tener más de 30 caracteres");
     }
     
-    public static string HashPassword(string password)
+    private static void EnsureContainsSpecialCharacter(string value)
     {
-        using var sha256 = SHA256.Create();
-        var bytes = Encoding.UTF8.GetBytes(password);
-        var hash = sha256.ComputeHash(bytes);
-        return Convert.ToBase64String(hash);
+        if (!value.Any(ch => !char.IsLetterOrDigit(ch)))
+            throw new ArgumentException("La contraseña debe contener al menos un caracter especial");
     }
+    private static void EnsureContainsNumber(string value)
+    {
+        if (!value.Any(char.IsNumber))
+            throw new ArgumentException("La contraseña debe contener al menos un número");
+    }
+    private static void EnsureContainsLowercase(string value)
+    {
+        if (!value.Any(char.IsLower))
+            throw new ArgumentException("La contraseña debe contener al menos una minúscula");
+    }
+    private static void EnsureContainsUppercase(string value)
+    {
+        if (!value.Any(char.IsUpper))
+            throw new ArgumentException("La contraseña debe contener al menos una mayúscula");
+    }
+    private static void EnsureMinLength(string value)
+    {
+        if (value.Length < 8)
+            throw new ArgumentException("La contraseña debe contener al menos 8 caracteres");
+    }
+    
     private static bool HasSingleAtSymbol(string email)
     {
         return email.Split('@').Length == 2;
@@ -175,8 +189,14 @@ public class User
     }
 
     
-
-
+    public static string HashPassword(string password)
+    {
+        using var sha256 = SHA256.Create();
+        var bytes = Encoding.UTF8.GetBytes(password);
+        var hash = sha256.ComputeHash(bytes);
+        return Convert.ToBase64String(hash);
+    }
+    
     public enum Role
     {
         Supervisor,

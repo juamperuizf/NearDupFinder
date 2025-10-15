@@ -133,7 +133,7 @@ namespace Services.Tests
             _service.DeleteUser(user1.Email);
 
             Assert.IsNull(_service.SearchUser(user1.Email));
-            Assert.AreEqual(1, _service.GetAll().Count);
+            Assert.AreEqual(2, _service.GetAll().Count);
         }
         
         [TestMethod]

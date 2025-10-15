@@ -44,9 +44,9 @@ public class UserService
         return user;   
     }
 
-    public User CreateUser(UserDto dto, string password, User actingUser)
+    public User CreateUser(UserDto dto, string password, string actingUserEmail)
     {
-        
+        User actingUser = SearchUser(actingUserEmail);
         if (actingUser.UserRole != User.Role.Admin && actingUser.UserRole != User.Role.AdminSupervisor)
         {
             throw new UnauthorizedAccessException("Solo un admin puede crear usuarios");

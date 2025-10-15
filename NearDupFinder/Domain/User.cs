@@ -15,31 +15,61 @@ public class User
     private DateTime _birthDate;
     private string _password;
     private Role _role;
-    private bool _mustChangePassword;
     
-    public bool MustChangePassword { get; set; } = false;
     public string Name
     {
         get => _name;
         set
         {
-            ValidateNameField(value, "nombre");
+            ValidateName(value, "nombre");
             _name = value;
         }
     }
-
     public string Surname
     {
         get => _surname;
         set
         {
-            ValidateNameField(value, "apellido");
+            ValidateName(value, "apellido");
             _surname = value;
         }
     }
 
-
-    private void ValidateNameField(string value, string field)
+    public string Email
+    {
+        get => _email;
+        set
+        {
+            ValidateEmail(value);
+            _email = value;
+        }
+    }
+    public DateTime BirthDate
+    {
+        get => _birthDate;
+        set
+        {
+            ValidateBirthday(value);
+            _birthDate = value;
+        }
+    }
+    public string Password
+    {
+        get => _password;
+        set
+        {
+            ValidatePassword(value);
+            _password = HashPassword(value);
+        }
+    }
+    public Role UserRole
+    {
+        get => _role;
+        set => _role = value;
+    }
+    public bool MustChangePassword { get; set; } = false;
+    
+    private void ValidateName(string value, string field)
     {
         if (string.IsNullOrWhiteSpace(value))
             throw new ArgumentNullException(field, $"El {field} no puede ser vacío");
@@ -53,17 +83,6 @@ public class User
         if (value.Length > 30)
             throw new ArgumentOutOfRangeException(field, $"El {field} no puede tener más de 30 caracteres");
     }
-
-    public string Email
-    {
-        get => _email;
-        set
-        {
-            ValidateEmail(value);
-            _email = value;
-        }
-    }
-
     private static void ValidateEmail(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
@@ -80,12 +99,34 @@ public class User
 
         if (ExceedsMaxLength(value))
             throw new ArgumentException("El email no puede tener más de 50 caracteres");
-
-        //VALIDACION EMAIL REPETIDO EN SISTEMA
+        
     }
-
-
-
+    private static void ValidateBirthday(DateTime value)
+    {
+        if (value > DateTime.Today)
+            throw new ArgumentException("La fecha de nacimiento no es válida");
+    }
+    private static void ValidatePassword(string value)
+    {
+        if (value.Length < 8)
+            throw new ArgumentException("La contraseña debe contener al menos 8 caracteres");
+        if (!value.Any(char.IsUpper))
+            throw new ArgumentException("La contraseña debe contener al menos una mayúscula");
+        if (!value.Any(char.IsLower))
+            throw new ArgumentException("La contraseña debe contener al menos una minúscula");
+        if (!value.Any(char.IsNumber))
+            throw new ArgumentException("La contraseña debe contener al menos un número");
+        if (!value.Any(ch => !char.IsLetterOrDigit(ch)))
+            throw new ArgumentException("La contraseña debe contener al menos un caracter especial");
+    }
+    
+    public static string HashPassword(string password)
+    {
+        using var sha256 = SHA256.Create();
+        var bytes = Encoding.UTF8.GetBytes(password);
+        var hash = sha256.ComputeHash(bytes);
+        return Convert.ToBase64String(hash);
+    }
     private static bool HasSingleAtSymbol(string email)
     {
         return email.Split('@').Length == 2;
@@ -113,46 +154,8 @@ public class User
         return email.Length > 50;
     }
 
-    public DateTime BirthDate
-    {
-        get => _birthDate;
-        set
-        {
-            if (value > DateTime.Today)
-                throw new ArgumentException("La fecha de nacimiento no es válida");
-            _birthDate = value;
-        }
-    }
+    
 
-    public string Password
-    {
-        get => _password;
-        set
-        {
-            if (value.Length < 8)
-                throw new ArgumentException("La contraseña debe contener al menos 8 caracteres");
-            if (!value.Any(char.IsUpper))
-                throw new ArgumentException("La contraseña debe contener al menos una mayúscula");
-            if (!value.Any(char.IsLower))
-                throw new ArgumentException("La contraseña debe contener al menos una minúscula");
-            if (!value.Any(char.IsNumber))
-                throw new ArgumentException("La contraseña debe contener al menos un número");
-            if (!value.Any(ch => !char.IsLetterOrDigit(ch)))
-                throw new ArgumentException("La contraseña debe contener al menos un caracter especial");
-
-            _password = HashPassword(value); // guardamos hash, no texto plano
-
-        }
-    }
-
-    //Generado por la IA
-    public static string HashPassword(string password)
-    {
-        using var sha256 = SHA256.Create();
-        var bytes = Encoding.UTF8.GetBytes(password);
-        var hash = sha256.ComputeHash(bytes);
-        return Convert.ToBase64String(hash);
-    }
 
     public enum Role
     {
@@ -160,11 +163,7 @@ public class User
         Admin,
         AdminSupervisor
     }
-    public Role UserRole
-    {
-        get => _role;
-        set => _role = value;
-    }
+
 
     public User(string name, string surname, string email, DateTime birthDate, string password, Role role )
     {

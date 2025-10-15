@@ -5,15 +5,13 @@ namespace Services.Audit {
         private readonly List<AuditLogEntry> entries = new();
 
 
-        public void Log(string userEmail, string action, string entityType, string entityId, string details)
+        public void Log(string userEmail, string action, string details)
         {
             var entry = new AuditLogEntry
             {
                 Timestamp = DateTime.UtcNow,
                 UserEmail = userEmail,
                 Action = action,
-                EntityType = entityType,
-                EntityId = entityId,
                 Details = details
             };
 

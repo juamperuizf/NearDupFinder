@@ -5,24 +5,31 @@ namespace ServicesTests.Audit
     [TestClass]
     public class AuditServiceTests
     {
+        private AuditService _service;
+
+
+        [TestInitialize]
+        public void Setup()
+        {
+            _service = new AuditService();
+        }
+        
         [TestMethod]
         public void Log_ShouldAddEntryToList()
         {
             // Arrange
-            var service = new AuditService();
+            
 
 
             // Act
-            service.Log("user@example.com", "CreateItem", "Item", "123", "Catalogue=Electronics");
+            _service.Log("user@example.com", "CreateItem", "Catalogue=Electronics");
 
 
             // Assert
-            var entries = service.GetAll().ToList();
+            var entries = _service.GetAll().ToList();
             Assert.AreEqual(1, entries.Count, "Expected one audit entry.");
             Assert.AreEqual("user@example.com", entries[0].UserEmail);
             Assert.AreEqual("CreateItem", entries[0].Action);
-            Assert.AreEqual("Item", entries[0].EntityType);
-            Assert.AreEqual("123", entries[0].EntityId);
             Assert.AreEqual("Catalogue=Electronics", entries[0].Details);
         }
         
@@ -34,7 +41,7 @@ namespace ServicesTests.Audit
 
 
             // Act
-            service.Log("user@example.com", "EditItem", "Item", "321", "Updated title");
+            service.Log("user@example.com", "EditItem",  "Updated title");
 
 
             var entry = service.GetAll().First();
@@ -44,6 +51,7 @@ namespace ServicesTests.Audit
             Assert.AreNotEqual(default(DateTime), entry.Timestamp);
             Assert.AreEqual(DateTimeKind.Utc, entry.Timestamp.Kind);
         }
+        
         
     }
 }

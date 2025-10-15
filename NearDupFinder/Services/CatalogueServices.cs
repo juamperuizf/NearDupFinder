@@ -1,5 +1,7 @@
+using System.Runtime.InteropServices.JavaScript;
 using Domain;
 using Repository.Interfaces;
+using Services.Audit;
 using Services.DTOs;
 
 namespace Services;
@@ -8,10 +10,14 @@ public class CatalogueServices
 {
     private readonly ICatalogueList _repository;
     private readonly DuplicateDetector _detector = new();
+    private readonly AuditService _auditService;
+
     
-    public CatalogueServices(ICatalogueList repository)
+    public CatalogueServices(ICatalogueList repository, AuditService auditService)
     {
         _repository = repository;
+        _auditService = auditService;
+
     }
 
     public void CreateCatalogue(CatalogueDto dto)
@@ -66,14 +72,7 @@ public class CatalogueServices
     {
         return _repository.SearchCatalogue(title);
     }
-  
     
-    public Item CreateItem(ItemDto dto, Catalogue catalogue)
-    {
-        Item item = dto.ToDomain(catalogue);
-        return catalogue.CreateItem(item.Title, item.Description, catalogue, item.Brand, item.Model, item.Category);
-         
-    }
     public Item EditItem(ItemDto dto, string title)
     {
         Catalogue newCatalogue = SearchCatalogue(dto.CatalogueTitle);
@@ -234,11 +233,16 @@ public class CatalogueServices
         catalogue.DeletePairInfo(pair);
     }
 
-    public Item CreateItem(ItemDto dto)
+    public Item CreateItem(ItemDto dto, string actingUserEmail)
     {
         Catalogue catalogue = SearchCatalogue(dto.CatalogueTitle);
-        return catalogue.CreateItem(dto.Title, dto.Description, catalogue, dto.Brand, dto.Model, dto.Category);
-
+        Item result = catalogue.CreateItem(dto.Title, dto.Description, catalogue, dto.Brand, dto.Model, dto.Category);
+        _auditService.Log(
+                    actingUserEmail,
+            "Create Item",
+            $"Item '{result.Id}' added to catalogue '{result.Catalogue.Title}'."
+        );
+        return result;
     }
 
     public List<ClusterDto> GetAllClusterDto(string title)

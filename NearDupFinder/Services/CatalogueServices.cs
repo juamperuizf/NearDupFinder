@@ -140,14 +140,7 @@ public class CatalogueServices
 
     private void UpdatePairInfoList(Item notCanonical, Catalogue catalogue)
     {
-        var pairsToDelete = catalogue.Pairs
-            .Where(p => p.IdA == notCanonical.Id || p.IdB == notCanonical.Id)
-            .ToList();
-
-        foreach (var pair in pairsToDelete)
-        {
-            catalogue.DeletePairInfo(pair);
-        }
+       catalogue.DeleteItemFromPairInfoList(notCanonical);
 
     }
 

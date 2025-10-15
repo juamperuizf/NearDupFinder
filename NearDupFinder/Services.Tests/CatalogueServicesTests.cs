@@ -24,7 +24,7 @@ namespace ServicesTests
             Item item = new Item( "Titulo", "Descripcion", _catalogue);
             _dto = ItemDto.ToDto(item);
         }
-/*
+
         [TestMethod]
         public void CreateCatalogue_WhenIsValid_ShouldPersistAndReturnDto()
         {
@@ -567,7 +567,7 @@ namespace ServicesTests
             Assert.AreEqual("BrandY", cluster.Canonical.Brand);
             Assert.AreEqual("ModelX", cluster.Canonical.Model);
         }
-        */
+        
 
         [TestMethod]
         public void UpdatePairInfoList_WhenItemIsInPairs_ShouldRemoveThosePairs()

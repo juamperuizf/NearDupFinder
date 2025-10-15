@@ -90,9 +90,39 @@ public class Catalogue
     public void DeleteItem(int id)
     {
         ValidateNullItem(id);
-        this.Items.Remove(SearchItem(id));
+        Item item = SearchItem(id);
+        
+        
+        
+        Cluster cluster = FindCluster(item);
+        if (cluster.Members.Count == 2)
+        {
+            RemoveCluster(cluster);
+        }
+        else
+        {
+            cluster.RemoveMember(item);
+        }
+        
+        
+        DeleteItemFromPairInfoList(item);
+        
+        this.Items.Remove(item);
+
     }
-    
+
+    public void DeleteItemFromPairInfoList(Item notCanonical)
+    {
+        var pairsToDelete = Pairs
+            .Where(p => p.IdA == notCanonical.Id || p.IdB == notCanonical.Id)
+            .ToList();
+
+        foreach (var pair in pairsToDelete)
+        {
+            DeletePairInfo(pair);
+        }
+    }
+
     private void ValidateDuplicatePairInfo(PairInfo pairInfo)
     {
         if (this.Pairs.Contains(pairInfo))

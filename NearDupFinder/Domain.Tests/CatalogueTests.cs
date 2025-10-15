@@ -639,9 +639,9 @@ public class CatalogueTests
             catalogue.Items.Add(item3);
             catalogue.Items.Add(item4);
             catalogue.Items.Add(item5);
-            var pair1 = catalogue.CreatePairInfo(item1, item2);
-            var pair2 = catalogue.CreatePairInfo(item3, item1);
-            var pair3 = catalogue.CreatePairInfo(item4, item5);
+            var pair1 = catalogue.CreatePairInfoForTests(item1, item2);
+            var pair2 = catalogue.CreatePairInfoForTests(item3, item1);
+            var pair3 = catalogue.CreatePairInfoForTests(item4, item5);
 
             catalogue.AddPairInfo(pair1);
             catalogue.AddPairInfo(pair2);
@@ -739,7 +739,7 @@ public class CatalogueTests
             catalogue.Items.Add(item3);
             catalogue.Items.Add(item4);
             var cluster = new Cluster(item1, item2);
-            var pair2 = catalogue.CreatePairInfo(item2, item3);
+            var pair2 = catalogue.CreatePairInfoForTests(item2, item3);
             
 
             catalogue.AddCluster(cluster);
@@ -758,7 +758,5 @@ public class CatalogueTests
             Assert.AreEqual(item4State, "No duplicate candidates");
         }
         }
-
-}
 
 

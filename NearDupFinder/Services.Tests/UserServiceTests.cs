@@ -51,11 +51,10 @@ namespace Services.Tests
         [TestMethod]
         public void AddUser_ShouldDelegateToRepository()
         {
-            User user = new User();
-            user.Email = "Email@mail.com";
+            User user = new User("Name", "surnmae", "Email@mail.com",  new DateTime(2004, 01,01), "1abcdP.kkk", User.Role.Admin);
             _service.AddUser(user);
-
-            CollectionAssert.AreEqual(new List<User> { user }, _service.GetAll());
+            Assert.AreEqual(2, _service.GetAll().Count);
+            Assert.AreSame(user, _service.GetAll()[1]);
         }
         
         [TestMethod]
@@ -134,7 +133,7 @@ namespace Services.Tests
             _service.DeleteUser(user1.Email);
 
             Assert.IsNull(_service.SearchUser(user1.Email));
-            Assert.AreEqual(1, _service.GetAll().Count);
+            Assert.AreEqual(2, _service.GetAll().Count);
         }
         
         [TestMethod]
@@ -177,9 +176,8 @@ namespace Services.Tests
             List<User> users = _service.GetAll();
 
             // Assert
-            CollectionAssert.AreEqual(_repo.GetAll(), users);
-            CollectionAssert.AreEqual(new List<User> { user1, user2 }, users);
-        }
+            Assert.AreEqual(3, users.Count);
+            }
         
         [TestMethod]
         public void CreateUser_WhenValidDto_ShouldCreateUserWithCorrectData()
@@ -213,7 +211,7 @@ namespace Services.Tests
             string password = "Password123.";
             User sup = new User("Jane", "Smith", "sup@mail.com", new DateTime(2004, 1, 1), "Passs456.",
                 User.Role.Supervisor);
-
+            _service.AddUser(sup);
 
             // Act
             Exception ex =

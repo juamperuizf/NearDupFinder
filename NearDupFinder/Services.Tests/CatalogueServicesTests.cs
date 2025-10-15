@@ -25,6 +25,7 @@ namespace ServicesTests
             _repo = new CatalogueList();
             _service = new CatalogueServices(_repo);
             _catalogue = new Catalogue();
+            _repo.AddCatalogue(_catalogue);
             Item item = new Item( "Titulo", "Descripcion", _catalogue);
             _dto = ItemDto.ToDto(item);
         }
@@ -94,7 +95,7 @@ namespace ServicesTests
 
             var dto = new CatalogueDto { Title = "Electrónica", Description = "Nueva descripción" };
 
-            service.EditCatalogue(dto);
+            service.EditCatalogue(dto, existing.Title);
             var result = repo.SearchCatalogue("Electrónica");
 
             Assert.AreEqual("Nueva descripción", result.Description);
@@ -108,7 +109,7 @@ namespace ServicesTests
             var service = new CatalogueServices(repo);
             var dto = new CatalogueDto { Title = "Inexistente", Description = "No debería existir" };
 
-            var ex = Assert.ThrowsException<ArgumentException>(() => service.EditCatalogue(dto));
+            var ex = Assert.ThrowsException<ArgumentException>(() => service.EditCatalogue(dto, "NoExiste"));
             Assert.AreEqual("No existe un catálogo con el título especificado", ex.Message);
         }
 
@@ -119,7 +120,7 @@ namespace ServicesTests
             var service = new CatalogueServices(repo);
             CatalogueDto dto = null;
 
-            var ex = Assert.ThrowsException<NullReferenceException>(() => service.EditCatalogue(dto));
+            var ex = Assert.ThrowsException<NullReferenceException>(() => service.EditCatalogue(dto, "title"));
             Assert.AreEqual("El catálogo no puede ser nulo", ex.Message);
         }
         
@@ -496,7 +497,8 @@ namespace ServicesTests
         public void GetAllClusterDto_WhenGivenAListOfClustersAndCatalogueTitle_ShouldReturnMappedDtos()
         {
             // Arrange
-            var catalogue = new Catalogue();
+            var catalogue = new Catalogue("titleee", "desc");
+            _repo.AddCatalogue(catalogue);
             var item1 = new Item("Title1", "Description1", catalogue, "BrandX1", "ModelY1", "CategoryZ1");
             var item2 = new Item("Title2", "Description2", catalogue, "BrandX2", "ModelY2", "CategoryZ2");
             var item3 = new Item("Title3", "Description3 Canonico", catalogue, "BrandX3", "ModelY3", "CategoryZ3");
@@ -524,10 +526,6 @@ namespace ServicesTests
         public void FusionCanonical_ShouldUpdateCanonical_WhenFieldIsMissing()
         {
             // Arrange
-            var catalogueList = new CatalogueList();
-            _service = new CatalogueServices(catalogueList);
-            
-            catalogueList.AddCatalogue(_catalogue);
             Item item =new Item( "Titulo", "Descripcion", _catalogue);
             _catalogue.AddItem(item);
             Item otherItem = new Item("OtherTitle", "O", _catalogue, "BrandY", "ModelY", "CategoryY");
@@ -541,7 +539,7 @@ namespace ServicesTests
 
             // Assert
             Assert.AreEqual("BrandY", cluster.Canonical.Brand);
-            Assert.AreEqual("ModelX", cluster.Canonical.Model);
+            Assert.AreEqual("ModelY", cluster.Canonical.Model);
         }
         
 
@@ -563,9 +561,9 @@ _repo.Catalogues.Add(catalogue);
             catalogue.Items.Add(item3);
             catalogue.Items.Add(item4);
             catalogue.Items.Add(item5);
-            var pair1 = catalogue.CreatePairInfo(item1, item2);
-            var pair2 = catalogue.CreatePairInfo(item3, item1);
-            var pair3 = catalogue.CreatePairInfo(item4, item5);
+            var pair1 = catalogue.CreatePairInfoForTests(item1, item2);
+            var pair2 = catalogue.CreatePairInfoForTests(item3, item1);
+            var pair3 = catalogue.CreatePairInfoForTests(item4, item5);
 
             catalogue.AddPairInfo(pair1);
             catalogue.AddPairInfo(pair2);

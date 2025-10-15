@@ -3,6 +3,7 @@ using Services;
 using Domain;
 using Services.DTOs;
 using Repository.Interfaces;
+using Services.Audit;
 
 namespace Services.Tests
 {
@@ -13,16 +14,19 @@ namespace Services.Tests
         private IUserList _repo;
         private UserService _service;
         private UserDto _dto;
+        private AuditService _auditService;
 
         [TestInitialize]
         public void Setup()
-        {
+        { 
+            _auditService = new AuditService();
             _repo = new UserList();
-            _service = new UserService(_repo);
+            _service = new UserService(_repo, _auditService);
             DateTime BirthDate = new DateTime(2004, 1, 1);
             User user = new User("Jane", "Smith", "jane@mail.com", BirthDate , "Passs456.", User.Role.Admin);
             _service.AddUser(user);
             _dto = UserDto.ToDto(user);
+           
         }
 
         [TestMethod]
@@ -44,7 +48,7 @@ namespace Services.Tests
             //Arrange
             // Act
             // Assert
-            var ex = Assert.ThrowsException<ArgumentException>(() => new UserService(null));
+            var ex = Assert.ThrowsException<ArgumentException>(() => new UserService(null, _auditService));
             Assert.AreEqual("El repositorio no puede ser nulo", ex.Message);
         }
         
@@ -467,7 +471,33 @@ namespace Services.Tests
             Assert.AreEqual("No se puede cambiar el rol del último admin a supervisor", ex.Message);
         }
         
-        
+        [TestMethod]
+        public void CreateUser_ShouldLogAuditEntry()
+        {
+            // Arrange
+            var actingUser = _service.SearchUser("jane@mail.com"); 
+            var dto = new UserDto
+            {
+                Name = "Admin Mod",
+                Surname = "Uno Mod",
+                Email = "mail1@mail.com",
+                BirthDate = new DateTime(1990, 1, 1),
+                EsAdmin = true, 
+                EsSupervisor = true
+            };
+            
+            // Act
+            _service.CreateUser(dto, "Pass1234.", actingUser.Email);
+
+            // Assert
+            var logs = _auditService.GetAll();
+            Assert.AreEqual(1, logs.Count());
+            var log = logs.First();
+            Assert.AreEqual("Created user", log.Action);
+            Assert.AreEqual(actingUser.Email, log.UserEmail);
+            StringAssert.Contains(log.Details, $"Created user '{dto.Email}'.");
+            
+        }
         
     }
 }

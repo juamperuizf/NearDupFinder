@@ -1,71 +1,78 @@
 namespace Domain;
 
+/// <summary>
+/// Representa un grupo de ítems potencialmente duplicados dentro de un catálogo.
+/// Contiene un ítem canónico elegido por reglas de prioridad.
+/// </summary>
 public class Cluster
 {
+    // ======================================================
+    // 🧩 Campos privados
+    // ======================================================
     private readonly List<Item> _members = new();
     private Item _canonical;
 
-    public List<Item> Members => _members;
+    // ======================================================
+    // 🧩 Propiedades públicas
+    // ======================================================
+    public IReadOnlyList<Item> Members => _members;
     public Item Canonical => _canonical;
 
+    // ======================================================
+    // 🧩 Constructores
+    // ======================================================
 
     public Cluster() { }
-    public Cluster(Item itemA, Item itemB)
-    {
-        ValidateSameCatalogue(itemA, itemB);
 
-        _members.Add(itemA);
-        _members.Add(itemB);
-        
+    public Cluster(Item firstItem, Item secondItem)
+    {
+        ValidateSameCatalogue(firstItem, secondItem);
+
+        _members.Add(firstItem);
+        _members.Add(secondItem);
+
         SelectCanonical();
-        UpdateCanonicalFromNonCanonical(itemA, itemB);
+        UpdateCanonicalFromNonCanonical(firstItem, secondItem);
     }
+
+    // ======================================================
+    // 🧩 Métodos públicos
+    // ======================================================
 
     public void AddMember(Item item)
     {
-        if(_members.Contains(item))
-            throw new ArgumentException("El item seleccionado ya pertenece al cluster");
-        
+        EnsureItemNotInCluster(item);
         _members.Add(item);
-        
     }
-    
-    public void AddMemberOnlyOneItem(Item item)
+
+    public void AddMemberAndMergeData(Item item)
     {
-        if(_members.Contains(item))
-            throw new ArgumentException("El item seleccionado ya pertenece al cluster");
-        
-        AddMember(item);
+        EnsureItemNotInCluster(item);
+        _members.Add(item);
         UpdateCanonicalFromItem(item);
-        
     }
-    
+
     public void RemoveMember(Item item)
     {
-        if(!_members.Contains(item))
-            throw new ArgumentException("El item seleccionado no pertenece al cluster");
-        
+        EnsureItemExists(item);
+
         _members.Remove(item);
-        if (item == _canonical)
+        if (item == _canonical && _members.Count > 0)
         {
             SelectCanonical();
             UpdateCanonical();
         }
     }
-    
+
+    public List<Item> GetAllItems() => new(_members);
+
     public void UpdateCanonical()
     {
-        if (string.IsNullOrWhiteSpace(_canonical.Brand))
-            _canonical.Brand = GetLongestValue(i => i.Brand);
-
-        if (string.IsNullOrWhiteSpace(_canonical.Model))
-            _canonical.Model = GetLongestValue(i => i.Model);
-
-        if (string.IsNullOrWhiteSpace(_canonical.Category))
-            _canonical.Category = GetLongestValue(i => i.Category);
+        _canonical.Brand ??= GetLongestValue(i => i.Brand);
+        _canonical.Model ??= GetLongestValue(i => i.Model);
+        _canonical.Category ??= GetLongestValue(i => i.Category);
     }
 
-    
     public void SelectCanonical()
     {
         _canonical = _members
@@ -74,51 +81,51 @@ public class Cluster
             .ThenBy(i => i.Id)
             .First();
     }
-    
-    private void UpdateCanonicalFromItem (Item newItem)
-    {
-        if (string.IsNullOrWhiteSpace(_canonical.Brand))
-        {
-            _canonical.Brand = newItem.Brand;
-        }
-        if (string.IsNullOrWhiteSpace(_canonical.Model))
-        {
-            _canonical.Model = newItem.Model;
-        }
-        if (string.IsNullOrWhiteSpace(_canonical.Category))
-        {
-            _canonical.Category = newItem.Category;
-        }
 
-    }
-    private string GetLongestValue(Func<Item, string> selector)
-    {
-        return _members
-            .Select(selector)
-            .Where(v => !string.IsNullOrWhiteSpace(v))
-            .OrderByDescending(v => v.Length)
-            .FirstOrDefault();
-    }
+    // ======================================================
+    // 🧩 Métodos privados de ayuda
+    // ======================================================
 
-    
-    private void UpdateCanonicalFromNonCanonical(Item firstItem, Item secondItem)
+    private static void ValidateSameCatalogue(Item a, Item b)
     {
-        if (firstItem == _canonical)
-            UpdateCanonicalFromItem(secondItem);
-        
-        else
-            UpdateCanonicalFromItem(firstItem);
-    }
-    private static void ValidateSameCatalogue(Item itemA, Item itemB)
-    {
-        if (itemA.Catalogue != itemB.Catalogue)
+        if (a.Catalogue != b.Catalogue)
             throw new ArgumentException("Los ítems deben pertenecer al mismo catálogo");
     }
 
-        
-    public List<Item> GetAllItems()
+    private void EnsureItemNotInCluster(Item item)
     {
-        return _members;
+        if (_members.Contains(item))
+            throw new ArgumentException("El ítem ya pertenece al clúster");
     }
-    
+
+    private void EnsureItemExists(Item item)
+    {
+        if (!_members.Contains(item))
+            throw new ArgumentException("El ítem no pertenece al clúster");
+    }
+
+    private void UpdateCanonicalFromNonCanonical(Item first, Item second)
+    {
+        var nonCanonical = _canonical == first ? second : first;
+        UpdateCanonicalFromItem(nonCanonical);
+    }
+
+    private void UpdateCanonicalFromItem(Item newItem)
+    {
+        if (string.IsNullOrWhiteSpace(_canonical.Brand))
+            _canonical.Brand = newItem.Brand;
+
+        if (string.IsNullOrWhiteSpace(_canonical.Model))
+            _canonical.Model = newItem.Model;
+
+        if (string.IsNullOrWhiteSpace(_canonical.Category))
+            _canonical.Category = newItem.Category;
+    }
+
+    private string? GetLongestValue(Func<Item, string?> selector) =>
+        _members
+            .Select(selector)
+            .Where(v => !string.IsNullOrWhiteSpace(v))
+            .OrderByDescending(v => v!.Length)
+            .FirstOrDefault();
 }

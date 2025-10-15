@@ -489,7 +489,7 @@ namespace ServicesTests
             dto.Brand = null;
 
             dto.Id = item.Id;
-            var editedItem = service.EditItem(dto, catalogue.Title);
+            var editedItem = service.EditItem(dto, catalogue.Title, _actingUser.Email);
 
             Assert.AreEqual(dto.Title, editedItem.Title);
             Assert.AreEqual(dto.Description, editedItem.Description);
@@ -606,6 +606,28 @@ _repo.Catalogues.Add(catalogue);
             StringAssert.Contains(log.Details, $"Item '{result.Id}' added to catalogue '{result.Catalogue.Title}'.");
         }
 
+        [TestMethod]
+        public void EditItem_ShouldLogAuditEntry()
+        {
+            // Arrange
+            Item item = new Item("title", "descripcion", _catalogue);
+            _catalogue.Items.Add(item);
+            ItemDto dto = ItemDto.ToDto(item);
+            dto.Title = "newtitle";
+            
+           
+            // Act
+            Item result = _service.EditItem(dto, _catalogue.Title, _actingUser.Email);
+
+
+            // Assert
+            var logs = _auditService.GetAll();
+            Assert.AreEqual(1, logs.Count());
+            var log = logs.First();
+            Assert.AreEqual("Edit Item", log.Action);
+            Assert.AreEqual(_actingUser.Email, log.UserEmail);
+            StringAssert.Contains(log.Details, $"Item '{result.Id}' in '{result.Catalogue.Title}' has been edited.");
+        }
         
     }
 }

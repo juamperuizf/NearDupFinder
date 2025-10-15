@@ -1,8 +1,10 @@
 @page "/items/edit/{id:int}"
+@using NearDupFinderUI.Data
 @using Services
 @using Services.DTOs
 @inject CatalogueServices CatalogueServicesInjected
 @inject NavigationManager Navigation
+@inject SessionLogic SessionLogic
 
 <RoleGuard RequireSupervisor="true">
 <h3>Edit Item</h3>
@@ -110,10 +112,11 @@ else
         }
     }
 
-    private void OnSubmit()
+    public async void OnSubmit()
     {
        try{
-           CatalogueServicesInjected.EditItem(itemDto, oldCatalogue); 
+           string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
+           CatalogueServicesInjected.EditItem(itemDto, oldCatalogue, currentUserEmail); 
             Navigation.NavigateTo("/ItemList");
         }
         catch (Exception ex)

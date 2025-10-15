@@ -73,7 +73,7 @@ public class CatalogueServices
         return _repository.SearchCatalogue(title);
     }
     
-    public Item EditItem(ItemDto dto, string title)
+    public Item EditItem(ItemDto dto, string title, string actingUserEmail)
     {
         Catalogue newCatalogue = SearchCatalogue(dto.CatalogueTitle);
         Catalogue oldCatalogue = SearchCatalogue(title);
@@ -83,7 +83,11 @@ public class CatalogueServices
         {
             ChangeCatalogue(changedItem, oldCatalogue, newCatalogue);
         }
-
+        _auditService.Log(
+            actingUserEmail,
+            "Edit Item",
+            $"Item '{changedItem.Id}' in '{changedItem.Catalogue.Title}' has been edited."
+        );
         return changedItem;
     }
     public void DeleteItem(int id, string title)

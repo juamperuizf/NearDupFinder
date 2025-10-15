@@ -16,31 +16,6 @@ public class DuplicateDetector
 
         return result;
     }
-
-    private static string ToLowerCase(string text) => text.ToLowerInvariant();
-    private static string RemoveDiacritics(string text)
-    {
-        var normalized = text.Normalize(NormalizationForm.FormD);
-        var builder = new StringBuilder();
-
-        foreach (char c in normalized)
-        {
-            var category = CharUnicodeInfo.GetUnicodeCategory(c);
-            if (category != UnicodeCategory.NonSpacingMark)
-                builder.Append(c);
-        }
-
-        return builder.ToString().Normalize(NormalizationForm.FormC);
-    }
-    private static string ReplaceNonAlphanumericWithSpace(string text)
-    {
-        var builder = new StringBuilder();
-        foreach (char c in text)
-            builder.Append(char.IsAsciiLetterOrDigit(c) ? c : ' ');
-        return builder.ToString();
-    }
-    private static string CollapseSpaces(string text)
-        => Regex.Replace(text, @"\s+", " ").Trim();
     
     public List<string> Tokenize(string input) // paso 2
     {
@@ -58,46 +33,20 @@ public class DuplicateDetector
         return union == 0 ? 0.0 : intersection / union;
     }
 
-    public bool ExistsBrand(string brand) // A IMPLEMENTAR
-    {
-        return true;
-    }
-
-    public int CalculateBrandEq(string brandA, string brandB) // calcular si dos marcas existen y son iguales
+    public int CalculateBrandSimilarity(string brandA, string brandB)
     {
         string brand1 = Normalizate(brandA);
         string brand2 = Normalizate(brandB);
-        if (ExistsBrand(brand1) && ExistsBrand(brand2))
-        {
-            if (brand1 == brand2)
-            {
-                return 1;
-            }
-        }
 
-        return 0; // no existe una o no son iguales
-
+        return brand1 == brand2 ? 1 : 0;
     }
 
-    public bool ExistsModel(string model) // A IMPLEMENTAR
-    {
-        return true;
-    }
-
-    public int CalculateModelEq(string modelA, string modelB) // calcular si dos modelos existen y son iguales
+    public int CalculateModelSimilarity(string modelA, string modelB)
     {
         string model1 = Normalizate(modelA);
         string model2 = Normalizate(modelB);
-        if (ExistsModel(model1) && ExistsModel(model2))
-        {
-            if (model1 == model2)
-            {
-                return 1;
-            }
-        }
 
-        return 0; // no existe una o no son iguales
-
+        return model1 == model2 ? 1 : 0;
     }
 
     public double CalculateScore(double scoreTitle, double scoreDescription, double scoreBrand,
@@ -167,8 +116,8 @@ public class DuplicateDetector
         double jaccardDescription = CalculateJaccard(tokensDescriptionA, tokensDescriptionB);
         var sharedTokensDescription = SharedTokens(tokensDescriptionA, tokensDescriptionB);
 
-        double brandEq = CalculateBrandEq(itemA.Brand, itemB.Brand);
-        double modelEq = CalculateModelEq(itemA.Model, itemB.Model);
+        double brandEq = CalculateBrandSimilarity(itemA.Brand, itemB.Brand);
+        double modelEq = CalculateModelSimilarity(itemA.Model, itemB.Model);
 
         double score = CalculateScore(jaccardTitle, jaccardDescription, brandEq, modelEq);
         string type = CalculatePairInfoType(score);
@@ -180,6 +129,29 @@ public class DuplicateDetector
             type
         );
     }
+    private static string ToLowerCase(string text) => text.ToLowerInvariant();
+    private static string RemoveDiacritics(string text)
+    {
+        var normalized = text.Normalize(NormalizationForm.FormD);
+        var builder = new StringBuilder();
 
+        foreach (char c in normalized)
+        {
+            var category = CharUnicodeInfo.GetUnicodeCategory(c);
+            if (category != UnicodeCategory.NonSpacingMark)
+                builder.Append(c);
+        }
+
+        return builder.ToString().Normalize(NormalizationForm.FormC);
+    }
+    private static string ReplaceNonAlphanumericWithSpace(string text)
+    {
+        var builder = new StringBuilder();
+        foreach (char c in text)
+            builder.Append(char.IsAsciiLetterOrDigit(c) ? c : ' ');
+        return builder.ToString();
+    }
+    private static string CollapseSpaces(string text)
+        => Regex.Replace(text, @"\s+", " ").Trim();
     
 }

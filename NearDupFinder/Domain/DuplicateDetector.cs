@@ -18,7 +18,6 @@ public class DuplicateDetector
     }
 
     private static string ToLowerCase(string text) => text.ToLowerInvariant();
-
     private static string RemoveDiacritics(string text)
     {
         var normalized = text.Normalize(NormalizationForm.FormD);
@@ -33,7 +32,6 @@ public class DuplicateDetector
 
         return builder.ToString().Normalize(NormalizationForm.FormC);
     }
-
     private static string ReplaceNonAlphanumericWithSpace(string text)
     {
         var builder = new StringBuilder();
@@ -41,29 +39,23 @@ public class DuplicateDetector
             builder.Append(char.IsAsciiLetterOrDigit(c) ? c : ' ');
         return builder.ToString();
     }
-
     private static string CollapseSpaces(string text)
         => Regex.Replace(text, @"\s+", " ").Trim();
-
-    
-    
     
     public List<string> Tokenize(string input) // paso 2
     {
         return input
-            .Split(' ') // separar por espacios (sabemos que no quedan tokens vacios porque fue normalizado)
-            .Where(token => token.Length > 1) // Filtramos tokens de un caracter
+            .Split(' ')
+            .Where(token => token.Length > 1)
             .ToList();
     }
 
-    public double CalculateJaccard(List<string> tokensA, List<string> tokensB) // calcular jaccard de dos textos Paso 3
+    public double CalculateJaccard(List<string> tokensA, List<string> tokensB)
     {
-        double inter = tokensA.Intersect(tokensB).Count();
+        double intersection = tokensA.Intersect(tokensB).Count();
         double union = tokensA.Union(tokensB).Count();
-        if (union == 0)
-            return 0;
-        return inter / union;
-
+        
+        return union == 0 ? 0.0 : intersection / union;
     }
 
     public bool ExistsBrand(string brand) // A IMPLEMENTAR

@@ -212,7 +212,7 @@ namespace Services.Tests
             string password = "Password123.";
             User sup = new User("Jane", "Smith", "sup@mail.com", new DateTime(2004, 1, 1), "Passs456.",
                 User.Role.Supervisor);
-
+            _service.AddUser(sup);
 
             // Act
             Exception ex =

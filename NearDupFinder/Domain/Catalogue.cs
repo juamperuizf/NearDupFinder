@@ -64,21 +64,18 @@ public class Catalogue
 
         return item;
     }
-
+   
     public void DeleteItem(int itemId)
     {
         var item = GetItemOrThrow(itemId);
-        _items.Remove(item);
-
         RemoveItemRelations(itemId);
+        _items.Remove(item);
     }
 
     public Item? SearchItem(int itemId)
     {
         return _items.FirstOrDefault(item => item.Id == itemId);
     }
-    
-
     
     public PairInfo CreatePairInfoForTests(Item itemA, Item itemB)
     {
@@ -102,31 +99,7 @@ public class Catalogue
     {
         _clusters.Add(cluster);
     }
-
-    public void DeleteCluster(Cluster cluster)
-        ValidateNullItem(id);
-        Item item = SearchItem(id);
-        
-        
-        
-        Cluster cluster = FindCluster(item);
-        if (cluster.Members.Count == 2)
-        {
-            RemoveCluster(cluster);
-        }
-        else
-        {
-            cluster.RemoveMember(item);
-        }
-        
-        
-        DeleteItemFromPairInfoList(item);
-        
-        this.Items.Remove(item);
-
-    }
-
-
+    
     private List<PairInfo> PairInfoListWithItem(Item item)
     {
         return Pairs
@@ -134,9 +107,9 @@ public class Catalogue
             .ToList();
     }
     
-    public void DeleteItemFromPairInfoList(Item notCanonical)
+    public void DeleteItemFromPairInfoList(Item i)
     {
-        List<PairInfo> pairsToDelete = PairInfoListWithItem(notCanonical);
+        List<PairInfo> pairsToDelete = PairInfoListWithItem(i);
 
         foreach (var pair in pairsToDelete)
         {
@@ -165,10 +138,10 @@ public class Catalogue
 
     private void ValidateDuplicatePairInfo(PairInfo pairInfo)
     {
-        if (!_clusters.Contains(cluster))
-            throw new InvalidOperationException("El cluster a eliminar no existe");
-
-        _clusters.Remove(cluster);
+        if (_pairs.Contains(pairInfo))
+        {
+            throw new ArgumentException("El pairInfo ya fue agregado");
+        }
     }
     public Cluster? FindCluster(Item item)
     {
@@ -193,11 +166,17 @@ public class Catalogue
         cluster.RemoveMember(item);
         if (cluster.Members.Count < 2)
         {
-            _clusters.Remove(cluster);
+            DeleteCluster(cluster);
         }
     }
-    
-    
+
+    public void DeleteCluster(Cluster cluster)
+    {
+        if (!_clusters.Contains(cluster))
+            throw new InvalidOperationException("El cluster a eliminar no existe");
+        
+        _clusters.Remove(cluster);
+    }
     
     public void AddItem(Item item)
     {
@@ -212,7 +191,7 @@ public class Catalogue
     }
     private Item GetItemOrThrow(int itemId)
     {
-        var item = _items.FirstOrDefault(i => i.Id == itemId);
+        var item = SearchItem(itemId);
         if (item == null)
             throw new ArgumentException("No existe un ítem con el ID especificado");
         
@@ -220,10 +199,9 @@ public class Catalogue
     }
     private void RemoveItemRelations(int itemId)
     {
-        _pairs.RemoveAll(p => p.IdA == itemId || p.IdB == itemId);
-        var item = _items.FirstOrDefault(i => i.Id == itemId);
-        if (item != null)
-            RemoveItemFromCluster(item);
+        var item = GetItemOrThrow(itemId);
+        DeleteItemFromPairInfoList(item);
+        RemoveItemFromCluster(item);
     }
     
     private void EnsurePairIsUnique(PairInfo pair)
@@ -275,7 +253,7 @@ public class Catalogue
   {
         if (itemA == null || itemB == null)
             throw new ArgumentException("Los ítems no pueden ser nulos");
-    }
+  }
     private static void ValidateSameCatalogue(Item itemA, Item itemB)
     {
         if (itemA.Catalogue != itemB.Catalogue)

@@ -94,7 +94,7 @@ namespace ServicesTests
 
             var dto = new CatalogueDto { Title = "Electrónica", Description = "Nueva descripción" };
 
-            service.EditCatalogue(dto);
+            service.EditCatalogue(dto, existing.Title);
             var result = repo.SearchCatalogue("Electrónica");
 
             Assert.AreEqual("Nueva descripción", result.Description);
@@ -108,7 +108,7 @@ namespace ServicesTests
             var service = new CatalogueServices(repo);
             var dto = new CatalogueDto { Title = "Inexistente", Description = "No debería existir" };
 
-            var ex = Assert.ThrowsException<ArgumentException>(() => service.EditCatalogue(dto));
+            var ex = Assert.ThrowsException<ArgumentException>(() => service.EditCatalogue(dto, null));
             Assert.AreEqual("No existe un catálogo con el título especificado", ex.Message);
         }
 
@@ -119,7 +119,7 @@ namespace ServicesTests
             var service = new CatalogueServices(repo);
             CatalogueDto dto = null;
 
-            var ex = Assert.ThrowsException<NullReferenceException>(() => service.EditCatalogue(dto));
+            var ex = Assert.ThrowsException<NullReferenceException>(() => service.EditCatalogue(dto, "title"));
             Assert.AreEqual("El catálogo no puede ser nulo", ex.Message);
         }
         
@@ -563,9 +563,9 @@ _repo.Catalogues.Add(catalogue);
             catalogue.Items.Add(item3);
             catalogue.Items.Add(item4);
             catalogue.Items.Add(item5);
-            var pair1 = catalogue.CreatePairInfo(item1, item2);
-            var pair2 = catalogue.CreatePairInfo(item3, item1);
-            var pair3 = catalogue.CreatePairInfo(item4, item5);
+            var pair1 = catalogue.CreatePairInfoForTests(item1, item2);
+            var pair2 = catalogue.CreatePairInfoForTests(item3, item1);
+            var pair3 = catalogue.CreatePairInfoForTests(item4, item5);
 
             catalogue.AddPairInfo(pair1);
             catalogue.AddPairInfo(pair2);

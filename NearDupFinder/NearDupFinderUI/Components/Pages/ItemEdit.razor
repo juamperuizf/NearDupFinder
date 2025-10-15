@@ -114,7 +114,7 @@ else
     {
        try{
            CatalogueServicesInjected.EditItem(itemDto, oldCatalogue); 
-            Navigation.NavigateTo("/ItemList", forceLoad: true);
+            Navigation.NavigateTo("/ItemList");
         }
         catch (Exception ex)
         {

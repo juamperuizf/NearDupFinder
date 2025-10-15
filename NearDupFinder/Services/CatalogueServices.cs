@@ -68,6 +68,14 @@ public class CatalogueServices
         
         return cataloguesDtos;
     }
+    
+    public PairInfoDto GetPairInfo(CatalogueDto cat, int idA, int idB)
+    {
+            return  GetAllPairInfos(cat).FirstOrDefault(p =>
+                (p.IdA == idA && p.IdB == idB) ||
+                (p.IdA == idB && p.IdB == idA));
+        
+    }
 
     public List<PairInfoDto> GetAllPairInfos(CatalogueDto dto)
     {
@@ -111,14 +119,17 @@ public class CatalogueServices
         {
             var newCluster = new Cluster(itemA, itemB);
             catalogue.AddCluster(newCluster);
+            UpdatePairInfoList(newCluster.Canonical, catalogue);
         }
         else if (clusterItemA != null && clusterItemB == null)
         {
             clusterItemA.AddMember(itemB);
+            UpdatePairInfoList(itemB, catalogue);
         }
         else if (clusterItemA == null && clusterItemB != null)
         {
             clusterItemB.AddMember(itemA);
+            UpdatePairInfoList(itemA, catalogue);
         }
         else if (clusterItemA != clusterItemB)
         {
@@ -127,6 +138,18 @@ public class CatalogueServices
         }
     }
 
+    private void UpdatePairInfoList(Item notCanonical, Catalogue catalogue)
+    {
+        var pairsToDelete = catalogue.Pairs
+            .Where(p => p.IdA == notCanonical.Id || p.IdB == notCanonical.Id)
+            .ToList();
+
+        foreach (var pair in pairsToDelete)
+        {
+            catalogue.DeletePairInfo(pair);
+        }
+
+    }
 
     public void DiscardDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto)
     {

@@ -62,6 +62,15 @@ public class Catalogue
     public void AddItem(Item item)
     {
         ValidateDuplicateItem(item);
+        
+        foreach (var i in _items)
+        {
+            if (FindCluster(i) == null || FindCluster(i).Canonical == i)
+            {
+                PairInfo pi = CreatePairInfo(item, i);
+                AddPairInfo(pi);
+            }
+        }
         this.Items.Add(item);
     }
 

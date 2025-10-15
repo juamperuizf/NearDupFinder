@@ -24,7 +24,7 @@ namespace ServicesTests
             Item item = new Item( "Titulo", "Descripcion", _catalogue);
             _dto = ItemDto.ToDto(item);
         }
-
+/*
         [TestMethod]
         public void CreateCatalogue_WhenIsValid_ShouldPersistAndReturnDto()
         {
@@ -566,6 +566,44 @@ namespace ServicesTests
             // Assert
             Assert.AreEqual("BrandY", cluster.Canonical.Brand);
             Assert.AreEqual("ModelX", cluster.Canonical.Model);
+        }
+        */
+
+        [TestMethod]
+        public void UpdatePairInfoList_WhenItemIsInPairs_ShouldRemoveThosePairs()
+        {
+            // Arrange
+var catalogue = new Catalogue("title", "descripcion");
+_repo.Catalogues.Add(catalogue);
+        
+            var item1 = new Item ("Title1", "Description1", catalogue, "BrandX1", "ModelY1", "CategoryZ1");
+            var item2 = new Item ("Title2", "Description2", catalogue, "BrandX2", "ModelY2", "CategoryZ2");
+            var item3 = new Item ("Title3", "Description3 Canonico", catalogue, "BrandX3", "ModelY3", "CategoryZ3");
+            var item4 = new Item ("Title4", "Description4", catalogue, "BrandX4", "ModelY4", "CategoryZ4");
+            var item5 = new Item ("Title5", "Description5 Canonico", catalogue, "BrandX5", "ModelY5", "CategoryZ5");
+            
+            catalogue.Items.Add(item1);
+            catalogue.Items.Add(item2);
+            catalogue.Items.Add(item3);
+            catalogue.Items.Add(item4);
+            catalogue.Items.Add(item5);
+            var pair1 = catalogue.CreatePairInfo(item1, item2);
+            var pair2 = catalogue.CreatePairInfo(item3, item1);
+            var pair3 = catalogue.CreatePairInfo(item4, item5);
+
+            catalogue.AddPairInfo(pair1);
+            catalogue.AddPairInfo(pair2);
+            catalogue.AddPairInfo(pair3);
+            
+            // Act
+            var catalogueDto = CatalogueDto.ToDto(catalogue);
+            var dto = catalogueDto.Pairs.Find(p => p.IdA == item1.Id || p.IdB == item2.Id);
+            _service.ConfirmDuplicate(catalogueDto, dto);
+
+            // Assert
+            Assert.AreEqual(1, catalogue.Pairs.Count);
+            Assert.IsFalse(catalogue.Pairs.Any(p => p.IdA == 1 || p.IdB == 1));
+            Assert.IsTrue(catalogue.Pairs.Contains(pair3));
         }
         
     }

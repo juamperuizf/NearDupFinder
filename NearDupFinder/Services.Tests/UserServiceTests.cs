@@ -229,11 +229,14 @@ namespace Services.Tests
             // Arrange
             string newPassword = "Newpass123.";
             User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
-            User user = new User("aaaa", "bbbbb", "jane@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            _service.AddUser(admin);
+            User user = new User("aaaa", "bbbbb", "edit@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
             _service.AddUser(user);
+            User u = new User("Jane", "Smith", "edit@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            UserDto dto = UserDto.ToDto(u);
 
             // Act
-            User edited = _service.EditUser(_dto, newPassword, true, admin);
+            User edited = _service.EditUser(dto, newPassword, true, admin.Email);
 
             // Assert
             Assert.AreEqual("Jane", edited.Name);
@@ -247,15 +250,15 @@ namespace Services.Tests
         {
             // Arrange
             string newPassword = "Newpass123.";
-            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.",
-                User.Role.Admin);
+            User sup = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.",
+                User.Role.Supervisor);
             User user = new User("aaaa", "bbbbb", "jane@mail.com", new DateTime(2004, 1, 1), "Passs456.",
                 User.Role.Admin);
             _service.AddUser(user);
 
             // Act
             Exception ex =
-                Assert.ThrowsException<UnauthorizedAccessException>(() => _service.EditUser(_dto, newPassword, false, admin));
+                Assert.ThrowsException<UnauthorizedAccessException>(() => _service.EditUser(_dto, newPassword, false, sup.Email));
             
             //Assert
             Assert.AreEqual(ex.Message, "Solo un admin puede editar usuarios");
@@ -271,7 +274,7 @@ namespace Services.Tests
                 User.Role.Admin);
 
             // Act & Assert
-            Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.EditUser(_dto, newPassword,false, admin));
+            Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.EditUser(_dto, newPassword,false, admin.Email));
             Assert.AreEqual("No se encontró el usuario a editar", ex.Message);
         }
         
@@ -455,7 +458,7 @@ namespace Services.Tests
             
             // Act
             Exception ex = Assert.ThrowsException<InvalidOperationException>(() =>
-                _service.EditUser(dto, "newpassword", false,  actingUser)
+                _service.EditUser(dto, "newpassword", false,  actingUser.Email)
             );
 
             // Assert

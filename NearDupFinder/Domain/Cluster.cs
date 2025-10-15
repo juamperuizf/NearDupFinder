@@ -1,60 +1,47 @@
 namespace Domain;
 
-/// <summary>
-/// Representa un grupo de ítems potencialmente duplicados dentro de un catálogo.
-/// Contiene un ítem canónico elegido por reglas de prioridad.
-/// </summary>
 public class Cluster
 {
-    // ======================================================
-    // 🧩 Campos privados
-    // ======================================================
+
     private readonly List<Item> _members = new();
     private Item _canonical;
-
-    // ======================================================
-    // 🧩 Propiedades públicas
-    // ======================================================
-    public IReadOnlyList<Item> Members => _members;
+    public List<Item> Members => _members;
     public Item Canonical => _canonical;
-
-    // ======================================================
-    // 🧩 Constructores
-    // ======================================================
 
     public Cluster() { }
 
-    public Cluster(Item firstItem, Item secondItem)
+    public Cluster(Item itemA, Item itemB)
     {
-        ValidateSameCatalogue(firstItem, secondItem);
+        ValidateSameCatalogue(itemA, itemB);
 
-        _members.Add(firstItem);
-        _members.Add(secondItem);
+        _members.Add(itemA);
+        _members.Add(itemB);
 
         SelectCanonical();
-        UpdateCanonicalFromNonCanonical(firstItem, secondItem);
+        UpdateCanonicalFromNonCanonical(itemA, itemB);
     }
-
-    // ======================================================
-    // 🧩 Métodos públicos
-    // ======================================================
 
     public void AddMember(Item item)
     {
-        EnsureItemNotInCluster(item);
+        if (_members.Contains(item))
+            throw new ArgumentException("El item seleccionado ya pertenece al cluster");
+
         _members.Add(item);
     }
 
-    public void AddMemberAndMergeData(Item item)
+    public void AddMemberOnlyOneItem(Item item)
     {
-        EnsureItemNotInCluster(item);
-        _members.Add(item);
+        if (_members.Contains(item))
+            throw new ArgumentException("El item seleccionado ya pertenece al cluster");
+
+        AddMember(item);
         UpdateCanonicalFromItem(item);
     }
 
     public void RemoveMember(Item item)
     {
-        EnsureItemExists(item);
+        if (!_members.Contains(item))
+            throw new ArgumentException("El item seleccionado no pertenece al cluster");
 
         _members.Remove(item);
         if (item == _canonical && _members.Count > 0)
@@ -82,31 +69,15 @@ public class Cluster
             .First();
     }
 
-    // ======================================================
-    // 🧩 Métodos privados de ayuda
-    // ======================================================
-
     private static void ValidateSameCatalogue(Item a, Item b)
     {
         if (a.Catalogue != b.Catalogue)
             throw new ArgumentException("Los ítems deben pertenecer al mismo catálogo");
     }
 
-    private void EnsureItemNotInCluster(Item item)
+    private void UpdateCanonicalFromNonCanonical(Item a, Item b)
     {
-        if (_members.Contains(item))
-            throw new ArgumentException("El ítem ya pertenece al clúster");
-    }
-
-    private void EnsureItemExists(Item item)
-    {
-        if (!_members.Contains(item))
-            throw new ArgumentException("El ítem no pertenece al clúster");
-    }
-
-    private void UpdateCanonicalFromNonCanonical(Item first, Item second)
-    {
-        var nonCanonical = _canonical == first ? second : first;
+        var nonCanonical = _canonical == a ? b : a;
         UpdateCanonicalFromItem(nonCanonical);
     }
 
@@ -122,10 +93,12 @@ public class Cluster
             _canonical.Category = newItem.Category;
     }
 
-    private string? GetLongestValue(Func<Item, string?> selector) =>
-        _members
+    private string? GetLongestValue(Func<Item, string?> selector)
+    {
+        return _members
             .Select(selector)
             .Where(v => !string.IsNullOrWhiteSpace(v))
             .OrderByDescending(v => v!.Length)
             .FirstOrDefault();
+    }
 }

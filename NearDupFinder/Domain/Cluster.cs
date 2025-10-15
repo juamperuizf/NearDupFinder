@@ -12,22 +12,28 @@ public class Cluster
     public Cluster() { }
     public Cluster(Item itemA, Item itemB)
     {
-        if (itemA.Catalogue != itemB.Catalogue)
-            throw new ArgumentException("Los ítems deben pertenecer al mismo catálogo");
+        ValidateSameCatalogue(itemA, itemB);
 
         _members.Add(itemA);
         _members.Add(itemB);
+        
         SelectCanonical();
-        if (itemA == _canonical)
-        {
-            UpdateCanonicalFromItem(itemB);
-        }
+        UpdateCanonicalFromNonCanonical(itemA, itemB);
+    }
+
+    private void UpdateCanonicalFromNonCanonical(Item firstItem, Item secondItem)
+    {
+        if (firstItem == _canonical)
+            UpdateCanonicalFromItem(secondItem);
+        
         else
-        {
-            UpdateCanonicalFromItem(itemA);
-        }
-        
-        
+            UpdateCanonicalFromItem(firstItem);
+    }
+
+    private static void ValidateSameCatalogue(Item itemA, Item itemB)
+    {
+        if (itemA.Catalogue != itemB.Catalogue)
+            throw new ArgumentException("Los ítems deben pertenecer al mismo catálogo");
     }
 
     public void SelectCanonical()

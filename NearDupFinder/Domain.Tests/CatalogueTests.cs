@@ -220,7 +220,7 @@ public class CatalogueTests
         
         // Act
         DuplicateDetector detector = new DuplicateDetector();
-        string result = detector.CalculatePairInfoType(0.65);         
+        string result = detector.GetPairType(0.65);         
 
         // Assert
         Assert.AreEqual("POSIBLE DUPLICADO",result);  
@@ -236,7 +236,7 @@ public class CatalogueTests
         
         // Act
         DuplicateDetector detector = new DuplicateDetector();
-        string result = detector.CalculatePairInfoType(0.75);         
+        string result = detector.GetPairType(0.75);         
 
         // Assert
         Assert.AreEqual("DUPLICADO SUGERIDO",result);   
@@ -252,7 +252,7 @@ public class CatalogueTests
         
         // Act
         DuplicateDetector detector = new DuplicateDetector();
-        string result = detector.CalculatePairInfoType(0.59);         
+        string result = detector.GetPairType(0.59);         
 
         // Assert
         Assert.AreEqual("NO DUPLICADO",result);   

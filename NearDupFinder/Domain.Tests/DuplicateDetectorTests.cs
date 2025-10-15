@@ -294,7 +294,7 @@ public class DuplicateDetectorTests
          
 
         // Act
-        List<string> result = _detector.SharedTokens(tokensA.ToList(), tokensB.ToList());
+        List<string> result = _detector.GetSharedTokens(tokensA.ToList(), tokensB.ToList());
 
         // Assert
         CollectionAssert.AreEqual(result, new List<string>());
@@ -310,7 +310,7 @@ public class DuplicateDetectorTests
          
 
         // Act
-        List<string> result = _detector.SharedTokens(tokensA.ToList(), tokensB.ToList());         
+        List<string> result = _detector.GetSharedTokens(tokensA.ToList(), tokensB.ToList());         
 
         // Assert
         CollectionAssert.AreEqual(result, sharedTokens);

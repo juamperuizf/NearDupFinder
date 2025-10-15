@@ -59,77 +59,54 @@ public class DuplicateDetector
         return title * weightTitle + description * weightDescription + brand * weightBrand + model * weightModel;
     }
 
-    public List<string> SharedTokens(List<string> tokensA, List<string> tokensB)
-    {
-        List<string> vacio = new List<string>();
-        if (tokensA == vacio || tokensB == vacio)
-        {
-            return vacio;
-        }
-
-        return tokensA.Intersect(tokensB).ToList();
-    }
-
-    public string CalculatePairInfoType(double score)
+    public string GetPairType(double score)
     {
         if (score < 0.6)
-        {
             return "NO DUPLICADO";
-        }
-        else if (score >= 0.75)
-        {
+        if (score >= 0.75)
             return "DUPLICADO SUGERIDO";
-        }
-        else
-        {
-            return "POSIBLE DUPLICADO";
-        }
-
+        
+        return "POSIBLE DUPLICADO";
     }
 
-    private void ValidatePairInfoNull(PairInfo pairInfo)
+    public List<string> GetSharedTokens(List<string>? tokensA, List<string>? tokensB)
     {
-        if (pairInfo == null)
-        {
-            throw new ArgumentException("El pairInfo no puede ser nulo");
-        }
+        if (tokensA == null || tokensB == null)
+            return new List<string>();
+
+        return tokensA.Intersect(tokensB).ToList();
     }
     
     public PairInfo BuildPairInfo(Item itemA, Item itemB)
     {
-        if (itemA == null || itemB == null)
+        if (itemA is null || itemB is null)
             throw new ArgumentException("Los ítems no pueden ser nulos");
         if (itemA.Catalogue != itemB.Catalogue)
             throw new ArgumentException("Los ítems deben pertenecer al mismo catálogo");
 
-        // --- Copiar literalmente toda la lógica de Catalogue.CreatePairInfo ---
         int idA = itemA.Id;
         int idB = itemB.Id;
-
-        string titleA = Normalizate(itemA.Title);
-        string titleB = Normalizate(itemB.Title);
-        var tokensTitleA = Tokenize(titleA);
-        var tokensTitleB = Tokenize(titleB);
+        
+        var tokensTitleA = Tokenize(Normalizate(itemA.Title));
+        var tokensTitleB = Tokenize(Normalizate(itemB.Title));
         double jaccardTitle = CalculateJaccard(tokensTitleA, tokensTitleB);
-        var sharedTokensTitle = SharedTokens(tokensTitleA, tokensTitleB);
+        var sharedTitle = GetSharedTokens(tokensTitleA, tokensTitleB);
 
-        string descriptionA = Normalizate(itemA.Description);
-        string descriptionB = Normalizate(itemB.Description);
-        var tokensDescriptionA = Tokenize(descriptionA);
-        var tokensDescriptionB = Tokenize(descriptionB);
-        double jaccardDescription = CalculateJaccard(tokensDescriptionA, tokensDescriptionB);
-        var sharedTokensDescription = SharedTokens(tokensDescriptionA, tokensDescriptionB);
+        var tokensDescA = Tokenize(Normalizate(itemA.Description));
+        var tokensDescB = Tokenize(Normalizate(itemB.Description));
+        double jaccardDesc = CalculateJaccard(tokensDescA, tokensDescB);
+        var sharedDesc = GetSharedTokens(tokensDescA, tokensDescB);
 
-        double brandEq = CalculateBrandSimilarity(itemA.Brand, itemB.Brand);
-        double modelEq = CalculateModelSimilarity(itemA.Model, itemB.Model);
+        double brandEq = CalculateBrandSimilarity(itemA.Brand ?? "", itemB.Brand ?? "");
+        double modelEq = CalculateModelSimilarity(itemA.Model ?? "", itemB.Model ?? "");
 
-        double score = CalculateScore(jaccardTitle, jaccardDescription, brandEq, modelEq);
-        string type = CalculatePairInfoType(score);
+        double score = CalculateScore(jaccardTitle, jaccardDesc, brandEq, modelEq);
+        string type = GetPairType(score);
 
         return new PairInfo(
-            idA, idB, jaccardTitle, jaccardDescription, brandEq, modelEq, score,
-            tokensTitleA, tokensTitleB, sharedTokensTitle,
-            tokensDescriptionA, tokensDescriptionB, sharedTokensDescription,
+            idA, idB, jaccardTitle, jaccardDesc, brandEq, modelEq, score,
+            tokensTitleA, tokensTitleB, sharedTitle,
+            tokensDescA, tokensDescB, sharedDesc,
             type
         );
     }

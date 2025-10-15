@@ -25,5 +25,25 @@ namespace ServicesTests.Audit
             Assert.AreEqual("123", entries[0].EntityId);
             Assert.AreEqual("Catalogue=Electronics", entries[0].Details);
         }
+        
+        [TestMethod]
+        public void Log_ShouldSetTimestampInUtc()
+        {
+            // Arrange
+            var service = new AuditService();
+
+
+            // Act
+            service.Log("user@example.com", "EditItem", "Item", "321", "Updated title");
+
+
+            var entry = service.GetAll().First();
+
+
+            // Assert
+            Assert.AreNotEqual(default(DateTime), entry.Timestamp);
+            Assert.AreEqual(DateTimeKind.Utc, entry.Timestamp.Kind);
+        }
+        
     }
 }

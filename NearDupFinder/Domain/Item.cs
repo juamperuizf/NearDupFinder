@@ -17,13 +17,8 @@ public class Item
         get => _title;
         set
         {
-
-            if (string.IsNullOrWhiteSpace(value))
-                throw new ArgumentException("El titulo no puede ser vacio");
-
-            if (value.Length > 120)
-                throw new ArgumentException("El titulo no puede tener mas de 120 caracteres");
-            
+            ValidateRequired(value, "El título no puede ser vacío");
+            ValidateMaxLength(value, 120, "El título no puede tener más de 120 caracteres");
             _title = value;
         }
     }
@@ -33,11 +28,8 @@ public class Item
         get => _description;
         set
         {
-            if (string.IsNullOrWhiteSpace(value))
-                throw new ArgumentException("La descripcion no puede ser vacia");
-            if (value.Length > 400)
-                throw new ArgumentException("La descripcion no puede tener mas de 400 caracteres");
-            
+            ValidateRequired(value, "La descripción no puede ser vacía");
+            ValidateMaxLength(value, 400, "La descripción no puede tener más de 400 caracteres");
             _description = value;
         }
     }
@@ -48,9 +40,7 @@ public class Item
         get => _brand;
         set
         {
-            if (value != null && value.Length > 60)
-                throw new ArgumentException("La marca no puede tener mas de 60 caracteres");
-            
+            ValidateOptionalLength(value, 60, "La marca no puede tener más de 60 caracteres");
             _brand = value;
         }
     }
@@ -60,9 +50,7 @@ public class Item
         get => _model;
         set
         {
-            if (value != null && value.Length > 60)
-                throw new ArgumentException("El modelo no puede tener mas de 60 caracteres");
-            
+            ValidateOptionalLength(value, 60, "El modelo no puede tener más de 60 caracteres");
             _model = value;
         }
     }
@@ -71,9 +59,7 @@ public class Item
         get => _category;
         set
         {
-            if (value is { Length: > 40 })
-                throw new ArgumentException("La categoria no puede tener mas de 40 caracteres");
-
+            ValidateOptionalLength(value, 40, "La categoría no puede tener más de 40 caracteres");
             _category = value;
         }
     }
@@ -88,12 +74,31 @@ public class Item
         string? brand = null, string? model = null, string? category = null)
     {
         Id = _nextId++;
+        
         Title = title;
         Description = description;
         Catalogue = catalogue;
         Brand = brand;
         Model = model;
         Category = category;
+    }
+    
+    private static void ValidateRequired(string? value, string message)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            throw new ArgumentException(message);
+    }
+
+    private static void ValidateMaxLength(string value, int maxLength, string message)
+    {
+        if (value.Length > maxLength)
+            throw new ArgumentException(message);
+    }
+
+    private static void ValidateOptionalLength(string? value, int maxLength, string message)
+    {
+        if (!string.IsNullOrEmpty(value) && value.Length > maxLength)
+            throw new ArgumentException(message);
     }
 
 }

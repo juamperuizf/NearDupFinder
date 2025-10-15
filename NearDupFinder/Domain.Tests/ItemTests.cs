@@ -53,7 +53,7 @@ public class ItemTests
             Assert.ThrowsException<ArgumentException>(() => item.Title = new string('a', 121)); //121 caracteres
 
         // Assert
-        Assert.AreEqual("El titulo no puede tener mas de 120 caracteres", ex.Message);
+        Assert.AreEqual("El título no puede tener más de 120 caracteres", ex.Message);
     }
 
     [TestMethod]
@@ -100,7 +100,7 @@ public class ItemTests
             Assert.ThrowsException<ArgumentException>(() => item.Brand = new string('a', 61)); //61 caracteres
 
         // Assert
-        Assert.AreEqual("La marca no puede tener mas de 60 caracteres", ex.Message);
+        Assert.AreEqual("La marca no puede tener más de 60 caracteres", ex.Message);
     }
 
     [TestMethod]
@@ -147,7 +147,7 @@ public class ItemTests
             Assert.ThrowsException<ArgumentException>(() => item.Model = new string('a', 61)); //61 caracteres
 
         // Assert
-        Assert.AreEqual("El modelo no puede tener mas de 60 caracteres", ex.Message);
+        Assert.AreEqual("El modelo no puede tener más de 60 caracteres", ex.Message);
     }
 
     [TestMethod]
@@ -177,7 +177,7 @@ public class ItemTests
         // Act
         Exception ex = Assert.ThrowsException<ArgumentException>(() => item.Description = description);
         // Assert
-        Assert.AreEqual("La descripcion no puede ser vacia", ex.Message);
+        Assert.AreEqual("La descripción no puede ser vacía", ex.Message);
     }
 
     [TestMethod]
@@ -191,7 +191,7 @@ public class ItemTests
             Assert.ThrowsException<ArgumentException>(() => item.Description = new string('a', 401)); //401 caracteres
 
         // Assert
-        Assert.AreEqual("La descripcion no puede tener mas de 400 caracteres", ex.Message);
+        Assert.AreEqual("La descripción no puede tener más de 400 caracteres", ex.Message);
     }
 
     
@@ -238,7 +238,7 @@ public class ItemTests
             Assert.ThrowsException<ArgumentException>(() => item.Category = new string('a', 41)); //41 caracteres
 
         // Assert
-        Assert.AreEqual("La categoria no puede tener mas de 40 caracteres", ex.Message);
+        Assert.AreEqual("La categoría no puede tener más de 40 caracteres", ex.Message);
     }
     
     [TestMethod]

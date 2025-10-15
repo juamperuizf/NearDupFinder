@@ -7,18 +7,15 @@ namespace Services;
 public class CatalogueServices
 {
     private readonly ICatalogueList _repository;
-    private readonly DuplicateDetector _detector;
     public CatalogueServices(ICatalogueList repository)
     {
         _repository = repository;
-        _detector = new DuplicateDetector();
     }
 
     
     public void CreateCatalogue(CatalogueDto dto)
     {
         ValidateNotNull(dto, "El catálogo no puede ser nulo");
-
         var catalogue = dto.ToDomain();
         _repository.AddCatalogue(catalogue);
     }
@@ -26,21 +23,11 @@ public class CatalogueServices
     {
         ValidateNotNull(dto , "El catálogo no puede ser nulo");
 
-        ValidateNotEmpty(oldTitle,"El título anterior no puede ser nulo o vacío");
+        var catalogue = _repository.SearchCatalogue(oldTitle);
+        ValidateCatalogueNotNull(catalogue,"No existe un catálogo con el título especificado" );
 
-        // Decodifica el texto de la URL (por si viene con %20, etc.)
-        oldTitle = Uri.UnescapeDataString(oldTitle).Trim();
-
-        // Busca de forma tolerante (sin tocar el repositorio)
-        var existing = _repository.Catalogues
-            .FirstOrDefault(c =>
-                string.Equals(c.Title.Trim(), oldTitle, StringComparison.OrdinalIgnoreCase));
-
-        if (existing == null)
-            throw new ArgumentException("No existe un catálogo con el título especificado");
-
-        existing.Title = dto.Title.Trim();
-        existing.Description = dto.Description?.Trim() ?? string.Empty;
+        catalogue.Title = dto.Title;
+        catalogue.Description = dto.Description;
     }
     public void DeleteCatalogue(CatalogueDto dto)
     {
@@ -168,7 +155,7 @@ public class CatalogueServices
     {
         var catalogue = _repository.SearchCatalogue(catalogueDto.Title);
 
-        ValidateCatalogueNotNull(catalogue);
+        ValidateCatalogueNotNull(catalogue,"El catálogo no existe");
 
         var itemA = catalogue.Items.FirstOrDefault(i => i.Id == pairDto.IdA);
         var itemB = catalogue.Items.FirstOrDefault(i => i.Id == pairDto.IdB);
@@ -257,11 +244,11 @@ public class CatalogueServices
         if (string.IsNullOrWhiteSpace(value))
             throw new ArgumentException(message);
     }
-    private static void ValidateCatalogueNotNull(Catalogue catalogue)
+    private static void ValidateCatalogueNotNull(Catalogue catalogue,string message)
     {
         if (catalogue == null)
         {
-            throw new NullReferenceException("El catálogo no existe");
+            throw new NullReferenceException(message);
         }
     }
 

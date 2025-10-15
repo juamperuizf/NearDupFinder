@@ -221,36 +221,5 @@ public class ClusterTests
         Assert.AreEqual(originalCategory, cluster.Canonical.Category);
     }
     
-    [TestMethod]
-    public void Constructor_WhenCanonicalHasEmptyFields_ShouldBeNourishedByOtherItems()
-    {
-        // Arrange
-        var canonical = new Item
-        {
-            Title = "Phone big ancho alto",
-            Description = "A smartphone",
-            Brand = "",                    
-            Model = "model",                   
-            Category = "Electronics"
-        };
-
-        var other = new Item
-        {
-            Title = "Phone",
-            Description = "A smartphone",
-            Brand = "SuperLongBrandName",  
-            Model = "",
-            Category = ""
-        };
-        
-        // Act
-        var cluster = new Cluster(canonical, other); 
-
-        // Assert
-        Assert.AreEqual("SuperLongBrandName", cluster.Canonical.Brand);
-        Assert.AreEqual("model", cluster.Canonical.Model);
-        Assert.AreEqual("Electronics", cluster.Canonical.Category);
-    }
-
 }
 

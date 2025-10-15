@@ -49,7 +49,7 @@
         try
         {
             CatalogueServiceInjected.CreateCatalogue(CatalogueDto.ToDto(catalogue));
-            Navigation.NavigateTo("/Catalogue");
+            Navigation.NavigateTo("/GetCatalogues");
         }
         catch (ArgumentException e)
         {

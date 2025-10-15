@@ -211,7 +211,7 @@ public class Catalogue
     }
     private bool ShouldCreatePair(Item item, Item i)
     {
-        return i.Id != item.Id && (FindCluster(i) == null || FindCluster(i).Canonical == i);
+        return (i.Id != item.Id && (FindCluster(i) == null || FindCluster(i).Canonical == i));
     }
     private void CreateDuplicatePair(Item item, Item existing)
     {

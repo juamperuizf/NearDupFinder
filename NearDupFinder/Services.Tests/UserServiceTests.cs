@@ -177,6 +177,7 @@ namespace Services.Tests
             List<User> users = _service.GetAll();
 
             // Assert
+            CollectionAssert.AreEqual(_repo.GetAll(), users);
             CollectionAssert.AreEqual(new List<User> { user1, user2 }, users);
         }
         
@@ -287,10 +288,9 @@ namespace Services.Tests
         {
             // Arrange
             string email = "test@example.com";
-            string password = "Password123";
-            string hashedPassword = User.HashPassword(password);
+            string password = "1abcdP.kkk";
 
-            User user = new User("John", "Doe", email, DateTime.Now.AddYears(-25), hashedPassword, User.Role.Admin)
+            User user = new User("John", "Doe", email, DateTime.Now.AddYears(-25), password, User.Role.Admin)
             {
                 MustChangePassword = false
             };

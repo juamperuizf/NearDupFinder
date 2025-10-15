@@ -210,17 +210,17 @@ namespace ServicesTests
         [TestMethod]
         public void GetAllPairInfos_WhenCatalogueHasPairs_ShouldReturnAllAsDtos()
         {
-            var repo = new CatalogueList();
-            var service = new CatalogueServices(repo);
             var cat = new Catalogue("Celulares", "Desc 1");
-            var item1 = cat.CreateItem("iPhone 13", "Apple iPhone 13", cat, "Apple", "13", "Smartphone");
-            var item2 = cat.CreateItem("iPhone 13 128GB", "iPhone Apple 13 128", cat, "Apple", "13", "Smartphone");
+            var item1 = new Item("iPhone 13", "Apple iPhone 13", cat, "Apple", "13", "Smartphone");
+            var item2 = new Item("iPhone 13 128GB", "iPhone Apple 13 128", cat, "Apple", "13", "Smartphone");
+            cat.Items.Add(item1);
+            cat.Items.Add(item2);
             var pair = cat.CreatePairInfoForTests(item1, item2);
             cat.AddPairInfo(pair);
-            repo.AddCatalogue(cat);
+            _repo.AddCatalogue(cat);
             var catDto = CatalogueDto.ToDto(cat);
 
-            var result = service.GetAllPairInfos(catDto);
+            var result = _service.GetAllPairInfos(catDto);
 
             Assert.AreEqual(1, result.Count);
             Assert.AreEqual(pair.IdA, result[0].IdA);

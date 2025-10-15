@@ -49,10 +49,14 @@ public class DuplicateDetector
         return model1 == model2 ? 1 : 0;
     }
 
-    public double CalculateScore(double scoreTitle, double scoreDescription, double scoreBrand,
-        double scoreModel) //Paso 4
+    public double CalculateScore(double title, double description, double brand, double model)
     {
-        return scoreTitle * 0.45 + scoreDescription * 0.35 + scoreBrand * 0.1 + scoreModel * 0.1;
+        const double weightTitle = 0.45;
+        const double weightDescription = 0.35;
+        const double weightBrand = 0.10;
+        const double weightModel = 0.10;
+
+        return title * weightTitle + description * weightDescription + brand * weightBrand + model * weightModel;
     }
 
     public List<string> SharedTokens(List<string> tokensA, List<string> tokensB)

@@ -265,16 +265,17 @@ public class UserTests
     }
 
     [TestMethod]
-    public void CreateUser_WhenBirthDateIsNull_ShouldThrowException()
+    public void CreateUser_WhenBirthDateIsPast_ShouldThrowException()
     {
         // Arrange
         User user = new User();
+        DateTime pastDate = DateTime.Today.AddYears(-101);
 
         // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => user.BirthDate = default);
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => user.BirthDate = pastDate );
 
         // Assert
-        Assert.AreEqual("La fecha de nacimiento es obligatoria", ex.Message);
+        Assert.AreEqual("La fecha de nacimiento no es válida", ex.Message);
     }
 
     [TestMethod]

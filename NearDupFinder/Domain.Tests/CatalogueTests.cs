@@ -337,7 +337,7 @@ public class CatalogueTests
         Exception ex = Assert.ThrowsException<ArgumentException> (() => catalogue.CreatePairInfo(itemA, itemB));
 
         // Assert
-        Assert.AreEqual("Los items son de diferente catalogo", ex.Message);
+        Assert.AreEqual("Los ítems deben pertenecer al mismo catálogo", ex.Message);
         
     }
     

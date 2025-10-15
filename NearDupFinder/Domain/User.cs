@@ -99,10 +99,12 @@ public class User
             throw new ArgumentException("El email no puede tener más de 50 caracteres");
         
     }
+    
     private static void ValidateBirthday(DateTime value)
     {
-        if (value > DateTime.Today)
+        if (value > DateTime.Today || value < DateTime.Today.AddYears(-100))
             throw new ArgumentException("La fecha de nacimiento no es válida");
+        
     }
     private static void ValidatePassword(string value)
     {

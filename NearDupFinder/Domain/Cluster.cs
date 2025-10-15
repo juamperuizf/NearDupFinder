@@ -29,15 +29,6 @@ public class Cluster
         _members.Add(item);
     }
 
-    public void AddMemberOnlyOneItem(Item item)
-    {
-        if (_members.Contains(item))
-            throw new ArgumentException("El item seleccionado ya pertenece al cluster");
-
-        AddMember(item);
-        UpdateCanonicalFromItem(item);
-    }
-
     public void RemoveMember(Item item)
     {
         if (!_members.Contains(item))
@@ -50,9 +41,7 @@ public class Cluster
             UpdateCanonical();
         }
     }
-
-    public List<Item> GetAllItems() => new(_members);
-
+    
     public void UpdateCanonical()
     {
         _canonical.Brand ??= GetLongestValue(i => i.Brand);

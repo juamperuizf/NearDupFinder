@@ -21,26 +21,24 @@ public class Catalogue
         get => _title;
         set
         {
-            if (string.IsNullOrWhiteSpace(value))
-                throw new ArgumentException("El título no puede ser vacío");
-
-            if (value.Length > 120)
-                throw new ArgumentException("El título no puede tener más de 120 caracteres");
-
+            ValidateTitle(value);
             _title = value;
         }
     }
+
+
+
     public string Description
     {
         get => _description;
         set
         {
-            if (value.Length > 400)
-                throw new ArgumentException("La descripción no puede tener más de 400 caracteres");
-
+            ValidateDescription(value);
             _description = value;
         }
     }
+    
+
     public List<Cluster> Clusters => _clusters;
     public List<Item> Items => _items;
     public List<PairInfo> Pairs => _pairs;
@@ -54,12 +52,6 @@ public class Catalogue
         DetectPossibleDuplicates(item); // Error
         
         return item;
-    }
-    
-    public void AddItem(Item item)
-    {
-        EnsureItemIsUnique(item);
-        _items.Add(item);
     }
     
     public Item EditItem(int id, string title, string description, Catalogue catalogue,
@@ -86,43 +78,13 @@ public class Catalogue
         RemoveItemRelations(itemId);
     }
 
-    private void RemoveItemRelations(int itemId)
-    {
-        _pairs.RemoveAll(p => p.IdA == itemId || p.IdB == itemId);
-        var item = _items.FirstOrDefault(i => i.Id == itemId);
-        if (item != null)
-            RemoveItemFromCluster(item);
-    }
-
     public Item? SearchItem(int itemId)
     {
         return _items.FirstOrDefault(item => item.Id == itemId);
     }
     
 
-    private void EnsureItemIsUnique(Item item)
-    {
-        if (_items.Contains(item))
-            throw new ArgumentException("El ítem ya existe en el catálogo");
-    }
     
-    private void DetectPossibleDuplicates(Item item)
-    {
-        var detector = new DuplicateDetector();
-
-        foreach (var existing in _items)
-        {
-            if (existing.Id == item.Id) continue;
-            if (existing.Catalogue.Title != this.Title) continue;
-
-            var pair = detector.BuildPairInfo(item, existing);
-
-            if (pair.Score >= 0.6)
-                AddPairInfo(pair);
-        }
-    }
-
-
     public PairInfo CreatePairInfo(Item itemA, Item itemB)
     {
         ValidateItemNotNull(itemA, itemB);
@@ -130,32 +92,21 @@ public class Catalogue
 
         return new DuplicateDetector().BuildPairInfo(itemA, itemB);
     }
-
-
-
-
     public void AddPairInfo(PairInfo pairInfo)
     {
         EnsurePairIsUnique(pairInfo);
         _pairs.Add(pairInfo);
     }
-
     public void DeletePairInfo(PairInfo pairInfo)
     {
         _pairs.Remove(pairInfo);
     }
-
-    private void EnsurePairIsUnique(PairInfo pair)
-    {
-        if (_pairs.Contains(pair))
-            throw new ArgumentException("El par ya existe en el catálogo");
-    }
+    
 
     public void AddCluster(Cluster cluster)
     {
         _clusters.Add(cluster);
     }
-
     public void DeleteCluster(Cluster cluster)
     {
         if (!_clusters.Contains(cluster))
@@ -163,12 +114,10 @@ public class Catalogue
 
         _clusters.Remove(cluster);
     }
-
     public Cluster? FindCluster(Item item)
     {
         return _clusters.FirstOrDefault(c => c.Members.Any(m => m.Id == item.Id));
     }
-
     public void MergeCluster(Cluster clusterA, Cluster clusterB)
     {
         var itemsToMove = clusterB.Members.ToList();
@@ -179,7 +128,6 @@ public class Catalogue
         clusterA.SelectCanonical();
         clusterA.UpdateCanonical();
     }
-
     public void RemoveItemFromCluster(Item item)
     {
         var cluster = FindCluster(item);
@@ -193,17 +141,18 @@ public class Catalogue
         }
     }
     
-    private static void ValidateSameCatalogue(Item itemA, Item itemB)
-    {
-        if (!ReferenceEquals(itemA.Catalogue, itemB.Catalogue))
-            throw new ArgumentException("Los ítems deben pertenecer al mismo catálogo");
-    }
-    private static void ValidateItemNotNull(Item itemA, Item itemB)
-    {
-        if (itemA == null || itemB == null)
-            throw new ArgumentException("Los ítems no pueden ser nulos");
-    }
     
+
+    public void AddItem(Item item)
+    {
+        EnsureItemIsUnique(item);
+        _items.Add(item);
+    }
+    private void EnsureItemIsUnique(Item item)
+    {
+        if (_items.Contains(item))
+            throw new ArgumentException("El ítem ya existe en el catálogo");
+    }
     private Item GetItemOrThrow(int itemId)
     {
         var item = _items.FirstOrDefault(i => i.Id == itemId);
@@ -211,5 +160,64 @@ public class Catalogue
             throw new ArgumentException("No existe un ítem con el ID especificado");
         
         return item;
+    }
+    private void RemoveItemRelations(int itemId)
+    {
+        _pairs.RemoveAll(p => p.IdA == itemId || p.IdB == itemId);
+        var item = _items.FirstOrDefault(i => i.Id == itemId);
+        if (item != null)
+            RemoveItemFromCluster(item);
+    }
+    
+    private void EnsurePairIsUnique(PairInfo pair)
+    {
+        if (_pairs.Contains(pair))
+            throw new ArgumentException("El par ya existe en el catálogo");
+    }
+    private bool ShouldCreatePair(Item item, Item existing)
+    {
+        return existing.Id != item.Id &&
+               existing.Catalogue.Title == this.Title;
+    }
+    private void CreateDuplicatePair(Item item, Item existing)
+    {
+        var detector = new DuplicateDetector();
+        var pair = detector.BuildPairInfo(item, existing);
+
+        if (pair.Score >= 0.6)
+            AddPairInfo(pair);
+    }
+    private void DetectPossibleDuplicates(Item item)
+    {
+        foreach (var existing in _items)
+        {
+            if (!ShouldCreatePair(item, existing)) continue;
+            CreateDuplicatePair(item, existing);
+        }
+    }
+
+    
+    private static void ValidateTitle(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            throw new ArgumentException("El título no puede ser vacío");
+
+        if (value.Length > 120)
+            throw new ArgumentException("El título no puede tener más de 120 caracteres");
+    }
+    private static void ValidateDescription(string value)
+    {
+        if (value.Length > 400)
+            throw new ArgumentException("La descripción no puede tener más de 400 caracteres");
+    }
+    private static void ValidateItemNotNull(Item itemA, Item itemB)
+    {
+        if (itemA == null || itemB == null)
+            throw new ArgumentException("Los ítems no pueden ser nulos");
+    }
+    private static void ValidateSameCatalogue(Item itemA, Item itemB)
+    {
+        if (!ReferenceEquals(itemA.Catalogue, itemB.Catalogue))
+            throw new ArgumentException("Los ítems deben pertenecer al mismo catálogo");
     }
 }

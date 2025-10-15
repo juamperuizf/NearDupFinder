@@ -86,14 +86,20 @@ public class CatalogueServices
         _auditService.Log(
             actingUserEmail,
             "Edit Item",
-            $"Item '{changedItem.Id}' in '{changedItem.Catalogue.Title}' has been edited."
+            $"Item '{changedItem.Id}' in catalogue '{changedItem.Catalogue.Title}' has been edited."
         );
         return changedItem;
     }
-    public void DeleteItem(int id, string title)
+    public void DeleteItem(int id, string title, string actingUserEmail)
     {
         Catalogue catalogue = SearchCatalogue(title);
         catalogue.DeleteItem(id);
+        _auditService.Log(
+            actingUserEmail,
+            "Delete Item",
+            $"Item '{id}' in catalogue '{title}' has been deleted."
+        );
+        
     }
     public List<Item> GetAllItems(Catalogue catalogue)
     {

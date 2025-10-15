@@ -14,8 +14,7 @@ public class User
     private string _email;
     private DateTime _birthDate;
     private string _password;
-    private Role _role;
-    
+
     public string Name
     {
         get => _name;
@@ -62,26 +61,26 @@ public class User
             _password = HashPassword(value);
         }
     }
-    public Role UserRole
-    {
-        get => _role;
-        set => _role = value;
-    }
+    public Role UserRole { get; set; }
     public bool MustChangePassword { get; set; } = false;
+    
+    public User() { }
+    public User(string name, string surname, string email, DateTime birthDate, string password, Role role )
+    {
+        Name = name;
+        Surname = surname;
+        Email = email;
+        BirthDate = birthDate;
+        Password = password;
+        UserRole = role;
+    }
     
     private void ValidateName(string value, string field)
     {
-        if (string.IsNullOrWhiteSpace(value))
-            throw new ArgumentNullException(field, $"El {field} no puede ser vacío");
-
-        if (Regex.IsMatch(value, @"\d"))
-            throw new ArgumentException($"El {field} no puede tener números");
-
-        if (!Regex.IsMatch(value, @"^[\p{L}\s]+$"))
-            throw new ArgumentException($"El {field} no puede tener caracteres especiales");
-
-        if (value.Length > 30)
-            throw new ArgumentOutOfRangeException(field, $"El {field} no puede tener más de 30 caracteres");
+        EnsureNotEmpty(value, field);
+        EnsureNotDigits(value, field);
+        EnsureNoSpecialChars(value, field);
+        EnsureMaxLength(value, field);
     }
     private static void ValidateEmail(string value)
     {
@@ -118,6 +117,27 @@ public class User
             throw new ArgumentException("La contraseña debe contener al menos un número");
         if (!value.Any(ch => !char.IsLetterOrDigit(ch)))
             throw new ArgumentException("La contraseña debe contener al menos un caracter especial");
+    }
+    
+    private static void EnsureNotEmpty(string value, string field)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            throw new ArgumentNullException(field, $"El {field} no puede ser vacío");
+    }
+    private static void EnsureNotDigits(string value, string field)
+    {
+        if (Regex.IsMatch(value, @"\d"))
+            throw new ArgumentException($"El {field} no puede tener números");
+    }
+    private static void EnsureNoSpecialChars(string value, string field)
+    {
+        if (!Regex.IsMatch(value, @"^[\p{L}\s]+$"))
+            throw new ArgumentException($"El {field} no puede tener caracteres especiales");
+    }
+    private static void EnsureMaxLength(string value, string field)
+    {
+        if (value.Length > 30)
+            throw new ArgumentOutOfRangeException(field, $"El {field} no puede tener más de 30 caracteres");
     }
     
     public static string HashPassword(string password)
@@ -163,19 +183,5 @@ public class User
         Admin,
         AdminSupervisor
     }
-
-
-    public User(string name, string surname, string email, DateTime birthDate, string password, Role role )
-    {
-        this.Name = name;
-        this.Surname = surname;
-        this.Email = email;
-        this.BirthDate = birthDate;
-        this.Password = password;
-        this.UserRole = role;
-    }
-
-    public User()
-    {
-    }
+    
 }

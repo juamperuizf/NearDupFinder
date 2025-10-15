@@ -6,9 +6,29 @@ using Services.DTOs;
 
 namespace ServicesTests
 {
+    
+
     [TestClass]
     public class CatalogueServicesTests
     {
+
+
+        private ICatalogueList _repo;
+        private CatalogueServices _service;
+        private Catalogue _catalogue;
+        private ItemDto _dto;
+
+
+        [TestInitialize]
+        public void Setup()
+        {
+            _repo = new CatalogueList();
+            _service = new CatalogueServices(_repo);
+            _catalogue = new Catalogue();
+            Item item = new Item( "Titulo", "Descripcion", _catalogue);
+            _dto = ItemDto.ToDto(item);
+        }
+        
         [TestMethod]
         public void CreateCatalogue_WhenIsValid_ShouldPersistAndReturnDto()
         {
@@ -228,16 +248,14 @@ namespace ServicesTests
         [TestMethod]
         public void ConfirmDuplicate_WhenItemsNotInAnyCluster_ShouldCreateNewCluster()
         {
-            var repo = new CatalogueList();
-            var service = new CatalogueServices(repo);
             var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
             var itemA = catalogue.CreateItem("iPhone 13", "iPhone 13 con memoria 128GB", catalogue);
             var itemB = catalogue.CreateItem("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
-            repo.AddCatalogue(catalogue);
+            _repo.AddCatalogue(catalogue);
             var catDto = CatalogueDto.ToDto(catalogue);
             var pairDto = new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id };
 
-            service.ConfirmDuplicate(catDto, pairDto);
+            _service.ConfirmDuplicate(catDto, pairDto);
 
             Assert.AreEqual(1, catalogue.Clusters.Count);
             Assert.AreEqual(2, catalogue.Clusters.First().Members.Count);
@@ -248,15 +266,37 @@ namespace ServicesTests
         {
             var repo = new CatalogueList();
             var service = new CatalogueServices(repo);
-            var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
-            var itemA = catalogue.CreateItem("iPhone 13", "iPhone 13 con memoria 128GB", catalogue);
-            var itemB = catalogue.CreateItem("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
-            var itemC = catalogue.CreateItem("iPhone 13 de 128Gb", "Celular Apple iPhone 13 128gb", catalogue);
-            repo.AddCatalogue(catalogue);
-            var catDto = CatalogueDto.ToDto(catalogue);
+            var catalogue = new Catalogue("title", "descripcion");
+            repo.Catalogues.Add(catalogue);
+        
+            var item1 = new Item ("Title1", "Description1", catalogue, "BrandX1", "ModelY1", "CategoryZ1");
+            var item2 = new Item ("Title2", "Description2", catalogue, "BrandX2", "ModelY2", "CategoryZ2");
+            var item3 = new Item ("Title3", "Description3 Canonico", catalogue, "BrandX3", "ModelY3", "CategoryZ3");
+            var item4 = new Item ("Title4", "Description4", catalogue, "BrandX4", "ModelY4", "CategoryZ4");
+            var item5 = new Item ("Title5", "Description5 Canonico", catalogue, "BrandX5", "ModelY5", "CategoryZ5");
+            
+            catalogue.Items.Add(item1);
+            catalogue.Items.Add(item2);
+            catalogue.Items.Add(item3);
+            catalogue.Items.Add(item4);
+            catalogue.Items.Add(item5);
+            var pair1 = catalogue.CreatePairInfo(item1, item2);
+            var pair2 = catalogue.CreatePairInfo(item3, item1);
+            var pair3 = catalogue.CreatePairInfo(item4, item5);
+            catalogue.AddPairInfo(pair1);
+            catalogue.AddPairInfo(pair2);
+            catalogue.AddPairInfo(pair3);
+            var pair1Dto = PairInfoDto.ToDto(pair1);
+            var pair2Dto = PairInfoDto.ToDto(pair2);
+            var pair3Dto = PairInfoDto.ToDto(pair3);
 
-            service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id });
-            service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemA.Id, IdB = itemC.Id });
+
+            
+            CatalogueDto catDto = CatalogueDto.ToDto(catalogue);
+
+            //Act
+            service.ConfirmDuplicate(catDto, pair1Dto);
+            service.ConfirmDuplicate(catDto, pair2Dto);
 
             Assert.AreEqual(1, catalogue.Clusters.Count);
             var cluster = catalogue.Clusters.First();
@@ -349,16 +389,16 @@ namespace ServicesTests
         [TestMethod]
         public void DiscardDuplicate_WhenPairDoesNotExist_ShouldThrow()
         {
-            var repo = new CatalogueList();
-            var service = new CatalogueServices(repo);
+            
             var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
             var itemA = catalogue.CreateItem("iPhone 13", "iPhone 13 con memoria 128GB", catalogue, "Apple", "13");
             var itemB = catalogue.CreateItem("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue, "Apple", "13");
-            repo.AddCatalogue(catalogue);
+            _repo.AddCatalogue(catalogue);
             var catDto = CatalogueDto.ToDto(catalogue);
+            //var pair = new PairInfo()
             var pairDto = new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id };
 
-            var ex = Assert.ThrowsException<ArgumentException>(() => service.DiscardDuplicate(catDto, pairDto));
+            var ex = Assert.ThrowsException<ArgumentException>(() => _service.DiscardDuplicate(catDto, pairDto));
 
             Assert.AreEqual("El par no existe en el catálogo.", ex.Message);
         }

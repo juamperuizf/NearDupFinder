@@ -112,7 +112,7 @@ public class DuplicateDetector
         if (itemA is null || itemB is null)
             throw new ArgumentException("Los ítems no pueden ser nulos");
 
-        if (!ReferenceEquals(itemA.Catalogue, itemB.Catalogue) &&
+        if ((itemA.Catalogue != itemB.Catalogue) &&
             itemA.Catalogue.Title != itemB.Catalogue.Title)
             throw new ArgumentException("Los ítems deben pertenecer al mismo catálogo");
     }

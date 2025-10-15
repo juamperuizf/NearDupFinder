@@ -44,7 +44,7 @@ public class Catalogue
         var item = new Item(title, description, catalogue, brand, model, category);
 
         AddItem(item);
-        DetectPossibleDuplicates(item); // Error
+        
         
         return item;
     }
@@ -141,6 +141,7 @@ public class Catalogue
     public void AddItem(Item item)
     {
         EnsureItemIsUnique(item);
+        DetectPossibleDuplicates(item);
         _items.Add(item);
     }
     private void EnsureItemIsUnique(Item item)
@@ -169,13 +170,14 @@ public class Catalogue
         if (_pairs.Contains(pair))
             throw new ArgumentException("El par ya existe en el catálogo");
     }
-    private bool ShouldCreatePair(Item item, Item existing)
+    private bool ShouldCreatePair(Item item, Item i)
     {
-        return existing.Id != item.Id &&
-               existing.Catalogue.Title == this.Title;
+        return i.Id != item.Id && (FindCluster(i) == null || FindCluster(i).Canonical == i);
     }
     private void CreateDuplicatePair(Item item, Item existing)
     {
+        ValidateItemNotNull(item, existing);
+        ValidateSameCatalogue(item, existing);
         var detector = new DuplicateDetector();
         var pair = detector.BuildPairInfo(item, existing);
 
@@ -184,10 +186,12 @@ public class Catalogue
     }
     private void DetectPossibleDuplicates(Item item)
     {
-        foreach (var existing in _items)
+        foreach (var i in _items)
         {
-            if (!ShouldCreatePair(item, existing)) continue;
-            CreateDuplicatePair(item, existing);
+            if (ShouldCreatePair(item, i))
+            {
+                CreateDuplicatePair(i, item);
+            }
         }
     }
     
@@ -211,7 +215,7 @@ public class Catalogue
     }
     private static void ValidateSameCatalogue(Item itemA, Item itemB)
     {
-        if (!ReferenceEquals(itemA.Catalogue, itemB.Catalogue))
+        if (itemA.Catalogue != itemB.Catalogue)
             throw new ArgumentException("Los ítems deben pertenecer al mismo catálogo");
     }
 }

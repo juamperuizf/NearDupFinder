@@ -433,7 +433,7 @@ namespace Services.Tests
             );
 
             // Assert
-            Assert.AreEqual("Las contraseñas no coinciden", ex.Message);
+            Assert.AreEqual("Las nuevas contraseñas no coinciden", ex.Message);
         }
         [TestMethod]
         public void EditUser_CannotChangeLastAdminToSupervisor_ShouldThrowException()

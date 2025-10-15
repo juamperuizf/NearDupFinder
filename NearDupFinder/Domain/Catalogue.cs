@@ -15,7 +15,7 @@ public class Catalogue
         Title = title;
         Description = description;
     }
-
+    
     public string Title
     {
         get => _title;
@@ -25,9 +25,6 @@ public class Catalogue
             _title = value;
         }
     }
-
-
-
     public string Description
     {
         get => _description;
@@ -37,8 +34,6 @@ public class Catalogue
             _description = value;
         }
     }
-    
-
     public List<Cluster> Clusters => _clusters;
     public List<Item> Items => _items;
     public List<PairInfo> Pairs => _pairs;
@@ -125,8 +120,8 @@ public class Catalogue
         foreach (var item in itemsToMove)
             clusterA.AddMember(item);
         
-        clusterA.SelectCanonical();
-        clusterA.UpdateCanonical();
+        clusterA.SelectCanonicalItem();
+        clusterA.UpdateCanonicalAttributes();
     }
     public void RemoveItemFromCluster(Item item)
     {
@@ -142,7 +137,7 @@ public class Catalogue
     }
     
     
-
+    
     public void AddItem(Item item)
     {
         EnsureItemIsUnique(item);
@@ -195,7 +190,6 @@ public class Catalogue
             CreateDuplicatePair(item, existing);
         }
     }
-
     
     private static void ValidateTitle(string value)
     {

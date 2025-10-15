@@ -15,7 +15,7 @@ public class Cluster
         _members.Add(itemA);
         _members.Add(itemB);
 
-        SelectCanonical();
+        SelectCanonicalItem();
         UpdateCanonicalFromNonCanonical(itemA, itemB);
     }
 
@@ -33,14 +33,17 @@ public class Cluster
             throw new ArgumentException("El item seleccionado no pertenece al cluster");
 
         _members.Remove(item);
-        if (item == _canonical && _members.Count > 0)
+        
+        if (IsCanonical(item) && _members.Count > 0)
         {
-            SelectCanonical();
-            UpdateCanonical();
+            SelectCanonicalItem();
+            UpdateCanonicalAttributes();
         }
     }
-    
-    public void SelectCanonical()
+
+
+
+    public void SelectCanonicalItem()
     {
         _canonical = _members
             .OrderByDescending(i => i.Description.Length)
@@ -49,11 +52,16 @@ public class Cluster
             .First();
     }
     
-    public void UpdateCanonical()
+    public void UpdateCanonicalAttributes()
     {
         _canonical.Brand ??= GetLongestValue(i => i.Brand);
         _canonical.Model ??= GetLongestValue(i => i.Model);
         _canonical.Category ??= GetLongestValue(i => i.Category);
+    }
+    
+    private bool IsCanonical(Item item)
+    {
+        return item == _canonical;
     }
     
     private static void ValidateSameCatalogue(Item a, Item b)

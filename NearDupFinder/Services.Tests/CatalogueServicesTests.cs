@@ -25,6 +25,7 @@ namespace ServicesTests
             _repo = new CatalogueList();
             _service = new CatalogueServices(_repo);
             _catalogue = new Catalogue();
+            _repo.AddCatalogue(_catalogue);
             Item item = new Item( "Titulo", "Descripcion", _catalogue);
             _dto = ItemDto.ToDto(item);
         }
@@ -524,10 +525,6 @@ namespace ServicesTests
         public void FusionCanonical_ShouldUpdateCanonical_WhenFieldIsMissing()
         {
             // Arrange
-            var catalogueList = new CatalogueList();
-            _service = new CatalogueServices(catalogueList);
-            
-            catalogueList.AddCatalogue(_catalogue);
             Item item =new Item( "Titulo", "Descripcion", _catalogue);
             _catalogue.AddItem(item);
             Item otherItem = new Item("OtherTitle", "O", _catalogue, "BrandY", "ModelY", "CategoryY");
@@ -541,7 +538,7 @@ namespace ServicesTests
 
             // Assert
             Assert.AreEqual("BrandY", cluster.Canonical.Brand);
-            Assert.AreEqual("ModelX", cluster.Canonical.Model);
+            Assert.AreEqual("ModelY", cluster.Canonical.Model);
         }
         
 

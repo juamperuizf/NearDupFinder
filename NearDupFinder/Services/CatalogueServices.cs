@@ -52,12 +52,6 @@ public class CatalogueServices
         return catalogue.CreateItem(dto.Title, dto.Description, catalogue, dto.Brand, dto.Model, dto.Category);
 
     }
-    public Item CreateItem(ItemDto dto, Catalogue catalogue)
-    {
-        Item item = dto.ToDomain(catalogue);
-        return catalogue.CreateItem(item.Title, item.Description, catalogue, item.Brand, item.Model, item.Category);
-         
-    }
     public Item EditItem(ItemDto dto, string title)
     {
         Catalogue newCatalogue = SearchCatalogue(dto.CatalogueTitle);

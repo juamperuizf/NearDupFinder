@@ -460,7 +460,7 @@ namespace ServicesTests
             var item = catalogue.CreateItem("Titulo", "Descripcion", catalogue);
             var dto = ItemDto.ToDto(item);
 
-            var createdItem = service.CreateItem(dto, catalogue);
+            var createdItem = service.CreateItem(dto);
 
             Assert.IsNotNull(createdItem);
             Assert.AreEqual(dto.Title, createdItem.Title);

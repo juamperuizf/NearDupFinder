@@ -499,5 +499,26 @@ namespace Services.Tests
             
         }
         
+        [TestMethod]
+        public void EditUser_ShouldLogAuditEntry()
+        {
+            // Arrange
+            var actingUser = _service.SearchUser("jane@mail.com");
+            User user = new User("name", "surname", "mail1@mail.com", new DateTime(1990, 1, 1), "Pass1234.", User.Role.Admin);
+            _repo.AddUser(user);
+            var dto = UserDto.ToDto(user);
+            
+            // Act
+            _service.EditUser(dto, "Pass1234.", false, actingUser.Email);
+
+            // Assert
+            var logs = _auditService.GetAll();
+            Assert.AreEqual(1, logs.Count());
+            var log = logs.First();
+            Assert.AreEqual("Edited user", log.Action);
+            Assert.AreEqual(actingUser.Email, log.UserEmail);
+            StringAssert.Contains(log.Details, $"Edited user '{user.Email}'.");
+            
+        }
     }
 }

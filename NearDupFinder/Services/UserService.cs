@@ -117,7 +117,12 @@ public class UserService
             (existingUser.UserRole == User.Role.AdminSupervisor ? User.Role.AdminSupervisor : User.Role.Admin) 
             : User.Role.Supervisor;
         
-
+        _auditService.Log(
+            actingUserEmail,
+            "Edited user",
+            $"Edited user '{existingUser.Email}'."
+        );
+        
         return existingUser;
     }
     

@@ -232,7 +232,7 @@ public class CatalogueServices
     }
 
     //Falta CleanCode
-    public void DiscardDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto)
+    public void DiscardDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto, string actingUserEmail)
     {
         var catalogue = _repository.SearchCatalogue(catalogueDto.Title);
 
@@ -246,6 +246,12 @@ public class CatalogueServices
         if (pair == null)
             throw new ArgumentException("El par no existe en el catálogo.");
 
+        _auditService.Log(
+            actingUserEmail,
+            "Discarded duplicate",
+            $"Discarded duplicate of item '{pair.IdA}' and '{pair.IdB}' in catalogue '{catalogue.Title}'."
+        );
+        
         catalogue.DeletePairInfo(pair);
     }
 

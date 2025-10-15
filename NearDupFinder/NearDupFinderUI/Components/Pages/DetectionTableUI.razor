@@ -108,8 +108,10 @@
         }
     }
     
-    private void NoDuplicado(PairDisplay d)
+    private async void NoDuplicado(PairDisplay d)
     {
+        try{
+        string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
         var catDto = CatalogueServices.GetAllCatalogues()
             .FirstOrDefault(c => c.Title == d.CatalogueTitle);
 
@@ -118,9 +120,13 @@
             return;
         }
 
-        CatalogueServices.DiscardDuplicate(catDto, d.Pair);
+        CatalogueServices.DiscardDuplicate(catDto, d.Pair, currentUserEmail);
         pares.Remove(d);
-        
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al descartar duplicado: {ex.Message}");
+        }
     }
 
     private void Compare(PairDisplay d)

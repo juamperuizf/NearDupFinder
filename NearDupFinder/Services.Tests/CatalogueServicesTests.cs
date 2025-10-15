@@ -388,7 +388,7 @@ namespace ServicesTests
             var catDto = CatalogueDto.ToDto(catalogue);
             var pairDto = PairInfoDto.ToDto(pair);
 
-            service.DiscardDuplicate(catDto, pairDto);
+            service.DiscardDuplicate(catDto, pairDto, _actingUser.Email);
 
             Assert.AreEqual(0, catalogue.Pairs.Count);
         }
@@ -407,7 +407,7 @@ namespace ServicesTests
             var pair = new PairInfo(itemA.Id, itemB.Id);
             var pairDto = PairInfoDto.ToDto(pair);
 
-            var ex = Assert.ThrowsException<ArgumentException>(() => _service.DiscardDuplicate(catDto, pairDto));
+            var ex = Assert.ThrowsException<ArgumentException>(() => _service.DiscardDuplicate(catDto, pairDto, _actingUser.Email));
 
             Assert.AreEqual("El par no existe en el catálogo.", ex.Message);
         }
@@ -703,6 +703,40 @@ namespace ServicesTests
             Assert.AreEqual("Confirmed duplicate", log.Action);
             Assert.AreEqual(_actingUser.Email, log.UserEmail);
             StringAssert.Contains(log.Details, $"Confirm duplicate of item '{item1.Id}' and '{item2.Id}' in catalogue '{item1.Catalogue.Title}'.");
+            
+        }
+        
+        [TestMethod]
+        public void DiscardDuplicate_ShouldLogAuditEntry()
+        {
+            // Arrange
+            var catalogue = new Catalogue("titleaaa", "descripcion");
+            _repo.Catalogues.Add(catalogue);
+        
+            var item1 = new Item ("Title1", "Description", catalogue, "BrandX", "ModelY", "CategoryZ");
+            var item2 = new Item ("Title", "Description", catalogue, "BrandX", "ModelY", "CategoryZ");
+
+            catalogue.Items.Add(item1);
+            catalogue.Items.Add(item2);
+            
+            var pair1 = catalogue.CreatePairInfoForTests(item1, item2);
+
+            catalogue.AddPairInfo(pair1);
+            
+            var catalogueDto = CatalogueDto.ToDto(catalogue);
+            var dto = catalogueDto.Pairs.Find(p => p.IdA == item1.Id || p.IdB == item2.Id);
+
+            
+            // Act
+            _service.DiscardDuplicate(catalogueDto, dto,  _actingUser.Email);
+
+            // Assert
+            var logs = _auditService.GetAll();
+            Assert.AreEqual(1, logs.Count());
+            var log = logs.First();
+            Assert.AreEqual("Discarded duplicate", log.Action);
+            Assert.AreEqual(_actingUser.Email, log.UserEmail);
+            StringAssert.Contains(log.Details, $"Discarded duplicate of item '{item1.Id}' and '{item2.Id}' in catalogue '{item1.Catalogue.Title}'.");
             
         }
         

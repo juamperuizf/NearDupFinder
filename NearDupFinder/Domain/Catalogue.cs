@@ -51,7 +51,7 @@ public class Catalogue
         var item = new Item(title, description, catalogue, brand, model, category);
 
         AddItem(item);
-        DetectPossibleDuplicates(item);
+        DetectPossibleDuplicates(item); // Error
         
         return item;
     }
@@ -73,7 +73,7 @@ public class Catalogue
         item.Model = model;
         item.Category = category;
         
-        DetectPossibleDuplicates(item);
+        DetectPossibleDuplicates(item); //Error
 
         return item;
     }
@@ -83,9 +83,15 @@ public class Catalogue
         var item = GetItemOrThrow(itemId);
         _items.Remove(item);
 
-        _pairs.RemoveAll(p => p.IdA == itemId || p.IdB == itemId);
+        RemoveItemRelations(itemId);
+    }
 
-        RemoveItemFromCluster(item);
+    private void RemoveItemRelations(int itemId)
+    {
+        _pairs.RemoveAll(p => p.IdA == itemId || p.IdB == itemId);
+        var item = _items.FirstOrDefault(i => i.Id == itemId);
+        if (item != null)
+            RemoveItemFromCluster(item);
     }
 
     public Item? SearchItem(int itemId)
@@ -119,15 +125,13 @@ public class Catalogue
 
     public PairInfo CreatePairInfo(Item itemA, Item itemB)
     {
-        if (itemA == null || itemB == null)
-            throw new ArgumentException("Los ítems no pueden ser nulos");
+        ValidateItemNotNull(itemA, itemB);
+        ValidateSameCatalogue(itemA, itemB);
 
-        if (!ReferenceEquals(itemA.Catalogue, itemB.Catalogue))
-            throw new ArgumentException("Los ítems deben pertenecer al mismo catálogo");
-
-        var detector = new DuplicateDetector();
-        return detector.BuildPairInfo(itemA, itemB);
+        return new DuplicateDetector().BuildPairInfo(itemA, itemB);
     }
+
+
 
 
     public void AddPairInfo(PairInfo pairInfo)
@@ -187,6 +191,17 @@ public class Catalogue
         {
             _clusters.Remove(cluster);
         }
+    }
+    
+    private static void ValidateSameCatalogue(Item itemA, Item itemB)
+    {
+        if (!ReferenceEquals(itemA.Catalogue, itemB.Catalogue))
+            throw new ArgumentException("Los ítems deben pertenecer al mismo catálogo");
+    }
+    private static void ValidateItemNotNull(Item itemA, Item itemB)
+    {
+        if (itemA == null || itemB == null)
+            throw new ArgumentException("Los ítems no pueden ser nulos");
     }
     
     private Item GetItemOrThrow(int itemId)

@@ -53,6 +53,7 @@ else
                 <th>Brand</th>
                 <th>Model</th>
                 <th>Category</th>
+                <th>State</th>
                 <th></th>
             </tr>
         </thead>
@@ -67,6 +68,7 @@ else
                     <td>@i.Brand</td>
                     <td>@i.Model</td>
                     <td>@i.Category</td>
+                    <td>@CatalogueServicesInjected.ItemDtoState(i.Id, i.CatalogueTitle)</td>
                     <td>
                         <button class="btn btn-sm btn-primary me-1" @onclick="() => EditItem(i.Id)">
                             Edit
@@ -89,7 +91,6 @@ else
     private List<ItemDto> items = new();
     private List<ItemDto> filteredItems = new();
     private List<string> categories = new();
-
 
     private string searchText = string.Empty;
     private string selectedCategory = string.Empty;

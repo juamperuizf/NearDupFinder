@@ -541,7 +541,7 @@ namespace ServicesTests
             ItemDto dto = ItemDto.ToDto(item);
 
             // Act
-            _service.FusionCanonical(dto, _catalogue.Title);
+            _service.FusionCanonical(dto, _catalogue.Title,_actingUser.Email);
 
             // Assert
             Assert.AreEqual("BrandY", cluster.Canonical.Brand);
@@ -707,7 +707,7 @@ namespace ServicesTests
         }
         
         [TestMethod]
-        public void DiscardDuplicate_ShouldLogAuditEntry()
+        public void Discardduplicate_ShouldLogAuditEntry()
         {
             // Arrange
             var catalogue = new Catalogue("titleaaa", "descripcion");
@@ -740,6 +740,34 @@ namespace ServicesTests
             
         }
         
+        [TestMethod]
+        public void FusionCanonical_ShouldLogAuditEntry()
+        {
+            // Arrange
+            var catalogue = new Catalogue("titleaaa", "descripcion");
+            _repo.Catalogues.Add(catalogue);
+        
+            var item1 = new Item ("Title1", "Description Canonical", catalogue, "Brand");
+            var item2 = new Item ("Title", "Description", catalogue, "Brand", "ModelY", "CategoryZ");
+
+            catalogue.Items.Add(item1);
+            catalogue.Items.Add(item2);
+            ItemDto dto1 = ItemDto.ToDto(item1);
+
+            Cluster cluster = new Cluster(item1, item2);
+            catalogue.AddCluster(cluster);
+            
+            // Act
+            _service.FusionCanonical(dto1, catalogue.Title, _actingUser.Email);
+
+            // Assert
+            var logs = _auditService.GetAll();
+            Assert.AreEqual(1, logs.Count());
+            var log = logs.First();
+            Assert.AreEqual("Fusion members to canonical", log.Action);
+            Assert.AreEqual(_actingUser.Email, log.UserEmail);
+        }
+        
+        
     }
 }
-

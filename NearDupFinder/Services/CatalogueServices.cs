@@ -289,11 +289,35 @@ public class CatalogueServices
         return ClusterDto.GetAllClusterDto(clusters);
     }
 
-    public void FusionCanonical(ItemDto canonicalDto, string catalogueTitle)
+    public void FusionCanonical(ItemDto canonicalDto, string catalogueTitle, string actingUserEmail)
     {
         Catalogue catalogue = SearchCatalogue(catalogueTitle);
         Cluster cluster = catalogue.FindCluster(catalogue.SearchItem(canonicalDto.Id));
         cluster.UpdateCanonicalAttributes();
+        var detalles = new List<string>();
+
+        if (cluster.Det.ChangeBrand)
+        {
+            detalles.Add($"Brand='{cluster.Det.Brand}'");
+        }
+        if (cluster.Det.ChangeModel)
+        {
+            detalles.Add($"Model='{cluster.Det.Model}'");
+        }
+        if (cluster.Det.ChangeCategory)
+        {
+            detalles.Add($"Category='{cluster.Det.Category}'");
+        }
+
+        string detallesTexto = detalles.Count > 0 
+            ? string.Join(", ", detalles) 
+            : "No hubo cambios en atributos";
+
+        _auditService.Log(
+            actingUserEmail,
+            "Fusion members to canonical",
+            $"Fusioned members to canonical '{canonicalDto.Id}' updating if a field was empty to the longest present in the members: '{detallesTexto}'."
+        );
     }
 
     public string ItemDtoState(int id, string catalogueTitle)

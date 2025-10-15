@@ -7,6 +7,9 @@ public class Cluster
     private Item _canonical;
     public List<Item> Members => _members;
     public Item Canonical => _canonical;
+
+    private Detection _det;
+    public Detection Det { get; set; } = new Detection();
     
     public Cluster(Item itemA, Item itemB)
     {
@@ -50,14 +53,42 @@ public class Cluster
             .ThenBy(i => i.Id)
             .First();
     }
-    
+
     public void UpdateCanonicalAttributes()
     {
-        _canonical.Brand ??= GetLongestValue(i => i.Brand);
-        _canonical.Model ??= GetLongestValue(i => i.Model);
-        _canonical.Category ??= GetLongestValue(i => i.Category);
+       
+        if (_canonical.Brand == null)
+        {
+            _canonical.Brand = GetLongestValue(i => i.Brand);
+            if (_canonical.Brand != null)
+            {
+                Det.Brand = _canonical.Brand;
+                Det.ChangeBrand = true;
+            }
+        }
+
+        if (_canonical.Model == null)
+        {
+            _canonical.Model = GetLongestValue(i => i.Model);
+            if (_canonical.Brand != null)
+            {
+                Det.Model = _canonical.Model;
+                Det.ChangeModel = true;
+            }
+        }
+
+        if (_canonical.Category == null)
+            {
+                _canonical.Category = GetLongestValue(i => i.Category);
+                if (_canonical.Brand != null)
+                {
+                    Det.Category = _canonical.Category;
+                    Det.ChangeCategory = true;
+                }
+            }
+
     }
-    
+
     private bool IsCanonical(Item item)
     {
         return item == _canonical;

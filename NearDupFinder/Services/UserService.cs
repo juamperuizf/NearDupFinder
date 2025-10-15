@@ -76,9 +76,9 @@ public class UserService
         _userList.DeleteUser(user);
     }
 
-    public User EditUser(UserDto dto, string password, bool passwordChanged, User actingUser)
+    public User EditUser(UserDto dto, string password, bool passwordChanged, string actingUserEmail)
     {
-        
+        User actingUser = SearchUser(actingUserEmail);
         if (actingUser.UserRole != User.Role.Admin && actingUser.UserRole != User.Role.AdminSupervisor)
         {
             throw new UnauthorizedAccessException("Solo un admin puede editar usuarios");

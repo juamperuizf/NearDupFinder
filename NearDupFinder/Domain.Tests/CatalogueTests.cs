@@ -105,7 +105,7 @@ public class CatalogueTests
         cat.AddCluster(cluster);
         
         //Act
-        cat.RemoveCluster(cluster);
+        cat.DeleteCluster(cluster);
 
         //Assert
         Assert.AreEqual(0, cat.Clusters.Count);
@@ -121,7 +121,7 @@ public class CatalogueTests
         
         //Act
         var cluster = new Cluster(i1, i2);
-        var ex = Assert.ThrowsException<InvalidOperationException>(() => cat.RemoveCluster(cluster));
+        var ex = Assert.ThrowsException<InvalidOperationException>(() => cat.DeleteCluster(cluster));
 
         //Assert
         Assert.AreEqual("El cluster a eliminar no existe", ex.Message);
@@ -220,10 +220,10 @@ public class CatalogueTests
         
         // Act
         DuplicateDetector detector = new DuplicateDetector();
-        string result = detector.CalculatePairInfoType(0.65);         
+        string result = detector.GetPairType(0.65);         
 
         // Assert
-        Assert.AreEqual("POSIBLE DUPLICADO",result);;   
+        Assert.AreEqual("POSIBLE DUPLICADO",result);  
         
     }
     
@@ -236,10 +236,10 @@ public class CatalogueTests
         
         // Act
         DuplicateDetector detector = new DuplicateDetector();
-        string result = detector.CalculatePairInfoType(0.75);         
+        string result = detector.GetPairType(0.75);         
 
         // Assert
-        Assert.AreEqual("DUPLICADO SUGERIDO",result);;   
+        Assert.AreEqual("DUPLICADO SUGERIDO",result);   
         
     }
     
@@ -252,10 +252,10 @@ public class CatalogueTests
         
         // Act
         DuplicateDetector detector = new DuplicateDetector();
-        string result = detector.CalculatePairInfoType(0.59);         
+        string result = detector.GetPairType(0.59);         
 
         // Assert
-        Assert.AreEqual("NO DUPLICADO",result);;   
+        Assert.AreEqual("NO DUPLICADO",result);   
         
     }
     
@@ -286,14 +286,14 @@ public class CatalogueTests
         
 
         // Act
-        PairInfo pi = catalogue.CreatePairInfo(itemA, itemB);         
+        PairInfo pi = catalogue.CreatePairInfoForTests(itemA, itemB);         
 
         // Assert
         Assert.IsNotNull(pi);
         Assert.AreEqual(1, pi.JaccardTitle);
         Assert.AreEqual(0.714, pi.JaccardDescription, 0.001);
-        Assert.AreEqual(1, pi.BrandEq);
-        Assert.AreEqual(1, pi.ModelEq);
+        Assert.AreEqual(1, pi.BrandSimilarity);
+        Assert.AreEqual(1, pi.ModelSimilarity);
         Assert.AreEqual(0.9, pi.Score, 0.001);
         CollectionAssert.AreEqual(new List<string> {"celular", "samsung", "galaxy", "s21"}, pi.TokensTitleA);
         CollectionAssert.AreEqual(new List<string> {"samsung", "galaxy", "s21", "celular"}, pi.TokensTitleB);
@@ -334,10 +334,10 @@ public class CatalogueTests
                 Item itemB = new Item(titleB, descriptionB, catalogueB, brandB, modelB, categoryB);
         
 
-        Exception ex = Assert.ThrowsException<ArgumentException> (() => catalogue.CreatePairInfo(itemA, itemB));
+        Exception ex = Assert.ThrowsException<ArgumentException> (() => catalogue.CreatePairInfoForTests(itemA, itemB));
 
         // Assert
-        Assert.AreEqual("Los items son de diferente catalogo", ex.Message);
+        Assert.AreEqual("Los ítems deben pertenecer al mismo catálogo", ex.Message);
         
     }
     
@@ -363,7 +363,7 @@ public class CatalogueTests
         catalogue.AddPairInfo( pairInfo);
 
         Exception ex = Assert.ThrowsException<ArgumentException>(() => catalogue.AddPairInfo(pairInfo));
-        Assert.AreEqual("El pairInfo ya fue agregado", ex.Message);
+        Assert.AreEqual("El par ya existe en el catálogo", ex.Message);
     }
     
     [TestMethod]
@@ -374,7 +374,7 @@ public class CatalogueTests
         catalogue.AddItem(item);
 
         Exception ex = Assert.ThrowsException<ArgumentException>(() => catalogue.AddItem(item));
-        Assert.AreEqual("El item ya fue agregado a este catalogo", ex.Message);
+        Assert.AreEqual("El ítem ya existe en el catálogo", ex.Message);
     }
     
     
@@ -386,7 +386,7 @@ public class CatalogueTests
         Item item = new Item("titulo", "desc", catalogue);
         catalogue.AddItem(item);
 
-        Item result = catalogue.SearchItem(item.Id);
+        Item? result = catalogue.SearchItem(item.Id);
 
         Assert.AreEqual(item, result);
     }
@@ -398,7 +398,7 @@ public class CatalogueTests
         Catalogue catalogue = new Catalogue();
         Item item = new Item("titulo", "desc", catalogue);
         catalogue.AddItem(item);
-        Item result = catalogue.SearchItem( 99999);
+        Item? result = catalogue.SearchItem( 99999);
             
         Assert.IsNull(result);
     }
@@ -407,7 +407,7 @@ public class CatalogueTests
     public void SearchItem_WhenListIsEmpty_ShouldReturnNull()
     {
         Catalogue catalogue = new Catalogue();
-        Item result = catalogue.SearchItem(1);
+        Item? result = catalogue.SearchItem(1);
         Assert.IsNull(result);
     }
     
@@ -445,7 +445,7 @@ public class CatalogueTests
         Exception ex = Assert.ThrowsException<ArgumentException>(() => catalogue.DeleteItem(4));
 
         // Assert
-        Assert.AreEqual("No existe un item con el ID especificado", ex.Message);
+        Assert.AreEqual("No existe un ítem con el ID especificado", ex.Message);
     }
 
      [TestMethod]
@@ -487,9 +487,9 @@ public class CatalogueTests
             Assert.AreEqual(newTitle, editedItem.Title);
             Assert.AreEqual(newDescription, editedItem.Description);
             
-            Assert.AreEqual(newTitle, catalogue.SearchItem(item.Id).Title);
-            Assert.AreEqual(newDescription, catalogue.SearchItem( item.Id).Description);
-            Assert.AreEqual(null, catalogue.SearchItem( item.Id).Brand);
+            Assert.AreEqual(newTitle, catalogue.SearchItem(item.Id)?.Title);
+            Assert.AreEqual(newDescription, catalogue.SearchItem( item.Id)?.Description);
+            Assert.AreEqual(null, catalogue.SearchItem( item.Id)?.Brand);
         }
         
         [TestMethod]
@@ -522,10 +522,10 @@ public class CatalogueTests
             var item2 = new Item("Item2", "Desc2", catalogue);
             var cluster = new Cluster(item1,item2);
             
-            catalogue.Clusters.Add(cluster);
+            catalogue.AddCluster(cluster);
             
             // Act
-            Cluster result = catalogue.FindCluster(item1);
+            Cluster? result = catalogue.FindCluster(item1);
 
             // Assert
             Assert.AreEqual(result, cluster);
@@ -539,12 +539,12 @@ public class CatalogueTests
             var item2 = new Item("Item2", "Desc2", catalogue);
             var cluster = new Cluster(item1,item2);
             
-            catalogue.Clusters.Add(cluster);
+            catalogue.AddCluster(cluster);
 
             var newItem = new Item("NewItem", "DescNew", catalogue);
 
             // Act
-            Cluster result = catalogue.FindCluster(newItem);
+            Cluster? result = catalogue.FindCluster(newItem);
 
             // Assert
             Assert.IsNull(result);
@@ -561,7 +561,7 @@ public class CatalogueTests
             
             var cluster = new Cluster(item1,item2);
             cluster.AddMember(item3);
-            catalogue.Clusters.Add(cluster);
+            catalogue.AddCluster(cluster);
 
             // Act
             catalogue.RemoveItemFromCluster(item1);
@@ -583,7 +583,7 @@ public class CatalogueTests
             var item2 =  new Item("Item2", "Desc2", catalogue);
             
             var cluster = new Cluster(item1, item2);
-            catalogue.Clusters.Add(cluster);
+            catalogue.AddCluster(cluster);
 
             // Act
             catalogue.RemoveItemFromCluster(item2);
@@ -657,12 +657,78 @@ public class CatalogueTests
         }
         
         
+        
+        
         [TestMethod]
+        public void DetectPossibleDuplicates_WhenNewItemAdded_ShouldCreateAtLeastOnePair()
+        {
+            var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
+
+            var itemA = new Item("iPhone 13", "Smartphone Apple con 128GB", catalogue, "Apple", "13", "Celulares");
+            var itemB = new Item("iPhone 13 128Gb", "iPhone 13 con memoria de 128 gigas", catalogue, "Apple", "13", "Celulares");
+            catalogue.AddItem(itemA);
+            catalogue.AddItem(itemB);
+
+            var newItem = catalogue.CreateItem(
+                "iPhone 13 con 128GB",
+                "Smartphone Apple iPhone 13 con memoria 128GB",
+                catalogue, "Apple", "13", "Celulares"
+            );
+
+            Assert.IsTrue(catalogue.Pairs.Count > 0, "No se generaron pares para ítems similares.");
+        }
+        
+        [TestMethod]
+        public void DetectPossibleDuplicates_ShouldOnlyKeepPairsWithScoreAtLeastPointSix()
+        {
+            // Arrange
+            var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
+
+            var a = new Item("iPhone 13", "Smartphone Apple con 128GB", catalogue, "Apple", "13", "Celulares");
+            var b = new Item("iPhone 13 128Gb", "iPhone 13 con memoria de 128 gigas", catalogue, "Apple", "13", "Celulares");
+            catalogue.AddItem(a);
+            catalogue.AddItem(b);
+
+            var c = catalogue.CreateItem(
+                "iPhone 13 con 128GB",
+                "Smartphone Apple iPhone 13 con memoria 128GB",
+                catalogue, "Apple", "13", "Celulares"
+            );
+
+            // Assert
+            Assert.IsTrue(catalogue.Pairs.All(p => p.Score >= 0.6), "Se generó algún par con score < 0.6.");
+        }
+
+        [TestMethod]
+        public void DetectPossibleDuplicates_ShouldIncludePairWithNewItemAndExistingSimilar()
+        {
+            // Arrange
+            var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
+
+            var a = new Item("iPhone 13", "Smartphone Apple con 128GB", catalogue, "Apple", "13", "Celulares");
+            var b = new Item("iPhone 13 128Gb", "iPhone 13 con memoria de 128 gigas", catalogue, "Apple", "13", "Celulares");
+            catalogue.AddItem(a);
+            catalogue.AddItem(b);
+
+            var c = catalogue.CreateItem(
+                "iPhone 13 con 128GB",
+                "Smartphone Apple iPhone 13 con memoria 128GB",
+                catalogue, "Apple", "13", "Celulares"
+            );
+
+            bool exists =
+                catalogue.Pairs.Any(p => (p.IdA == a.Id && p.IdB == c.Id) || (p.IdA == c.Id && p.IdB == a.Id)) ||
+                catalogue.Pairs.Any(p => (p.IdA == b.Id && p.IdB == c.Id) || (p.IdA == c.Id && p.IdB == b.Id));
+
+            Assert.IsTrue(exists, "No se generó el par esperado entre el ítem nuevo y alguno existente.");
+        }
+
+         [TestMethod]
         public void ItemState_ShouldGiveState()
         {
             // Arrange
             var catalogue = new Catalogue("title", "descripcion");
-        
+
             var item1 = new Item ("Title1", "Description1", catalogue, "BrandX1", "ModelY1", "CategoryZ1");
             var item2 = new Item ("Title2", "Description2", catalogue, "BrandX2", "ModelY2", "CategoryZ2");
             var item3 = new Item ("Title3", "Description3 Canonico", catalogue, "BrandX3", "ModelY3", "CategoryZ3");
@@ -690,7 +756,7 @@ public class CatalogueTests
             Assert.AreEqual(item2State, "In cluster");
             Assert.AreEqual(item3State, "With duplicate candidates");
             Assert.AreEqual(item4State, "No duplicate candidates");
-            
+        }
         }
 
 }

@@ -95,7 +95,7 @@ else
                 passwordChanged = true;
             }
 
-            UserServiceInjected.EditUser(userDto!, newPassword, passwordChanged, UserServiceInjected.SearchUser(email)); 
+            UserServiceInjected.EditUser(userDto!, newPassword, passwordChanged, email); 
             Navigation.NavigateTo("/UserList");
         }
         catch (Exception ex)

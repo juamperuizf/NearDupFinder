@@ -663,6 +663,29 @@ public class CatalogueTests
             Assert.IsTrue(catalogue.Pairs.All(p => p.Score >= 0.6), "Se generó algún par con score < 0.6.");
         }
 
+        [TestMethod]
+        public void DetectPossibleDuplicates_ShouldIncludePairWithNewItemAndExistingSimilar()
+        {
+            // Arrange
+            var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
+
+            var a = new Item("iPhone 13", "Smartphone Apple con 128GB", catalogue, "Apple", "13", "Celulares");
+            var b = new Item("iPhone 13 128Gb", "iPhone 13 con memoria de 128 gigas", catalogue, "Apple", "13", "Celulares");
+            catalogue.AddItem(a);
+            catalogue.AddItem(b);
+
+            var c = catalogue.CreateItem(
+                "iPhone 13 con 128GB",
+                "Smartphone Apple iPhone 13 con memoria 128GB",
+                catalogue, "Apple", "13", "Celulares"
+            );
+
+            bool exists =
+                catalogue.Pairs.Any(p => (p.IdA == a.Id && p.IdB == c.Id) || (p.IdA == c.Id && p.IdB == a.Id)) ||
+                catalogue.Pairs.Any(p => (p.IdA == b.Id && p.IdB == c.Id) || (p.IdA == c.Id && p.IdB == b.Id));
+
+            Assert.IsTrue(exists, "No se generó el par esperado entre el ítem nuevo y alguno existente.");
+        }
 
 
 

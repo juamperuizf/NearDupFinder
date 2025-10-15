@@ -8,13 +8,13 @@ public class CatalogueServices
 {
     private readonly ICatalogueList _repository;
     private readonly DuplicateDetector _detector;
-    
     public CatalogueServices(ICatalogueList repository)
     {
         _repository = repository;
         _detector = new DuplicateDetector();
     }
 
+    
     public void CreateCatalogue(CatalogueDto dto)
     {
         ValidateNotNull(dto, "El catálogo no puede ser nulo");
@@ -22,13 +22,6 @@ public class CatalogueServices
         var catalogue = dto.ToDomain();
         _repository.AddCatalogue(catalogue);
     }
-
-    private static void ValidateNotNull(CatalogueDto dto, string message)
-    {
-        if (dto == null)
-            throw new NullReferenceException(message);
-    }
-
     public void EditCatalogue(CatalogueDto dto, string oldTitle)
     {
         ValidateNotNull(dto , "El catálogo no puede ser nulo");
@@ -49,20 +42,11 @@ public class CatalogueServices
         existing.Title = dto.Title.Trim();
         existing.Description = dto.Description?.Trim() ?? string.Empty;
     }
-
-    private static void ValidateNotEmpty(string value, string message)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-            throw new ArgumentException(message);
-    }
-
     public void DeleteCatalogue(CatalogueDto dto)
     {
         ValidateNotNull(dto,"El catálogo a eliminar no puede ser nulo");
         _repository.DeleteCatalogue(dto.Title);
     }
-    
-    
     public List<CatalogueDto> GetAllCatalogues()
     {
         List<CatalogueDto> cataloguesDtos = new List<CatalogueDto>();
@@ -78,8 +62,14 @@ public class CatalogueServices
     {
         return _repository.SearchCatalogue(title);
     }
-  
+
     
+    public Item CreateItem(ItemDto dto)
+    {
+        Catalogue catalogue = SearchCatalogue(dto.CatalogueTitle);
+        return catalogue.CreateItem(dto.Title, dto.Description, catalogue, dto.Brand, dto.Model, dto.Category);
+
+    }
     public Item CreateItem(ItemDto dto, Catalogue catalogue)
     {
         Item item = dto.ToDomain(catalogue);
@@ -112,28 +102,6 @@ public class CatalogueServices
     {
         return ItemDto.GetAllItemDto(GetAllItems(SearchCatalogue(title)));
     }
-    
-    public void RemoveItemFromCluster(Catalogue catalogue, Item item)
-    {
-        catalogue.RemoveItemFromCluster(item);
-    }
-
-
-    public void ChangeCatalogue(Item item, Catalogue oldCatalogue, Catalogue newCatalogue)
-    {
-        oldCatalogue.DeleteItem(item.Id);
-        newCatalogue.CreateItem(item.Title,item.Description,newCatalogue, item.Brand,item.Model,item.Category);
-        item.Catalogue = newCatalogue;
-    }
-
-    public ItemDto SearchItem(int id)
-    {
-        return ItemDto.ToDto(_repository
-            .Catalogues
-            .SelectMany(c => c.Items)
-            .FirstOrDefault(item => item.Id == id));
-    }
-
     public List<Item> GetAllGlobalItems()
     {
         var allItems = new List<Item>();
@@ -147,19 +115,31 @@ public class CatalogueServices
 
         return allItems;
     }
-
     public List<ItemDto> GetAllGlobalItemDto()
     {
         return ItemDto.GetAllItemDto(GetAllGlobalItems());
     }
-    public PairInfoDto GetPairInfo(CatalogueDto cat, int idA, int idB)
+    
+    
+    public void RemoveItemFromCluster(Catalogue catalogue, Item item)
     {
-        return GetAllPairInfos(cat).FirstOrDefault(p =>
-            (p.IdA == idA && p.IdB == idB) ||
-            (p.IdA == idB && p.IdB == idA));
-
+        catalogue.RemoveItemFromCluster(item);
     }
-
+    public void ChangeCatalogue(Item item, Catalogue oldCatalogue, Catalogue newCatalogue)
+    {
+        oldCatalogue.DeleteItem(item.Id);
+        newCatalogue.CreateItem(item.Title,item.Description,newCatalogue, item.Brand,item.Model,item.Category);
+        item.Catalogue = newCatalogue;
+    }
+    public ItemDto SearchItem(int id)
+    {
+        return ItemDto.ToDto(_repository
+            .Catalogues
+            .SelectMany(c => c.Items)
+            .FirstOrDefault(item => item.Id == id));
+    }
+    
+    
     public List<PairInfoDto> GetAllPairInfos(CatalogueDto dto)
     {
         List<PairInfoDto> pairInfos = new List<PairInfoDto>();
@@ -176,9 +156,14 @@ public class CatalogueServices
 
         return pairInfos;
     }
+    public PairInfoDto GetPairInfo(CatalogueDto cat, int idA, int idB)
+    {
+        return GetAllPairInfos(cat).FirstOrDefault(p =>
+            (p.IdA == idA && p.IdB == idB) ||
+            (p.IdA == idB && p.IdB == idA));
 
-
-        //Falta CleanCode
+    }
+    //Falta CleanCode
     public void ConfirmDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto)
     {
         var catalogue = _repository.SearchCatalogue(catalogueDto.Title);
@@ -218,21 +203,6 @@ public class CatalogueServices
             catalogue.Clusters.Remove(clusterItemB);
         }
     }
-
-    private static void ValidateCatalogueNotNull(Catalogue catalogue)
-    {
-        if (catalogue == null)
-        {
-            throw new NullReferenceException("El catálogo no existe");
-        }
-    }
-
-    private void UpdatePairInfoList(Item notCanonical, Catalogue catalogue)
-    {
-        catalogue.DeleteItemFromPairInfoList(notCanonical);
-
-    }
-
     //Falta CleanCode
     public void DiscardDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto)
     {
@@ -250,32 +220,49 @@ public class CatalogueServices
 
         catalogue.DeletePairInfo(pair);
     }
-
-    public Item CreateItem(ItemDto dto)
+    private void UpdatePairInfoList(Item notCanonical, Catalogue catalogue)
     {
-        Catalogue catalogue = SearchCatalogue(dto.CatalogueTitle);
-        return catalogue.CreateItem(dto.Title, dto.Description, catalogue, dto.Brand, dto.Model, dto.Category);
+        catalogue.DeleteItemFromPairInfoList(notCanonical);
 
     }
-
+    
+    
     public List<ClusterDto> GetAllClusterDto(string title)
     {
         Catalogue catalogue = SearchCatalogue(title);
         List<Cluster> clusters = catalogue.Clusters;
         return ClusterDto.GetAllClusterDto(clusters);
     }
-
     public void FusionCanonical(ItemDto canonicalDto, string catalogueTitle)
     {
         Catalogue catalogue = SearchCatalogue(catalogueTitle);
         Cluster cluster = catalogue.FindCluster(catalogue.SearchItem(canonicalDto.Id));
         cluster.UpdateCanonicalAttributes();
     }
-
     public string ItemDtoState(int id, string catalogueTitle)
     {
         Catalogue catalogue = SearchCatalogue(catalogueTitle);
         return catalogue.ItemState(id);
+    }
+    
+    
+    
+    private static void ValidateNotNull(CatalogueDto dto, string message)
+    {
+        if (dto == null)
+            throw new NullReferenceException(message);
+    }
+    private static void ValidateNotEmpty(string value, string message)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            throw new ArgumentException(message);
+    }
+    private static void ValidateCatalogueNotNull(Catalogue catalogue)
+    {
+        if (catalogue == null)
+        {
+            throw new NullReferenceException("El catálogo no existe");
+        }
     }
 
 }

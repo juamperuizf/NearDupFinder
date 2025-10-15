@@ -286,7 +286,7 @@ public class CatalogueTests
         
 
         // Act
-        PairInfo pi = catalogue.CreatePairInfo(itemA, itemB);         
+        PairInfo pi = catalogue.CreatePairInfoForTests(itemA, itemB);         
 
         // Assert
         Assert.IsNotNull(pi);
@@ -334,7 +334,7 @@ public class CatalogueTests
                 Item itemB = new Item(titleB, descriptionB, catalogueB, brandB, modelB, categoryB);
         
 
-        Exception ex = Assert.ThrowsException<ArgumentException> (() => catalogue.CreatePairInfo(itemA, itemB));
+        Exception ex = Assert.ThrowsException<ArgumentException> (() => catalogue.CreatePairInfoForTests(itemA, itemB));
 
         // Assert
         Assert.AreEqual("Los ítems deben pertenecer al mismo catálogo", ex.Message);

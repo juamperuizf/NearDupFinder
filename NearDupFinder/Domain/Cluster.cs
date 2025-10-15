@@ -7,9 +7,7 @@ public class Cluster
     private Item _canonical;
     public List<Item> Members => _members;
     public Item Canonical => _canonical;
-
-    public Cluster() { }
-
+    
     public Cluster(Item itemA, Item itemB)
     {
         ValidateSameCatalogue(itemA, itemB);
@@ -42,13 +40,6 @@ public class Cluster
         }
     }
     
-    public void UpdateCanonical()
-    {
-        _canonical.Brand ??= GetLongestValue(i => i.Brand);
-        _canonical.Model ??= GetLongestValue(i => i.Model);
-        _canonical.Category ??= GetLongestValue(i => i.Category);
-    }
-
     public void SelectCanonical()
     {
         _canonical = _members
@@ -57,7 +48,14 @@ public class Cluster
             .ThenBy(i => i.Id)
             .First();
     }
-
+    
+    public void UpdateCanonical()
+    {
+        _canonical.Brand ??= GetLongestValue(i => i.Brand);
+        _canonical.Model ??= GetLongestValue(i => i.Model);
+        _canonical.Category ??= GetLongestValue(i => i.Category);
+    }
+    
     private static void ValidateSameCatalogue(Item a, Item b)
     {
         if (a.Catalogue != b.Catalogue)

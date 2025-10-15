@@ -11,8 +11,12 @@ public class DuplicateDetector
     {
         if (itemA is null || itemB is null)
             throw new ArgumentException("Los ítems no pueden ser nulos");
-        if (itemA.Catalogue != itemB.Catalogue)
+        
+        if (!ReferenceEquals(itemA.Catalogue, itemB.Catalogue) &&
+            itemA.Catalogue.Title != itemB.Catalogue.Title)
             throw new ArgumentException("Los ítems deben pertenecer al mismo catálogo");
+        
+
 
         int idA = itemA.Id;
         int idB = itemB.Id;
@@ -42,8 +46,11 @@ public class DuplicateDetector
     }
     
     
-    public string Normalizate(string input)
+    public string Normalizate(string? input)
     {
+        if (string.IsNullOrWhiteSpace(input))
+            return string.Empty;
+
         string result = ToLowerCase(input);
         result = RemoveDiacritics(result);
         result = ReplaceNonAlphanumericWithSpace(result);
@@ -51,6 +58,7 @@ public class DuplicateDetector
 
         return result;
     }
+
     
     
     public List<string> Tokenize(string input)
@@ -112,7 +120,7 @@ public class DuplicateDetector
     }
 
     
-    private static string ToLowerCase(string text) => text.ToLowerInvariant();
+    private static string ToLowerCase(string text) => text?.ToLowerInvariant() ?? string.Empty;
     private static string RemoveDiacritics(string text)
     {
         var normalized = text.Normalize(NormalizationForm.FormD);

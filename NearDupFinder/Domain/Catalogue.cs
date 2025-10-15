@@ -107,23 +107,28 @@ public class Catalogue
         foreach (var existing in _items)
         {
             if (existing.Id == item.Id) continue;
+            if (existing.Catalogue.Title != this.Title) continue;
 
             var pair = detector.BuildPairInfo(item, existing);
 
             if (pair.Score >= 0.6)
                 AddPairInfo(pair);
-            
         }
     }
 
+
     public PairInfo CreatePairInfo(Item itemA, Item itemB)
     {
-        if (itemA.Catalogue != itemB.Catalogue)
-            throw new ArgumentException("Los items son de diferente catalogo");
+        if (itemA == null || itemB == null)
+            throw new ArgumentException("Los ítems no pueden ser nulos");
+
+        if (!ReferenceEquals(itemA.Catalogue, itemB.Catalogue))
+            throw new ArgumentException("Los ítems deben pertenecer al mismo catálogo");
 
         var detector = new DuplicateDetector();
         return detector.BuildPairInfo(itemA, itemB);
     }
+
 
     public void AddPairInfo(PairInfo pairInfo)
     {

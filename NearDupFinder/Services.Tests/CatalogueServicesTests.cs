@@ -9,98 +9,74 @@ namespace ServicesTests
     [TestClass]
     public class CatalogueServicesTests
     {
-
-        private ICatalogueList _repo;
-        private CatalogueServices _service;
-        private Catalogue _catalogue;
-        private ItemDto _dto;
-
-        [TestInitialize]
-        public void Setup()
-        {
-            _repo = new CatalogueList();
-            _service = new CatalogueServices(_repo);
-            _catalogue = new Catalogue();
-            Item item = new Item( "Titulo", "Descripcion", _catalogue);
-            _dto = ItemDto.ToDto(item);
-        }
-
         [TestMethod]
         public void CreateCatalogue_WhenIsValid_ShouldPersistAndReturnDto()
         {
-            // Arrange
+            var repo = new CatalogueList();
+            var service = new CatalogueServices(repo);
             var dto = new CatalogueDto { Title = "Electrónica", Description = "General" };
 
-            // Act
-            _service.CreateCatalogue(dto);
-            var result = _repo.SearchCatalogue("Electrónica");
+            service.CreateCatalogue(dto);
+            var result = repo.SearchCatalogue("Electrónica");
 
-            // Assert
-            Assert.AreEqual(1, _repo.Catalogues.Count);
+            Assert.AreEqual(1, repo.Catalogues.Count);
             Assert.AreEqual("Electrónica", result.Title);
             Assert.AreEqual("General", result.Description);
         }
-
+        
         [TestMethod]
         public void CreateCatalogue_WhenTitleIsInvalid_ShouldThrow()
         {
-            // Arrange
+            var repo = new CatalogueList();
+            var service = new CatalogueServices(repo);
             var dto = new CatalogueDto { Title = "", Description = "General" };
 
-            // Act & Assert
-            var ex = Assert.ThrowsException<ArgumentException>(() => _service.CreateCatalogue(dto));
+            var ex = Assert.ThrowsException<ArgumentException>(() => service.CreateCatalogue(dto));
 
             Assert.AreEqual(ex.Message, "El título no puede ser vacío");
-            Assert.AreEqual(0, _repo.Catalogues.Count);
+            Assert.AreEqual(0, repo.Catalogues.Count);
         }
 
         [TestMethod]
         public void CreateCatalogue_WhenAlreadyExists_ShouldThrowException()
         {
-            // Arrange
+            var repo = new CatalogueList();
+            var service = new CatalogueServices(repo);
             var dto = new CatalogueDto { Title = "Celulares", Description = "Desc" };
-            _service.CreateCatalogue(dto);
+            service.CreateCatalogue(dto);
 
-            // Act
-            var ex = Assert.ThrowsException<ArgumentException>(() => _service.CreateCatalogue(dto));
+            var ex = Assert.ThrowsException<ArgumentException>(() => service.CreateCatalogue(dto));
 
-            // Assert
             Assert.AreEqual("El catalogue ya fue agregado a la lista", ex.Message);
-            Assert.AreEqual(1, _repo.Catalogues.Count);
+            Assert.AreEqual(1, repo.Catalogues.Count);
         }
-
+        
         [TestMethod]
         public void CreateCatalogue_WhenDtoIsNull_ShouldThrowException()
         {
-            // Arrange
+            var repo = new CatalogueList();
+            var service = new CatalogueServices(repo);
             CatalogueDto dto = null;
 
-            // Act
-            var ex = Assert.ThrowsException<NullReferenceException>(() => _service.CreateCatalogue(dto));
+            var ex = Assert.ThrowsException<NullReferenceException>(() => service.CreateCatalogue(dto));
 
-            // Assert
             Assert.AreEqual("El catálogo no puede ser nulo", ex.Message);
-            Assert.AreEqual(0, _repo.Catalogues.Count);
+            Assert.AreEqual(0, repo.Catalogues.Count);
         }
 
         [TestMethod]
         public void EditCatalogue_WhenExists_ShouldModifyValues()
         {
-            // Arrange
+            var repo = new CatalogueList();
+            var service = new CatalogueServices(repo);
             var existing = new Catalogue("Electrónica", "Vieja descripción");
-            _repo.AddCatalogue(existing);
+            repo.AddCatalogue(existing);
 
-            var dto = new CatalogueDto
-            {
-                Title = "Electrónica",
-                Description = "Nueva descripción"
-            };
+            var dto = new CatalogueDto { Title = "Electrónica", Description = "Nueva descripción" };
 
-            // Act
-            _service.EditCatalogue(dto);
-            var result = _repo.SearchCatalogue("Electrónica");
+            service.EditCatalogue(dto);
+            var result = repo.SearchCatalogue("Electrónica");
 
-            // Assert
             Assert.AreEqual("Nueva descripción", result.Description);
             Assert.AreEqual("Electrónica", result.Title);
         }
@@ -108,83 +84,70 @@ namespace ServicesTests
         [TestMethod]
         public void EditCatalogue_WhenNotFound_ShouldThrowException()
         {
-            // Arrange
-            var dto = new CatalogueDto
-            {
-                Title = "Inexistente",
-                Description = "No debería existir"
-            };
+            var repo = new CatalogueList();
+            var service = new CatalogueServices(repo);
+            var dto = new CatalogueDto { Title = "Inexistente", Description = "No debería existir" };
 
-            // Act & Assert
-            var ex = Assert.ThrowsException<ArgumentException>(() => _service.EditCatalogue(dto));
+            var ex = Assert.ThrowsException<ArgumentException>(() => service.EditCatalogue(dto));
             Assert.AreEqual("No existe un catálogo con el título especificado", ex.Message);
         }
 
         [TestMethod]
         public void EditCatalogue_WhenDtoIsNull_ShouldThrowException()
         {
-            // Arrange
+            var repo = new CatalogueList();
+            var service = new CatalogueServices(repo);
             CatalogueDto dto = null;
 
-            // Act
-            var ex = Assert.ThrowsException<NullReferenceException>(() => _service.EditCatalogue(dto));
-
-            // Assert
+            var ex = Assert.ThrowsException<NullReferenceException>(() => service.EditCatalogue(dto));
             Assert.AreEqual("El catálogo no puede ser nulo", ex.Message);
         }
-
+        
         [TestMethod]
         public void DeleteCatalogue_WhenExists_ShouldDelete()
         {
-            // Arrange
+            var repo = new CatalogueList();
+            var service = new CatalogueServices(repo);
             var existing = new Catalogue("Electrónica", "General");
-            _repo.AddCatalogue(existing);
-
+            repo.AddCatalogue(existing);
             var dto = new CatalogueDto { Title = "Electrónica" };
 
-            // Act
-            _service.DeleteCatalogue(dto);
+            service.DeleteCatalogue(dto);
 
-            // Assert
-            Assert.AreEqual(0, _repo.Catalogues.Count);
-            Assert.IsNull(_repo.SearchCatalogue("Electrónica"));
+            Assert.AreEqual(0, repo.Catalogues.Count);
+            Assert.IsNull(repo.SearchCatalogue("Electrónica"));
         }
 
         [TestMethod]
         public void DeleteCatalogue_WhenNotFound_ShouldThrowException()
         {
-            //Arrange
-            var dto = new CatalogueDto
-            {
-                Title = "Inexistente",
-                Description = "Una desc"
-            };
+            var repo = new CatalogueList();
+            var service = new CatalogueServices(repo);
+            var dto = new CatalogueDto { Title = "Inexistente", Description = "Una desc" };
 
-            //Act
-            var ex = Assert.ThrowsException<ArgumentException>(() => _service.DeleteCatalogue(dto));
-
-            //Assert
+            var ex = Assert.ThrowsException<ArgumentException>(() => service.DeleteCatalogue(dto));
             Assert.AreEqual(ex.Message, "No existe un catalogue con el titulo especificado");
-
         }
-
+        
         [TestMethod]
         public void DeleteCatalogue_WhenDtoIsNull_ShouldThrowException()
         {
+            var repo = new CatalogueList();
+            var service = new CatalogueServices(repo);
             CatalogueDto dto = null;
-            var ex = Assert.ThrowsException<NullReferenceException>(() => _service.DeleteCatalogue(dto));
+
+            var ex = Assert.ThrowsException<NullReferenceException>(() => service.DeleteCatalogue(dto));
             Assert.AreEqual(ex.Message, "El catálogo a eliminar no puede ser nulo");
         }
 
         [TestMethod]
         public void GetAllCatalogues_WhenRepositoryEmpty_ShouldReturnEmptyList()
         {
-            // Arrange
+            var repo = new CatalogueList();
+            var service = new CatalogueServices(repo);
 
-            // Act
-            var result = _service.GetAllCatalogues();
+            var result = service.GetAllCatalogues();
 
-            // Assert
             Assert.IsNotNull(result);
             Assert.AreEqual(0, result.Count);
         }
@@ -192,38 +155,34 @@ namespace ServicesTests
         [TestMethod]
         public void GetAllCatalogues_WhenRepositoryHasCatalogues_ShouldReturnAllAsDtos()
         {
-            // Arrange
+            var repo = new CatalogueList();
+            var service = new CatalogueServices(repo);
             var cat1 = new Catalogue("Celulares", "Desc 1");
             var cat2 = new Catalogue("Computadoras", "Desc 2");
-            _repo.AddCatalogue(cat1);
-            _repo.AddCatalogue(cat2);
+            repo.AddCatalogue(cat1);
+            repo.AddCatalogue(cat2);
 
-            // Act
-            var result = _service.GetAllCatalogues();
+            var result = service.GetAllCatalogues();
 
-            // Assert
             Assert.AreEqual(2, result.Count);
-
             Assert.AreEqual("Celulares", result[0].Title);
             Assert.AreEqual("Computadoras", result[1].Title);
-
             Assert.AreEqual("Desc 1", result[0].Description);
             Assert.AreEqual("Desc 2", result[1].Description);
         }
-
+            
         [TestMethod]
         public void GetAllPairInfos_WhenCatalogHasLessThanTwoItems_ShouldReturnEmptyList()
         {
-            // Arrange
+            var repo = new CatalogueList();
+            var service = new CatalogueServices(repo);
             var cat = new Catalogue("Celulares", "Desc 1");
             cat.CreateItem("iPhone 13", "Apple iPhone 13 128GB", cat);
-            _repo.AddCatalogue(cat);
+            repo.AddCatalogue(cat);
             var catDto = CatalogueDto.ToDto(cat);
 
-            // Act
-            var result = _service.GetAllPairInfos(catDto);
+            var result = service.GetAllPairInfos(catDto);
 
-            // Assert
             Assert.IsNotNull(result);
             Assert.AreEqual(0, result.Count);
         }
@@ -231,21 +190,18 @@ namespace ServicesTests
         [TestMethod]
         public void GetAllPairInfos_WhenCatalogueHasPairs_ShouldReturnAllAsDtos()
         {
-            // Arrange
+            var repo = new CatalogueList();
+            var service = new CatalogueServices(repo);
             var cat = new Catalogue("Celulares", "Desc 1");
             var item1 = cat.CreateItem("iPhone 13", "Apple iPhone 13", cat, "Apple", "13", "Smartphone");
             var item2 = cat.CreateItem("iPhone 13 128GB", "iPhone Apple 13 128", cat, "Apple", "13", "Smartphone");
-
             var pair = cat.CreatePairInfo(item1, item2);
             cat.AddPairInfo(pair);
-
-            _repo.AddCatalogue(cat);
+            repo.AddCatalogue(cat);
             var catDto = CatalogueDto.ToDto(cat);
 
-            // Act
-            var result = _service.GetAllPairInfos(catDto);
+            var result = service.GetAllPairInfos(catDto);
 
-            // Assert
             Assert.AreEqual(1, result.Count);
             Assert.AreEqual(pair.IdA, result[0].IdA);
             Assert.AreEqual(pair.IdB, result[0].IdB);
@@ -255,40 +211,34 @@ namespace ServicesTests
         [TestMethod]
         public void GetAllPairInfos_WhenCatalogueNotExistsInMemory_ShouldThrowException()
         {
-            // Arrange
+            var repo = new CatalogueList();
+            var service = new CatalogueServices(repo);
             var cat = new Catalogue("Celulares", "Desc 1");
             var item1 = cat.CreateItem("iPhone 13", "Apple iPhone 13", cat, "Apple", "13", "Smartphone");
             var item2 = cat.CreateItem("iPhone 13 128GB", "iPhone Apple 13 128", cat, "Apple", "13", "Smartphone");
-
             var pair = cat.CreatePairInfo(item1, item2);
             cat.AddPairInfo(pair);
-
             var catDto = CatalogueDto.ToDto(cat);
 
-            //Act
-            var ex = Assert.ThrowsException<NullReferenceException>(() => _service.GetAllPairInfos(catDto));
+            var ex = Assert.ThrowsException<NullReferenceException>(() => service.GetAllPairInfos(catDto));
 
-            //Assert
-            Assert.AreEqual(ex.Message, "El catálogo no existe");
-
+            Assert.AreEqual("El catálogo no existe", ex.Message);
         }
 
         [TestMethod]
         public void ConfirmDuplicate_WhenItemsNotInAnyCluster_ShouldCreateNewCluster()
         {
-            // Arrange
+            var repo = new CatalogueList();
+            var service = new CatalogueServices(repo);
             var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
             var itemA = catalogue.CreateItem("iPhone 13", "iPhone 13 con memoria 128GB", catalogue);
             var itemB = catalogue.CreateItem("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
-
-            _repo.AddCatalogue(catalogue);
+            repo.AddCatalogue(catalogue);
             var catDto = CatalogueDto.ToDto(catalogue);
             var pairDto = new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id };
 
-            // Act
-            _service.ConfirmDuplicate(catDto, pairDto);
+            service.ConfirmDuplicate(catDto, pairDto);
 
-            // Assert
             Assert.AreEqual(1, catalogue.Clusters.Count);
             Assert.AreEqual(2, catalogue.Clusters.First().Members.Count);
         }
@@ -296,20 +246,18 @@ namespace ServicesTests
         [TestMethod]
         public void ConfirmDuplicate_WhenFirstItemAlreadyInCluster_ShouldAddSecondItem()
         {
-            // Arrange
+            var repo = new CatalogueList();
+            var service = new CatalogueServices(repo);
             var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
             var itemA = catalogue.CreateItem("iPhone 13", "iPhone 13 con memoria 128GB", catalogue);
             var itemB = catalogue.CreateItem("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
             var itemC = catalogue.CreateItem("iPhone 13 de 128Gb", "Celular Apple iPhone 13 128gb", catalogue);
-
-            _repo.AddCatalogue(catalogue);
+            repo.AddCatalogue(catalogue);
             var catDto = CatalogueDto.ToDto(catalogue);
 
-            // Act
-            _service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id });
-            _service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemA.Id, IdB = itemC.Id });
+            service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id });
+            service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemA.Id, IdB = itemC.Id });
 
-            // Assert
             Assert.AreEqual(1, catalogue.Clusters.Count);
             var cluster = catalogue.Clusters.First();
             Assert.AreEqual(3, cluster.Members.Count);
@@ -318,20 +266,18 @@ namespace ServicesTests
         [TestMethod]
         public void ConfirmDuplicate_WhenSecondItemAlreadyInCluster_ShouldAddFirstItem()
         {
-            // Arrange
+            var repo = new CatalogueList();
+            var service = new CatalogueServices(repo);
             var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
             var itemA = catalogue.CreateItem("iPhone 13", "iPhone 13 con memoria 128GB", catalogue);
             var itemB = catalogue.CreateItem("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
             var itemC = catalogue.CreateItem("iPhone 13 de 128Gb", "Celular Apple iPhone 13 128gb", catalogue);
-
-            _repo.AddCatalogue(catalogue);
+            repo.AddCatalogue(catalogue);
             var catDto = CatalogueDto.ToDto(catalogue);
 
-            // Act
-            _service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemB.Id, IdB = itemC.Id });
-            _service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id });
+            service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemB.Id, IdB = itemC.Id });
+            service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id });
 
-            // Assert
             Assert.AreEqual(1, catalogue.Clusters.Count);
             var cluster = catalogue.Clusters.First();
             Assert.AreEqual(3, cluster.Members.Count);
@@ -340,22 +286,20 @@ namespace ServicesTests
         [TestMethod]
         public void ConfirmDuplicate_WhenItemsAlreadyClustered_ShouldMergeThem()
         {
-            // Arrange
+            var repo = new CatalogueList();
+            var service = new CatalogueServices(repo);
             var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
             var itemA = catalogue.CreateItem("iPhone 13", "iPhone 13 con memoria 128GB", catalogue);
             var itemB = catalogue.CreateItem("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
             var itemC = catalogue.CreateItem("iPhone 13 de 128Gb", "Celular Apple iPhone 13 128gb", catalogue);
             var itemD = catalogue.CreateItem("iphone 13 128 Gb", "Smartphone apple iPhone 13 128 Gb", catalogue);
-
-            _repo.AddCatalogue(catalogue);
+            repo.AddCatalogue(catalogue);
             var catDto = CatalogueDto.ToDto(catalogue);
 
-            // Act
-            _service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id });
-            _service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemC.Id, IdB = itemD.Id });
-            _service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemA.Id, IdB = itemC.Id });
+            service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id });
+            service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemC.Id, IdB = itemD.Id });
+            service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemA.Id, IdB = itemC.Id });
 
-            // Assert
             Assert.AreEqual(1, catalogue.Clusters.Count);
             var cluster = catalogue.Clusters.First();
             Assert.AreEqual(4, cluster.Members.Count);
@@ -364,23 +308,21 @@ namespace ServicesTests
         [TestMethod]
         public void ConfirmDuplicate_WhenItemsInSameCluster_ShouldDoNothing()
         {
-            // Arrange
+            var repo = new CatalogueList();
+            var service = new CatalogueServices(repo);
             var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
             var itemA = catalogue.CreateItem("iPhone 13", "iPhone 13 con memoria 128GB", catalogue);
             var itemB = catalogue.CreateItem("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
-
-            _repo.AddCatalogue(catalogue);
+            repo.AddCatalogue(catalogue);
             var catDto = CatalogueDto.ToDto(catalogue);
             var pair = new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id };
 
-            // Act
-            _service.ConfirmDuplicate(catDto, pair);
+            service.ConfirmDuplicate(catDto, pair);
             int clustersBefore = catalogue.Clusters.Count;
             int membersBefore = catalogue.Clusters.First().Members.Count;
 
-            _service.ConfirmDuplicate(catDto, pair);
+            service.ConfirmDuplicate(catDto, pair);
 
-            // Assert
             Assert.AreEqual(clustersBefore, catalogue.Clusters.Count);
             Assert.AreEqual(membersBefore, catalogue.Clusters.First().Members.Count);
         }
@@ -388,42 +330,35 @@ namespace ServicesTests
         [TestMethod]
         public void DiscardDuplicate_WhenPairExists_ShouldRemoveItFromCatalogue()
         {
-            // Arrange
+            var repo = new CatalogueList();
+            var service = new CatalogueServices(repo);
             var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
-
             var itemA = catalogue.CreateItem("iPhone 13", "iPhone 13 con memoria 128GB", catalogue, "Apple", "13");
             var itemB = catalogue.CreateItem("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue, "Apple", "13");
-
             var pair = catalogue.CreatePairInfo(itemA, itemB);
             catalogue.AddPairInfo(pair);
-            _repo.AddCatalogue(catalogue);
-
+            repo.AddCatalogue(catalogue);
             var catDto = CatalogueDto.ToDto(catalogue);
             var pairDto = new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id };
 
-            // Act
-            _service.DiscardDuplicate(catDto, pairDto);
+            service.DiscardDuplicate(catDto, pairDto);
 
-            // Assert
             Assert.AreEqual(0, catalogue.Pairs.Count);
         }
+
         [TestMethod]
         public void DiscardDuplicate_WhenPairDoesNotExist_ShouldThrow()
         {
-            // Arrange
+            var repo = new CatalogueList();
+            var service = new CatalogueServices(repo);
             var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
-
             var itemA = catalogue.CreateItem("iPhone 13", "iPhone 13 con memoria 128GB", catalogue, "Apple", "13");
             var itemB = catalogue.CreateItem("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue, "Apple", "13");
-
-            _repo.AddCatalogue(catalogue);
-
+            repo.AddCatalogue(catalogue);
             var catDto = CatalogueDto.ToDto(catalogue);
             var pairDto = new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id };
 
-            // Act & Assert
-            var ex = Assert.ThrowsException<ArgumentException>(() =>
-                _service.DiscardDuplicate(catDto, pairDto));
+            var ex = Assert.ThrowsException<ArgumentException>(() => service.DiscardDuplicate(catDto, pairDto));
 
             Assert.AreEqual("El par no existe en el catálogo.", ex.Message);
         }
@@ -432,91 +367,87 @@ namespace ServicesTests
         [TestMethod]
         public void AddItem_WhenValidItem_ShouldBeAddedToCatalogue()
         {
-            // Arrange
-            Item item = new Item("Titulo", "Descripcion", _catalogue);
+            var catalogue = new Catalogue("Test Catalogue", "Descripción");
+            var item = new Item("Titulo", "Descripcion", catalogue);
+            catalogue.AddItem(item);
 
-            // Act
-            _catalogue.AddItem(item);
-
-            // Assert
-            CollectionAssert.AreEqual(new List<Item>{ item }, _catalogue.Items);
+            CollectionAssert.AreEqual(new List<Item> { item }, catalogue.Items);
         }
        
-        
         [TestMethod]
         public void DeleteItem_WhenItemExists_ShouldDeleteItem()
         {
-            
-            Item item1 = new Item("t1", "d1", _catalogue);
-            Item item2 = new Item("t2", "d2", _catalogue);
+            var catalogue = new Catalogue("Test Catalogue", "Descripción");
+            var item1 = new Item("t1", "d1", catalogue);
+            var item2 = new Item("t2", "d2", catalogue);
+            catalogue.AddItem(item1);
+            catalogue.AddItem(item2);
 
-            _catalogue.AddItem(item1);
-            _catalogue.AddItem(item2);
+            catalogue.DeleteItem(item1.Id);
 
-            _catalogue.DeleteItem(item1.Id);
-
-            Assert.IsNull(_catalogue.SearchItem(item1.Id));
-            Assert.AreEqual(1, _catalogue.Items.Count);
+            Assert.IsNull(catalogue.SearchItem(item1.Id));
+            Assert.AreEqual(1, catalogue.Items.Count);
         }
         
 
         [TestMethod]
         public void GetAll_ShouldReturnAllItemsFromRepository()
         {
-            // Arrange
-            Item item1 = new Item("t1", "d1", _catalogue);
-            Item item2 = new Item("t2", "d2",  _catalogue);
-            _catalogue.AddItem(item1);
-            _catalogue.AddItem(item2);
+            var repo = new CatalogueList();
+            var service = new CatalogueServices(repo);
+            var catalogue = new Catalogue("Test Catalogue", "Descripción");
+            repo.AddCatalogue(catalogue);
+            var item1 = new Item("t1", "d1", catalogue);
+            var item2 = new Item("t2", "d2", catalogue);
+            catalogue.AddItem(item1);
+            catalogue.AddItem(item2);
 
-            // Act
-            List<Item> items = _service.GetAllItems(_catalogue);
+            var items = service.GetAllItems(catalogue);
 
-            // Assert
             CollectionAssert.AreEqual(new List<Item> { item1, item2 }, items);
         }
         
         [TestMethod]
         public void CreateItem_WhenValidParameters_ShouldAddItemToCatalogue()
         {
-            // Arrange
-            
-            
+            var repo = new CatalogueList();
+            var service = new CatalogueServices(repo);
+            var catalogue = new Catalogue("Test Catalogue", "Descripción");
+            repo.AddCatalogue(catalogue);
+            var item = catalogue.CreateItem("Titulo", "Descripcion", catalogue);
+            var dto = ItemDto.ToDto(item);
 
-            //Act
-            Item createdItem = _service.CreateItem(_dto, _catalogue);
-            
-            //Arrange
+            var createdItem = service.CreateItem(dto, catalogue);
+
             Assert.IsNotNull(createdItem);
-            
-            Assert.AreEqual(_dto.Title, createdItem.Title);
-            Assert.AreEqual(_dto.Description, createdItem.Description);
-            
-            CollectionAssert.Contains(_catalogue.Items, createdItem);
+            Assert.AreEqual(dto.Title, createdItem.Title);
+            Assert.AreEqual(dto.Description, createdItem.Description);
+            CollectionAssert.Contains(catalogue.Items, createdItem);
         }
 
         [TestMethod]
         public void EditItem_WhenItemExists_ShouldUpdateFields()
         {
-            // Arrange
-            Item item = new Item("TituloOriginal", "DescripcionOriginal", _catalogue, "brand");
-            _catalogue.AddItem(item);
+            var repo = new CatalogueList();
+            var service = new CatalogueServices(repo);
+            var catalogue = new Catalogue("Test Catalogue", "Descripción");
+            repo.AddCatalogue(catalogue);
+            var item = new Item("TituloOriginal", "DescripcionOriginal", catalogue, "brand");
+            catalogue.AddItem(item);
+            var dto = ItemDto.ToDto(item);
+            dto.Title = "Nuevo";
+            dto.Description = "Nueva desc";
+            dto.Brand = null;
 
-            // Act
-            _dto.Id = item.Id;
-            Item editedItem = _service.EditItem(_dto, _catalogue.Title);
-        
+            dto.Id = item.Id;
+            var editedItem = service.EditItem(dto, catalogue.Title);
 
-        // Assert
-            Assert.AreEqual(_dto.Title, editedItem.Title);
-            Assert.AreEqual(_dto.Description, editedItem.Description);
-            
-            Assert.AreEqual(_dto.Title, _catalogue.SearchItem(item.Id).Title);
-            Assert.AreEqual(_dto.Description, _catalogue.SearchItem(item.Id).Description);
-            Assert.AreEqual(null, _catalogue.SearchItem(item.Id).Brand);
+            Assert.AreEqual(dto.Title, editedItem.Title);
+            Assert.AreEqual(dto.Description, editedItem.Description);
+            Assert.AreEqual(dto.Title, catalogue.SearchItem(item.Id).Title);
+            Assert.AreEqual(dto.Description, catalogue.SearchItem(item.Id).Description);
+            Assert.AreEqual(null, catalogue.SearchItem(item.Id).Brand);
         }
-        
-        
         
     }
 

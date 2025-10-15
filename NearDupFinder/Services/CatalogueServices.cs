@@ -151,6 +151,7 @@ public class CatalogueServices
     }
     
 
+        //Falta CleanCode
     public void ConfirmDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto)
     {
         var catalogue = _repository.SearchCatalogue(catalogueDto.Title);
@@ -192,6 +193,7 @@ public class CatalogueServices
     }
 
 
+    //Falta CleanCode
     public void DiscardDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto)
     {
         var catalogue = _repository.SearchCatalogue(catalogueDto.Title);

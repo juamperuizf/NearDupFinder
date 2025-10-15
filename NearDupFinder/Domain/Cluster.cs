@@ -16,7 +16,6 @@ public class Cluster
         _members.Add(itemB);
 
         SelectCanonicalItem();
-        UpdateCanonicalFromNonCanonical(itemA, itemB);
     }
 
     public void AddMember(Item item)
@@ -68,12 +67,6 @@ public class Cluster
     {
         if (a.Catalogue != b.Catalogue)
             throw new ArgumentException("Los ítems deben pertenecer al mismo catálogo");
-    }
-
-    private void UpdateCanonicalFromNonCanonical(Item a, Item b)
-    {
-        var nonCanonical = _canonical == a ? b : a;
-        UpdateCanonicalFromItem(nonCanonical);
     }
 
     private void UpdateCanonicalFromItem(Item newItem)

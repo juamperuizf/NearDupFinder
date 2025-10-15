@@ -49,7 +49,10 @@ public class Catalogue
         string? brand = null, string? model = null, string? category = null)
     {
         var item = new Item(title, description, catalogue, brand, model, category);
+
         AddItem(item);
+        DetectPossibleDuplicates(item);
+        
         return item;
     }
     
@@ -69,6 +72,9 @@ public class Catalogue
         item.Brand = brand;
         item.Model = model;
         item.Category = category;
+        
+        DetectPossibleDuplicates(item);
+
         return item;
     }
 
@@ -88,6 +94,22 @@ public class Catalogue
     {
         if (_items.Contains(item))
             throw new ArgumentException("El ítem ya existe en el catálogo");
+    }
+    
+    private void DetectPossibleDuplicates(Item item)
+    {
+        var detector = new DuplicateDetector();
+
+        foreach (var existing in _items)
+        {
+            if (existing.Id == item.Id) continue;
+
+            var pair = detector.BuildPairInfo(item, existing);
+
+            if (pair.Score >= 0.6)
+                AddPairInfo(pair);
+            
+        }
     }
 
     public PairInfo CreatePairInfo(Item itemA, Item itemB)

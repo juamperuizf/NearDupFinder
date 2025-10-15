@@ -7,76 +7,6 @@ namespace Domain;
 public class DuplicateDetector
 {
 
-    public string Normalizate(string input)
-    {
-        string result = ToLowerCase(input);
-        result = RemoveDiacritics(result);
-        result = ReplaceNonAlphanumericWithSpace(result);
-        result = CollapseSpaces(result);
-
-        return result;
-    }
-    
-    public List<string> Tokenize(string input) // paso 2
-    {
-        return input
-            .Split(' ')
-            .Where(token => token.Length > 1)
-            .ToList();
-    }
-
-    public double CalculateJaccard(List<string> tokensA, List<string> tokensB)
-    {
-        double intersection = tokensA.Intersect(tokensB).Count();
-        double union = tokensA.Union(tokensB).Count();
-        
-        return union == 0 ? 0.0 : intersection / union;
-    }
-
-    public int CalculateBrandSimilarity(string brandA, string brandB)
-    {
-        string brand1 = Normalizate(brandA);
-        string brand2 = Normalizate(brandB);
-
-        return brand1 == brand2 ? 1 : 0;
-    }
-
-    public int CalculateModelSimilarity(string modelA, string modelB)
-    {
-        string model1 = Normalizate(modelA);
-        string model2 = Normalizate(modelB);
-
-        return model1 == model2 ? 1 : 0;
-    }
-
-    public double CalculateScore(double title, double description, double brand, double model)
-    {
-        const double weightTitle = 0.45;
-        const double weightDescription = 0.35;
-        const double weightBrand = 0.10;
-        const double weightModel = 0.10;
-
-        return title * weightTitle + description * weightDescription + brand * weightBrand + model * weightModel;
-    }
-
-    public string GetPairType(double score)
-    {
-        if (score < 0.6)
-            return "NO DUPLICADO";
-        if (score >= 0.75)
-            return "DUPLICADO SUGERIDO";
-        
-        return "POSIBLE DUPLICADO";
-    }
-
-    public List<string> GetSharedTokens(List<string>? tokensA, List<string>? tokensB)
-    {
-        if (tokensA == null || tokensB == null)
-            return new List<string>();
-
-        return tokensA.Intersect(tokensB).ToList();
-    }
-    
     public PairInfo BuildPairInfo(Item itemA, Item itemB)
     {
         if (itemA is null || itemB is null)
@@ -110,6 +40,78 @@ public class DuplicateDetector
             type
         );
     }
+    
+    
+    public string Normalizate(string input)
+    {
+        string result = ToLowerCase(input);
+        result = RemoveDiacritics(result);
+        result = ReplaceNonAlphanumericWithSpace(result);
+        result = CollapseSpaces(result);
+
+        return result;
+    }
+    
+    
+    public List<string> Tokenize(string input)
+    {
+        return input
+            .Split(' ')
+            .Where(token => token.Length > 1)
+            .ToList();
+    }
+    public List<string> GetSharedTokens(List<string>? tokensA, List<string>? tokensB)
+    {
+        if (tokensA == null || tokensB == null)
+            return new List<string>();
+
+        return tokensA.Intersect(tokensB).ToList();
+    }
+
+    
+    public double CalculateJaccard(List<string> tokensA, List<string> tokensB)
+    {
+        double intersection = tokensA.Intersect(tokensB).Count();
+        double union = tokensA.Union(tokensB).Count();
+        
+        return union == 0 ? 0.0 : intersection / union;
+    }
+    public int CalculateBrandSimilarity(string brandA, string brandB)
+    {
+        string brand1 = Normalizate(brandA);
+        string brand2 = Normalizate(brandB);
+
+        return brand1 == brand2 ? 1 : 0;
+    }
+    public int CalculateModelSimilarity(string modelA, string modelB)
+    {
+        string model1 = Normalizate(modelA);
+        string model2 = Normalizate(modelB);
+
+        return model1 == model2 ? 1 : 0;
+    }
+
+    
+    public double CalculateScore(double title, double description, double brand, double model)
+    {
+        const double weightTitle = 0.45;
+        const double weightDescription = 0.35;
+        const double weightBrand = 0.10;
+        const double weightModel = 0.10;
+
+        return title * weightTitle + description * weightDescription + brand * weightBrand + model * weightModel;
+    }
+    public string GetPairType(double score)
+    {
+        if (score < 0.6)
+            return "NO DUPLICADO";
+        if (score >= 0.75)
+            return "DUPLICADO SUGERIDO";
+        
+        return "POSIBLE DUPLICADO";
+    }
+
+    
     private static string ToLowerCase(string text) => text.ToLowerInvariant();
     private static string RemoveDiacritics(string text)
     {

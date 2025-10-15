@@ -7,7 +7,8 @@ namespace Services;
 public class CatalogueServices
 {
     private readonly ICatalogueList _repository;
-
+    private readonly DuplicateDetector _detector = new();
+    
     public CatalogueServices(ICatalogueList repository)
     {
         _repository = repository;
@@ -21,7 +22,6 @@ public class CatalogueServices
         var catalogue = dto.ToDomain();
         _repository.AddCatalogue(catalogue);
     }
-    
     public void EditCatalogue(CatalogueDto dto)
     {
         if (dto == null)
@@ -34,19 +34,12 @@ public class CatalogueServices
         
         existing.Description = dto.Description;
     }
-
     public void DeleteCatalogue(CatalogueDto dto)
     {
         if (dto == null)
             throw new NullReferenceException("El catálogo a eliminar no puede ser nulo");
         _repository.DeleteCatalogue(dto.Title);
     }
-
-    public Catalogue SearchCatalogue(string title)
-    {
-        return _repository.SearchCatalogue(title);
-    }
-
     public List<CatalogueDto> GetAllCatalogues()
     {
         List<CatalogueDto> cataloguesDtos = new List<CatalogueDto>();
@@ -58,8 +51,89 @@ public class CatalogueServices
         
         return cataloguesDtos;
     }
+    public Catalogue SearchCatalogue(string title)
+    {
+        return _repository.SearchCatalogue(title);
+    }
+  
+    
+    public Item CreateItem(ItemDto dto, Catalogue catalogue)
+    {
+        Item item = dto.ToDomain(catalogue);
+        return catalogue.CreateItem(item.Title, item.Description, catalogue, item.Brand, item.Model, item.Category);
+         
+    }
+    public Item EditItem(ItemDto dto, string title)
+    {
+        Catalogue newCatalogue = SearchCatalogue(dto.CatalogueTitle);
+        Catalogue oldCatalogue = SearchCatalogue(title);
+        Item changedItem = oldCatalogue.EditItem(dto.Id, dto.Title, dto.Description, oldCatalogue, dto.Brand, dto.Model, dto.Category);
+        
+        if (oldCatalogue.Title != newCatalogue.Title)
+        {
+            ChangeCatalogue(changedItem, oldCatalogue, newCatalogue);
+        }
 
-    public List<PairInfoDto> GetAllPairInfos(CatalogueDto dto)
+        return changedItem;
+    }
+    public void DeleteItem(int id, string title)
+    {
+        Catalogue catalogue = SearchCatalogue(title);
+        catalogue.DeleteItem(id);
+    }
+    public List<Item> GetAllItems(Catalogue catalogue)
+    {
+        return catalogue.Items;
+    }
+    public List<ItemDto> GetAllItemDto(string title)
+    {
+        return ItemDto.GetAllItemDto(GetAllItems(SearchCatalogue(title)));
+    }
+    
+    
+    
+    public void RemoveItemFromCluster(Catalogue catalogue, Item item)
+    {
+        catalogue.RemoveItemFromCluster(item);
+    }
+
+
+    public void ChangeCatalogue(Item item, Catalogue oldCatalogue, Catalogue newCatalogue)
+    {
+        oldCatalogue.DeleteItem(item.Id);
+        newCatalogue.CreateItem(item.Title,item.Description,newCatalogue, item.Brand,item.Model,item.Category);
+        item.Catalogue = newCatalogue;
+    }
+
+    public ItemDto SearchItem(int id)
+    {
+        return ItemDto.ToDto(_repository
+            .Catalogues
+            .SelectMany(c => c.Items)
+            .FirstOrDefault(item => item.Id == id));
+    }
+
+    public List<Item> GetAllGlobalItems()
+    {
+        var allItems = new List<Item>();
+        var catalogues = _repository.Catalogues;
+
+        foreach (var catalogue in catalogues)
+        {
+            var items = GetAllItems(catalogue); 
+            allItems.AddRange(items);
+        }
+
+        return allItems;
+    }
+
+    public List<ItemDto> GetAllGlobalItemDto()
+    {
+        return ItemDto.GetAllItemDto(GetAllGlobalItems());
+    }
+    
+    
+        public List<PairInfoDto> GetAllPairInfos(CatalogueDto dto)
     {
             List<PairInfoDto> pairInfos =  new List<PairInfoDto>();
             var catalogue = _repository.SearchCatalogue(dto.Title);
@@ -135,84 +209,4 @@ public class CatalogueServices
         catalogue.DeletePairInfo(pair);
     }
 
-
-    
-
-
-    public void RemoveItemFromCluster(Catalogue catalogue, Item item)
-    {
-        catalogue.RemoveItemFromCluster(item);
-    }
-    
-    
-    public void DeleteItem(int id, string title)
-    {
-        Catalogue catalogue = SearchCatalogue(title);
-        catalogue.DeleteItem(id);
-    }
-    
-    public Item CreateItem(ItemDto dto, Catalogue catalogue)
-    {
-        Item item = dto.ToDomain(catalogue);
-        return catalogue.CreateItem(item.Title, item.Description, catalogue, item.Brand, item.Model, item.Category);
-         
-    }
-
-    public void ChangeCatalogue(Item item, Catalogue oldCatalogue, Catalogue newCatalogue)
-    {
-        oldCatalogue.DeleteItem(item.Id);
-        newCatalogue.AddItem(item);
-        item.Catalogue = newCatalogue;
-    }
-    
-    public Item EditItem(ItemDto dto, string title)
-    {
-        Catalogue newCatalogue = SearchCatalogue(dto.CatalogueTitle);
-        Catalogue oldCatalogue = SearchCatalogue(title);
-        Item changedItem = oldCatalogue.EditItem(dto.Id, dto.Title, dto.Description, oldCatalogue, dto.Brand, dto.Model, dto.Category);
-        
-        if (oldCatalogue.Title != newCatalogue.Title)
-        {
-            ChangeCatalogue(changedItem, oldCatalogue, newCatalogue);
-        }
-
-        return changedItem;
-    }
-
-    public ItemDto SearchItem(int id)
-    {
-        return ItemDto.ToDto(_repository
-            .Catalogues
-            .SelectMany(c => c.Items)
-            .FirstOrDefault(item => item.Id == id));
-    }
-
-    public List<Item> GetAllItems(Catalogue catalogue)
-    {
-        return catalogue.Items;
-    }
-    
-    public List<Item> GetAllGlobalItems()
-    {
-        var allItems = new List<Item>();
-        var catalogues = _repository.Catalogues;
-
-        foreach (var catalogue in catalogues)
-        {
-            var items = GetAllItems(catalogue); 
-            allItems.AddRange(items);
-        }
-
-        return allItems;
-    }
-    
-    public List<ItemDto> GetAllItemDto(string title)
-    {
-        return ItemDto.GetAllItemDto(GetAllItems(SearchCatalogue(title)));
-    }
-    
-    public List<ItemDto> GetAllGlobalItemDto()
-    {
-        return ItemDto.GetAllItemDto(GetAllGlobalItems());
-    }
 }

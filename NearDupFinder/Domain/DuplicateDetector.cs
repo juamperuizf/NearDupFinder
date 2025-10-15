@@ -6,36 +6,48 @@ namespace Domain;
 
 public class DuplicateDetector
 {
-    public string Normalizate(string input) // Paso 1
+
+    public string Normalizate(string input)
     {
-        string ret = input.ToLower(); //toda en minuscula
-        ret = ret.Normalize(NormalizationForm.FormD); // cambiar a un formato que separa el tilde de la letra
+        string result = ToLowerCase(input);
+        result = RemoveDiacritics(result);
+        result = ReplaceNonAlphanumericWithSpace(result);
+        result = CollapseSpaces(result);
 
-        var sb = new StringBuilder();
-        foreach (char c in ret)
-        {
-            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
-            {
-                // si el tipo del char es diferente a el tipo de char que pertenece el tilde
-                if (!char.IsAsciiLetterOrDigit(c))
-                {
-                    // si el char no es ni un numero ni un digito entonces reemplazalo con un espacio
-                    sb.Append(" ");
-                }
-                else
-                {
-                    sb.Append(c);
-                }
-            }
-        }
-
-        ret = sb.ToString().Normalize(NormalizationForm.FormC); //volvemos a la forma normal
-
-        ret = Regex.Replace(ret, @"\s+", " ").Trim(); // saca los espacios en los extremos y los repetidos
-
-        return ret;
+        return result;
     }
 
+    private static string ToLowerCase(string text) => text.ToLowerInvariant();
+
+    private static string RemoveDiacritics(string text)
+    {
+        var normalized = text.Normalize(NormalizationForm.FormD);
+        var builder = new StringBuilder();
+
+        foreach (char c in normalized)
+        {
+            var category = CharUnicodeInfo.GetUnicodeCategory(c);
+            if (category != UnicodeCategory.NonSpacingMark)
+                builder.Append(c);
+        }
+
+        return builder.ToString().Normalize(NormalizationForm.FormC);
+    }
+
+    private static string ReplaceNonAlphanumericWithSpace(string text)
+    {
+        var builder = new StringBuilder();
+        foreach (char c in text)
+            builder.Append(char.IsAsciiLetterOrDigit(c) ? c : ' ');
+        return builder.ToString();
+    }
+
+    private static string CollapseSpaces(string text)
+        => Regex.Replace(text, @"\s+", " ").Trim();
+
+    
+    
+    
     public List<string> Tokenize(string input) // paso 2
     {
         return input

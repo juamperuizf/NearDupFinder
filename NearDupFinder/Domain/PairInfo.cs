@@ -11,15 +11,15 @@ public class PairInfo
     public double ModelSimilarity { get;  }
     public double Score { get; }
     
-    public List<string> TokensTitleA { get; }
-    public List<string> TokensTitleB { get; }
-    public List<string> TokensTitleShared { get; }
+    public List<string>? TokensTitleA { get; }
+    public List<string>? TokensTitleB { get; }
+    public List<string>? TokensTitleShared { get; }
     
-    public List<string> TokensDescriptionA { get; }
-    public List<string> TokensDescriptionB { get; }
-    public List<string> TokensDescriptionShared { get; }
+    public List<string>? TokensDescriptionA { get; }
+    public List<string>? TokensDescriptionB { get; }
+    public List<string>? TokensDescriptionShared { get; }
     
-    public string Type { get; }
+    public string? Type { get; }
     
     public PairInfo(
         int idA, 
@@ -53,16 +53,22 @@ public class PairInfo
         TokensDescriptionA = tokensDescriptionA;
         TokensDescriptionB = tokensDescriptionB;
         TokensDescriptionShared = tokensDescriptionShared;
-        TokensDescriptionShared = tokensDescriptionShared;
         
         Type = type;
-
-
     }
     
     public PairInfo(int idA, int idB)
     {
-        this.IdA = idA;
-        this.IdB = idB;
+        IdA = idA;
+        IdB = idB;
+
+        TokensTitleA = new List<string>();
+        TokensTitleB = new List<string>();
+        TokensTitleShared = new List<string>();
+        TokensDescriptionA = new List<string>();
+        TokensDescriptionB = new List<string>();
+        TokensDescriptionShared = new List<string>();
     }
+    
+    public PairInfo() : this(0, 0) { }
 }

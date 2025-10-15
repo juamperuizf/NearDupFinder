@@ -1,0 +1,119 @@
+@page "/compare/{CatalogueTitle}/{IdA:int}/{IdB:int}"
+@using Services
+@using Services.DTOs
+@inject CatalogueServices CatalogueServices
+@inject NavigationManager NavigationManager
+
+
+<h3>Compare Items</h3>
+
+
+@if (pairInfo == null)
+{
+    <p>Loading comparison...</p>
+}
+else
+{
+    <div class="mb-3">
+        <button class="btn btn-secondary" @onclick="GoBack">← Back to detections</button>
+    </div>
+
+
+    <div class="card p-3 mb-4">
+        <h5>Catalogue: @CatalogueTitle</h5>
+        <p><strong>Score:</strong> @pairInfo.Score.ToString("0.00")</p>
+        <p><strong>Title Jaccard:</strong> @pairInfo.JaccardTitle.ToString("0.00")</p>
+        <p><strong>Description Jaccard:</strong> @pairInfo.JaccardDescription.ToString("0.00")</p>
+        <p><strong>Brand:</strong> @(pairInfo.BrandEq == 1 ? "Same" : "Different")</p>
+        <p><strong>Model:</strong> @(pairInfo.ModelEq == 1 ? "Same" : "Different")</p>
+    </div>
+
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card p-3 mb-3">
+                <h5>Item A (@IdA)</h5>
+                <p><strong>Title:</strong></p>
+                <p>@(RenderHighlightedTokens(pairInfo.TokensTitleA, pairInfo.TokensTitleShared))</p>
+                <p><strong>Description:</strong></p>
+                <p>@(RenderHighlightedTokens(pairInfo.TokensDescriptionA, pairInfo.TokensDescriptionShared))</p>
+            </div>
+        </div>
+
+
+        <div class="col-md-6">
+            <div class="card p-3 mb-3">
+                <h5>Item B (@IdB)</h5>
+                <p><strong>Title:</strong></p>
+                <p>@(RenderHighlightedTokens(pairInfo.TokensTitleB, pairInfo.TokensTitleShared))</p>
+                <p><strong>Description:</strong></p>
+                <p>@(RenderHighlightedTokens(pairInfo.TokensDescriptionB, pairInfo.TokensDescriptionShared))</p>
+            </div>
+        </div>
+    </div>
+}
+
+
+@code {
+    [Parameter] public string CatalogueTitle { get; set; } = string.Empty;
+    [Parameter] public int IdA { get; set; }
+    [Parameter] public int IdB { get; set; }
+
+
+    private PairInfoDto? pairInfo;
+
+
+    protected override void OnInitialized()
+    {
+        LoadPairInfo();
+    }
+
+
+    private void LoadPairInfo()
+    {
+        var catDto = CatalogueServices.GetAllCatalogues()
+            .FirstOrDefault(c => c.Title == CatalogueTitle);
+
+
+        if (catDto == null)
+        {
+            return;
+        }
+
+
+        // assuming you have a method that retrieves a single PairInfoDto
+        pairInfo = CatalogueServices.GetPairInfo(catDto, IdA, IdB);
+    }
+
+
+    private MarkupString RenderHighlightedTokens(List<string> tokens, List<string> shared)
+    {
+        var html = new System.Text.StringBuilder();
+
+
+        foreach (var t in tokens)
+        {
+            if (shared.Contains(t, StringComparer.OrdinalIgnoreCase))
+            {
+                html.Append($"<span class='badge bg-success me-1'>{t}</span>");
+            }
+            else
+            {
+                html.Append($"<span class='badge bg-light text-dark border me-1'>{t}</span>");
+            }
+        }
+
+
+        return new MarkupString(html.ToString());
+    }
+
+
+    private void GoBack()
+    {
+        NavigationManager.NavigateTo("/detection-table");
+    }
+}
+
+
+
+

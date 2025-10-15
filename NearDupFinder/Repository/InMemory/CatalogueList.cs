@@ -65,14 +65,18 @@ public class CatalogueList : ICatalogueList
         var item2 = new Item("Title2", "Description2", c, "BrandX2", "ModelY2", "CategoryZ2");
         var item3 = new Item("Title3", "Description3", c2, "BrandX3", "ModelY3", "CategoryZ3");
         var item4 = new Item("Title4", "Description4 Canonic", c);
-        c.AddItem(item1);
-        c.AddItem(item2);
-        c.AddItem(item4);
-        c2.AddItem(item3);
+        
+        c.Items.Add(item1);
+        c.Items.Add(item2);
+        c2.Items.Add(item3);
+        c.Items.Add(item4);
+
         this.Catalogues.Add(c);
         this.Catalogues.Add(c2);
         Cluster cluster = new Cluster(item4, item2);
         c.AddCluster(cluster);
     }
     
-}
+ 
+
+    }

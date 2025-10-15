@@ -245,13 +245,28 @@ public class CatalogueServices
 
     public Item CreateItem(ItemDto dto, string actingUserEmail)
     {
+        ;
         Catalogue catalogue = SearchCatalogue(dto.CatalogueTitle);
+        DateTimeOffset startDet = DateTimeOffset.UtcNow;
         Item result = catalogue.CreateItem(dto.Title, dto.Description, catalogue, dto.Brand, dto.Model, dto.Category);
         _auditService.Log(
-                    actingUserEmail,
+            actingUserEmail,
             "Create Item",
             $"Item '{result.Id}' added to catalogue '{result.Catalogue.Title}'."
         );
+        if (catalogue.Dets.Count > 0)
+        {
+            foreach (var d in catalogue.Dets)
+            {
+                _auditService.Log(
+                    actingUserEmail,
+                    "Duplicate detected",
+                    $"Duplicate detection of item '{d.Item1}' with item '{d.Item2}' in catalogue '{result.Catalogue.Title}' duration '{d.End - startDet}'."
+                );
+            }
+            catalogue.Dets.Clear();
+        }
+        
         return result;
     }
 

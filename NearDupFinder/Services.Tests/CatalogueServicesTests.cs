@@ -636,7 +636,6 @@ _repo.Catalogues.Add(catalogue);
             Item item = new Item("title", "descripcion", _catalogue);
             _catalogue.Items.Add(item);
             ItemDto dto = ItemDto.ToDto(item);
-            dto.Title = "newtitle";
             
            
             // Act
@@ -651,6 +650,27 @@ _repo.Catalogues.Add(catalogue);
             Assert.AreEqual(_actingUser.Email, log.UserEmail);
             StringAssert.Contains(log.Details, $"Item '{item.Id}' in catalogue '{item.Catalogue.Title}' has been deleted.");
         }
-        
+
+        [TestMethod]
+        public void DuplicateDetected_ShouldLogAuditEntry()
+        {
+            // Arrange
+            Item item1 = new Item("title", "descripcion", _catalogue, "b", "m", "c");
+            Item item2 = new Item("title a", "descripcion a", _catalogue, "b", "m", "c");
+            ItemDto dto1 = ItemDto.ToDto(item1);
+            ItemDto dto2 = ItemDto.ToDto(item2);
+
+            // Act
+            _service.CreateItem(dto1, _actingUser.Email);
+            _service.CreateItem(dto2, _actingUser.Email);
+
+            // Assert
+            var logs = _auditService.GetAll();
+            Assert.AreEqual(3, logs.Count());
+            var log = logs.ElementAt(2);
+            Assert.AreEqual("Duplicate detected", log.Action);
+            Assert.AreEqual(_actingUser.Email, log.UserEmail);
+        }
+
     }
 }

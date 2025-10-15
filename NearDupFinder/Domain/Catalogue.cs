@@ -111,15 +111,40 @@ public class Catalogue
 
     }
 
+
+    private List<PairInfo> PairInfoListWithItem(Item item)
+    {
+        return Pairs
+            .Where(p => p.IdA == item.Id || p.IdB == item.Id)
+            .ToList();
+    }
+    
     public void DeleteItemFromPairInfoList(Item notCanonical)
     {
-        var pairsToDelete = Pairs
-            .Where(p => p.IdA == notCanonical.Id || p.IdB == notCanonical.Id)
-            .ToList();
+        List<PairInfo> pairsToDelete = PairInfoListWithItem(notCanonical);
 
         foreach (var pair in pairsToDelete)
         {
             DeletePairInfo(pair);
+        }
+    }
+
+    public string ItemState(int id)
+    {
+        Item item =  SearchItem(id);
+        Cluster cluster = FindCluster(item);
+        if (cluster != null)
+        {
+            return "In cluster";
+        }
+
+        if (PairInfoListWithItem(item).Count != 0)
+        {
+            return "With duplicate candidates";
+        }
+        else
+        {
+            return "No duplicate candidates";
         }
     }
 
@@ -295,6 +320,8 @@ public class Catalogue
         }
         
     }
+
+    
     
     public Catalogue(string title, string description)
     {

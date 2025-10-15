@@ -655,6 +655,43 @@ public class CatalogueTests
             Assert.IsFalse(catalogue.Pairs.Any(p => p.IdA == 1 || p.IdB == 1));
             Assert.IsTrue(catalogue.Pairs.Contains(pair3));
         }
+        
+        
+        [TestMethod]
+        public void ItemState_ShouldGiveState()
+        {
+            // Arrange
+            var catalogue = new Catalogue("title", "descripcion");
+        
+            var item1 = new Item ("Title1", "Description1", catalogue, "BrandX1", "ModelY1", "CategoryZ1");
+            var item2 = new Item ("Title2", "Description2", catalogue, "BrandX2", "ModelY2", "CategoryZ2");
+            var item3 = new Item ("Title3", "Description3 Canonico", catalogue, "BrandX3", "ModelY3", "CategoryZ3");
+            var item4 = new Item ("Title4", "Description4", catalogue, "BrandX4", "ModelY4", "CategoryZ4");
+            
+            catalogue.Items.Add(item1);
+            catalogue.Items.Add(item2);
+            catalogue.Items.Add(item3);
+            catalogue.Items.Add(item4);
+            var cluster = new Cluster(item1, item2);
+            var pair2 = catalogue.CreatePairInfo(item2, item3);
+            
+
+            catalogue.AddCluster(cluster);
+            catalogue.AddPairInfo(pair2);
+            
+            // Act
+            string item1State = catalogue.ItemState(item1.Id);
+            string item2State = catalogue.ItemState(item2.Id);
+            string item3State = catalogue.ItemState(item3.Id);
+            string item4State = catalogue.ItemState(item4.Id);
+
+            // Assert
+            Assert.AreEqual(item1State, "In cluster");
+            Assert.AreEqual(item2State, "In cluster");
+            Assert.AreEqual(item3State, "With duplicate candidates");
+            Assert.AreEqual(item4State, "No duplicate candidates");
+            
+        }
 
 }
 

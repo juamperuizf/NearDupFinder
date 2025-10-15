@@ -497,7 +497,8 @@ namespace ServicesTests
         public void GetAllClusterDto_WhenGivenAListOfClustersAndCatalogueTitle_ShouldReturnMappedDtos()
         {
             // Arrange
-            var catalogue = new Catalogue();
+            var catalogue = new Catalogue("titleee", "desc");
+            _repo.AddCatalogue(catalogue);
             var item1 = new Item("Title1", "Description1", catalogue, "BrandX1", "ModelY1", "CategoryZ1");
             var item2 = new Item("Title2", "Description2", catalogue, "BrandX2", "ModelY2", "CategoryZ2");
             var item3 = new Item("Title3", "Description3 Canonico", catalogue, "BrandX3", "ModelY3", "CategoryZ3");

@@ -391,12 +391,14 @@ namespace ServicesTests
         {
             
             var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
-            var itemA = catalogue.CreateItem("iPhone 13", "iPhone 13 con memoria 128GB", catalogue, "Apple", "13");
-            var itemB = catalogue.CreateItem("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue, "Apple", "13");
+            var itemA = new Item("iPhone 13", "iPhone 13 con memoria 128GB", catalogue, "Apple", "13");
+            var itemB = new Item("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue, "Apple", "13");
             _repo.AddCatalogue(catalogue);
+            catalogue.Items.Add(itemA);
+            catalogue.Items.Add(itemB);
             var catDto = CatalogueDto.ToDto(catalogue);
-            //var pair = new PairInfo()
-            var pairDto = new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id };
+            var pair = new PairInfo(itemA.Id, itemB.Id);
+            var pairDto = PairInfoDto.ToDto(pair);
 
             var ex = Assert.ThrowsException<ArgumentException>(() => _service.DiscardDuplicate(catDto, pairDto));
 

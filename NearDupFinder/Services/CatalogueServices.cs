@@ -201,7 +201,7 @@ public class CatalogueServices
         if (catalogue == null)
             throw new NullReferenceException("El catálogo no existe");
 
-        var pair = catalogue.Pairs.FirstOrDefault(p =>
+        var pair = catalogue.Pairs.Find(p =>
             (p.IdA == pairDto.IdA && p.IdB == pairDto.IdB) ||
             (p.IdA == pairDto.IdB && p.IdB == pairDto.IdA));
 

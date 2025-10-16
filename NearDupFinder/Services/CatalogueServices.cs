@@ -202,27 +202,12 @@ public class CatalogueServices
         var catalogue = _repository.SearchCatalogue(catDto.Title)
                         ?? throw new NullReferenceException("El catálogo no existe");
 
-        var itemA = catalogue.SearchItem(pairDto.IdA)
-                    ?? throw new ArgumentException("No se encontró el ítem A en el catálogo.");
-        var itemB = catalogue.SearchItem(pairDto.IdB)
-                    ?? throw new ArgumentException("No se encontró el ítem B en el catálogo.");
-
-        var clusterA = catalogue.FindCluster(itemA);
-        var clusterB = catalogue.FindCluster(itemB);
-
-        if (clusterA == null && clusterB == null)
-            CreateClusterForItems(catalogue, itemA, itemB);
-        else if (clusterA != null && clusterB == null)
-            AddItemToCluster(catalogue, clusterA, itemB);
-        else if (clusterA == null && clusterB != null)
-            AddItemToCluster(catalogue, clusterB, itemA);
-        else if (clusterA != clusterB)
-            catalogue.MergeCluster(clusterA!, clusterB!);
+        catalogue.ConfirmDuplicate(pairDto.IdA, pairDto.IdB);
         
         _auditService.Log(
             actingUserEmail,
             "Confirmed duplicate",
-            $"Confirm duplicate of item '{itemA.Id}' and '{itemB.Id}' in catalogue '{itemA.Catalogue.Title}'."
+            $"Confirm duplicate of item '{pairDto.IdA}' and '{pairDto.IdB}' in catalogue '{catalogue.Title}'."
         );
     }
 
@@ -285,17 +270,7 @@ public class CatalogueServices
             (p.IdA == pairDto.IdB && p.IdB == pairDto.IdA));
         return pair;
     }
-    private static void CreateClusterForItems(Catalogue catalogue, Item a, Item b)
-    {
-        var cluster = new Cluster(a, b);
-        catalogue.AddCluster(cluster);
-        catalogue.DeleteItemFromPairInfoList(cluster.Canonical);
-    }
-    private static void AddItemToCluster(Catalogue catalogue, Cluster cluster, Item item)
-    {
-        cluster.AddMember(item);
-        catalogue.DeleteItemFromPairInfoList(item);
-    }
+    
     private static string Normalize(string? text)
     {
         if (string.IsNullOrWhiteSpace(text))

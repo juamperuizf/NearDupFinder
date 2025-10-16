@@ -270,4 +270,37 @@ public class Catalogue
         if (itemA.Catalogue != itemB.Catalogue)
             throw new ArgumentException("Los ítems deben pertenecer al mismo catálogo");
     }
+
+    private void CreateClusterForItems(Item a, Item b)
+    {
+        var cluster = new Cluster(a, b);
+        AddCluster(cluster);
+        DeleteItemFromPairInfoList(cluster.Canonical);
+    }
+    
+    private void AddItemToCluster(Cluster cluster, Item item)
+    {
+        cluster.AddMember(item);
+        DeleteItemFromPairInfoList(item);
+    }
+    
+    public void ConfirmDuplicate(int idA, int idB)
+    {
+        var itemA = SearchItem(idA)
+                    ?? throw new ArgumentException("No se encontró el ítem A en el catálogo.");
+        var itemB = SearchItem(idB)
+                    ?? throw new ArgumentException("No se encontró el ítem B en el catálogo.");
+
+        var clusterA = FindCluster(itemA);
+        var clusterB = FindCluster(itemB);
+
+        if (clusterA == null && clusterB == null)
+            CreateClusterForItems(itemA, itemB);
+        else if (clusterA != null && clusterB == null)
+            AddItemToCluster(clusterA, itemB);
+        else if (clusterA == null && clusterB != null)
+            AddItemToCluster(clusterB, itemA);
+        else if (clusterA != clusterB)
+            MergeCluster(clusterA!, clusterB!);
+    }
 }

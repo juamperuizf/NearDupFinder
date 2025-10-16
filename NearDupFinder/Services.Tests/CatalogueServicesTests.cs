@@ -654,5 +654,20 @@ namespace ServicesTests
             Assert.AreEqual("Hogar", result[0].Title);
         }
         
+        [TestMethod]
+        public void FilterCatalogues_WhenEmptyText_ShouldReturnAll()
+        {
+            // Arrange
+            _repo.AddCatalogue(new Catalogue("Electrónica", "Celulares y accesorios"));
+            _repo.AddCatalogue(new Catalogue("Hogar", "Cocina y electrodomésticos"));
+            _repo.AddCatalogue(new Catalogue("Deportes", "Artículos de gimnasio"));
+
+            // Act
+            var result = _service.FilterCatalogues("");
+
+            // Assert
+            Assert.AreEqual(4, result.Count); // incluye el catálogo de Setup()
+        }
+        
     }
 }

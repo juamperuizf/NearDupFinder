@@ -616,6 +616,21 @@ namespace Services.Tests
         }
 
 
-        
+        [TestMethod]
+        public void GetAllUserDto_WhenGivenAListOfUsers_ShouldReturnMappedDtos()
+        {
+            // Arrange
+            var admin1 = new User("Admin", "Admin", "admfein@mail.com", new DateTime(1990, 1, 1), "Pass.123", User.Role.AdminSupervisor);
+            var supervisor = new User("Sup", "Sup", "supfe@mail.com", new DateTime(1995, 5, 5), "Pass.123", User.Role.Supervisor);
+            _service.AddUser(admin1);
+            _service.AddUser(supervisor);
+            // Act
+            var users = _service.GetAllUserDto();
+
+            // Assert
+            Assert.AreEqual(users.Count, _repo.GetAll().Count);
+            Assert.AreEqual(users[0].Email, _repo.GetAll()[0].Email);
+        }
+
     }
 }

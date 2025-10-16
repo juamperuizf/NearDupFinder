@@ -100,6 +100,19 @@ public class CatalogueServices
         var catalogue = _repository.SearchCatalogue(title);
         return catalogue == null ? null : CatalogueDto.ToDto(catalogue);
     }
+
+    public void EditCatalogueDto(CatalogueDto dto, string oldTitle)
+    {
+        ValidateNotNull(dto, "El catálogo no puede ser nulo");
+        ValidateNotEmpty(oldTitle, "El título anterior no puede ser nulo o vacío");
+
+        var catalogue = _repository.SearchCatalogue(oldTitle)
+                        ?? throw new ArgumentException("No existe un catálogo con el título especificado");
+
+        catalogue.Title = dto.Title.Trim();
+        catalogue.Description = dto.Description?.Trim() ?? string.Empty;
+    }
+
     
     public void RemoveItemFromCluster(Catalogue catalogue, Item item)
     {

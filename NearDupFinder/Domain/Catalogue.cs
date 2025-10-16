@@ -143,7 +143,7 @@ public class Catalogue
             throw new ArgumentException("El pairInfo ya fue agregado");
         }
     }
-    public Cluster? FindCluster(Item item)
+    public Cluster? FindCluster(Item? item)
     {
         return _clusters.FirstOrDefault(c => c.Members.Any(m => m.Id == item.Id));
     }

@@ -701,5 +701,16 @@ namespace ServicesTests
         }
 
         
+        [TestMethod]
+        public void SearchCatalogueDto_WhenTitleIsEmpty_ShouldThrowException()
+        {
+            var repo = new CatalogueList();
+            var service = new CatalogueServices(repo);
+
+            var ex = Assert.ThrowsException<ArgumentException>(() => service.SearchCatalogueDto(""));
+            Assert.AreEqual("El título no puede ser vacío", ex.Message);
+        }
+
+        
     }
 }

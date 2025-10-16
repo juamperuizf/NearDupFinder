@@ -25,9 +25,8 @@ public class CatalogueServices
     {
         ValidateNotNull(dto, "El catálogo no puede ser nulo");
 
-        var existingCatalogue = FindCatalogue(oldTitle);
-        if (existingCatalogue == null)
-            throw new NullReferenceException("No existe un catálogo con el título especificado");
+        var existingCatalogue = GetCatalogueByTitle(oldTitle)
+            ?? throw new NullReferenceException("No existe un catálogo con el título especificado");
 
         existingCatalogue.Title = dto.Title;
         existingCatalogue.Description = dto.Description;
@@ -36,10 +35,6 @@ public class CatalogueServices
     public void DeleteCatalogue(CatalogueDto dto)
     {
         ValidateNotNull(dto, "El catálogo a eliminar no puede ser nulo");
-
-        var existingCatalogue = FindCatalogue(dto.Title);
-        if (existingCatalogue == null)
-            throw new ArgumentException("No existe un catalogue con el titulo especificado");
 
         _repository.DeleteCatalogue(dto.Title);
     }
@@ -56,7 +51,7 @@ public class CatalogueServices
         if (string.IsNullOrWhiteSpace(title))
             throw new ArgumentException("El título no puede ser vacío");
 
-        var catalogue = FindCatalogue(title);
+        var catalogue = GetCatalogueByTitle(title);
         return catalogue == null ? null : CatalogueDto.ToDto(catalogue);
     }
 
@@ -65,7 +60,7 @@ public class CatalogueServices
         if (string.IsNullOrWhiteSpace(searchText))
             return GetAllCatalogues();
 
-        string normalizedSearch = Normalize(searchText);
+        var normalizedSearch = Normalize(searchText);
 
         return _repository.Catalogues
             .Select(CatalogueDto.ToDto)
@@ -79,7 +74,7 @@ public class CatalogueServices
     
     public Item CreateItem(ItemDto dto)
     {
-        var catalogue = FindCatalogue(dto.CatalogueTitle)
+        var catalogue = GetCatalogueByTitle(dto.CatalogueTitle)
                         ?? throw new NullReferenceException("El catálogo no existe");
 
         return catalogue.CreateItem(dto.Title, dto.Description, catalogue,
@@ -88,7 +83,7 @@ public class CatalogueServices
 
     public Item EditItem(ItemDto dto, string catalogueTitle)
     {
-        var catalogue = FindCatalogue(catalogueTitle)
+        var catalogue = GetCatalogueByTitle(catalogueTitle)
                         ?? throw new NullReferenceException("El catálogo no existe");
 
         var updatedItem = catalogue.EditItem(dto.Id, dto.Title, dto.Description,
@@ -99,7 +94,7 @@ public class CatalogueServices
 
     public void DeleteItem(int id, string catalogueTitle)
     {
-        var catalogue = FindCatalogue(catalogueTitle)
+        var catalogue = GetCatalogueByTitle(catalogueTitle)
                         ?? throw new NullReferenceException("El catálogo no existe");
 
         catalogue.DeleteItem(id);
@@ -107,7 +102,7 @@ public class CatalogueServices
 
     public List<ItemDto> GetItemsFromCatalogue(string catalogueTitle)
     {
-        var catalogue = FindCatalogue(catalogueTitle)
+        var catalogue = GetCatalogueByTitle(catalogueTitle)
                         ?? throw new NullReferenceException("El catálogo no existe");
 
         return ItemDto.GetAllItemDto(catalogue.Items);
@@ -148,7 +143,7 @@ public class CatalogueServices
     {
         ValidateNotNull(dto, "El catálogo no puede ser nulo");
 
-        var catalogue = FindCatalogue(dto.Title)
+        var catalogue = GetCatalogueByTitle(dto.Title)
                         ?? throw new NullReferenceException("El catálogo no existe");
 
         return catalogue.Pairs
@@ -182,11 +177,11 @@ public class CatalogueServices
         var clusterB = catalogue.FindCluster(itemB);
 
         if (clusterA == null && clusterB == null)
-            CreateClusterWith(catalogue, itemA, itemB);
+            CreateClusterForItems(catalogue, itemA, itemB);
         else if (clusterA != null && clusterB == null)
-            AddToCluster(catalogue, clusterA, itemB);
+            AddItemToCluster(catalogue, clusterA, itemB);
         else if (clusterA == null && clusterB != null)
-            AddToCluster(catalogue, clusterB, itemA);
+            AddItemToCluster(catalogue, clusterB, itemA);
         else if (clusterA != clusterB)
             catalogue.MergeCluster(clusterA!, clusterB!);
     }
@@ -205,30 +200,28 @@ public class CatalogueServices
 
         catalogue.DeletePairInfo(pair);
     }
-
-
-
+    
 
     public List<ClusterDto> GetAllClusterDto(string title)
     {
-        Catalogue catalogue = FindCatalogue(title);
+        Catalogue catalogue = GetCatalogueByTitle(title);
         List<Cluster> clusters = catalogue.Clusters;
         return ClusterDto.GetAllClusterDto(clusters);
     }
     public void FusionCanonical(ItemDto canonicalDto, string catalogueTitle)
     {
-        Catalogue catalogue = FindCatalogue(catalogueTitle);
-        Cluster cluster = catalogue.FindCluster(catalogue.SearchItem(canonicalDto.Id));
-        cluster.UpdateCanonicalAttributes();
+        Catalogue catalogue = GetCatalogueByTitle(catalogueTitle);
+        Cluster? cluster = catalogue.FindCluster(catalogue.SearchItem(canonicalDto.Id));
+        if (cluster != null) cluster.UpdateCanonicalAttributes();
     }
     public string ItemDtoState(int id, string catalogueTitle)
     {
-        Catalogue catalogue = FindCatalogue(catalogueTitle);
+        Catalogue catalogue = GetCatalogueByTitle(catalogueTitle);
         return catalogue.ItemState(id);
     }
     
     
-    private Catalogue FindCatalogue(string title)
+    private Catalogue GetCatalogueByTitle(string? title)
     {
         return _repository.SearchCatalogue(title);
     }
@@ -239,13 +232,13 @@ public class CatalogueServices
             (p.IdA == pairDto.IdB && p.IdB == pairDto.IdA));
         return pair;
     }
-    private static void CreateClusterWith(Catalogue catalogue, Item a, Item b)
+    private static void CreateClusterForItems(Catalogue catalogue, Item a, Item b)
     {
         var cluster = new Cluster(a, b);
         catalogue.AddCluster(cluster);
         catalogue.DeleteItemFromPairInfoList(cluster.Canonical);
     }
-    private static void AddToCluster(Catalogue catalogue, Cluster cluster, Item item)
+    private static void AddItemToCluster(Catalogue catalogue, Cluster cluster, Item item)
     {
         cluster.AddMember(item);
         catalogue.DeleteItemFromPairInfoList(item);

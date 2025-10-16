@@ -507,6 +507,27 @@ namespace Services.Tests
             StringAssert.Contains(ex.Message, "último administrador");
         }
 
+        [TestMethod]
+        public void DeleteUser_WhenMultipleAdmins_ShouldDeleteSuccessfully()
+        {
+            // Arrange
+            var repo = new UserList();
+            var service = new UserService(repo);
+
+            var admin1 = new User("Admin", "Admin", "a1@mail.com", new DateTime(1990, 1, 1), "Pass.123", User.Role.AdminSupervisor);
+            var admin2 = new User("Admin", "Admin", "a2@mail.com", new DateTime(1992, 1, 1), "Pass.123", User.Role.AdminSupervisor);
+            repo.AddUser(admin1);
+            repo.AddUser(admin2);
+
+            // Act
+            service.DeleteUser(admin1.Email);
+
+            // Assert
+            var remaining = repo.GetAll().ToList();
+            Assert.AreEqual(1, remaining.Count);
+            Assert.AreEqual(admin2.Email, remaining[0].Email);
+        }
+
         
     }
 }

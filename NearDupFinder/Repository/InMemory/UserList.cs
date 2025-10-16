@@ -44,7 +44,7 @@ public class UserList : IUserList
     public UserList()
     {
         this.Users = new List<User>();
-        /*
+     
         _users.Add(new User(
             name: "Juan",
             surname: "Pérez",
@@ -72,6 +72,5 @@ public class UserList : IUserList
             role: User.Role.AdminSupervisor
         ));
         
-        */
     }
 }

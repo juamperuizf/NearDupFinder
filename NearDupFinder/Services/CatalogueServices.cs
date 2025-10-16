@@ -1,5 +1,6 @@
 using Domain;
 using Repository.Interfaces;
+using Services.Audit;
 using Services.DTOs;
 
 namespace Services;
@@ -10,6 +11,8 @@ public class CatalogueServices
     public CatalogueServices(ICatalogueList repository)
     {
         _repository = repository;
+        _auditService = auditService;
+
     }
     
     
@@ -198,6 +201,12 @@ public class CatalogueServices
         var pair = FindPairInfo(pairDto, catalogue)
             ?? throw new ArgumentException("El par no existe en el catálogo.");
 
+        _auditService.Log(
+            actingUserEmail,
+            "Discarded duplicate",
+            $"Discarded duplicate of item '{pair.IdA}' and '{pair.IdB}' in catalogue '{catalogue.Title}'."
+        );
+        
         catalogue.DeletePairInfo(pair);
     }
     

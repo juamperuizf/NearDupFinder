@@ -5,6 +5,7 @@
 
 @inject CatalogueServices CatalogueServices
 @inject NavigationManager Navigation
+@inject SessionLogic SessionLogic
 
 <RoleGuard RequireSupervisor="true">
 <h3>Listado de detecciones</h3>
@@ -77,7 +78,7 @@
         }
     }
 
-    private void Confirmar(PairDisplay d)
+    private async void Confirmar(PairDisplay d)
     {
         var catDto = _catalogues.FirstOrDefault(c => c.Title == d.CatalogueTitle);
         if (catDto == null) return;
@@ -85,8 +86,8 @@
         CatalogueServices.ConfirmDuplicate(catDto, d.Pair);
         _pares.Remove(d);
     }
-
-    private void NoDuplicado(PairDisplay d)
+    
+    private async void NoDuplicado(PairDisplay d)
     {
         var catDto = _catalogues.FirstOrDefault(c => c.Title == d.CatalogueTitle);
         if (catDto == null) return;

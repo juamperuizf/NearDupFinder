@@ -1,3 +1,5 @@
+using Services.Audit;
+
 namespace Services;
 using Repository.Interfaces; 
 using Services.DTOs;
@@ -5,11 +7,18 @@ using Domain;
 
 public class UserService
 {
-    private readonly IUserList _repository;
+    private readonly IUserList _userList;
+    private readonly AuditService _auditService;
 
-    public UserService(IUserList repository)
+    public UserService(IUserList userList, AuditService auditService)
     {
-        _repository = repository ?? throw new ArgumentException("El repositorio no puede ser nulo");
+        if (userList == null)
+        {
+            throw new ArgumentException("El repositorio no puede ser nulo");
+        }
+
+        _userList = userList;
+        _auditService = auditService;
     }
     
     
@@ -21,6 +30,13 @@ public class UserService
         User user = dto.ToDomain(password);
         User newUser = new User(user.Name, user.Surname, user.Email, user.BirthDate, password, user.UserRole);
         AddUser(newUser);
+        
+        _auditService.Log(
+            actingUserEmail,
+            "Created user",
+            $"Created user '{newUser.Email}'."
+        );
+        
         return newUser;
     }
 

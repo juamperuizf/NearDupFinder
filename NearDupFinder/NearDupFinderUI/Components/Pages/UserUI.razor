@@ -91,7 +91,7 @@
         {
             string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
             UserServiceInjected.CreateUser(user, password, currentUserEmail);
-            Navigation.NavigateTo("/User");
+            Navigation.NavigateTo("/UserList");
         }
         catch (ArgumentException e)
         {

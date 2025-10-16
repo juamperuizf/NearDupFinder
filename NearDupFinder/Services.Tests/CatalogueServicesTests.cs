@@ -707,7 +707,7 @@ namespace ServicesTests
         }
         
         [TestMethod]
-        public void Discardduplicate_ShouldLogAuditEntry()
+        public void DiscardDuplicate_ShouldLogAuditEntry()
         {
             // Arrange
             var catalogue = new Catalogue("titleaaa", "descripcion");
@@ -766,6 +766,9 @@ namespace ServicesTests
             var log = logs.First();
             Assert.AreEqual("Fusion members to canonical", log.Action);
             Assert.AreEqual(_actingUser.Email, log.UserEmail);
+            StringAssert.Contains(log.Details,
+                $"Fusioned members to canonical '{item1.Id}' updating if a field was empty to the longest present in the members:  Model: 'ModelY',  Category: 'CategoryZ'.");
+
         }
         
         

@@ -18,7 +18,7 @@ public class ItemDto
     public string? Model { get; set; }
     public string? Category { get; set; }
 
-    public static ItemDto ToDto(Item item)
+    public static ItemDto ToDto(Item? item)
     {
         return new ItemDto
         {

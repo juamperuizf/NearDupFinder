@@ -1,76 +1,47 @@
 @page "/ClusterList"
-@using NearDupFinderUI.Data
 @using Services
 @using Services.DTOs
-
 
 @inject CatalogueServices CatalogueServicesInjected
 @inject NavigationManager NavigationManager
 @inject SessionLogic SessionLogic
 
 
-<h3 class="mb-4">Clusters</h3>
+    <h3 class="mb-4">Clusters</h3>
 
 
-<div class="mb-3 d-flex align-items-center">
-    <label for="catalogue">Catalogue: </label>
-    <select class="form-select me-2" id="catalogue" style="width: 250px;" @bind="selectedCatalogue">
-        <option  value="">Seleccione catálogo</option>
-        @foreach (var c in catalogues)
-        {
-            <option value="@c.Title">@c.Title</option>
-        }
-    </select>
-    <button class="btn btn-primary" @onclick="LoadClusters">Buscar</button>
-</div>
+    <div class="mb-3 d-flex align-items-center">
+        <label for="catalogue">Catalogue: </label>
+        <select class="form-select me-2" id="catalogue" style="width: 250px;" @bind="_selectedCatalogue">
+            <option  value="">Seleccione catálogo</option>
+            @foreach (var c in _catalogues)
+            {
+                <option value="@c.Title">@c.Title</option>
+            }
+        </select>
+        <button class="btn btn-primary" @onclick="LoadClusters">Buscar</button>
+    </div>
 
 
-@if (clusters == null || clusters.Count == 0)
-{
-    <p>No clusters encontrados.</p>
-}
-else
-{
-    @foreach (var cluster in clusters)
+    @if (_clusters.Count == 0)
     {
-        <div class="card mb-4 shadow-sm">
+        <p>No clusters encontrados.</p>
+    }
+    else
+    {
+        @foreach (var cluster in _clusters)
+        {
+            <div class="card mb-4 shadow-sm">
 
-            <div class="card-header bg-primary text-white">
-                <strong>Cluster ID:</strong> @cluster.Canonical.Id
-            </div>
+                <div class="card-header bg-primary text-white">
+                    <strong>Cluster ID:</strong> @cluster.Canonical.Id
+                </div>
 
 
-            <div class="card-body">
+                <div class="card-body">
 
-                <h5 class="card-title text-primary">Canónico</h5>
-                <table class="table table-sm table-bordered mb-4">
-                    <thead class="table-light">
-                    <tr>
-                        <th>ID</th>
-                        <th>Title</th>
-                        <th>Description</th>
-                        <th>Brand</th>
-                        <th>Model</th>
-                        <th>Category</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr>
-                        <td>@cluster.Canonical.Id</td>
-                        <td>@cluster.Canonical.Title</td>
-                        <td>@cluster.Canonical.Description</td>
-                        <td>@cluster.Canonical.Brand</td>
-                        <td>@cluster.Canonical.Model</td>
-                        <td>@cluster.Canonical.Category</td>
-                        <td><button class="btn btn-primary" @onclick="() => FusionMember(cluster.Canonical)">Fusionar</button></td>
-                    </tr>
-                    </tbody>
-                </table>
-
-                @if (LoadClusterItems(cluster) != null && LoadClusterItems(cluster).Count > 0)
-                {
-                    <h6 class="text-secondary mt-3 mb-2">Miembros</h6>
-                    <table class="table table-sm table-hover align-middle">
+                    <h5 class="card-title text-primary">Canónico</h5>
+                    <table class="table table-sm table-bordered mb-4">
                         <thead class="table-light">
                         <tr>
                             <th>ID</th>
@@ -82,89 +53,91 @@ else
                         </tr>
                         </thead>
                         <tbody>
-                        @foreach (var it in LoadClusterItems(cluster))
-                        {
-                            @if (it.Id != cluster.Canonical.Id)
-                            {
-                                <tr>
-                                    <td>@it.Id</td>
-                                    <td>@it.Title</td>
-                                    <td>@it.Description</td>
-                                    <td>@it.Brand</td>
-                                    <td>@it.Model</td>
-                                    <td>@it.Category</td>
-                                </tr>
-                            }
-                        }
+                        <tr>
+                            <td>@cluster.Canonical.Id</td>
+                            <td>@cluster.Canonical.Title</td>
+                            <td>@cluster.Canonical.Description</td>
+                            <td>@cluster.Canonical.Brand</td>
+                            <td>@cluster.Canonical.Model</td>
+                            <td>@cluster.Canonical.Category</td>
+                            <td><button class="btn btn-primary" @onclick="() => FusionMember(cluster.Canonical)">Fusionar</button></td>
+                        </tr>
                         </tbody>
                     </table>
-                }
-                else
-                {
-                    <p class="text-muted fst-italic">Este cluster no tiene otros miembros.</p>
-                }
+
+                    @if (cluster.Items.Count > 0)
+                    {
+                        <h6 class="text-secondary mt-3 mb-2">Miembros</h6>
+                        <table class="table table-sm table-hover align-middle">
+                            <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Title</th>
+                                <th>Description</th>
+                                <th>Brand</th>
+                                <th>Model</th>
+                                <th>Category</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var it in cluster.Items)
+                            {
+                                @if (it.Id != cluster.Canonical.Id)
+                                {
+                                    <tr>
+                                        <td>@it.Id</td>
+                                        <td>@it.Title</td>
+                                        <td>@it.Description</td>
+                                        <td>@it.Brand</td>
+                                        <td>@it.Model</td>
+                                        <td>@it.Category</td>
+                                    </tr>
+                                }
+                            }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <p class="text-muted fst-italic">Este cluster no tiene otros miembros.</p>
+                    }
+                    
+                </div>
                 
             </div>
-            
-        </div>
-    }
-}
-
-
-@code {
-    private string? selectedCatalogue;
-    private List<CatalogueDto> catalogues = new();
-    private List<ClusterDto> clusters = new();
-    private List<ItemDto> clusterItems = new();
-
-
-    protected override void OnInitialized()
-    {
-        LoadCatalogues();
-    }
-
-
-    private void LoadCatalogues()
-    {
-        catalogues = CatalogueServicesInjected.GetAllCatalogues();
-    }
-
-
-    private void LoadClusters()
-    {
-        if (!string.IsNullOrEmpty(selectedCatalogue))
-        {
-            clusters = CatalogueServicesInjected.GetAllClusterDto(selectedCatalogue);
-           
-        }
-        else
-        {
-            clusters.Clear();
         }
     }
 
-    private List<ItemDto> LoadClusterItems(ClusterDto cluster)
-    {
-        return cluster.Items;
-    }
 
+    @code {
+        private string? _selectedCatalogue;
+        private List<CatalogueDto> _catalogues = new();
+        private List<ClusterDto> _clusters = new();
 
-    private async void FusionMember(ItemDto canonical)
-    {
-        try
+        protected override void OnInitialized()
         {
-            string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
-            CatalogueServicesInjected.FusionCanonical(canonical, selectedCatalogue, currentUserEmail);
+            LoadCatalogues();
+        }
+
+        private void LoadCatalogues()
+        {
+            _catalogues = CatalogueServicesInjected.GetAllCatalogues();
+        }
+
+        private void LoadClusters()
+        {
+            if (!string.IsNullOrEmpty(_selectedCatalogue))
+                _clusters = CatalogueServicesInjected.GetAllClusterDto(_selectedCatalogue);
+            else
+                _clusters.Clear();
+        }
+
+        private void FusionMember(ItemDto canonical)
+        {
+            if (string.IsNullOrWhiteSpace(_selectedCatalogue))
+                return;
+
+            CatalogueServicesInjected.FusionCanonical(canonical, _selectedCatalogue);
             LoadClusters();
-        }catch(Exception ex)
-        {
-            Console.WriteLine($"Error al fusionar item: {ex.Message}");
         }
     }
-
-
-    private void GoBack()
-    {
-        NavigationManager.NavigateTo("/Home");
-    }
-}

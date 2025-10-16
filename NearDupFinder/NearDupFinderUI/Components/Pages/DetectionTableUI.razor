@@ -22,7 +22,7 @@
         </tr>
     </thead>
     <tbody>
-        @if (pares.Count == 0)
+        @if (_pares.Count == 0)
         {
             <tr>
                 <td colspan="6" class="text-center text-muted">Did not detect duplicates.</td>
@@ -30,7 +30,7 @@
         }
         else
         {
-            @foreach (var d in pares)
+            @foreach (var d in _pares)
             {
                 <tr>
                     <td>@d.CatalogueTitle</td>
@@ -58,75 +58,42 @@
 
 
 @code {
-    private class PairDisplay
-    {
-        public string CatalogueTitle { get; set; } = string.Empty;
-        public PairInfoDto Pair { get; set; } = new PairInfoDto();
-    }
+    private record PairDisplay(string CatalogueTitle, PairInfoDto Pair);
 
-    private List<PairDisplay> pares = new();
-    
+    private List<PairDisplay> _pares = new();
+    private List<CatalogueDto> _catalogues = new();
+
     protected override void OnInitialized()
     {
-        var catsDto = CatalogueServices.GetAllCatalogues();
+        _catalogues = CatalogueServices.GetAllCatalogues();
 
-        foreach (var cat in catsDto)
+        foreach (var cat in _catalogues)
         {
             var paresDeCat = CatalogueServices.GetAllPairInfos(cat);
 
             foreach (var p in paresDeCat)
             {
-                pares.Add(new PairDisplay
-                {
-                    CatalogueTitle = cat.Title,
-                    Pair = p
-                });
+                if (cat.Title != null) _pares.Add(new PairDisplay(cat.Title, p));
             }
         }
     }
 
     private async void Confirmar(PairDisplay d)
     {
-        try
-        {
-            string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
-            var catDto = CatalogueServices.GetAllCatalogues()
-                .FirstOrDefault(c => c.Title == d.CatalogueTitle);
+        var catDto = _catalogues.FirstOrDefault(c => c.Title == d.CatalogueTitle);
+        if (catDto == null) return;
 
-            if (catDto == null)
-            {
-                return;
-            }
-
-            CatalogueServices.ConfirmDuplicate(catDto, d.Pair, currentUserEmail);
-
-            pares.Remove(d);
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error al confirmar duplicado: {ex.Message}");
-        }
+        CatalogueServices.ConfirmDuplicate(catDto, d.Pair);
+        _pares.Remove(d);
     }
     
     private async void NoDuplicado(PairDisplay d)
     {
-        try{
-        string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
-        var catDto = CatalogueServices.GetAllCatalogues()
-            .FirstOrDefault(c => c.Title == d.CatalogueTitle);
+        var catDto = _catalogues.FirstOrDefault(c => c.Title == d.CatalogueTitle);
+        if (catDto == null) return;
 
-        if (catDto == null)
-        {
-            return;
-        }
-
-        CatalogueServices.DiscardDuplicate(catDto, d.Pair, currentUserEmail);
-        pares.Remove(d);
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error al descartar duplicado: {ex.Message}");
-        }
+        CatalogueServices.DiscardDuplicate(catDto, d.Pair);
+        _pares.Remove(d);
     }
 
     private void Compare(PairDisplay d)
@@ -135,3 +102,4 @@
         Navigation.NavigateTo($"/compare/{encodedTitle}/{d.Pair.IdA}/{d.Pair.IdB}");
     }
 }
+

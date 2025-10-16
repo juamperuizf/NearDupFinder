@@ -472,53 +472,87 @@ namespace Services.Tests
         }
         
         [TestMethod]
-        public void CreateUser_ShouldLogAuditEntry()
+        public void DeleteUser_WhenIsLastUser_ShouldThrowException()
         {
-            // Arrange
-            var actingUser = _service.SearchUser("jane@mail.com"); 
-            var dto = new UserDto
-            {
-                Name = "Admin Mod",
-                Surname = "Uno Mod",
-                Email = "mail1@mail.com",
-                BirthDate = new DateTime(1990, 1, 1),
-                EsAdmin = true, 
-                EsSupervisor = true
-            };
-            
-            // Act
-            _service.CreateUser(dto, "Pass1234.", actingUser.Email);
+           
+                // Arrange
+                var repo = new UserList();
+                var service = new UserService(repo);
+                var user = new User("Admin", "Admin", "admin@mail.com", new DateTime(1990, 1, 1), "Pass.123", User.Role.AdminSupervisor);
+                repo.AddUser(user);
 
-            // Assert
-            var logs = _auditService.GetAll();
-            Assert.AreEqual(1, logs.Count());
-            var log = logs.First();
-            Assert.AreEqual("Created user", log.Action);
-            Assert.AreEqual(actingUser.Email, log.UserEmail);
-            StringAssert.Contains(log.Details, $"Created user '{dto.Email}'.");
-            
-        }
+                // Act
+                Exception ex = Assert.ThrowsException<InvalidOperationException>(
+                    () => service.DeleteUser(user.Email)
+                );
+
+                // Assert
+                StringAssert.Contains(ex.Message, "último usuario");
+            }
         
         [TestMethod]
-        public void EditUser_ShouldLogAuditEntry()
+        public void DeleteUser_WhenIsLastAdmin_ShouldThrowException()
         {
             // Arrange
-            var actingUser = _service.SearchUser("jane@mail.com");
-            User user = new User("name", "surname", "mail1@mail.com", new DateTime(1990, 1, 1), "Pass1234.", User.Role.Admin);
-            _repo.AddUser(user);
-            var dto = UserDto.ToDto(user);
-            
+            var repo = new UserList();
+            var service = new UserService(repo);
+
+            var admin = new User("Admin", "Admin", "admin@mail.com", new DateTime(1990, 1, 1), "Pass.123", User.Role.AdminSupervisor);
+            var supervisor = new User("Sup", "Sup", "sup@mail.com", new DateTime(1995, 5, 5), "Pass.123", User.Role.Supervisor);
+            repo.AddUser(admin);
+            repo.AddUser(supervisor);
+
             // Act
-            _service.EditUser(dto, "Pass1234.", false, actingUser.Email);
+            Exception ex = Assert.ThrowsException<InvalidOperationException>(
+                () => service.DeleteUser(admin.Email)
+            );
 
             // Assert
-            var logs = _auditService.GetAll();
-            Assert.AreEqual(1, logs.Count());
-            var log = logs.First();
-            Assert.AreEqual("Edited user", log.Action);
-            Assert.AreEqual(actingUser.Email, log.UserEmail);
-            StringAssert.Contains(log.Details, $"Edited user '{user.Email}'.");
-            
+            StringAssert.Contains(ex.Message, "último administrador");
         }
+
+        [TestMethod]
+        public void DeleteUser_WhenMultipleAdmins_ShouldDeleteSuccessfully()
+        {
+            // Arrange
+            var repo = new UserList();
+            var service = new UserService(repo);
+
+            var admin1 = new User("Admin", "Admin", "a1@mail.com", new DateTime(1990, 1, 1), "Pass.123", User.Role.AdminSupervisor);
+            var admin2 = new User("Admin", "Admin", "a2@mail.com", new DateTime(1992, 1, 1), "Pass.123", User.Role.AdminSupervisor);
+            repo.AddUser(admin1);
+            repo.AddUser(admin2);
+
+            // Act
+            service.DeleteUser(admin1.Email);
+
+            // Assert
+            var remaining = repo.GetAll().ToList();
+            Assert.AreEqual(1, remaining.Count);
+            Assert.AreEqual(admin2.Email, remaining[0].Email);
+        }
+
+        [TestMethod]
+        public void DeleteUser_WhenSupervisorAndAdminExist_ShouldDeleteSupervisor()
+        {
+            // Arrange
+            var repo = new UserList();
+            var service = new UserService(repo);
+
+            var admin = new User("Admin", "Admin", "admin@mail.com", new DateTime(1990, 1, 1), "Pass.123", User.Role.AdminSupervisor);
+            var supervisor = new User("Sup", "Sup", "sup@mail.com", new DateTime(1995, 5, 5), "Pass.123", User.Role.Supervisor);
+            repo.AddUser(admin);
+            repo.AddUser(supervisor);
+
+            // Act
+            service.DeleteUser(supervisor.Email);
+
+            // Assert
+            var remaining = repo.GetAll().ToList();
+            Assert.AreEqual(1, remaining.Count);
+            Assert.AreEqual(admin.Email, remaining[0].Email);
+        }
+
+        
     }
 }

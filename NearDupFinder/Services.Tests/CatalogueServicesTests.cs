@@ -685,5 +685,21 @@ namespace ServicesTests
             Assert.AreEqual("Electrónica", result[0].Title);
         }
         
+        [TestMethod]
+        public void FilterItems_WhenMatchesCategoryAndTitle_ShouldReturnCorrectItems()
+        {
+            var cat = new Catalogue("Celulares", "Desc");
+            _repo.AddCatalogue(cat);
+        
+            cat.CreateItem("iPhone 13", "Apple", cat, "Apple", "13", "Smartphone");
+            cat.CreateItem("Samsung TV", "Televisor", cat, "Samsung", "Q60", "TV");
+        
+            var result = _service.FilterItems("iphone", "Smartphone");
+        
+            Assert.AreEqual(1, result.Count);
+            Assert.AreEqual("iPhone 13", result[0].Title);
+        }
+
+        
     }
 }

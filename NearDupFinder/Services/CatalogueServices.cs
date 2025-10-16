@@ -139,7 +139,24 @@ public class CatalogueServices
             .SelectMany(c => c.Items)
             .FirstOrDefault(item => item.Id == id));
     }
-    
+    public List<ItemDto> FilterItems(string searchText, string category)
+    {
+        if (string.IsNullOrWhiteSpace(searchText) && string.IsNullOrWhiteSpace(category))
+            return GetAllItemsFromAllCatalogues();
+
+        var allItems = GetAllItemsFromAllCatalogues();
+        string normalizedSearch = Normalize(searchText);
+
+        return allItems
+            .Where(i =>
+                (string.IsNullOrWhiteSpace(category) || i.Category == category) &&
+                (string.IsNullOrWhiteSpace(normalizedSearch) ||
+                 Normalize(i.Title).Contains(normalizedSearch) ||
+                 Normalize(i.Description).Contains(normalizedSearch))
+            )
+            .ToList();
+    }
+
     
     
     public List<PairInfoDto> GetAllPairInfos(CatalogueDto dto)

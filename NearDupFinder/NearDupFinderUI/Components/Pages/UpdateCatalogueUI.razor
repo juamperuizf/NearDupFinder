@@ -31,32 +31,24 @@
 
     @code {
         [Parameter]
-        public string? CatalogueTitle { get; set; }
+        public string CatalogueTitle { get; set; } = string.Empty;
 
-        private CatalogueDto _catalogueDto = new();
+        private readonly CatalogueDto _catalogueDto = new();
         private string? _oldTitle;
 
         protected override void OnInitialized()
         {
-            if (!string.IsNullOrEmpty(CatalogueTitle))
-            {
-                var originalCat = CatalogueServicesInjected.SearchCatalogueDto(CatalogueTitle);
-
-                if (originalCat != null)
-                {
-                    _catalogueDto = new CatalogueDto
-                    {
-                        Title = originalCat.Title,
-                        Description = originalCat.Description
-                    };
-                    _oldTitle = originalCat.Title;
-                }
-            }
+            var originalCatalogue = CatalogueServicesInjected.SearchCatalogue(CatalogueTitle);
+    
+            _catalogueDto.Title = originalCatalogue.Title;
+            _catalogueDto.Description = originalCatalogue.Description;
+    
+            _oldTitle = originalCatalogue.Title;
         }
 
         private void OnSubmit()
         {
-            CatalogueServicesInjected.EditCatalogueDto(_catalogueDto, _oldTitle!);
+            CatalogueServicesInjected.EditCatalogue(_catalogueDto, _oldTitle!);
             Navigation.NavigateTo("/GetCatalogues");
         }
 

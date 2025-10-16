@@ -1,3 +1,5 @@
+using Domain;
+
 namespace Services.Audit {
     
     public class AuditService
@@ -8,7 +10,7 @@ namespace Services.Audit {
         public void Log(string userEmail, string action, string details)
         {
             var entry = new AuditLogEntry
-            {
+            { 
                 Timestamp = DateTime.UtcNow,
                 UserEmail = userEmail,
                 Action = action,

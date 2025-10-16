@@ -266,18 +266,19 @@ public class CatalogueServices
             "Create Item",
             $"Item '{result.Id}' added to catalogue '{result.Catalogue.Title}'."
         );
-        if (catalogue.Dets.Count > 0)
+        if (catalogue.Entrys.Count > 0)
         {
-            foreach (var d in catalogue.Dets)
+            foreach (var e in catalogue.Entrys)
             {
                 _auditService.Log(
                     actingUserEmail,
                     "Duplicate detected",
-                    $"Duplicate detection of item '{d.Item1}' with item '{d.Item2}' in catalogue '{result.Catalogue.Title}' duration '{d.End - startDet}'."
+                    $"{e.Details} Duration '{e.End - startDet}'."
                 );
             }
-            catalogue.Dets.Clear();
+            catalogue.Entrys.Clear();
         }
+      
         
         return result;
     }

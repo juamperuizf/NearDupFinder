@@ -65,8 +65,7 @@ public class CsvImportService
             {
                 catalogue = new Catalogue
                 {
-                    Title = row.Catalogue.Trim(),
-                    Items = new List<Item>()
+                    Title = row.Catalogue.Trim()
                 };
                 _catalogueRepo.AddCatalogue(catalogue);
             }

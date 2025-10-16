@@ -66,40 +66,33 @@ public class CatalogueServices
         Catalogue catalogue = SearchCatalogue(title);
         catalogue.DeleteItem(id);
     }
-    //MODIFICAR 
-    public List<Item> GetAllItems(Catalogue catalogue)
-    {
-        return catalogue.Items;
-    }
-    public List<ItemDto> GetAllItemDto(string title)
-    {
-        return ItemDto.GetAllItemDto(GetAllItems(SearchCatalogue(title)));
-    }
-    public List<Item> GetAllGlobalItems()
-    {
-        var allItems = new List<Item>();
-        var catalogues = _repository.Catalogues;
-
-        foreach (var catalogue in catalogues)
-        {
-            var items = GetAllItems(catalogue); 
-            allItems.AddRange(items);
-        }
-
-        return allItems;
-    }
-    public List<ItemDto> GetAllGlobalItemDto()
-    {
-        return ItemDto.GetAllItemDto(GetAllGlobalItems());
-    }
     public CatalogueDto? SearchCatalogueDto(string title)
     {
         if (string.IsNullOrWhiteSpace(title))
             throw new ArgumentException("El título no puede ser vacío");
 
         var catalogue = _repository.SearchCatalogue(title);
-        return catalogue == null ? null : CatalogueDto.ToDto(catalogue);
+        if (catalogue == null)
+            return null;
+
+        return CatalogueDto.ToDto(catalogue);
     }
+    public List<ItemDto> GetItemsFromCatalogue(string catalogueTitle)
+    {
+        var catalogue = SearchCatalogue(catalogueTitle);
+        return ItemDto.GetAllItemDto(catalogue.Items);
+    }
+    public List<ItemDto> GetAllItemsFromAllCatalogues()
+    {
+        var allItems = _repository.Catalogues
+            .SelectMany(c => c.Items)
+            .ToList();
+
+        return ItemDto.GetAllItemDto(allItems);
+    }
+
+
+
     
     public void RemoveItemFromCluster(Catalogue catalogue, Item item)
     {
@@ -226,7 +219,7 @@ public class CatalogueServices
     }
     
     
-    public Catalogue SearchCatalogue(string title)
+    private Catalogue SearchCatalogue(string title)
     {
         return _repository.SearchCatalogue(title);
     }

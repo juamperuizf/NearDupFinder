@@ -38,12 +38,12 @@
 
         protected override void OnInitialized()
         {
-            var originalCatalogue = CatalogueServicesInjected.SearchCatalogue(CatalogueTitle);
+            var originalCatalogue = CatalogueServicesInjected.SearchCatalogueDto(CatalogueTitle);
     
-            _catalogueDto.Title = originalCatalogue.Title;
-            _catalogueDto.Description = originalCatalogue.Description;
+            _catalogueDto.Title = originalCatalogue?.Title;
+            _catalogueDto.Description = originalCatalogue?.Description;
     
-            _oldTitle = originalCatalogue.Title;
+            _oldTitle = originalCatalogue?.Title;
         }
 
         private void OnSubmit()

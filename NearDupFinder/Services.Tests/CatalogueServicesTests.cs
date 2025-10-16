@@ -432,23 +432,31 @@ namespace ServicesTests
             Assert.AreEqual(1, catalogue.Items.Count);
         }
         
-
         [TestMethod]
         public void GetAll_ShouldReturnAllItemsFromRepository()
         {
+            // Arrange
             var repo = new CatalogueList();
             var service = new CatalogueServices(repo);
             var catalogue = new Catalogue("Test Catalogue", "Descripción");
             repo.AddCatalogue(catalogue);
+
             var item1 = new Item("t1", "d1", catalogue);
             var item2 = new Item("t2", "d2", catalogue);
             catalogue.AddItem(item1);
             catalogue.AddItem(item2);
 
-            var items = service.GetAllItems(catalogue);
+            // Act
+            var result = service.GetItemsFromCatalogue(catalogue.Title);
 
-            CollectionAssert.AreEqual(new List<Item> { item1, item2 }, items);
+            // Assert
+            Assert.AreEqual(2, result.Count);
+            Assert.AreEqual(item1.Title, result[0].Title);
+            Assert.AreEqual(item2.Title, result[1].Title);
+            Assert.AreEqual(item1.Description, result[0].Description);
+            Assert.AreEqual(item2.Description, result[1].Description);
         }
+
         
         [TestMethod]
         public void CreateItem_WhenValidParameters_ShouldAddItemToCatalogue()

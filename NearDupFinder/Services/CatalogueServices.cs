@@ -76,16 +76,36 @@ public class CatalogueServices
 
 
     
-    public Item CreateItem(ItemDto dto)
+    public Item CreateItem(ItemDto dto, string actingUserEmail)
     {
         var catalogue = GetCatalogueByTitle(dto.CatalogueTitle)
                         ?? throw new NullReferenceException("El catálogo no existe");
 
-        return catalogue.CreateItem(dto.Title, dto.Description, catalogue,
+        DateTimeOffset startDet = DateTimeOffset.UtcNow;
+        Item result = catalogue.CreateItem(dto.Title, dto.Description, catalogue,
             dto.Brand, dto.Model, dto.Category);
+        
+        _auditService.Log(
+            actingUserEmail,
+            "Create Item",
+            $"Item '{result.Id}' added to catalogue '{result.Catalogue.Title}'."
+        );
+        if (catalogue.Entrys.Count > 0)
+        {
+            foreach (var e in catalogue.Entrys)
+            {
+                _auditService.Log(
+                    actingUserEmail,
+                    "Duplicate detected",
+                    $"{e.Details} Duration '{e.End - startDet}'."
+                );
+            }
+            catalogue.Entrys.Clear();
+        }
+        return result;
     }
 
-    public Item EditItem(ItemDto dto, string catalogueTitle)
+    public Item EditItem(ItemDto dto, string catalogueTitle, string actingUserEmail)
     {
         var catalogue = GetCatalogueByTitle(catalogueTitle)
                         ?? throw new NullReferenceException("El catálogo no existe");
@@ -93,15 +113,25 @@ public class CatalogueServices
         var updatedItem = catalogue.EditItem(dto.Id, dto.Title, dto.Description,
             catalogue, dto.Brand, dto.Model, dto.Category);
 
+        _auditService.Log(
+            actingUserEmail,
+            "Edit Item",
+            $"Item '{updatedItem.Id}' in catalogue '{updatedItem.Catalogue.Title}' has been edited."
+        );
         return updatedItem;
     }
 
-    public void DeleteItem(int id, string catalogueTitle)
+    public void DeleteItem(int id, string catalogueTitle, string actingUserEmail)
     {
         var catalogue = GetCatalogueByTitle(catalogueTitle)
                         ?? throw new NullReferenceException("El catálogo no existe");
 
         catalogue.DeleteItem(id);
+        _auditService.Log(
+            actingUserEmail,
+            "Delete Item",
+            $"Item '{id}' in catalogue '{catalogueTitle}' has been deleted."
+        );
     }
 
     public List<ItemDto> GetItemsFromCatalogue(string catalogueTitle)
@@ -207,12 +237,6 @@ public class CatalogueServices
 
         var pair = FindPairInfo(pairDto, catalogue)
             ?? throw new ArgumentException("El par no existe en el catálogo.");
-
-        _auditService.Log(
-            actingUserEmail,
-            "Discarded duplicate",
-            $"Discarded duplicate of item '{pair.IdA}' and '{pair.IdB}' in catalogue '{catalogue.Title}'."
-        );
         
         catalogue.DeletePairInfo(pair);
         
@@ -239,9 +263,12 @@ public class CatalogueServices
         if (cluster != null)
         {
             cluster.UpdateCanonicalAttributes();
-            _auditService.Log("Fusion members to canonical", actingUserEmail,
-                $"Fusioned members to canonical '{canonicalDto.Id}' updating if a field was empty to the longest present in the members: " +
-                $" Model: '{cluster.Canonical.Model}',  Category: '{cluster.Canonical.Category}'.");
+            
+            _auditService.Log(
+                actingUserEmail,
+                "Fusion members to canonical",
+                $"Fusioned members to canonical '{canonicalDto.Id}' updating if a field was empty to the longest present in the members:{cluster.Entry.Details}."
+            );
         }
     }
 
@@ -289,5 +316,10 @@ public class CatalogueServices
             throw new NullReferenceException(message);
     }
 
+    public string ItemDtoState(int id, string catalogueTitle)
+    {
+        Catalogue catalogue = GetCatalogueByTitle(catalogueTitle);
+        return catalogue.ItemState(id);
+    }
 
 }

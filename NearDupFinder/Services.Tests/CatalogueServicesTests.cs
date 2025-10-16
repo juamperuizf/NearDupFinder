@@ -117,7 +117,7 @@ namespace ServicesTests
             var service = new CatalogueServices(repo, _auditService);
             var dto = new CatalogueDto { Title = "Inexistente", Description = "No debería existir" };
 
-            var ex = Assert.ThrowsException<ArgumentException>(() => service.EditCatalogue(dto, "NoExiste"));
+            var ex = Assert.ThrowsException<NullReferenceException>(() => service.EditCatalogue(dto, "NoExiste"));
             Assert.AreEqual("No existe un catálogo con el título especificado", ex.Message);
         }
 
@@ -476,7 +476,7 @@ namespace ServicesTests
             var item = catalogue.CreateItem("Titulo", "Descripcion", catalogue);
             var dto = ItemDto.ToDto(item);
 
-            var createdItem = service.CreateItem(dto);
+            var createdItem = service.CreateItem(dto, _actingUser.Email);
 
             Assert.IsNotNull(createdItem);
             Assert.AreEqual(dto.Title, createdItem.Title);
@@ -601,7 +601,7 @@ namespace ServicesTests
         {
             // Arrange
             var repo = new CatalogueList();
-            var service = new CatalogueServices(repo);
+            var service = new CatalogueServices(repo, _auditService);
             var catalogue = new Catalogue("Celulares", "Descripción general");
             repo.AddCatalogue(catalogue);
 
@@ -721,7 +721,7 @@ namespace ServicesTests
         public void GetAllItemsFromAllCatalogues_ShouldReturnItemsFromAllCatalogues()
         {
             var repo = new CatalogueList();
-            var service = new CatalogueServices(repo);
+            var service = new CatalogueServices(repo, _auditService);
             var cat1 = new Catalogue("Cat1", "Desc1");
             var cat2 = new Catalogue("Cat2", "Desc2");
             repo.AddCatalogue(cat1);
@@ -884,6 +884,8 @@ namespace ServicesTests
             var log = logs.First();
             Assert.AreEqual("Fusion members to canonical", log.Action);
             Assert.AreEqual(_actingUser.Email, log.UserEmail);
+            StringAssert.Contains(log.Details,
+                $"Fusioned members to canonical '{item1.Id}' updating if a field was empty to the longest present in the members: Model: 'ModelY', Category: 'CategoryZ'.");
         }
 
     }

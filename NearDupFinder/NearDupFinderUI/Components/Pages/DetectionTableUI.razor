@@ -44,8 +44,8 @@
                         Modelo: @(d.Pair.ModelEq == 1 ? "Same" : "Different")
                     </td>
                     <td>
-                        <button class="btn btn-success btn-sm" @onclick="@(() => Confirmar(d))">Confirm duplicate</button>
-                        <button class="btn btn-danger btn-sm" @onclick="@(() => NoDuplicado(d))">Is not a duplicate</button>
+                        <button class="btn btn-success btn-sm" @onclick="@(() => ConfirmDuplicate(d))">Confirm duplicate</button>
+                        <button class="btn btn-danger btn-sm" @onclick="@(() => DiscardDuplicate(d))">Is not a duplicate</button>
                         <button class="btn btn-secondary btn-sm" @onclick="@(() => Compare(d))">Compare</button>
                     </td>
                 </tr>
@@ -78,22 +78,35 @@
         }
     }
 
-    private async void Confirmar(PairDisplay d)
+    private async void ConfirmDuplicate(PairDisplay d)
     {
+        try
+        {
+        string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
         var catDto = _catalogues.FirstOrDefault(c => c.Title == d.CatalogueTitle);
         if (catDto == null) return;
-
-        CatalogueServices.ConfirmDuplicate(catDto, d.Pair);
+        CatalogueServices.ConfirmDuplicate(catDto, d.Pair, currentUserEmail);
         _pares.Remove(d);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al confirmar duplicado: {ex.Message}");
+        }
     }
     
-    private async void NoDuplicado(PairDisplay d)
+    private async void DiscardDuplicate(PairDisplay d)
     {
+        try{
+            string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
         var catDto = _catalogues.FirstOrDefault(c => c.Title == d.CatalogueTitle);
         if (catDto == null) return;
-
-        CatalogueServices.DiscardDuplicate(catDto, d.Pair);
+        CatalogueServices.DiscardDuplicate(catDto, d.Pair, currentUserEmail);
         _pares.Remove(d);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al descartar duplicado: {ex.Message}");
+        }
     }
 
     private void Compare(PairDisplay d)

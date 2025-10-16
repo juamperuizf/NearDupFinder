@@ -57,6 +57,9 @@ public class UserService
         EnsureAdminRoleIsNotRemoved(existingUser, dto);
         UpdateUserFields(existingUser, dto, password, passwordChanged);
 
+        
+        _auditService.Log( actingUserEmail,"Edited user", $"Edited user '{dto.Email}'.");
+
         return existingUser;
     }
 
@@ -77,10 +80,13 @@ public class UserService
     public void DeleteUser(string email,string actingUserEmail)
     {
         var actingUser = SearchUser(actingUserEmail);
-        ValidateAdminPrivileges(actingUser, "editar usuarios");
+        ValidateAdminPrivileges(actingUser, "eliminar usuarios");
+        
         User user = ValidateReturnUserExistsWithEmail(email);
        ValidateLastAdmin(user);
+       
         _repository.DeleteUser(user);
+
     }
     
     

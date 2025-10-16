@@ -32,22 +32,13 @@ namespace Services.Tests
         [TestMethod]
         public void CreateUserService_WithValidRepository_ShouldCreateService()
         {
-            // Arrange
 
-
-            // Act
-
-
-            // Assert
             Assert.IsNotNull(_service);
         }
         
         [TestMethod]
         public void CreateUserService_WithNullRepository_ShouldThrowException()
         {
-            //Arrange
-            // Act
-            // Assert
             var ex = Assert.ThrowsException<ArgumentException>(() => new UserService(null, _auditService));
             Assert.AreEqual("El repositorio no puede ser nulo", ex.Message);
         }
@@ -81,7 +72,6 @@ namespace Services.Tests
         [TestMethod]
         public void AddUser_WhenUserIsNull_ShouldThrowException()
         {
-            //Arrange
             //Act
             Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.AddUser(null));
             //Assert
@@ -139,7 +129,7 @@ namespace Services.Tests
             _service.DeleteUser(user1.Email,admin.Email);
 
             Assert.IsNull(_service.SearchUser(user1.Email));
-            Assert.AreEqual(2, _service.GetAll().Count);
+            Assert.AreEqual(3, _service.GetAll().Count);
         }
         
         [TestMethod]

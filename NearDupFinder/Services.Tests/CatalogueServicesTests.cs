@@ -711,6 +711,26 @@ namespace ServicesTests
             Assert.AreEqual("El título no puede ser vacío", ex.Message);
         }
 
+        [TestMethod]
+        public void GetAllItemsFromAllCatalogues_ShouldReturnItemsFromAllCatalogues()
+        {
+            var repo = new CatalogueList();
+            var service = new CatalogueServices(repo);
+            var cat1 = new Catalogue("Cat1", "Desc1");
+            var cat2 = new Catalogue("Cat2", "Desc2");
+            repo.AddCatalogue(cat1);
+            repo.AddCatalogue(cat2);
+    
+            cat1.CreateItem("ItemA", "DescA", cat1);
+            cat2.CreateItem("ItemB", "DescB", cat2);
+
+            var all = service.GetAllItemsFromAllCatalogues();
+
+            Assert.AreEqual(2, all.Count);
+            Assert.IsTrue(all.Any(i => i.Title == "ItemA"));
+            Assert.IsTrue(all.Any(i => i.Title == "ItemB"));
+        }
+
         
     }
 }

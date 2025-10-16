@@ -92,7 +92,14 @@ public class CatalogueServices
     {
         return ItemDto.GetAllItemDto(GetAllGlobalItems());
     }
-    
+    public CatalogueDto? SearchCatalogueDto(string title)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+            throw new ArgumentException("El título no puede ser vacío");
+
+        var catalogue = _repository.SearchCatalogue(title);
+        return catalogue == null ? null : CatalogueDto.ToDto(catalogue);
+    }
     
     public void RemoveItemFromCluster(Catalogue catalogue, Item item)
     {

@@ -580,5 +580,24 @@ _repo.Catalogues.Add(catalogue);
             Assert.IsTrue(catalogue.Pairs.Contains(pair3));
         }
         
+        [TestMethod]
+        public void SearchCatalogueDto_WhenCatalogueExists_ShouldReturnDto()
+        {
+            // Arrange
+            var repo = new CatalogueList();
+            var service = new CatalogueServices(repo);
+            var catalogue = new Catalogue("Celulares", "Descripción general");
+            repo.AddCatalogue(catalogue);
+
+            // Act
+            var result = service.SearchCatalogueDto("Celulares");
+
+            // Assert
+            Assert.IsNotNull(result);
+            Assert.AreEqual("Celulares", result.Title);
+            Assert.AreEqual("Descripción general", result.Description);
+        }
+
+        
     }
 }

@@ -1,5 +1,4 @@
 @page "/UpdateCatalogue/{catalogueTitle}"
-@using Domain
 @using NearDupFinderUI.Data
 @using Repository
 @using Services
@@ -12,15 +11,15 @@
 <RoleGuard RequireSupervisor="true">
     <h3>Update Catalogue</h3>
 
-    <EditForm Model="@cat" OnValidSubmit="OnSubmit">
+    <EditForm Model="@_catalogueDto" OnValidSubmit="OnSubmit">
         <div class="form-group">
             <label>Title</label>
-            <InputText @bind-Value="cat.Title" class="form-control" />
+            <InputText @bind-Value="_catalogueDto.Title" class="form-control" />
         </div>
 
         <div class="form-group mt-2">
             <label>Description</label>
-            <InputText @bind-Value="cat.Description" class="form-control" />
+            <InputText @bind-Value="_catalogueDto.Description" class="form-control" />
         </div>
 
         <button type="submit" class="btn btn-success mt-3">Save</button>
@@ -28,39 +27,42 @@
     </EditForm>
 </RoleGuard>
 
-@code {
 
-    [Parameter]
-    public string? catalogueTitle { get; set; }
 
-    private Catalogue cat = new();
-    private string? oldTitle;
+    @code {
+        [Parameter]
+        public string? CatalogueTitle { get; set; }
 
-    protected override void OnInitialized()
-    {
-        if (!string.IsNullOrEmpty(catalogueTitle))
+        private CatalogueDto _catalogueDto = new();
+        private string? _oldTitle;
+
+        protected override void OnInitialized()
         {
-            var originalCat = CatalogueServicesInjected.SearchCatalogue(catalogueTitle);
-            cat = new Catalogue
+            if (!string.IsNullOrEmpty(CatalogueTitle))
             {
-                Title = originalCat.Title,
-                Description = originalCat.Description
-            };
-            oldTitle = originalCat.Title;
+                var originalCat = CatalogueServicesInjected.SearchCatalogueDto(CatalogueTitle);
+
+                if (originalCat != null)
+                {
+                    _catalogueDto = new CatalogueDto
+                    {
+                        Title = originalCat.Title,
+                        Description = originalCat.Description
+                    };
+                    _oldTitle = originalCat.Title;
+                }
+            }
+        }
+
+        private void OnSubmit()
+        {
+            CatalogueServicesInjected.EditCatalogueDto(_catalogueDto, _oldTitle!);
+            Navigation.NavigateTo("/GetCatalogues");
+        }
+
+        private void GoBack()
+        {
+            Navigation.NavigateTo("/GetCatalogues");
         }
     }
-
-    private void OnSubmit()
-    {
-        CatalogueServicesInjected.EditCatalogue(CatalogueDto.ToDto(cat), oldTitle!);
-        Navigation.NavigateTo("/GetCatalogues");
-    }
-
-    private void GoBack()
-    {
-        Navigation.NavigateTo("/GetCatalogues");
-    }
-
-
-
 }

@@ -4,7 +4,7 @@ using Domain;
 
 public class CatalogueList : ICatalogueList
 {
-    private List<Catalogue> _catalogues;
+    private List<Catalogue> _catalogues; 
 
     public List<Catalogue> Catalogues
     {
@@ -83,4 +83,13 @@ public class CatalogueList : ICatalogueList
         c.AddCluster(cluster);
         
     }
+    
+    public int GetNextInternalId()
+    {
+        if (!Catalogues.Any() || !Catalogues.SelectMany(c => c.Items).Any())
+            return 1;
+        return Catalogues.SelectMany(c => c.Items).Max(i => i.Id) + 1;
+    }
+    
+
 }

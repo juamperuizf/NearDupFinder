@@ -1,0 +1,30 @@
+@page "/ImportCsv"
+<h3>Import Csv</h3>
+
+@inject NavigationManager Navigation
+@inject Services.CsvImportService ImportService
+
+<InputFile OnChange="HandleFileUpload" accept=".csv" />
+@if (!string.IsNullOrEmpty(Message))
+{
+    <p>@Message</p>
+}
+
+@code {
+    private string Message = "";
+
+    private async Task HandleFileUpload(InputFileChangeEventArgs e)
+    {
+        try
+        {
+            var file = e.File;
+            var stream = file.OpenReadStream(maxAllowedSize: 1024 * 100); // limit 100 KB
+            var imported = await ImportService.ImportAsync(stream);
+            Message = $"{imported.Count} items successfully imported.";
+        }
+        catch (Exception ex)
+        {
+            Message = $"Error: {ex.Message}";
+        }
+    }
+}

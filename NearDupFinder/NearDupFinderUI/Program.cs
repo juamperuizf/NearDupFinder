@@ -23,6 +23,9 @@ builder.Services.AddSingleton<CatalogueList>();
 builder.Services.AddSingleton<Services.CatalogueServices>();
 
 
+//CSV import
+builder.Services.AddSingleton<Services.CsvImportService>();
+builder.Services.AddSingleton<Repository.CatalogueList>();
 
 // Session storage + SessionLogic
 builder.Services.AddScoped<ProtectedLocalStorage>();

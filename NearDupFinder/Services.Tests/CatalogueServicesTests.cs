@@ -638,5 +638,21 @@ namespace ServicesTests
             Assert.AreEqual("Electrónica", result[0].Title);
         }
         
+        [TestMethod]
+        public void FilterCatalogues_WhenTextMatchesDescription_ShouldReturnMatching()
+        {
+            // Arrange
+            _repo.AddCatalogue(new Catalogue("Electrónica", "Celulares y accesorios"));
+            _repo.AddCatalogue(new Catalogue("Hogar", "Cocina y electrodomésticos"));
+            _repo.AddCatalogue(new Catalogue("Deportes", "Artículos de gimnasio"));
+
+            // Act
+            var result = _service.FilterCatalogues("cocina");
+
+            // Assert
+            Assert.AreEqual(1, result.Count);
+            Assert.AreEqual("Hogar", result[0].Title);
+        }
+        
     }
 }

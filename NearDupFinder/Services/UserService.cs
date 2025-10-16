@@ -74,9 +74,10 @@ public class UserService
             throw new InvalidOperationException("No se puede eliminar el último administrador.");
         }
     }
-    public void DeleteUser(string email)
+    public void DeleteUser(string email,string actingUserEmail)
     {
-        
+        var actingUser = SearchUser(actingUserEmail);
+        ValidateAdminPrivileges(actingUser, "editar usuarios");
         User user = ValidateReturnUserExistsWithEmail(email);
        ValidateLastAdmin(user);
         _repository.DeleteUser(user);

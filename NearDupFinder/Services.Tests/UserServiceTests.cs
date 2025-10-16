@@ -125,6 +125,8 @@ namespace Services.Tests
         [TestMethod]
         public void DeleteUser_WhenUserExists_ShouldDeleteUser()
         {
+            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            _service.AddUser(admin);
             User user1 = new User();
             user1.Email = "EmailA@mail.com";
             User user2 = new User();
@@ -134,7 +136,7 @@ namespace Services.Tests
             _service.AddUser(user1);
             _service.AddUser(user2);
 
-            _service.DeleteUser(user1.Email);
+            _service.DeleteUser(user1.Email,admin.Email);
 
             Assert.IsNull(_service.SearchUser(user1.Email));
             Assert.AreEqual(2, _service.GetAll().Count);
@@ -144,7 +146,8 @@ namespace Services.Tests
         public void DeleteUser_WhenUserDoesNotExist_ShouldThrowException()
         {
             // Arrange
-
+            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            _service.AddUser(admin);
             User u1 = new User();
             u1.Email = "EmailA@mail.com";
             User u2 = new User();
@@ -157,7 +160,7 @@ namespace Services.Tests
             _service.AddUser(u3);
 
             // Act
-            Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.DeleteUser("mail@mail.com"));
+            Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.DeleteUser("mail@mail.com",admin.Email));
 
             // Assert
             Assert.AreEqual("No existe un user con el Email especificado", ex.Message);
@@ -474,7 +477,8 @@ namespace Services.Tests
         [TestMethod]
         public void DeleteUser_WhenIsLastUser_ShouldThrowException()
         {
-           
+            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            _service.AddUser(admin);
                 // Arrange
                 var repo = new UserList();
                 var audit = new AuditService();
@@ -485,7 +489,7 @@ namespace Services.Tests
 
                 // Act
                 Exception ex = Assert.ThrowsException<InvalidOperationException>(
-                    () => service.DeleteUser(user.Email)
+                    () => service.DeleteUser(user.Email,admin.Email)
                 );
 
                 // Assert
@@ -508,7 +512,7 @@ namespace Services.Tests
 
             // Act
             Exception ex = Assert.ThrowsException<InvalidOperationException>(
-                () => service.DeleteUser(admin.Email)
+                () => service.DeleteUser(admin.Email,admin.Email)
             );
 
             // Assert
@@ -530,7 +534,7 @@ namespace Services.Tests
             repo.AddUser(admin2);
 
             // Act
-            service.DeleteUser(admin1.Email);
+            service.DeleteUser(admin1.Email,admin2.Email);
 
             // Assert
             var remaining = repo.GetAll().ToList();
@@ -541,19 +545,21 @@ namespace Services.Tests
         [TestMethod]
         public void DeleteUser_WhenSupervisorAndAdminExist_ShouldDeleteSupervisor()
         {
+            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            _service.AddUser(admin);
             // Arrange
             var repo = new UserList();
             var audit = new AuditService();
             var service = new UserService(repo, audit);
 
 
-            var admin = new User("Admin", "Admin", "admin@mail.com", new DateTime(1990, 1, 1), "Pass.123", User.Role.AdminSupervisor);
+            var admin1 = new User("Admin", "Admin", "admin@mail.com", new DateTime(1990, 1, 1), "Pass.123", User.Role.AdminSupervisor);
             var supervisor = new User("Sup", "Sup", "sup@mail.com", new DateTime(1995, 5, 5), "Pass.123", User.Role.Supervisor);
-            repo.AddUser(admin);
+            repo.AddUser(admin1);
             repo.AddUser(supervisor);
 
             // Act
-            service.DeleteUser(supervisor.Email);
+            service.DeleteUser(supervisor.Email,admin.Email);
 
             // Assert
             var remaining = repo.GetAll().ToList();

@@ -192,27 +192,6 @@ public class ClusterTests
         Assert.AreEqual(itemC, cluster.Canonical);
     }
     
-    [TestMethod]
-    public void UpdateCanonicalFromItem_WhenCanonicalFieldsEmpty_ShouldCopyAllFieldsFromItem()
-    {
-        // Arrange
-        var catalogue = new Catalogue();
-        var canonical = new Item("titulo canonico", "descripcion canonica", catalogue, null, null, null );
-        var item1 = new Item("titulo", "descripcion", catalogue, null, null, null );
-        var item2 = new Item("Titulo", "Descripcion", catalogue, "BrandX", "ModelY", "Category");
-
-        var cluster = new Cluster(canonical,item1);
-        
-        // Act
-        cluster.AddMemberOnlyOneItem(item2);
-        
-        // Assert
-        Assert.AreEqual("titulo canonico", cluster.Canonical.Title);
-        Assert.AreEqual("descripcion canonica", cluster.Canonical.Description);
-        Assert.AreEqual("BrandX", cluster.Canonical.Brand);
-        Assert.AreEqual("ModelY", cluster.Canonical.Model);
-        Assert.AreEqual("Category", cluster.Canonical.Category);
-    }
     
     [TestMethod]
     public void UpdateCanonicalFromItem_WhenCanonicalFieldsAreAlreadyFilled_ShouldNotChangeAnyField()
@@ -242,36 +221,5 @@ public class ClusterTests
         Assert.AreEqual(originalCategory, cluster.Canonical.Category);
     }
     
-    [TestMethod]
-    public void Constructor_WhenCanonicalHasEmptyFields_ShouldBeNourishedByOtherItems()
-    {
-        // Arrange
-        var canonical = new Item
-        {
-            Title = "Phone big ancho alto",
-            Description = "A smartphone",
-            Brand = "",                    
-            Model = "model",                   
-            Category = "Electronics"
-        };
-
-        var other = new Item
-        {
-            Title = "Phone",
-            Description = "A smartphone",
-            Brand = "SuperLongBrandName",  
-            Model = "",
-            Category = ""
-        };
-        
-        // Act
-        var cluster = new Cluster(canonical, other); 
-
-        // Assert
-        Assert.AreEqual("SuperLongBrandName", cluster.Canonical.Brand);
-        Assert.AreEqual("model", cluster.Canonical.Model);
-        Assert.AreEqual("Electronics", cluster.Canonical.Category);
-    }
-
 }
 

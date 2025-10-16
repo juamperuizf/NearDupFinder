@@ -1,122 +1,105 @@
-﻿using System.ComponentModel;
-using System.Xml.Schema;
-
-namespace Domain;
+﻿namespace Domain;
 
 public class Item
 {
     private static int _nextId = 1;
-    private string _title;
-    private string _brand;
-    private string _model;
-    private string _description;
-    private string _category;
+
+    private string _title = string.Empty;
+    private string _description = string.Empty;
+    private string? _brand;
+    private string? _model;
+    private string? _category;
     private Catalogue _catalogue;
     
-    public int Id { get;  set; }
+    public int Id { get; set; }
     public string Title 
     {
         get => _title;
         set
         {
-
-            if (string.IsNullOrWhiteSpace(value)) //validacion para titulo vacio
-            {
-                throw new ArgumentException("El titulo no puede ser vacio");
-            }
-
-            if (value.Length > 120) //validacion largo de titulo
-            {
-                throw new ArgumentException("El titulo no puede tener mas de 120 caracteres");
-            }
+            ValidateRequired(value, "El título no puede ser vacío");
+            ValidateMaxLength(value, 120, "El título no puede tener más de 120 caracteres");
             _title = value;
         }
     }
-    
     public string Description
     {
         get => _description;
         set
         {
-            if (string.IsNullOrWhiteSpace(value)) //validacion para descripcion vacia
-            {
-                throw new ArgumentException("La descripcion no puede ser vacia");
-            }
-            if (value.Length > 400) //validacion largo de descripcion
-            {
-                throw new ArgumentException("La descripcion no puede tener mas de 400 caracteres");
-            }
+            ValidateRequired(value, "La descripción no puede ser vacía");
+            ValidateMaxLength(value, 400, "La descripción no puede tener más de 400 caracteres");
             _description = value;
         }
     }
-    
-    
-    public Catalogue Catalogue { 
-    get => _catalogue;
-    set
-    {
-        if (value == null) //validacion para descripcion vacia
-        {
-                throw new ArgumentException("El item debe estar asociado a un catalogo");
-        }
-        _catalogue = value;
-    }
-    }
-    
-    
     public string? Brand
     {
         get => _brand;
         set
         {
-            if (value != null && value.Length > 60) //validacion largo de marca
-            {
-                throw new ArgumentException("La marca no puede tener mas de 60 caracteres");
-            }
+            ValidateOptionalLength(value, 60, "La marca no puede tener más de 60 caracteres");
             _brand = value;
         }
     }
-
     public string? Model
     {
         get => _model;
         set
         {
-            if (value != null && value.Length > 60)
-            {
-                throw new ArgumentException("El modelo no puede tener mas de 60 caracteres");
-            }
-
+            ValidateOptionalLength(value, 60, "El modelo no puede tener más de 60 caracteres");
             _model = value;
         }
     }
-    
     public string? Category {
         get => _category;
         set
         {
-            if (value != null && value.Length > 40)
-            {
-                throw new ArgumentException("La categoria no puede tener mas de 40 caracteres");
-            }
-
+            ValidateOptionalLength(value, 40, "La categoría no puede tener más de 40 caracteres");
             _category = value;
-        }}
-
-    
-
-    public Item(string title,  string description, Catalogue catalogue, string brand = null, string model = null, string  category = null)
-    {
-        this.Id = _nextId++; 
-        this.Title = title;
-        this.Description = description;
-        this.Catalogue = catalogue;
-        
-        //opcionales
-        this.Brand = brand;
-        this.Model = model;
-        this.Category = category;
-        
+        }
     }
+    public Catalogue Catalogue { 
+        get => _catalogue;
+        set => _catalogue = value ?? throw new ArgumentException("El item debe estar asociado a un catalogo");
+    }
+    
+    
     public Item() { }
+
+    public Item(string title, string description, Catalogue catalogue,
+        string? brand = null, string? model = null, string? category = null)
+    {
+        AssignNextId();
+        
+        Title = title;
+        Description = description;
+        Catalogue = catalogue;
+        Brand = brand;
+        Model = model;
+        Category = category;
+    }
+
+    private int AssignNextId()
+    {
+        return Id = _nextId++;
+    }
+
+    private static void ValidateRequired(string? value, string message)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            throw new ArgumentException(message);
+    }
+
+    private static void ValidateMaxLength(string value, int maxLength, string message)
+    {
+        if (value.Length > maxLength)
+            throw new ArgumentException(message);
+    }
+
+    private static void ValidateOptionalLength(string? value, int maxLength, string message)
+    {
+        if (!string.IsNullOrEmpty(value) && value.Length > maxLength)
+            throw new ArgumentException(message);
+    }
+
 }

@@ -6,142 +6,139 @@ namespace Domain;
 
 public class DuplicateDetector
 {
-    
-    private readonly Catalogue _catalogue;
-
-    public DuplicateDetector() { }
-
-
-    public string Normalizate(string input) // Paso 1
+    private const double WeightTitle = 0.45;
+    private const double WeightDescription = 0.35;
+    private const double WeightBrand = 0.10;
+    private const double WeightModel = 0.10;
+    public PairInfo BuildPairInfo(Item itemA, Item itemB)
     {
-        string ret = input.ToLower(); //toda en minuscula
-        ret = ret.Normalize(NormalizationForm.FormD); // cambiar a un formato que separa el tilde de la letra
+        ValidateItems(itemA, itemB);
+        
+        int idA = itemA.Id;
+        int idB = itemB.Id;
+        
+        var tokensTitleA = Tokenize(NormalizeText(itemA.Title));
+        var tokensTitleB = Tokenize(NormalizeText(itemB.Title));
+        double jaccardTitle = CalculateJaccard(tokensTitleA, tokensTitleB);
+        var sharedTitle = GetSharedTokens(tokensTitleA, tokensTitleB);
 
-        var sb = new StringBuilder();
-        foreach (char c in ret)
-        {
-            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
-            {
-                // si el tipo del char es diferente a el tipo de char que pertenece el tilde
-                if (!char.IsAsciiLetterOrDigit(c))
-                {
-                    // si el char no es ni un numero ni un digito entonces reemplazalo con un espacio
-                    sb.Append(" ");
-                }
-                else
-                {
-                    sb.Append(c);
-                }
-            }
-        }
+        var tokensDescA = Tokenize(NormalizeText(itemA.Description));
+        var tokensDescB = Tokenize(NormalizeText(itemB.Description));
+        double jaccardDesc = CalculateJaccard(tokensDescA, tokensDescB);
+        var sharedDesc = GetSharedTokens(tokensDescA, tokensDescB);
 
-        ret = sb.ToString().Normalize(NormalizationForm.FormC); //volvemos a la forma normal
+        double brandEq = CompareBrands(itemA.Brand ?? "", itemB.Brand ?? "");
+        double modelEq = CompareModels(itemA.Model ?? "", itemB.Model ?? "");
 
-        ret = Regex.Replace(ret, @"\s+", " ").Trim(); // saca los espacios en los extremos y los repetidos
+        double score = CalculateScore(jaccardTitle, jaccardDesc, brandEq, modelEq);
+        string type = GetPairType(score);
 
-        return ret;
+        return new PairInfo(
+            idA, idB, jaccardTitle, jaccardDesc, brandEq, modelEq, score,
+            tokensTitleA, tokensTitleB, sharedTitle,
+            tokensDescA, tokensDescB, sharedDesc,
+            type
+        );
     }
 
-    public List<string> Tokenize(string input) // paso 2
+    public string NormalizeText(string? input)
+    {
+        if (string.IsNullOrWhiteSpace(input))
+            return string.Empty;
+
+        string result = ToLowerCase(input);
+        result = RemoveDiacritics(result);
+        result = ReplaceNonAlphanumericWithSpace(result);
+        result = CollapseSpaces(result);
+
+        return result;
+    }
+    public List<string> Tokenize(string input)
     {
         return input
-            .Split(' ') // separar por espacios (sabemos que no quedan tokens vacios porque fue normalizado)
-            .Where(token => token.Length > 1) // Filtramos tokens de un caracter
+            .Split(' ')
+            .Where(token => token.Length > 1)
             .ToList();
     }
-
-    public double CalculateJaccard(List<string> tokensA, List<string> tokensB) // calcular jaccard de dos textos Paso 3
+    public List<string> GetSharedTokens(List<string>? tokensA, List<string>? tokensB)
     {
-        double inter = tokensA.Intersect(tokensB).Count();
-        double union = tokensA.Union(tokensB).Count();
-        if (union == 0)
-            return 0;
-        return inter / union;
-
-    }
-
-    public bool ExistsBrand(string brand) // A IMPLEMENTAR
-    {
-        return true;
-    }
-
-    public int CalculateBrandEq(string brandA, string brandB) // calcular si dos marcas existen y son iguales
-    {
-        string brand1 = Normalizate(brandA);
-        string brand2 = Normalizate(brandB);
-        if (ExistsBrand(brand1) && ExistsBrand(brand2))
-        {
-            if (brand1 == brand2)
-            {
-                return 1;
-            }
-        }
-
-        return 0; // no existe una o no son iguales
-
-    }
-
-    public bool ExistsModel(string model) // A IMPLEMENTAR
-    {
-        return true;
-    }
-
-    public int CalculateModelEq(string modelA, string modelB) // calcular si dos modelos existen y son iguales
-    {
-        string model1 = Normalizate(modelA);
-        string model2 = Normalizate(modelB);
-        if (ExistsModel(model1) && ExistsModel(model2))
-        {
-            if (model1 == model2)
-            {
-                return 1;
-            }
-        }
-
-        return 0; // no existe una o no son iguales
-
-    }
-
-    public double CalculateScore(double scoreTitle, double scoreDescription, double scoreBrand,
-        double scoreModel) //Paso 4
-    {
-        return scoreTitle * 0.45 + scoreDescription * 0.35 + scoreBrand * 0.1 + scoreModel * 0.1;
-    }
-
-    public List<string> SharedTokens(List<string> tokensA, List<string> tokensB)
-    {
-        List<string> vacio = new List<string>();
-        if (tokensA == vacio || tokensB == vacio)
-        {
-            return vacio;
-        }
+        if (tokensA == null || tokensB == null)
+            return new List<string>();
 
         return tokensA.Intersect(tokensB).ToList();
     }
 
-    public string CalculatePairInfoType(double score)
+    
+    public double CalculateJaccard(List<string> tokensA, List<string> tokensB)
+    {
+        double intersection = tokensA.Intersect(tokensB).Count();
+        double union = tokensA.Union(tokensB).Count();
+        
+        return union == 0 ? 0.0 : intersection / union;
+    }
+    public int CompareBrands(string brandA, string brandB)
+    {
+        string brand1 = NormalizeText(brandA);
+        string brand2 = NormalizeText(brandB);
+
+        return brand1 == brand2 ? 1 : 0;
+    }
+    public int CompareModels(string modelA, string modelB)
+    {
+        string model1 = NormalizeText(modelA);
+        string model2 = NormalizeText(modelB);
+
+        return model1 == model2 ? 1 : 0;
+    }
+    public double CalculateScore(double title, double description, double brand, double model)
+    {
+        return title * WeightTitle
+               + description * WeightDescription
+               + brand * WeightBrand
+               + model * WeightModel;
+    }
+    public string GetPairType(double score)
     {
         if (score < 0.6)
-        {
             return "NO DUPLICADO";
-        }
-        else if (score >= 0.75)
-        {
+        if (score >= 0.75)
             return "DUPLICADO SUGERIDO";
-        }
-        else
-        {
-            return "POSIBLE DUPLICADO";
-        }
-
+        
+        return "POSIBLE DUPLICADO";
     }
-
-    private void ValidatePairInfoNull(PairInfo pairInfo)
+    
+    private static void ValidateItems(Item itemA, Item itemB)
     {
-        if (pairInfo == null)
-        {
-            throw new ArgumentException("El pairInfo no puede ser nulo");
-        }
+        if (itemA is null || itemB is null)
+            throw new ArgumentException("Los ítems no pueden ser nulos");
+
+        if ((itemA.Catalogue != itemB.Catalogue) &&
+            itemA.Catalogue.Title != itemB.Catalogue.Title)
+            throw new ArgumentException("Los ítems deben pertenecer al mismo catálogo");
     }
+    private static string ToLowerCase(string text) => text?.ToLowerInvariant() ?? string.Empty;
+    private static string RemoveDiacritics(string text)
+    {
+        var normalized = text.Normalize(NormalizationForm.FormD);
+        var builder = new StringBuilder();
+
+        foreach (char c in normalized)
+        {
+            var category = CharUnicodeInfo.GetUnicodeCategory(c);
+            if (category != UnicodeCategory.NonSpacingMark)
+                builder.Append(c);
+        }
+
+        return builder.ToString().Normalize(NormalizationForm.FormC);
+    }
+    private static string ReplaceNonAlphanumericWithSpace(string text)
+    {
+        var builder = new StringBuilder();
+        foreach (char c in text)
+            builder.Append(char.IsAsciiLetterOrDigit(c) ? c : ' ');
+        return builder.ToString();
+    }
+    private static string CollapseSpaces(string text)
+        => Regex.Replace(text, @"\s+", " ").Trim();
     
 }

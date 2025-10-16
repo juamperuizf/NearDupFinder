@@ -3,7 +3,7 @@ using Services;
 using Repository.Interfaces;
 using NearDupFinderUI.Data;
 using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
-using NearDupFinderUI;
+using Services.Audit;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,6 +18,7 @@ builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 // Repositorios y servicios de dominio
 builder.Services.AddScoped<IUserList, UserList>();
 builder.Services.AddScoped<UserService>();
+builder.Services.AddSingleton<AuditService>();
 builder.Services.AddSingleton<CatalogueList>();
 builder.Services.AddSingleton<ICatalogueList>(sp => sp.GetRequiredService<CatalogueList>());
 builder.Services.AddSingleton<CatalogueServices>();

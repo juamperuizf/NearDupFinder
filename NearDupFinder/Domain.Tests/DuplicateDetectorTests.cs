@@ -35,7 +35,7 @@ public class DuplicateDetectorTests
         
 
         //Act
-        string result = _detector.Normalizate(input);
+        string result = _detector.NormalizeText(input);
 
         //Assert
         Assert.AreEqual(expected, result);
@@ -54,7 +54,7 @@ public class DuplicateDetectorTests
          
 
         //Act
-        string result = _detector.Normalizate(input);
+        string result = _detector.NormalizeText(input);
 
         //Assert
         Assert.AreEqual(expected, result);
@@ -71,7 +71,7 @@ public class DuplicateDetectorTests
          
 
         //Act
-        string result = _detector.Normalizate(input);
+        string result = _detector.NormalizeText(input);
 
         //Arrange
         Assert.AreEqual(expected, result);
@@ -90,7 +90,7 @@ public class DuplicateDetectorTests
 
 
         //Act
-        string result = _detector.Normalizate(input);
+        string result = _detector.NormalizeText(input);
 
         //Assert
         Assert.AreEqual(expected, result);
@@ -104,7 +104,7 @@ public class DuplicateDetectorTests
     public void Tokenization_WhenContainSpaces_ShouldSplit(string input, string[] expected)
     {
         // Arrange
-        input = _detector.Normalizate(input);
+        input = _detector.NormalizeText(input);
 
         // Act
         var result = _detector.Tokenize(input);
@@ -124,7 +124,7 @@ public class DuplicateDetectorTests
          
 
         //Act
-        input = _detector.Normalizate(input);
+        input = _detector.NormalizeText(input);
         List<string> result = _detector.Tokenize(input);
 
         //Assert
@@ -174,7 +174,7 @@ public class DuplicateDetectorTests
          
 
         //Act
-        int result = _detector.CalculateBrandEq(brandA, brandB);
+        int result = _detector.CompareBrands(brandA, brandB);
 
         //Assert
         Assert.AreEqual(1, result);
@@ -190,7 +190,7 @@ public class DuplicateDetectorTests
          
 
         //Act
-        int result = _detector.CalculateBrandEq(brandA, brandB);
+        int result = _detector.CompareBrands(brandA, brandB);
 
         //Assert
         Assert.AreEqual(0, result);
@@ -206,7 +206,7 @@ public class DuplicateDetectorTests
          
 
         //Act
-        int result = _detector.CalculateModelEq(modelA, modelB);
+        int result = _detector.CompareModels(modelA, modelB);
 
         //Assert
         Assert.AreEqual(1, result);
@@ -222,7 +222,7 @@ public class DuplicateDetectorTests
          
 
         //Act
-        int result = _detector.CalculateModelEq(modelA, modelB);
+        int result = _detector.CompareModels(modelA, modelB);
 
         //Assert
         Assert.AreEqual(0, result);
@@ -294,7 +294,7 @@ public class DuplicateDetectorTests
          
 
         // Act
-        List<string> result = _detector.SharedTokens(tokensA.ToList(), tokensB.ToList());
+        List<string> result = _detector.GetSharedTokens(tokensA.ToList(), tokensB.ToList());
 
         // Assert
         CollectionAssert.AreEqual(result, new List<string>());
@@ -310,12 +310,86 @@ public class DuplicateDetectorTests
          
 
         // Act
-        List<string> result = _detector.SharedTokens(tokensA.ToList(), tokensB.ToList());         
+        List<string> result = _detector.GetSharedTokens(tokensA.ToList(), tokensB.ToList());         
 
         // Assert
         CollectionAssert.AreEqual(result, sharedTokens);
     }
     
+    [TestMethod]
+    public void BuildPairInfo_WhenItemsValid_ShouldReturnExpectedPairInfo()
+    {
+        // Arrange
+        var itemA = new Item(
+            "Celular Samsung Galaxy S21",
+            "Smartphone con pantalla AMOLED y camara triple",
+            _catalogue,
+            "Samsung",
+            "Galaxy S21",
+            "Celulares");
+
+        var itemB = new Item(
+            "Samsung Galaxy S21 celular",
+            "Celular con camara triple y pantalla amoled",
+            _catalogue,
+            "Samsung",
+            "Galaxy S21",
+            "Celulares");
+
+        // Act
+        var result = _detector.BuildPairInfo(itemA, itemB);
+
+        // Assert
+        Assert.IsNotNull(result);
+        Assert.AreEqual(itemA.Id, result.IdA);
+        Assert.AreEqual(itemB.Id, result.IdB);
+
+        // Valores calculados (tomados de tus tests de Catalogue)
+        Assert.AreEqual(1.0, result.JaccardTitle, 0.001);
+        Assert.AreEqual(0.714, result.JaccardDescription, 0.001);
+        Assert.AreEqual(1, result.BrandSimilarity);
+        Assert.AreEqual(1, result.ModelSimilarity);
+        Assert.AreEqual(0.9, result.Score, 0.001);
+        Assert.AreEqual("DUPLICADO SUGERIDO", result.Type);
+
+        // Tokens compartidos
+        CollectionAssert.AreEqual(new List<string> {"celular", "samsung", "galaxy", "s21"}, result.TokensTitleA);
+        CollectionAssert.AreEqual(new List<string> {"samsung", "galaxy", "s21", "celular"}, result.TokensTitleB);
+        CollectionAssert.AreEqual(new List<string> {"celular", "samsung", "galaxy", "s21"}, result.TokensTitleShared);
+        CollectionAssert.AreEqual(
+            new List<string> {"con", "pantalla", "amoled", "camara", "triple"},
+            result.TokensDescriptionShared);
+    }
+    
+    [TestMethod]
+    public void BuildPairInfo_WhenItemsFromDifferentCatalogues_ShouldThrowArgumentException()
+    {
+        // Arrange
+        var cat2 = new Catalogue("OtroCat", "desc");
+        var itemA = new Item("iPhone 13", "desc", _catalogue);
+        var itemB = new Item("iPhone 13", "desc", cat2);
+
+        // Act
+        var ex = Assert.ThrowsException<ArgumentException>(() =>
+            _detector.BuildPairInfo(itemA, itemB));
+
+        // Assert
+        Assert.AreEqual("Los ítems deben pertenecer al mismo catálogo", ex.Message);
+    }
+    
+    [TestMethod]
+    public void BuildPairInfo_WhenAnyItemIsNull_ShouldThrowArgumentException()
+    {
+        // Arrange
+        var validItem = new Item("iPhone 13", "desc", _catalogue);
+
+        // Act + Assert
+        var ex1 = Assert.ThrowsException<ArgumentException>(() => _detector.BuildPairInfo(null, validItem));
+        Assert.AreEqual("Los ítems no pueden ser nulos", ex1.Message);
+
+        var ex2 = Assert.ThrowsException<ArgumentException>(() => _detector.BuildPairInfo(validItem, null));
+        Assert.AreEqual("Los ítems no pueden ser nulos", ex2.Message);
+    }
 } 
 
 

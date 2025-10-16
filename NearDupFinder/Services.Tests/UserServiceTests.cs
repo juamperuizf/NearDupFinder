@@ -632,5 +632,18 @@ namespace Services.Tests
             Assert.AreEqual(users[0].Email, _repo.GetAll()[0].Email);
         }
 
+        [TestMethod]
+        public void CreateFirstItem_ShouldCreate_ForPreCharge()
+        {
+            // Arrange
+            
+            
+            // Act
+            _service.CreateFirstUser("Admin", "Admin", "admfein@mail.com", new DateTime(1990, 1, 1), "Pass.123");
+
+            // Assert
+            Assert.IsTrue(_repo.GetAll().Count>0);
+        }
+
     }
 }

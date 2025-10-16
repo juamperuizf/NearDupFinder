@@ -36,7 +36,7 @@ public class CsvImportService
         {
             records.Add(record);
         }
-
+        
         if (records.Count > 15)
             throw new InvalidOperationException("Maximum of 15 items allowed per import.");
 
@@ -68,7 +68,6 @@ public class CsvImportService
                     Title = row.Catalogue.Trim(),
                     Items = new List<Item>()
                 };
-                //_catalogueRepo.Catalogues.Add(catalogue);
                 _catalogueRepo.AddCatalogue(catalogue);
             }
 
@@ -80,7 +79,8 @@ public class CsvImportService
                 Brand = row.Brand?.Trim(),
                 Model = row.Model?.Trim(),
                 Description = row.Description.Trim(),
-                Category = row.Category?.Trim()
+                Category = row.Category?.Trim(),
+                Catalogue = catalogue
             };
 
             catalogue.Items.Add(item);

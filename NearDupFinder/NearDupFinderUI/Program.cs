@@ -18,14 +18,11 @@ builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 // Repositorios y servicios de dominio
 builder.Services.AddScoped<IUserList, UserList>();
 builder.Services.AddScoped<UserService>();
-builder.Services.AddSingleton<ICatalogueList, CatalogueList>();
 builder.Services.AddSingleton<CatalogueList>();
-builder.Services.AddSingleton<Services.CatalogueServices>();
+builder.Services.AddSingleton<ICatalogueList>(sp => sp.GetRequiredService<CatalogueList>());
+builder.Services.AddSingleton<CatalogueServices>();
+builder.Services.AddSingleton<CsvImportService>();
 
-
-//CSV import
-builder.Services.AddSingleton<Services.CsvImportService>();
-builder.Services.AddSingleton<Repository.CatalogueList>();
 
 // Session storage + SessionLogic
 builder.Services.AddScoped<ProtectedLocalStorage>();

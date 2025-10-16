@@ -29,7 +29,6 @@ public class CatalogueList : ICatalogueList
             index++;
         }
         _catalogues.Insert(index, c);
-        
     }
     
     public Catalogue SearchCatalogue(string title)
@@ -85,4 +84,4 @@ public class CatalogueList : ICatalogueList
     }
     
 
-    }
+}

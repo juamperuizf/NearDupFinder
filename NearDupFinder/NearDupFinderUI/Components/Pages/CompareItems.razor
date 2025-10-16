@@ -8,7 +8,7 @@
 <h3>Compare Items</h3>
 
 
-@if (pairInfo == null)
+@if (_pairInfo == null)
 {
     <p>Loading comparison...</p>
 }
@@ -21,11 +21,11 @@ else
 
     <div class="card p-3 mb-4">
         <h5>Catalogue: @CatalogueTitle</h5>
-        <p><strong>Score:</strong> @pairInfo.Score.ToString("0.00")</p>
-        <p><strong>Title Jaccard:</strong> @pairInfo.JaccardTitle.ToString("0.00")</p>
-        <p><strong>Description Jaccard:</strong> @pairInfo.JaccardDescription.ToString("0.00")</p>
-        <p><strong>Brand:</strong> @(pairInfo.BrandEq == 1 ? "Same" : "Different")</p>
-        <p><strong>Model:</strong> @(pairInfo.ModelEq == 1 ? "Same" : "Different")</p>
+        <p><strong>Score:</strong> @_pairInfo.Score.ToString("0.00")</p>
+        <p><strong>Title Jaccard:</strong> @_pairInfo.JaccardTitle.ToString("0.00")</p>
+        <p><strong>Description Jaccard:</strong> @_pairInfo.JaccardDescription.ToString("0.00")</p>
+        <p><strong>Brand:</strong> @(_pairInfo.BrandEq == 1 ? "Same" : "Different")</p>
+        <p><strong>Model:</strong> @(_pairInfo.ModelEq == 1 ? "Same" : "Different")</p>
     </div>
 
 
@@ -34,9 +34,9 @@ else
             <div class="card p-3 mb-3">
                 <h5>Item A (@IdA)</h5>
                 <p><strong>Title:</strong></p>
-                <p>@(RenderHighlightedTokens(pairInfo.TokensTitleA, pairInfo.TokensTitleShared))</p>
+                <p>@(RenderHighlightedTokens(_pairInfo.TokensTitleA, _pairInfo.TokensTitleShared))</p>
                 <p><strong>Description:</strong></p>
-                <p>@(RenderHighlightedTokens(pairInfo.TokensDescriptionA, pairInfo.TokensDescriptionShared))</p>
+                <p>@(RenderHighlightedTokens(_pairInfo.TokensDescriptionA, _pairInfo.TokensDescriptionShared))</p>
             </div>
         </div>
 
@@ -45,9 +45,9 @@ else
             <div class="card p-3 mb-3">
                 <h5>Item B (@IdB)</h5>
                 <p><strong>Title:</strong></p>
-                <p>@(RenderHighlightedTokens(pairInfo.TokensTitleB, pairInfo.TokensTitleShared))</p>
+                <p>@(RenderHighlightedTokens(_pairInfo.TokensTitleB, _pairInfo.TokensTitleShared))</p>
                 <p><strong>Description:</strong></p>
-                <p>@(RenderHighlightedTokens(pairInfo.TokensDescriptionB, pairInfo.TokensDescriptionShared))</p>
+                <p>@(RenderHighlightedTokens(_pairInfo.TokensDescriptionB, _pairInfo.TokensDescriptionShared))</p>
             </div>
         </div>
     </div>
@@ -60,7 +60,7 @@ else
     [Parameter] public int IdB { get; set; }
 
 
-    private PairInfoDto? pairInfo;
+    private PairInfoDto? _pairInfo;
 
 
     protected override void OnInitialized()
@@ -71,18 +71,9 @@ else
 
     private void LoadPairInfo()
     {
-        var catDto = CatalogueServices.GetAllCatalogues()
-            .FirstOrDefault(c => c.Title == CatalogueTitle);
-
-
-        if (catDto == null)
-        {
-            return;
-        }
-
-
-        // assuming you have a method that retrieves a single PairInfoDto
-        pairInfo = CatalogueServices.GetPairInfo(catDto, IdA, IdB);
+       var catDto = CatalogueServices.SearchCatalogueDto(CatalogueTitle);
+       if (catDto != null)  
+           _pairInfo = CatalogueServices.GetPairInfo(catDto, IdA, IdB);
     }
 
 

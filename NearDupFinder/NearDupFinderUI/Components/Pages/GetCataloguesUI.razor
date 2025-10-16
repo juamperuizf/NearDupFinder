@@ -4,7 +4,7 @@
 @using Services.DTOs
 
 @inject NavigationManager Navigation
-@inject CatalogueServices CatalogueServicesInjected
+@inject CatalogueServices CatalogueService
 
 <RoleGuard RequireSupervisor="true">
 <h3>Catalogues</h3>
@@ -65,12 +65,12 @@ else
 
     private void LoadCatalogues()
     {
-        _filteredCatalogues = CatalogueServicesInjected.GetAllCatalogues();
+        _filteredCatalogues = CatalogueService.GetAllCatalogues();
     }
 
     private void ApplyFilters()
     {
-        _filteredCatalogues = CatalogueServicesInjected.FilterCatalogues(_searchText);
+        _filteredCatalogues = CatalogueService.FilterCatalogues(_searchText);
     }
 
 
@@ -89,8 +89,8 @@ else
     {
         try
         {
-            CatalogueServicesInjected.DeleteCatalogue(dto);
-            _filteredCatalogues = CatalogueServicesInjected.GetAllCatalogues();
+            CatalogueService.DeleteCatalogue(dto);
+            _filteredCatalogues = CatalogueService.GetAllCatalogues();
 
         }
         catch (Exception ex)

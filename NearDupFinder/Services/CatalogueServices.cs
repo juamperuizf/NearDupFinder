@@ -226,6 +226,7 @@ public class CatalogueServices
         catalogue.DeletePairInfo(pair);
     }
     
+    
     private void UpdatePairInfoList(Item notCanonical, Catalogue catalogue)
     {
         catalogue.DeleteItemFromPairInfoList(notCanonical);

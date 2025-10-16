@@ -191,38 +191,24 @@ public class CatalogueServices
             catalogue.MergeCluster(clusterA!, clusterB!);
     }
 
-    private static void CreateClusterWith(Catalogue catalogue, Item a, Item b)
-    {
-        var cluster = new Cluster(a, b);
-        catalogue.AddCluster(cluster);
-        catalogue.DeleteItemFromPairInfoList(cluster.Canonical);
-    }
-
-    private static void AddToCluster(Catalogue catalogue, Cluster cluster, Item item)
-    {
-        cluster.AddMember(item);
-        catalogue.DeleteItemFromPairInfoList(item);
-    }
 
 
     public void DiscardDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto)
     {
-        var catalogue = _repository.SearchCatalogue(catalogueDto.Title);
+        ValidateNotNull(catalogueDto, "El catálogo no puede ser nulo");
 
-        if (catalogue == null)
-            throw new NullReferenceException("El catálogo no existe");
+        var catalogue = _repository.SearchCatalogue(catalogueDto.Title)
+            ?? throw new NullReferenceException("El catálogo no existe");
 
-        var pair = catalogue.Pairs.Find(p =>
-            (p.IdA == pairDto.IdA && p.IdB == pairDto.IdB) ||
-            (p.IdA == pairDto.IdB && p.IdB == pairDto.IdA));
-
-        if (pair == null)
-            throw new ArgumentException("El par no existe en el catálogo.");
+        var pair = FindPairInfo(pairDto, catalogue)
+            ?? throw new ArgumentException("El par no existe en el catálogo.");
 
         catalogue.DeletePairInfo(pair);
     }
-    
-    
+
+
+
+
     public List<ClusterDto> GetAllClusterDto(string title)
     {
         Catalogue catalogue = FindCatalogue(title);
@@ -246,9 +232,23 @@ public class CatalogueServices
     {
         return _repository.SearchCatalogue(title);
     }
-    private void UpdatePairInfoList(Item notCanonical, Catalogue catalogue)
+    private static PairInfo? FindPairInfo(PairInfoDto pairDto, Catalogue catalogue)
     {
-        catalogue.DeleteItemFromPairInfoList(notCanonical);
+        var pair = catalogue.Pairs.Find(p =>
+            (p.IdA == pairDto.IdA && p.IdB == pairDto.IdB) ||
+            (p.IdA == pairDto.IdB && p.IdB == pairDto.IdA));
+        return pair;
+    }
+    private static void CreateClusterWith(Catalogue catalogue, Item a, Item b)
+    {
+        var cluster = new Cluster(a, b);
+        catalogue.AddCluster(cluster);
+        catalogue.DeleteItemFromPairInfoList(cluster.Canonical);
+    }
+    private static void AddToCluster(Catalogue catalogue, Cluster cluster, Item item)
+    {
+        cluster.AddMember(item);
+        catalogue.DeleteItemFromPairInfoList(item);
     }
     private static string Normalize(string? text)
     {

@@ -51,14 +51,14 @@ public class UserService
     }
     
     
+    
     public User Login(string email, string password)
     {
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             throw new ArgumentException("Email y contraseña son requeridos");
         
-        User user = SearchUser(email);
-        if (user == null)
-            throw new ArgumentException("Usuario no encontrado");
+        User user = SearchUser(email)
+           ?? throw new ArgumentException("Usuario no encontrado");
 
         if (user.Password != User.HashPassword(password))
             throw new UnauthorizedAccessException("Contraseña incorrecta");
@@ -82,6 +82,7 @@ public class UserService
     }
     
     
+    
     public List<UserDto> GetAllUserDto()
     {
         return UserDto.GetAllUserDto(_repository.GetAll());
@@ -92,6 +93,7 @@ public class UserService
     }
 
     
+    
     private void ValidateAdminPrivileges(User actingUser, string action)
     {
         if (actingUser.UserRole != User.Role.Admin && actingUser.UserRole != User.Role.AdminSupervisor)
@@ -100,17 +102,14 @@ public class UserService
     private void ValidateNullUser(User user)
     {
         if (user == null)
-        {
             throw new ArgumentException("El user no puede ser nulo");
-        }
     }
     private void ValidateDuplicateUser(User user)
     {
         User userNull = SearchUser(user.Email);
+        
         if (userNull != null)
-        {
             throw new ArgumentException("El user ya fue agregado a la lista");
-        }
     }
     private User ValidateReturnUserExistsWithEmail(string email)
     {
@@ -121,9 +120,9 @@ public class UserService
     }
     private User GetExistingUser(UserDto dto)
     {
-        var existingUser = SearchUser(dto.Email);
-        if (existingUser == null)
-            throw new ArgumentException("No se encontró el usuario a editar");
+        var existingUser = SearchUser(dto.Email)
+            ?? throw new ArgumentException("No se encontró el usuario a editar");
+        
         return existingUser;
     }
     private void EnsureAdminRoleIsNotRemoved(User existingUser, UserDto dto)

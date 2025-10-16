@@ -13,12 +13,14 @@ public class CatalogueServices
     }
 
     
+    
     public void CreateCatalogue(CatalogueDto dto)
     {
         ValidateNotNull(dto, "El catálogo no puede ser nulo");
         var catalogue = dto.ToDomain();
         _repository.AddCatalogue(catalogue);
     }
+    
     public void EditCatalogue(CatalogueDto dto, string oldTitle)
     {
         ValidateNotNull(dto , "El catálogo no puede ser nulo");
@@ -29,11 +31,13 @@ public class CatalogueServices
         catalogue.Title = dto.Title;
         catalogue.Description = dto.Description;
     }
+    
     public void DeleteCatalogue(CatalogueDto dto)
     {
         ValidateNotNull(dto,"El catálogo a eliminar no puede ser nulo");
         _repository.DeleteCatalogue(dto.Title);
     }
+    
     public List<CatalogueDto> GetAllCatalogues()
     {
         return _repository.Catalogues
@@ -41,13 +45,14 @@ public class CatalogueServices
             .ToList();
     }
 
-
+    
     
     public Item CreateItem(ItemDto dto)
     {
         Catalogue catalogue = SearchCatalogue(dto.CatalogueTitle);
         return catalogue.CreateItem(dto.Title, dto.Description, catalogue, dto.Brand, dto.Model, dto.Category);
     }
+    
     public Item EditItem(ItemDto dto, string title)
     {
         Catalogue newCatalogue = SearchCatalogue(dto.CatalogueTitle);
@@ -61,11 +66,13 @@ public class CatalogueServices
 
         return changedItem;
     }
+    
     public void DeleteItem(int id, string title)
     {
         Catalogue catalogue = SearchCatalogue(title);
         catalogue.DeleteItem(id);
     }
+    
     public CatalogueDto? SearchCatalogueDto(string title)
     {
         if (string.IsNullOrWhiteSpace(title))
@@ -77,33 +84,54 @@ public class CatalogueServices
 
         return CatalogueDto.ToDto(catalogue);
     }
+    public List<CatalogueDto> FilterCatalogues(string searchText)
+    {
+        if (string.IsNullOrWhiteSpace(searchText))
+            return GetAllCatalogues();
+
+        string normalizedSearch = Normalize(searchText);
+
+        return _repository.Catalogues
+            .Select(CatalogueDto.ToDto)
+            .Where(c =>
+                Normalize(c.Title).Contains(normalizedSearch) ||
+                Normalize(c.Description).Contains(normalizedSearch)
+            )
+            .ToList();
+    }
+
+
+
+    
     public List<ItemDto> GetItemsFromCatalogue(string catalogueTitle)
     {
         var catalogue = SearchCatalogue(catalogueTitle);
         return ItemDto.GetAllItemDto(catalogue.Items);
     }
+    
     public List<ItemDto> GetAllItemsFromAllCatalogues()
     {
         var allItems = _repository.Catalogues
-            .SelectMany(c => c.Items)
-            .ToList();
+            .SelectMany(c => c.Items).ToList();
 
         return ItemDto.GetAllItemDto(allItems);
     }
-
-
+    
+    
 
     
     public void RemoveItemFromCluster(Catalogue catalogue, Item item)
     {
         catalogue.RemoveItemFromCluster(item);
     }
+    
     public void ChangeCatalogue(Item item, Catalogue oldCatalogue, Catalogue newCatalogue)
     {
         oldCatalogue.DeleteItem(item.Id);
         newCatalogue.CreateItem(item.Title,item.Description,newCatalogue, item.Brand,item.Model,item.Category);
         item.Catalogue = newCatalogue;
     }
+    
     public ItemDto SearchItem(int id)
     {
         return ItemDto.ToDto(_repository
@@ -111,6 +139,7 @@ public class CatalogueServices
             .SelectMany(c => c.Items)
             .FirstOrDefault(item => item.Id == id));
     }
+    
     
     
     public List<PairInfoDto> GetAllPairInfos(CatalogueDto dto)
@@ -129,6 +158,7 @@ public class CatalogueServices
 
         return pairInfos;
     }
+    
     public PairInfoDto GetPairInfo(CatalogueDto cat, int idA, int idB)
     {
         return GetAllPairInfos(cat).FirstOrDefault(p =>
@@ -136,6 +166,7 @@ public class CatalogueServices
             (p.IdA == idB && p.IdB == idA));
 
     }
+    
     //Falta CleanCode
     public void ConfirmDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto)
     {
@@ -176,6 +207,7 @@ public class CatalogueServices
             catalogue.Clusters.Remove(clusterItemB);
         }
     }
+    
     //Falta CleanCode
     public void DiscardDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto)
     {
@@ -193,11 +225,14 @@ public class CatalogueServices
 
         catalogue.DeletePairInfo(pair);
     }
+    
     private void UpdatePairInfoList(Item notCanonical, Catalogue catalogue)
     {
         catalogue.DeleteItemFromPairInfoList(notCanonical);
 
     }
+    
+    
     
     
     public List<ClusterDto> GetAllClusterDto(string title)
@@ -206,12 +241,14 @@ public class CatalogueServices
         List<Cluster> clusters = catalogue.Clusters;
         return ClusterDto.GetAllClusterDto(clusters);
     }
+    
     public void FusionCanonical(ItemDto canonicalDto, string catalogueTitle)
     {
         Catalogue catalogue = SearchCatalogue(catalogueTitle);
         Cluster cluster = catalogue.FindCluster(catalogue.SearchItem(canonicalDto.Id));
         cluster.UpdateCanonicalAttributes();
     }
+    
     public string ItemDtoState(int id, string catalogueTitle)
     {
         Catalogue catalogue = SearchCatalogue(catalogueTitle);
@@ -219,9 +256,23 @@ public class CatalogueServices
     }
     
     
+    
+    
     private Catalogue SearchCatalogue(string title)
     {
         return _repository.SearchCatalogue(title);
+    }
+    private static string Normalize(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            return string.Empty;
+
+        text = text.ToLowerInvariant();
+        text = text.Normalize(System.Text.NormalizationForm.FormD);
+        var chars = text.Where(c =>
+            System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) !=
+            System.Globalization.UnicodeCategory.NonSpacingMark);
+        return new string(chars.ToArray());
     }
     private static void ValidateNotNull(CatalogueDto dto, string message)
     {

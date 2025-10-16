@@ -16,7 +16,7 @@ public class Catalogue
         Description = description;
     }
     
-    public string Title
+    public string? Title
     {
         get => _title;
         set
@@ -25,7 +25,7 @@ public class Catalogue
             _title = value;
         }
     }
-    public string Description
+    public string? Description
     {
         get => _description;
         set

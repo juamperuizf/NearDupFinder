@@ -24,8 +24,10 @@ namespace ServicesTests
         {
             _repo = new CatalogueList();
             _service = new CatalogueServices(_repo);
+            
             _catalogue = new Catalogue();
             _repo.AddCatalogue(_catalogue);
+            
             Item item = new Item( "Titulo", "Descripcion", _catalogue);
             _dto = ItemDto.ToDto(item);
         }
@@ -555,8 +557,8 @@ namespace ServicesTests
         public void UpdatePairInfoList_WhenItemIsInPairs_ShouldRemoveThosePairs()
         {
             // Arrange
-var catalogue = new Catalogue("title", "descripcion");
-_repo.Catalogues.Add(catalogue);
+            var catalogue = new Catalogue("title", "descripcion");
+            _repo.Catalogues.Add(catalogue);
         
             var item1 = new Item ("Title1", "Description1", catalogue, "BrandX1", "ModelY1", "CategoryZ1");
             var item2 = new Item ("Title2", "Description2", catalogue, "BrandX2", "ModelY2", "CategoryZ2");
@@ -620,5 +622,21 @@ _repo.Catalogues.Add(catalogue);
             Assert.IsNull(result);
         }
 
+        [TestMethod]
+        public void FilterCatalogues_WhenTextMatchesTitle_ShouldReturnMatching()
+        {
+            // Arrange
+            _repo.AddCatalogue(new Catalogue("Electrónica", "Celulares y accesorios"));
+            _repo.AddCatalogue(new Catalogue("Hogar", "Cocina y electrodomésticos"));
+            _repo.AddCatalogue(new Catalogue("Deportes", "Artículos de gimnasio"));
+
+            // Act
+            var result = _service.FilterCatalogues("electrónica");
+
+            // Assert
+            Assert.AreEqual(1, result.Count);
+            Assert.AreEqual("Electrónica", result[0].Title);
+        }
+        
     }
 }

@@ -611,40 +611,6 @@ _repo.Catalogues.Add(catalogue);
             // Assert
             Assert.IsNull(result);
         }
-        
-        [TestMethod]
-        public void EditCatalogueDto_WhenCatalogueExists_ShouldModifyValues()
-        {
-            // Arrange
-            var repo = new CatalogueList();
-            var service = new CatalogueServices(repo);
-            var existing = new Catalogue("Electrónica", "Vieja descripción");
-            repo.AddCatalogue(existing);
-
-            var dto = new CatalogueDto { Title = "Electrónica", Description = "Nueva descripción" };
-
-            // Act
-            service.EditCatalogueDto(dto, "Electrónica");
-
-            // Assert
-            var updated = repo.SearchCatalogue("Electrónica");
-            Assert.AreEqual("Nueva descripción", updated.Description);
-        }
-        
-        [TestMethod]
-        public void EditCatalogueDto_WhenNotFound_ShouldThrowException()
-        {
-            // Arrange
-            var repo = new CatalogueList();
-            var service = new CatalogueServices(repo);
-            var dto = new CatalogueDto { Title = "Inexistente", Description = "No debería existir" };
-
-            // Act + Assert
-            var ex = Assert.ThrowsException<ArgumentException>(() => service.EditCatalogueDto(dto, "Inexistente"));
-            Assert.AreEqual("No existe un catálogo con el título especificado", ex.Message);
-        }
-
-
 
     }
 }

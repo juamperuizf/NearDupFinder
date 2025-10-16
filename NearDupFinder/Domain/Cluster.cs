@@ -7,7 +7,8 @@ public class Cluster
     private Item _canonical;
     public List<Item> Members => _members;
     public Item Canonical => _canonical;
-    
+    private AuditLogEntry _entry;
+    public AuditLogEntry Entry  { get; set; } = new AuditLogEntry();
     public Cluster(Item itemA, Item itemB)
     {
         ValidateSameCatalogue(itemA, itemB);
@@ -50,14 +51,43 @@ public class Cluster
             .ThenBy(i => i.Id)
             .First();
     }
-    
+
     public void UpdateCanonicalAttributes()
     {
-        _canonical.Brand ??= GetLongestValue(i => i.Brand);
-        _canonical.Model ??= GetLongestValue(i => i.Model);
-        _canonical.Category ??= GetLongestValue(i => i.Category);
-    }
+        var details = new List<string>();
+        if (_canonical.Brand == null)
+        {
+            _canonical.Brand = GetLongestValue(i => i.Brand);
+            if (_canonical.Brand != null)
+            {
+                details.Add($" Brand: '{_canonical.Brand}'");
+            }
+        }
+
+        if (_canonical.Model == null)
+        {
+            _canonical.Model = GetLongestValue(i => i.Model);
+            if (_canonical.Brand != null)
+            {
+                details.Add($" Model: '{_canonical.Model}'");
+            }
+        }
+
+        if (_canonical.Category == null)
+            {
+                _canonical.Category = GetLongestValue(i => i.Category);
+                if (_canonical.Brand != null)
+                {
+                    details.Add($" Category: '{_canonical.Category}'");
+                }
+            }
+
+        Entry.Details = details.Count > 0 
+            ? string.Join(", ", details) 
+            : "No hubo cambios en atributos";
+        }
     
+
     private bool IsCanonical(Item item)
     {
         return item == _canonical;

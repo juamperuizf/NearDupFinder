@@ -8,6 +8,7 @@ public class Catalogue
     private readonly List<Cluster> _clusters = new();
     private readonly List<Item> _items = new();
     private readonly List<PairInfo> _pairs = new();
+    private readonly List<AuditLogEntry> _entrys = new();
 
     public Catalogue() { }
     public Catalogue(string title, string description)
@@ -37,6 +38,7 @@ public class Catalogue
     public List<Cluster> Clusters => _clusters;
     public List<Item> Items => _items;
     public List<PairInfo> Pairs => _pairs;
+    public List<AuditLogEntry> Entrys => _entrys;
 
     public Item CreateItem(string title, string description, Catalogue catalogue,
         string? brand = null, string? model = null, string? category = null)
@@ -221,7 +223,14 @@ public class Catalogue
         var pair = detector.BuildPairInfo(item, existing);
 
         if (pair.Score >= 0.6)
+        {
             AddPairInfo(pair);
+            
+            AuditLogEntry entry = new AuditLogEntry();
+            entry.End = DateTimeOffset.UtcNow;
+            entry.Details = $"Duplicate detection of item '{item.Id}' with item '{existing.Id}' in catalogue '{item.Catalogue.Title}'.";
+            item.Catalogue.Entrys.Add(entry);
+        }
     }
     private void DetectPossibleDuplicates(Item item)
     {

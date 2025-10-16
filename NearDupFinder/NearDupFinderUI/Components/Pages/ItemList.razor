@@ -6,6 +6,7 @@
 
 @inject NavigationManager Navigation
 @inject CatalogueServices CatalogueServicesInjected
+@inject SessionLogic SessionLogic
 
 <RoleGuard RequireSupervisor="true">
 <h3>Items</h3>
@@ -152,11 +153,12 @@ else
         Navigation.NavigateTo($"/Item");
     }
     
-    private void DeleteItem(int id, string catalogue)
+    private async void  DeleteItem(int id, string catalogue)
     {
         try
         {
-            CatalogueServicesInjected.DeleteItem(id, catalogue);
+            string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
+            CatalogueServicesInjected.DeleteItem(id, catalogue, currentUserEmail);
             LoadItems();
             ApplyFilters(); 
         }

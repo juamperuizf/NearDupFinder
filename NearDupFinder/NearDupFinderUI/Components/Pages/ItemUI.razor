@@ -3,53 +3,55 @@
 @using Services
 @using Services.DTOs
 
+
 @inject NavigationManager Navigation
 @inject CatalogueServices CatalogueServicesInjected
+@inject SessionLogic SessionLogic
 
 <RoleGuard RequireSupervisor="true">
 <h3>Item</h3>
 
-<EditForm Model="@item" OnValidSubmit="OnSubmit">
+<EditForm Model="@_item" OnValidSubmit="OnSubmit">
     <DataAnnotationsValidator />
     <ValidationSummary />
 
     <div class="form-group">
         <label for="title">Title</label>
-        <InputText id="title" @bind-Value="item.Title" class="form-control" />
-        <ValidationMessage For="@(() => item.Title)" />
+        <InputText id="title" @bind-Value="_item.Title" class="form-control" />
+        <ValidationMessage For="@(() => _item.Title)" />
     </div>
 
     <div class="form-group">
         <label for="description">Description</label>
-        <InputText id="description" @bind-Value="item.Description" class="form-control" />
-        <ValidationMessage For="@(() => item.Description)" />
+        <InputText id="description" @bind-Value="_item.Description" class="form-control" />
+        <ValidationMessage For="@(() => _item.Description)" />
     </div>
 
     <div class="form-group">
         <label>Catalogue</label>
-        <select class="form-control" @bind="item.CatalogueTitle">
+        <select class="form-control" @bind="_item.CatalogueTitle">
             <option value="" disabled selected>Seleccione un catálogo</option>
             @foreach (var catalogue in catalogues)
             {
                 <option value="@catalogue.Title">@catalogue.Title</option>
             }
         </select>
-        <ValidationMessage For="@(() => item.CatalogueTitle)" />
+        <ValidationMessage For="@(() => _item.CatalogueTitle)" />
     </div>
 
     <div class="form-group">
         <label for="brand">Brand</label>
-        <InputText id="brand" @bind-Value="item.Brand" class="form-control" />
+        <InputText id="brand" @bind-Value="_item.Brand" class="form-control" />
     </div>
 
     <div class="form-group">
         <label for="model">Model</label>
-        <InputText id="model" @bind-Value="item.Model" class="form-control" />
+        <InputText id="model" @bind-Value="_item.Model" class="form-control" />
     </div>
 
     <div class="form-group">
         <label for="category">Category</label>
-        <InputText id="category" @bind-Value="item.Category" class="form-control" />
+        <InputText id="category" @bind-Value="_item.Category" class="form-control" />
     </div>
 
     <button type="submit" class="btn btn-primary mt-2">Save</button>
@@ -58,12 +60,12 @@
 </RoleGuard>
 
 @code {
-    private ItemDto item = new ItemDto();
+    private ItemDto _item = new ItemDto();
     private List<CatalogueDto> catalogues = new();
 
     protected override void OnInitialized()
     {
-        item = new ItemDto();
+        _item = new ItemDto();
         LoadCatalogues();
     }
     
@@ -79,10 +81,11 @@
         }
     }
     
-    public void OnSubmit()
+    public async void OnSubmit()
     {
         try{
-            CatalogueServicesInjected.CreateItem(item);
+            string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
+            CatalogueServicesInjected.CreateItem(_item, currentUserEmail);
         Navigation.NavigateTo("/ItemList");
         }
         catch (Exception ex)

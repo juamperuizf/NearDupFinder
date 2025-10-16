@@ -6,6 +6,7 @@
 
 @inject CatalogueServices CatalogueServicesInjected
 @inject NavigationManager NavigationManager
+@inject SessionLogic SessionLogic
 
 
 <h3 class="mb-4">Clusters</h3>
@@ -148,10 +149,17 @@ else
     }
 
 
-    private void FusionMember(ItemDto canonical)
+    private async void FusionMember(ItemDto canonical)
     {
-        CatalogueServicesInjected.FusionCanonical(canonical, selectedCatalogue);
-        LoadClusters();
+        try
+        {
+            string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
+            CatalogueServicesInjected.FusionCanonical(canonical, selectedCatalogue, currentUserEmail);
+            LoadClusters();
+        }catch(Exception ex)
+        {
+            Console.WriteLine($"Error al fusionar item: {ex.Message}");
+        }
     }
 
 

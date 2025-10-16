@@ -1,5 +1,6 @@
 using Domain;
 using Repository.Interfaces;
+using Services.Audit;
 using Services.DTOs;
 
 namespace Services;
@@ -8,10 +9,14 @@ public class CatalogueServices
 {
     private readonly ICatalogueList _repository;
     private readonly DuplicateDetector _detector = new();
+    private readonly AuditService _auditService;
+
     
-    public CatalogueServices(ICatalogueList repository)
+    public CatalogueServices(ICatalogueList repository, AuditService auditService)
     {
         _repository = repository;
+        _auditService = auditService;
+
     }
 
     public void CreateCatalogue(CatalogueDto dto)
@@ -66,15 +71,8 @@ public class CatalogueServices
     {
         return _repository.SearchCatalogue(title);
     }
-  
     
-    public Item CreateItem(ItemDto dto, Catalogue catalogue)
-    {
-        Item item = dto.ToDomain(catalogue);
-        return catalogue.CreateItem(item.Title, item.Description, catalogue, item.Brand, item.Model, item.Category);
-         
-    }
-    public Item EditItem(ItemDto dto, string title)
+    public Item EditItem(ItemDto dto, string title, string actingUserEmail)
     {
         Catalogue newCatalogue = SearchCatalogue(dto.CatalogueTitle);
         Catalogue oldCatalogue = SearchCatalogue(title);
@@ -84,13 +82,23 @@ public class CatalogueServices
         {
             ChangeCatalogue(changedItem, oldCatalogue, newCatalogue);
         }
-
+        _auditService.Log(
+            actingUserEmail,
+            "Edit Item",
+            $"Item '{changedItem.Id}' in catalogue '{changedItem.Catalogue.Title}' has been edited."
+        );
         return changedItem;
     }
-    public void DeleteItem(int id, string title)
+    public void DeleteItem(int id, string title, string actingUserEmail)
     {
         Catalogue catalogue = SearchCatalogue(title);
         catalogue.DeleteItem(id);
+        _auditService.Log(
+            actingUserEmail,
+            "Delete Item",
+            $"Item '{id}' in catalogue '{title}' has been deleted."
+        );
+        
     }
     public List<Item> GetAllItems(Catalogue catalogue)
     {
@@ -167,7 +175,7 @@ public class CatalogueServices
 
 
         //Falta CleanCode
-    public void ConfirmDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto)
+    public void ConfirmDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto, string actingUserEmail)
     {
         var catalogue = _repository.SearchCatalogue(catalogueDto.Title);
 
@@ -208,6 +216,13 @@ public class CatalogueServices
             catalogue.MergeCluster(clusterItemA, clusterItemB);
             catalogue.Clusters.Remove(clusterItemB);
         }
+        
+        _auditService.Log(
+            actingUserEmail,
+            "Confirmed duplicate",
+            $"Confirm duplicate of item '{itemA.Id}' and '{itemB.Id}' in catalogue '{itemA.Catalogue.Title}'."
+        );
+        
     }
 
     private void UpdatePairInfoList(Item notCanonical, Catalogue catalogue)
@@ -217,7 +232,7 @@ public class CatalogueServices
     }
 
     //Falta CleanCode
-    public void DiscardDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto)
+    public void DiscardDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto, string actingUserEmail)
     {
         var catalogue = _repository.SearchCatalogue(catalogueDto.Title);
 
@@ -231,14 +246,41 @@ public class CatalogueServices
         if (pair == null)
             throw new ArgumentException("El par no existe en el catálogo.");
 
+        _auditService.Log(
+            actingUserEmail,
+            "Discarded duplicate",
+            $"Discarded duplicate of item '{pair.IdA}' and '{pair.IdB}' in catalogue '{catalogue.Title}'."
+        );
+        
         catalogue.DeletePairInfo(pair);
     }
 
-    public Item CreateItem(ItemDto dto)
+    public Item CreateItem(ItemDto dto, string actingUserEmail)
     {
+        ;
         Catalogue catalogue = SearchCatalogue(dto.CatalogueTitle);
-        return catalogue.CreateItem(dto.Title, dto.Description, catalogue, dto.Brand, dto.Model, dto.Category);
-
+        DateTimeOffset startDet = DateTimeOffset.UtcNow;
+        Item result = catalogue.CreateItem(dto.Title, dto.Description, catalogue, dto.Brand, dto.Model, dto.Category);
+        _auditService.Log(
+            actingUserEmail,
+            "Create Item",
+            $"Item '{result.Id}' added to catalogue '{result.Catalogue.Title}'."
+        );
+        if (catalogue.Entrys.Count > 0)
+        {
+            foreach (var e in catalogue.Entrys)
+            {
+                _auditService.Log(
+                    actingUserEmail,
+                    "Duplicate detected",
+                    $"{e.Details} Duration '{e.End - startDet}'."
+                );
+            }
+            catalogue.Entrys.Clear();
+        }
+      
+        
+        return result;
     }
 
     public List<ClusterDto> GetAllClusterDto(string title)
@@ -248,11 +290,17 @@ public class CatalogueServices
         return ClusterDto.GetAllClusterDto(clusters);
     }
 
-    public void FusionCanonical(ItemDto canonicalDto, string catalogueTitle)
+    public void FusionCanonical(ItemDto canonicalDto, string catalogueTitle, string actingUserEmail)
     {
         Catalogue catalogue = SearchCatalogue(catalogueTitle);
         Cluster cluster = catalogue.FindCluster(catalogue.SearchItem(canonicalDto.Id));
         cluster.UpdateCanonicalAttributes();
+        
+        _auditService.Log(
+            actingUserEmail,
+            "Fusion members to canonical",
+            $"Fusioned members to canonical '{canonicalDto.Id}' updating if a field was empty to the longest present in the members: {cluster.Entry.Details}."
+        );
     }
 
     public string ItemDtoState(int id, string catalogueTitle)

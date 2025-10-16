@@ -1,3 +1,5 @@
+using Services.Audit;
+
 namespace Services;
 using Repository.Interfaces; 
 using Services.DTOs;
@@ -6,8 +8,9 @@ using Domain;
 public class UserService
 {
     private readonly IUserList _userList;
+    private readonly AuditService _auditService;
 
-    public UserService(IUserList userList)
+    public UserService(IUserList userList, AuditService auditService)
     {
         if (userList == null)
         {
@@ -15,6 +18,7 @@ public class UserService
         }
 
         _userList = userList;
+        _auditService = auditService;
     }
     
     private void ValidateNullUser(User user)
@@ -54,6 +58,13 @@ public class UserService
         User user = dto.ToDomain(password);
         User newUser = new User(user.Name, user.Surname, user.Email, user.BirthDate, password, user.UserRole);
         AddUser(newUser);
+        
+        _auditService.Log(
+            actingUserEmail,
+            "Created user",
+            $"Created user '{newUser.Email}'."
+        );
+        
         return newUser;
     }
     public void AddUser(User user)
@@ -106,7 +117,12 @@ public class UserService
             (existingUser.UserRole == User.Role.AdminSupervisor ? User.Role.AdminSupervisor : User.Role.Admin) 
             : User.Role.Supervisor;
         
-
+        _auditService.Log(
+            actingUserEmail,
+            "Edited user",
+            $"Edited user '{existingUser.Email}'."
+        );
+        
         return existingUser;
     }
     

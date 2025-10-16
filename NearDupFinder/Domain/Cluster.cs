@@ -98,18 +98,6 @@ public class Cluster
             throw new ArgumentException("Los ítems deben pertenecer al mismo catálogo");
     }
 
-    private void UpdateCanonicalFromItem(Item newItem)
-    {
-        if (string.IsNullOrWhiteSpace(_canonical.Brand))
-            _canonical.Brand = newItem.Brand;
-
-        if (string.IsNullOrWhiteSpace(_canonical.Model))
-            _canonical.Model = newItem.Model;
-
-        if (string.IsNullOrWhiteSpace(_canonical.Category))
-            _canonical.Category = newItem.Category;
-    }
-
     private string? GetLongestValue(Func<Item, string?> selector)
     {
         return _members

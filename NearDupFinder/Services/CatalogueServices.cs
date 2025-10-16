@@ -49,14 +49,14 @@ public class CatalogueServices
     
     public Item CreateItem(ItemDto dto)
     {
-        Catalogue catalogue = SearchCatalogue(dto.CatalogueTitle);
+        Catalogue catalogue = FindCatalogue(dto.CatalogueTitle);
         return catalogue.CreateItem(dto.Title, dto.Description, catalogue, dto.Brand, dto.Model, dto.Category);
     }
     
     public Item EditItem(ItemDto dto, string title)
     {
-        Catalogue newCatalogue = SearchCatalogue(dto.CatalogueTitle);
-        Catalogue oldCatalogue = SearchCatalogue(title);
+        Catalogue newCatalogue = FindCatalogue(dto.CatalogueTitle);
+        Catalogue oldCatalogue = FindCatalogue(title);
         Item changedItem = oldCatalogue.EditItem(dto.Id, dto.Title, dto.Description, oldCatalogue, dto.Brand, dto.Model, dto.Category);
         
         if (oldCatalogue.Title != newCatalogue.Title)
@@ -69,7 +69,7 @@ public class CatalogueServices
     
     public void DeleteItem(int id, string title)
     {
-        Catalogue catalogue = SearchCatalogue(title);
+        Catalogue catalogue = FindCatalogue(title);
         catalogue.DeleteItem(id);
     }
     
@@ -99,13 +99,10 @@ public class CatalogueServices
             )
             .ToList();
     }
-
-
-
     
     public List<ItemDto> GetItemsFromCatalogue(string catalogueTitle)
     {
-        var catalogue = SearchCatalogue(catalogueTitle);
+        var catalogue = FindCatalogue(catalogueTitle);
         return ItemDto.GetAllItemDto(catalogue.Items);
     }
     
@@ -117,8 +114,6 @@ public class CatalogueServices
         return ItemDto.GetAllItemDto(allItems);
     }
     
-    
-
     
     public void RemoveItemFromCluster(Catalogue catalogue, Item item)
     {
@@ -156,8 +151,6 @@ public class CatalogueServices
             )
             .ToList();
     }
-
-    
     
     public List<PairInfoDto> GetAllPairInfos(CatalogueDto dto)
     {
@@ -244,39 +237,30 @@ public class CatalogueServices
     }
     
     
-    private void UpdatePairInfoList(Item notCanonical, Catalogue catalogue)
-    {
-        catalogue.DeleteItemFromPairInfoList(notCanonical);
-
-    }
-    
-    
     
     
     public List<ClusterDto> GetAllClusterDto(string title)
     {
-        Catalogue catalogue = SearchCatalogue(title);
+        Catalogue catalogue = FindCatalogue(title);
         List<Cluster> clusters = catalogue.Clusters;
         return ClusterDto.GetAllClusterDto(clusters);
     }
     
     public void FusionCanonical(ItemDto canonicalDto, string catalogueTitle)
     {
-        Catalogue catalogue = SearchCatalogue(catalogueTitle);
+        Catalogue catalogue = FindCatalogue(catalogueTitle);
         Cluster cluster = catalogue.FindCluster(catalogue.SearchItem(canonicalDto.Id));
         cluster.UpdateCanonicalAttributes();
     }
     
     public string ItemDtoState(int id, string catalogueTitle)
     {
-        Catalogue catalogue = SearchCatalogue(catalogueTitle);
+        Catalogue catalogue = FindCatalogue(catalogueTitle);
         return catalogue.ItemState(id);
     }
     
     
-    
-    
-    private Catalogue SearchCatalogue(string title)
+    private Catalogue FindCatalogue(string title)
     {
         return _repository.SearchCatalogue(title);
     }
@@ -287,27 +271,21 @@ public class CatalogueServices
 
         text = text.ToLowerInvariant();
         text = text.Normalize(System.Text.NormalizationForm.FormD);
+
         var chars = text.Where(c =>
-            System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) !=
-            System.Globalization.UnicodeCategory.NonSpacingMark);
+            System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c)
+            != System.Globalization.UnicodeCategory.NonSpacingMark);
+
         return new string(chars.ToArray());
     }
-    private static void ValidateNotNull(CatalogueDto dto, string message)
+    private static void ValidateNotNull(object? obj, string message)
     {
-        if (dto == null)
+        if (obj is null)
             throw new NullReferenceException(message);
     }
-    private static void ValidateNotEmpty(string value, string message)
+    private void UpdatePairInfoList(Item notCanonical, Catalogue catalogue)
     {
-        if (string.IsNullOrWhiteSpace(value))
-            throw new ArgumentException(message);
-    }
-    private static void ValidateCatalogueNotNull(Catalogue catalogue,string message)
-    {
-        if (catalogue == null)
-        {
-            throw new NullReferenceException(message);
-        }
+        catalogue.DeleteItemFromPairInfoList(notCanonical);
     }
 
 }

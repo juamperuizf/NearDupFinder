@@ -486,5 +486,27 @@ namespace Services.Tests
                 StringAssert.Contains(ex.Message, "último usuario");
             }
         
+        [TestMethod]
+        public void DeleteUser_WhenIsLastAdmin_ShouldThrowException()
+        {
+            // Arrange
+            var repo = new UserList();
+            var service = new UserService(repo);
+
+            var admin = new User("Admin", "Admin", "admin@mail.com", new DateTime(1990, 1, 1), "Pass.123", User.Role.AdminSupervisor);
+            var supervisor = new User("Sup", "Sup", "sup@mail.com", new DateTime(1995, 5, 5), "Pass.123", User.Role.Supervisor);
+            repo.AddUser(admin);
+            repo.AddUser(supervisor);
+
+            // Act
+            Exception ex = Assert.ThrowsException<InvalidOperationException>(
+                () => service.DeleteUser(admin.Email)
+            );
+
+            // Assert
+            StringAssert.Contains(ex.Message, "último administrador");
+        }
+
+        
     }
 }

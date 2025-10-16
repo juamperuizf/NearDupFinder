@@ -7,19 +7,19 @@ using Domain;
 
 public class UserService
 {
-    private readonly IUserList _userList;
+    private readonly IUserList _repository;
     private readonly AuditService _auditService;
 
-    public UserService(IUserList userList, AuditService auditService)
-    {
-        if (userList == null)
-        {
-            throw new ArgumentException("El repositorio no puede ser nulo");
-        }
 
-        _userList = userList;
+    public UserService(IUserList repository, AuditService auditService)
+    {
+        if (repository == null)
+            throw new ArgumentException("El repositorio no puede ser nulo");
+
+        _repository = repository;
         _auditService = auditService;
     }
+
     
     
     public User CreateUser(UserDto dto, string password, string actingUserEmail)

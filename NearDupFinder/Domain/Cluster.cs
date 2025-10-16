@@ -37,7 +37,6 @@ public class Cluster
         if (IsCanonical(item) && _members.Count > 0)
         {
             SelectCanonicalItem();
-            UpdateCanonicalAttributes();
         }
     }
 
@@ -60,27 +59,27 @@ public class Cluster
             _canonical.Brand = GetLongestValue(i => i.Brand);
             if (_canonical.Brand != null)
             {
-                details.Add($" Brand: '{_canonical.Brand}'");
+                details.Add($"Brand: '{_canonical.Brand}'");
             }
         }
 
         if (_canonical.Model == null)
         {
             _canonical.Model = GetLongestValue(i => i.Model);
-            if (_canonical.Brand != null)
+            if (_canonical.Model != null)
             {
                 details.Add($" Model: '{_canonical.Model}'");
             }
         }
 
         if (_canonical.Category == null)
-            {
+        {
                 _canonical.Category = GetLongestValue(i => i.Category);
-                if (_canonical.Brand != null)
+                if (_canonical.Category != null)
                 {
-                    details.Add($" Category: '{_canonical.Category}'");
+                    details.Add($"Category: '{_canonical.Category}'");
                 }
-            }
+        }
 
         Entry.Details = details.Count > 0 
             ? string.Join(", ", details) 

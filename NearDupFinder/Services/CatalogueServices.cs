@@ -8,7 +8,6 @@ namespace Services;
 public class CatalogueServices
 {
     private readonly ICatalogueList _repository;
-    private readonly DuplicateDetector _detector = new();
     private readonly AuditService _auditService;
 
     public CatalogueServices(ICatalogueList repository, AuditService auditService)
@@ -232,17 +231,20 @@ public class CatalogueServices
         List<Cluster> clusters = catalogue.Clusters;
         return ClusterDto.GetAllClusterDto(clusters);
     }
-    public void FusionCanonical(ItemDto canonicalDto, string catalogueTitle)
+    public void FusionCanonical(ItemDto canonicalDto, string catalogueTitle, string actingUserEmail)
     {
         Catalogue catalogue = GetCatalogueByTitle(catalogueTitle);
         Cluster? cluster = catalogue.FindCluster(catalogue.SearchItem(canonicalDto.Id));
-        if (cluster != null) cluster.UpdateCanonicalAttributes();
+    
+        if (cluster != null)
+        {
+            cluster.UpdateCanonicalAttributes();
+            _auditService.Log("Fusion members to canonical", actingUserEmail,
+                $"Fusioned members to canonical '{canonicalDto.Id}' updating if a field was empty to the longest present in the members: " +
+                $" Model: '{cluster.Canonical.Model}',  Category: '{cluster.Canonical.Category}'.");
+        }
     }
-    public string ItemDtoState(int id, string catalogueTitle)
-    {
-        Catalogue catalogue = GetCatalogueByTitle(catalogueTitle);
-        return catalogue.ItemState(id);
-    }
+
     
     
     private Catalogue GetCatalogueByTitle(string? title)

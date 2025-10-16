@@ -27,9 +27,9 @@ namespace ServicesTests
         {
             _auditService = new AuditService();
             _repo = new CatalogueList();
-            _service = new CatalogueServices(_repo);
-            
-            _catalogue = new Catalogue();
+            _service = new CatalogueServices(_repo, _auditService);
+            _catalogue = new Catalogue("_title", "descrip");
+
             _repo.AddCatalogue(_catalogue);
             
             Item item = new Item( "Titulo", "Descripcion", _catalogue);
@@ -117,7 +117,7 @@ namespace ServicesTests
             var service = new CatalogueServices(repo, _auditService);
             var dto = new CatalogueDto { Title = "Inexistente", Description = "No debería existir" };
 
-            var ex = Assert.ThrowsException<NullReferenceException>(() => service.EditCatalogue(dto, "NoExiste"));
+            var ex = Assert.ThrowsException<ArgumentException>(() => service.EditCatalogue(dto, "NoExiste"));
             Assert.AreEqual("No existe un catálogo con el título especificado", ex.Message);
         }
 
@@ -619,7 +619,7 @@ namespace ServicesTests
         {
             // Arrange
             var repo = new CatalogueList();
-            var service = new CatalogueServices(repo);
+            var service = new CatalogueServices(repo, _auditService);
 
             // Act
             var result = service.SearchCatalogueDto("Inexistente");
@@ -711,7 +711,7 @@ namespace ServicesTests
         public void SearchCatalogueDto_WhenTitleIsEmpty_ShouldThrowException()
         {
             var repo = new CatalogueList();
-            var service = new CatalogueServices(repo);
+            var service = new CatalogueServices(repo, _auditService);
 
             var ex = Assert.ThrowsException<ArgumentException>(() => service.SearchCatalogueDto(""));
             Assert.AreEqual("El título no puede ser vacío", ex.Message);
@@ -737,6 +737,154 @@ namespace ServicesTests
             Assert.IsTrue(all.Any(i => i.Title == "ItemB"));
         }
 
-        
+                [TestMethod]
+        public void CreateItem_ShouldLogAuditEntry()
+        {
+            // Arrange
+            Item item = new Item("title", "descripcion", _catalogue);
+            ItemDto dto = ItemDto.ToDto(item);
+           
+            // Act
+            Item result = _service.CreateItem(dto, _actingUser.Email);
+
+            // Assert
+            var logs = _auditService.GetAll();
+            Assert.AreEqual(1, logs.Count());
+            var log = logs.First();
+            Assert.AreEqual("Create Item", log.Action);
+            Assert.AreEqual(_actingUser.Email, log.UserEmail);
+            StringAssert.Contains(log.Details, $"Item '{result.Id}' added to catalogue '{result.Catalogue.Title}'.");
+        }
+
+        [TestMethod]
+        public void EditItem_ShouldLogAuditEntry()
+        {
+            // Arrange
+            Item item = new Item("title", "descripcion", _catalogue);
+            _catalogue.Items.Add(item);
+            ItemDto dto = ItemDto.ToDto(item);
+            dto.Title = "newtitle";
+            
+            // Act
+            Item result = _service.EditItem(dto, _catalogue.Title, _actingUser.Email);
+
+            // Assert
+            var logs = _auditService.GetAll();
+            Assert.AreEqual(1, logs.Count());
+            var log = logs.First();
+            Assert.AreEqual("Edit Item", log.Action);
+            Assert.AreEqual(_actingUser.Email, log.UserEmail);
+            StringAssert.Contains(log.Details, $"Item '{result.Id}' in catalogue '{result.Catalogue.Title}' has been edited.");
+        }
+
+        [TestMethod]
+        public void DeleteItem_ShouldLogAuditEntry()
+        {
+            // Arrange
+            Item item = new Item("title", "descripcion", _catalogue);
+            _catalogue.Items.Add(item);
+            ItemDto dto = ItemDto.ToDto(item);
+            
+            // Act
+            _service.DeleteItem(dto.Id, _catalogue.Title, _actingUser.Email);
+
+            // Assert
+            var logs = _auditService.GetAll();
+            Assert.AreEqual(1, logs.Count());
+            var log = logs.First();
+            Assert.AreEqual("Delete Item", log.Action);
+            Assert.AreEqual(_actingUser.Email, log.UserEmail);
+            StringAssert.Contains(log.Details, $"Item '{item.Id}' in catalogue '{item.Catalogue.Title}' has been deleted.");
+        }
+
+        [TestMethod]
+        public void DuplicateDetected_ShouldLogAuditEntry()
+        {
+            // Arrange
+            Item item1 = new Item("title", "descripcion", _catalogue, "b", "m", "c");
+            Item item2 = new Item("title a", "descripcion a", _catalogue, "b", "m", "c");
+            ItemDto dto1 = ItemDto.ToDto(item1);
+            ItemDto dto2 = ItemDto.ToDto(item2);
+
+            // Act
+            _service.CreateItem(dto1, _actingUser.Email);
+            _service.CreateItem(dto2, _actingUser.Email);
+
+            // Assert
+            var logs = _auditService.GetAll();
+            Assert.AreEqual(3, logs.Count());
+            var log = logs.ElementAt(2);
+            Assert.AreEqual("Duplicate detected", log.Action);
+            Assert.AreEqual(_actingUser.Email, log.UserEmail);
+        }
+
+        [TestMethod]
+        public void ConfirmDuplicate_ShouldLogAuditEntry()
+        {
+            var catalogue = new Catalogue("titleaaaa", "descripcion");
+            _repo.Catalogues.Add(catalogue);
+            var item1 = new Item("Title1", "Description", catalogue, "BrandX", "ModelY", "CategoryZ");
+            var item2 = new Item("Title", "Description", catalogue, "BrandX", "ModelY", "CategoryZ");
+            catalogue.Items.Add(item1);
+            catalogue.Items.Add(item2);
+            var pair1 = catalogue.CreatePairInfoForTests(item1, item2);
+            catalogue.AddPairInfo(pair1);
+            var catalogueDto = CatalogueDto.ToDto(catalogue);
+            var dto = catalogueDto.Pairs.Find(p => p.IdA == item1.Id || p.IdB == item2.Id);
+
+            _service.ConfirmDuplicate(catalogueDto, dto, _actingUser.Email);
+
+            var logs = _auditService.GetAll();
+            Assert.AreEqual(1, logs.Count());
+            var log = logs.First();
+            Assert.AreEqual("Confirmed duplicate", log.Action);
+            Assert.AreEqual(_actingUser.Email, log.UserEmail);
+        }
+
+        [TestMethod]
+        public void DiscardDuplicate_ShouldLogAuditEntry()
+        {
+            var catalogue = new Catalogue("titleaaa", "descripcion");
+            _repo.Catalogues.Add(catalogue);
+            var item1 = new Item("Title1", "Description", catalogue, "BrandX", "ModelY", "CategoryZ");
+            var item2 = new Item("Title", "Description", catalogue, "BrandX", "ModelY", "CategoryZ");
+            catalogue.Items.Add(item1);
+            catalogue.Items.Add(item2);
+            var pair1 = catalogue.CreatePairInfoForTests(item1, item2);
+            catalogue.AddPairInfo(pair1);
+            var catalogueDto = CatalogueDto.ToDto(catalogue);
+            var dto = catalogueDto.Pairs.Find(p => p.IdA == item1.Id || p.IdB == item2.Id);
+
+            _service.DiscardDuplicate(catalogueDto, dto, _actingUser.Email);
+
+            var logs = _auditService.GetAll();
+            Assert.AreEqual(1, logs.Count());
+            var log = logs.First();
+            Assert.AreEqual("Discarded duplicate", log.Action);
+            Assert.AreEqual(_actingUser.Email, log.UserEmail);
+        }
+
+        [TestMethod]
+        public void FusionCanonical_ShouldLogAuditEntry()
+        {
+            var catalogue = new Catalogue("titleaaa", "descripcion");
+            _repo.Catalogues.Add(catalogue);
+            var item1 = new Item("Title1", "Description Canonical", catalogue, "Brand");
+            var item2 = new Item("Title", "Description", catalogue, "Brand", "ModelY", "CategoryZ");
+            catalogue.Items.Add(item1);
+            catalogue.Items.Add(item2);
+            Cluster cluster = new Cluster(item1, item2);
+            catalogue.AddCluster(cluster);
+            ItemDto dto1 = ItemDto.ToDto(item1);
+
+            _service.FusionCanonical(dto1, catalogue.Title, _actingUser.Email);
+
+            var logs = _auditService.GetAll();
+            Assert.AreEqual(1, logs.Count());
+            var log = logs.First();
+            Assert.AreEqual("Fusion members to canonical", log.Action);
+            Assert.AreEqual(_actingUser.Email, log.UserEmail);
+        }
+
     }
 }

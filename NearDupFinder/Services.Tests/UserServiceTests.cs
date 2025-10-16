@@ -467,7 +467,24 @@ namespace Services.Tests
             Assert.AreEqual("No se puede cambiar el rol del último admin a supervisor", ex.Message);
         }
         
-        
+        [TestMethod]
+        public void DeleteUser_WhenIsLastUser_ShouldThrowException()
+        {
+           
+                // Arrange
+                var repo = new UserList();
+                var service = new UserService(repo);
+                var user = new User("Admin", "Admin", "admin@mail.com", new DateTime(1990, 1, 1), "Pass.123", User.Role.AdminSupervisor);
+                repo.AddUser(user);
+
+                // Act
+                Exception ex = Assert.ThrowsException<InvalidOperationException>(
+                    () => service.DeleteUser(user.Email)
+                );
+
+                // Assert
+                StringAssert.Contains(ex.Message, "último usuario");
+            }
         
     }
 }

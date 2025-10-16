@@ -3,7 +3,7 @@ using Services;
 using Repository.Interfaces;
 using NearDupFinderUI.Data;
 using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
-using NearDupFinderUI;
+
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,12 +16,11 @@ builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 
 
 // Repositorios y servicios de dominio
-builder.Services.AddScoped<IUserList, UserList>();
+builder.Services.AddSingleton<IUserList, UserList>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddSingleton<ICatalogueList, CatalogueList>();
 builder.Services.AddSingleton<CatalogueList>();
 builder.Services.AddSingleton<Services.CatalogueServices>();
-
 
 
 // Session storage + SessionLogic
@@ -34,7 +33,11 @@ builder.Services.AddScoped<AuthService>();
 
 
 var app = builder.Build();
-
+using (var scope = app.Services.CreateScope())
+{ 
+    var userService = scope.ServiceProvider.GetRequiredService<UserService>();
+    userService.CreateFirstUser("FirstUser", "AllPriviliges", "admin@mail.com", new DateTime(1988, 7, 10), "Admin.123");
+}
 
 // Middleware estándar
 if (!app.Environment.IsDevelopment())

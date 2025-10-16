@@ -46,7 +46,21 @@ public class UserService
     
     public void DeleteUser(string email)
     {
+        
         User user = ValidateReturnUserExistsWithEmail(email);
+       
+        var allUsers = _repository.GetAll().ToList();
+        int adminCount = allUsers.Count(u => u.UserRole == User.Role.AdminSupervisor);
+        int totalUsers = allUsers.Count;
+        if (totalUsers == 1)
+        {
+            throw new InvalidOperationException("❌ No se puede eliminar el último usuario de la aplicación.");
+        }
+        if (user.UserRole == User.Role.AdminSupervisor && adminCount == 1)
+        {
+            throw new InvalidOperationException("❌ No se puede eliminar el último administrador.");
+        }
+        
         _repository.DeleteUser(user);
     }
     
@@ -162,6 +176,11 @@ public class UserService
     {
         return _repository.SearchUser(email);
     }
-    
+
+    public void CreateFirstUser(string name, string surname, string email, DateTime birthDate, string password)
+    {
+        User user = new User(name, surname, email, birthDate, password, User.Role.AdminSupervisor);
+        AddUser(user);
+    }
     
 }

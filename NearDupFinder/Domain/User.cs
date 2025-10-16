@@ -19,7 +19,7 @@ public class User
         get => _name;
         set
         {
-            ValidateName(value, "name");
+            ValidateName(value, "nombre");
             _name = value;
         }
     }
@@ -28,7 +28,7 @@ public class User
         get => _surname;
         set
         {
-            ValidateName(value, "surname");
+            ValidateName(value, "apellido");
             _surname = value;
         }
     }

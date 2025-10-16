@@ -4,7 +4,6 @@
 
 @inject NavigationManager Navigation
 @inject UserService UserServiceInjected
-@inject SessionLogic SessionLogic
 
 <RoleGuard RequireAdmin="true">
 <h3>Users</h3>
@@ -86,17 +85,16 @@ else
     }
     
 
-    private async void DeleteUser(string email)
+    private void DeleteUser(string email)
     {
         try
         {
-            string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
-            UserServiceInjected.DeleteUser(email,currentUserEmail);
+            UserServiceInjected.DeleteUser(email);
             LoadUsers();
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Delete error: {ex.Message}");
+            Console.WriteLine($"Error al eliminar: {ex.Message}");
         }
     }
     private void CreateUser()

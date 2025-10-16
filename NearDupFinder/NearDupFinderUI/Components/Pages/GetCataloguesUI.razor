@@ -12,13 +12,13 @@
 <div class="mb-3 d-flex gap-3 align-items-end">
     <div>
         <label class="form-label">Search</label>
-        <input class="form-control" @bind="searchText" placeholder="Title or description..."/>
+        <input class="form-control" @bind="_searchText" placeholder="Title or description..."/>
     </div>
     <button class="btn btn-primary" @onclick="ApplyFilters">Search</button>
     <button type="button" class="btn btn-success" @onclick="() => CreateCatalogue()"> Create </button>
 </div>
 
-@if (filteredCatalogues is null || filteredCatalogues.Count == 0)
+@if (_filteredCatalogues.Count == 0)
 {
     <p>No catalogues found.</p>
 }
@@ -33,13 +33,13 @@ else
         </tr>
         </thead>
         <tbody>
-        @foreach (var c in filteredCatalogues)
+        @foreach (var c in _filteredCatalogues)
         {
             <tr>
                 <td>@c.Title</td>
                 <td>@c.Description</td>
                 <td class="text-end">
-                    <button class="btn btn-sm btn-primary me-1" @onclick="() => EditCatalogue(c.Title)">
+                    <button class="btn btn-sm btn-primary me-1" @onclick="() => { if (c.Title != null) EditCatalogue(c.Title); }">
                         Edit
                     </button>
                     <button class="btn btn-sm btn-danger" @onclick="() => DeleteCatalogue(c)">
@@ -56,46 +56,23 @@ else
 } </RoleGuard>
 
 @code {
+    
+    private List<CatalogueDto> _filteredCatalogues = new();
+    private string _searchText = string.Empty;
 
-    private List<CatalogueDto> catalogues = new();
-    private List<CatalogueDto> filteredCatalogues = new();
-    private string searchText = string.Empty;
+    protected override void OnInitialized() => LoadCatalogues();
 
-    protected override void OnInitialized()
-    {
-        LoadCatalogues();
-    }
 
     private void LoadCatalogues()
     {
-        // Services.CatalogueServices.GetAllCatalogues() devuelve List<CatalogueDto>
-        catalogues = CatalogueServicesInjected.GetAllCatalogues();
-        filteredCatalogues = new List<CatalogueDto>(catalogues);
+        _filteredCatalogues = CatalogueServicesInjected.GetAllCatalogues();
     }
 
     private void ApplyFilters()
     {
-        string normalizedSearch = Normalize(searchText);
-
-        filteredCatalogues = catalogues
-            .Where(c =>
-                string.IsNullOrEmpty(normalizedSearch) ||
-                Normalize(c.Title).Contains(normalizedSearch) ||
-                Normalize(c.Description).Contains(normalizedSearch)
-            )
-            .ToList();
+        _filteredCatalogues = CatalogueServicesInjected.FilterCatalogues(_searchText);
     }
 
-    private static string Normalize(string? text)
-    {
-        if (string.IsNullOrWhiteSpace(text))
-            return string.Empty;
-
-        text = text.ToLowerInvariant();
-        text = text.Normalize(System.Text.NormalizationForm.FormD);
-        var chars = text.Where(c => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark);
-        return new string(chars.ToArray());
-    }
 
     private void CreateCatalogue()
     {
@@ -105,8 +82,6 @@ else
     private void EditCatalogue(string title)
     {
         Navigation.NavigateTo($"/UpdateCatalogue/{Uri.EscapeDataString(title)}");
-        // Si tu ruta actual de UpdateCatalogue no acepta parámetro,
-        // cambiala a: @page "/UpdateCatalogue/{title}"
     }
 
 
@@ -115,8 +90,8 @@ else
         try
         {
             CatalogueServicesInjected.DeleteCatalogue(dto);
-            LoadCatalogues();
-            ApplyFilters();
+            _filteredCatalogues = CatalogueServicesInjected.GetAllCatalogues();
+
         }
         catch (Exception ex)
         {
@@ -124,9 +99,5 @@ else
         }
     }
 
-    private void GoBack()
-    {
-        Navigation.NavigateTo("/Home");
-    }
-
+    private void GoBack() => Navigation.NavigateTo("/Home");
 }

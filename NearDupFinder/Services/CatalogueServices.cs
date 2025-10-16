@@ -8,11 +8,13 @@ namespace Services;
 public class CatalogueServices
 {
     private readonly ICatalogueList _repository;
-    public CatalogueServices(ICatalogueList repository)
+    private readonly DuplicateDetector _detector = new();
+    private readonly AuditService _auditService;
+
+    public CatalogueServices(ICatalogueList repository, AuditService auditService)
     {
         _repository = repository;
         _auditService = auditService;
-
     }
     
     
@@ -164,7 +166,7 @@ public class CatalogueServices
                 (p.IdA == idB && p.IdB == idA));
     }
     
-    public void ConfirmDuplicate(CatalogueDto catDto, PairInfoDto pairDto)
+    public void ConfirmDuplicate(CatalogueDto catDto, PairInfoDto pairDto, string actingUserEmail)
     {
         ValidateNotNull(catDto, "El catálogo no puede ser nulo");
 
@@ -187,11 +189,17 @@ public class CatalogueServices
             AddItemToCluster(catalogue, clusterB, itemA);
         else if (clusterA != clusterB)
             catalogue.MergeCluster(clusterA!, clusterB!);
+        
+        _auditService.Log(
+            actingUserEmail,
+            "Confirmed duplicate",
+            $"Confirm duplicate of item '{itemA.Id}' and '{itemB.Id}' in catalogue '{itemA.Catalogue.Title}'."
+        );
     }
 
 
 
-    public void DiscardDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto)
+    public void DiscardDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto, string actingUserEmail)
     {
         ValidateNotNull(catalogueDto, "El catálogo no puede ser nulo");
 
@@ -208,6 +216,13 @@ public class CatalogueServices
         );
         
         catalogue.DeletePairInfo(pair);
+        
+        _auditService.Log(
+            actingUserEmail,
+            "Discarded duplicate",
+            $"Discarded duplicate of item '{pair.IdA}' and '{pair.IdB}' in catalogue '{catalogue.Title}'."
+        );
+
     }
     
 

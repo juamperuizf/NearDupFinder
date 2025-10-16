@@ -156,6 +156,8 @@ public class Catalogue
         
         clusterA.SelectCanonicalItem();
         clusterA.UpdateCanonicalAttributes();
+        
+        _clusters.Remove(clusterB);
     }
     public void RemoveItemFromCluster(Item item)
     {

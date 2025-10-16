@@ -165,45 +165,46 @@ public class CatalogueServices
                 (p.IdA == idA && p.IdB == idB) ||
                 (p.IdA == idB && p.IdB == idA));
     }
-    public void ConfirmDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto)
+    
+    public void ConfirmDuplicate(CatalogueDto catDto, PairInfoDto pairDto)
     {
-        var catalogue = _repository.SearchCatalogue(catalogueDto.Title);
+        ValidateNotNull(catDto, "El catálogo no puede ser nulo");
 
-        ValidateNotNull(catalogue,"El catálogo no existe");
+        var catalogue = _repository.SearchCatalogue(catDto.Title)
+                        ?? throw new NullReferenceException("El catálogo no existe");
 
-        var itemA = catalogue.Items.FirstOrDefault(i => i.Id == pairDto.IdA);
-        var itemB = catalogue.Items.FirstOrDefault(i => i.Id == pairDto.IdB);
+        var itemA = catalogue.SearchItem(pairDto.IdA)
+                    ?? throw new ArgumentException("No se encontró el ítem A en el catálogo.");
+        var itemB = catalogue.SearchItem(pairDto.IdB)
+                    ?? throw new ArgumentException("No se encontró el ítem B en el catálogo.");
 
-        if (itemA == null || itemB == null)
-        {
-            throw new ArgumentException("No se encontraron los ítems dentro del catálogo.");
-        }
+        var clusterA = catalogue.FindCluster(itemA);
+        var clusterB = catalogue.FindCluster(itemB);
 
-        var clusterItemA = catalogue.FindCluster(itemA);
-        var clusterItemB = catalogue.FindCluster(itemB);
-
-        if (clusterItemA == null && clusterItemB == null)
-        {
-            var newCluster = new Cluster(itemA, itemB);
-            catalogue.AddCluster(newCluster);
-            UpdatePairInfoList(newCluster.Canonical, catalogue);
-        }
-        else if (clusterItemA != null && clusterItemB == null)
-        {
-            clusterItemA.AddMember(itemB);
-            UpdatePairInfoList(itemB, catalogue);
-        }
-        else if (clusterItemA == null && clusterItemB != null)
-        {
-            clusterItemB.AddMember(itemA);
-            UpdatePairInfoList(itemA, catalogue);
-        }
-        else if (clusterItemA != clusterItemB)
-        {
-            catalogue.MergeCluster(clusterItemA, clusterItemB);
-            catalogue.Clusters.Remove(clusterItemB);
-        }
+        if (clusterA == null && clusterB == null)
+            CreateClusterWith(catalogue, itemA, itemB);
+        else if (clusterA != null && clusterB == null)
+            AddToCluster(catalogue, clusterA, itemB);
+        else if (clusterA == null && clusterB != null)
+            AddToCluster(catalogue, clusterB, itemA);
+        else if (clusterA != clusterB)
+            catalogue.MergeCluster(clusterA!, clusterB!);
     }
+
+    private static void CreateClusterWith(Catalogue catalogue, Item a, Item b)
+    {
+        var cluster = new Cluster(a, b);
+        catalogue.AddCluster(cluster);
+        catalogue.DeleteItemFromPairInfoList(cluster.Canonical);
+    }
+
+    private static void AddToCluster(Catalogue catalogue, Cluster cluster, Item item)
+    {
+        cluster.AddMember(item);
+        catalogue.DeleteItemFromPairInfoList(item);
+    }
+
+
     public void DiscardDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto)
     {
         var catalogue = _repository.SearchCatalogue(catalogueDto.Title);

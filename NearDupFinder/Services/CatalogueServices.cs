@@ -40,17 +40,13 @@ public class CatalogueServices
             .Select(CatalogueDto.ToDto)
             .ToList();
     }
-    public Catalogue SearchCatalogue(string title)
-    {
-        return _repository.SearchCatalogue(title);
-    }
+
 
     
     public Item CreateItem(ItemDto dto)
     {
         Catalogue catalogue = SearchCatalogue(dto.CatalogueTitle);
         return catalogue.CreateItem(dto.Title, dto.Description, catalogue, dto.Brand, dto.Model, dto.Category);
-
     }
     public Item EditItem(ItemDto dto, string title)
     {
@@ -70,6 +66,7 @@ public class CatalogueServices
         Catalogue catalogue = SearchCatalogue(title);
         catalogue.DeleteItem(id);
     }
+    //MODIFICAR 
     public List<Item> GetAllItems(Catalogue catalogue)
     {
         return catalogue.Items;
@@ -222,7 +219,10 @@ public class CatalogueServices
     }
     
     
-    
+    public Catalogue SearchCatalogue(string title)
+    {
+        return _repository.SearchCatalogue(title);
+    }
     private static void ValidateNotNull(CatalogueDto dto, string message)
     {
         if (dto == null)

@@ -142,40 +142,28 @@ public class CatalogueServices
             .SelectMany(c => c.Items)
             .FirstOrDefault(item => item.Id == id));
     }
-    public void ChangeCatalogue(Item item, Catalogue oldCatalogue, Catalogue newCatalogue)
-    {
-        oldCatalogue.DeleteItem(item.Id);
-        newCatalogue.CreateItem(item.Title,item.Description,newCatalogue, item.Brand,item.Model,item.Category);
-        item.Catalogue = newCatalogue;
-    }
-    public void RemoveItemFromCluster(Catalogue catalogue, Item item)
-    {
-        catalogue.RemoveItemFromCluster(item);
-    }
 
 
     public List<PairInfoDto> GetAllPairInfos(CatalogueDto dto)
     {
-        List<PairInfoDto> pairInfos = new List<PairInfoDto>();
-        var catalogue = _repository.SearchCatalogue(dto.Title);
+        ValidateNotNull(dto, "El catálogo no puede ser nulo");
 
-        if (catalogue == null)
-            throw new NullReferenceException("El catálogo no existe");
+        var catalogue = FindCatalogue(dto.Title)
+                        ?? throw new NullReferenceException("El catálogo no existe");
 
-        foreach (var pi in catalogue.Pairs)
-        {
-            var pairInfoDto = PairInfoDto.ToDto(pi);
-            pairInfos.Add(pairInfoDto);
-        }
-
-        return pairInfos;
+        return catalogue.Pairs
+            .Select(PairInfoDto.ToDto)
+            .ToList();
     }
-    public PairInfoDto GetPairInfo(CatalogueDto cat, int idA, int idB)
+    
+    public PairInfoDto? GetPairInfo(CatalogueDto catDto, int idA, int idB)
     {
-        return GetAllPairInfos(cat).FirstOrDefault(p =>
-            (p.IdA == idA && p.IdB == idB) ||
-            (p.IdA == idB && p.IdB == idA));
+        ValidateNotNull(catDto, "El catálogo no puede ser nulo");
 
+        return GetAllPairInfos(catDto)
+            .FirstOrDefault(p =>
+                (p.IdA == idA && p.IdB == idB) ||
+                (p.IdA == idB && p.IdB == idA));
     }
     public void ConfirmDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto)
     {

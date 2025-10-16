@@ -12,44 +12,54 @@ public class CatalogueServices
         _repository = repository;
     }
     
+    
     public void CreateCatalogue(CatalogueDto dto)
     {
         ValidateNotNull(dto, "El catálogo no puede ser nulo");
+
         var catalogue = dto.ToDomain();
         _repository.AddCatalogue(catalogue);
     }
+
     public void EditCatalogue(CatalogueDto dto, string oldTitle)
     {
-        ValidateNotNull(dto , "El catálogo no puede ser nulo");
+        ValidateNotNull(dto, "El catálogo no puede ser nulo");
 
-        var catalogue = _repository.SearchCatalogue(oldTitle);
-        ValidateNotNull(catalogue,"No existe un catálogo con el título especificado" );
+        var existingCatalogue = FindCatalogue(oldTitle);
+        if (existingCatalogue == null)
+            throw new NullReferenceException("No existe un catálogo con el título especificado");
 
-        catalogue.Title = dto.Title;
-        catalogue.Description = dto.Description;
+        existingCatalogue.Title = dto.Title;
+        existingCatalogue.Description = dto.Description;
     }
+
     public void DeleteCatalogue(CatalogueDto dto)
     {
-        ValidateNotNull(dto,"El catálogo a eliminar no puede ser nulo");
+        ValidateNotNull(dto, "El catálogo a eliminar no puede ser nulo");
+
+        var existingCatalogue = FindCatalogue(dto.Title);
+        if (existingCatalogue == null)
+            throw new ArgumentException("No existe un catalogue con el titulo especificado");
+
         _repository.DeleteCatalogue(dto.Title);
     }
+
     public List<CatalogueDto> GetAllCatalogues()
     {
         return _repository.Catalogues
             .Select(CatalogueDto.ToDto)
             .ToList();
     }
+
     public CatalogueDto? SearchCatalogueDto(string title)
     {
         if (string.IsNullOrWhiteSpace(title))
             throw new ArgumentException("El título no puede ser vacío");
 
-        var catalogue = _repository.SearchCatalogue(title);
-        if (catalogue == null)
-            return null;
-
-        return CatalogueDto.ToDto(catalogue);
+        var catalogue = FindCatalogue(title);
+        return catalogue == null ? null : CatalogueDto.ToDto(catalogue);
     }
+
     public List<CatalogueDto> FilterCatalogues(string searchText)
     {
         if (string.IsNullOrWhiteSpace(searchText))
@@ -61,64 +71,70 @@ public class CatalogueServices
             .Select(CatalogueDto.ToDto)
             .Where(c =>
                 Normalize(c.Title).Contains(normalizedSearch) ||
-                Normalize(c.Description).Contains(normalizedSearch)
-            )
+                Normalize(c.Description).Contains(normalizedSearch))
             .ToList();
     }
+
 
     
     public Item CreateItem(ItemDto dto)
     {
-        Catalogue catalogue = FindCatalogue(dto.CatalogueTitle);
-        return catalogue.CreateItem(dto.Title, dto.Description, catalogue, dto.Brand, dto.Model, dto.Category);
-    }
-    public Item EditItem(ItemDto dto, string title)
-    {
-        Catalogue newCatalogue = FindCatalogue(dto.CatalogueTitle);
-        Catalogue oldCatalogue = FindCatalogue(title);
-        Item changedItem = oldCatalogue.EditItem(dto.Id, dto.Title, dto.Description, oldCatalogue, dto.Brand, dto.Model, dto.Category);
-        
-        if (oldCatalogue.Title != newCatalogue.Title)
-        {
-            ChangeCatalogue(changedItem, oldCatalogue, newCatalogue);
-        }
+        var catalogue = FindCatalogue(dto.CatalogueTitle)
+                        ?? throw new NullReferenceException("El catálogo no existe");
 
-        return changedItem;
+        return catalogue.CreateItem(dto.Title, dto.Description, catalogue,
+            dto.Brand, dto.Model, dto.Category);
     }
-    public void DeleteItem(int id, string title)
+
+    public Item EditItem(ItemDto dto, string catalogueTitle)
     {
-        Catalogue catalogue = FindCatalogue(title);
+        var catalogue = FindCatalogue(catalogueTitle)
+                        ?? throw new NullReferenceException("El catálogo no existe");
+
+        var updatedItem = catalogue.EditItem(dto.Id, dto.Title, dto.Description,
+            catalogue, dto.Brand, dto.Model, dto.Category);
+
+        return updatedItem;
+    }
+
+    public void DeleteItem(int id, string catalogueTitle)
+    {
+        var catalogue = FindCatalogue(catalogueTitle)
+                        ?? throw new NullReferenceException("El catálogo no existe");
+
         catalogue.DeleteItem(id);
     }
+
     public List<ItemDto> GetItemsFromCatalogue(string catalogueTitle)
     {
-        var catalogue = FindCatalogue(catalogueTitle);
+        var catalogue = FindCatalogue(catalogueTitle)
+                        ?? throw new NullReferenceException("El catálogo no existe");
+
         return ItemDto.GetAllItemDto(catalogue.Items);
     }
+
     public List<ItemDto> GetAllItemsFromAllCatalogues()
     {
-        var allItems = _repository.Catalogues
-            .SelectMany(c => c.Items).ToList();
-
+        var allItems = _repository.Catalogues.SelectMany(c => c.Items).ToList();
         return ItemDto.GetAllItemDto(allItems);
     }
+
     public List<ItemDto> FilterItems(string searchText, string category)
     {
         if (string.IsNullOrWhiteSpace(searchText) && string.IsNullOrWhiteSpace(category))
             return GetAllItemsFromAllCatalogues();
 
-        var allItems = GetAllItemsFromAllCatalogues();
-        string normalizedSearch = Normalize(searchText);
+        var normalizedSearch = Normalize(searchText);
 
-        return allItems
+        return GetAllItemsFromAllCatalogues()
             .Where(i =>
                 (string.IsNullOrWhiteSpace(category) || i.Category == category) &&
                 (string.IsNullOrWhiteSpace(normalizedSearch) ||
                  Normalize(i.Title).Contains(normalizedSearch) ||
-                 Normalize(i.Description).Contains(normalizedSearch))
-            )
+                 Normalize(i.Description).Contains(normalizedSearch)))
             .ToList();
     }
+
     public ItemDto SearchItem(int id)
     {
         return ItemDto.ToDto(_repository

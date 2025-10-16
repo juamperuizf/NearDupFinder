@@ -17,7 +17,7 @@ public class Catalogue
         Description = description;
     }
     
-    public string Title
+    public string? Title
     {
         get => _title;
         set
@@ -26,7 +26,7 @@ public class Catalogue
             _title = value;
         }
     }
-    public string Description
+    public string? Description
     {
         get => _description;
         set
@@ -145,7 +145,7 @@ public class Catalogue
             throw new ArgumentException("El pairInfo ya fue agregado");
         }
     }
-    public Cluster? FindCluster(Item item)
+    public Cluster? FindCluster(Item? item)
     {
         return _clusters.FirstOrDefault(c => c.Members.Any(m => m.Id == item.Id));
     }
@@ -158,6 +158,8 @@ public class Catalogue
         
         clusterA.SelectCanonicalItem();
         clusterA.UpdateCanonicalAttributes();
+        
+        _clusters.Remove(clusterB);
     }
     public void RemoveItemFromCluster(Item item)
     {

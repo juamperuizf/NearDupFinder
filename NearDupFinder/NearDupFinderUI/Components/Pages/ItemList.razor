@@ -9,43 +9,43 @@
 @inject SessionLogic SessionLogic
 
 <RoleGuard RequireSupervisor="true">
-<h3>Items</h3>
+    <h3>Items</h3>
 
 
-<div class="mb-3 d-flex gap-3 align-items-end">
-    <div>
-        <label class="form-label">Buscar</label>
-        <input class="form-control" @bind="searchText" placeholder="Título o descripción..." />
+    <div class="mb-3 d-flex gap-3 align-items-end">
+        <div>
+            <label class="form-label">Buscar</label>
+            <input class="form-control" @bind="_searchText" placeholder="Título o descripción..." />
+        </div>
+
+
+        <div>
+            <label class="form-label">Categoría</label>
+            <select class="form-select" @bind="_selectedCategory">
+                <option value="">Todas</option>
+                @foreach (var cat in _categories)
+                {
+                    <option value="@cat">@cat</option>
+                }
+            </select>
+        </div>
+
+
+        <button class="btn btn-primary" @onclick="ApplyFilters">Buscar</button>
+        <button type="button" class="btn btn-success" @onclick="CreateItem">
+            Create
+        </button>
     </div>
 
 
-    <div>
-        <label class="form-label">Categoría</label>
-        <select class="form-select" @bind="selectedCategory">
-            <option value="">Todas</option>
-            @foreach (var cat in categories)
-            {
-                <option value="@cat">@cat</option>
-            }
-        </select>
-    </div>
-
-
-    <button class="btn btn-primary" @onclick="ApplyFilters">Buscar</button>
-    <button type="button" class="btn btn-success" @onclick="() => CreateItem()">
-        Create
-    </button>
-</div>
-
-
-@if (filteredItems == null || filteredItems.Count == 0)
-{
-    <p>No items found.</p>
-}
-else
-{
-    <table class="table table-striped table-hover">
-        <thead>
+    @if (_filteredItems.Count == 0)
+    {
+        <p>No items found.</p>
+    }
+    else
+    {
+        <table class="table table-striped table-hover">
+            <thead>
             <tr>
                 <th>ID</th>
                 <th>Title</th>
@@ -57,9 +57,9 @@ else
                 <th>State</th>
                 <th></th>
             </tr>
-        </thead>
-        <tbody>
-            @foreach (var i in filteredItems)
+            </thead>
+            <tbody>
+            @foreach (var i in _filteredItems)
             {
                 <tr>
                     <td>@i.Id</td>
@@ -80,21 +80,22 @@ else
                     </td>
                 </tr>
             }
-        </tbody>
-    </table>
+            </tbody>
+        </table>
 
 
-    <button class="btn btn-secondary mt-2" @onclick="GoBack">Back to Home</button>
-}
+        <button class="btn btn-secondary mt-2" @onclick="GoBack">Back to Home</button>
+    }
 
 </RoleGuard>
-@code {
-    private List<ItemDto> items = new();
-    private List<ItemDto> filteredItems = new();
-    private List<string> categories = new();
 
-    private string searchText = string.Empty;
-    private string selectedCategory = string.Empty;
+@code {
+    private List<ItemDto> _items = new();
+    private List<ItemDto> _filteredItems = new();
+    private List<string?> _categories = new();
+
+    private string _searchText = string.Empty;
+    private string _selectedCategory = string.Empty;
 
 
     protected override void OnInitialized()
@@ -105,10 +106,10 @@ else
 
     private void LoadItems()
     {
-        items = CatalogueServicesInjected.GetAllGlobalItemDto();
+        _items = CatalogueServicesInjected.GetAllItemsFromAllCatalogues();
 
 
-        categories = items
+        _categories = _items
             .Select(i => i.Category)
             .Where(c => !string.IsNullOrWhiteSpace(c))
             .Distinct()
@@ -116,36 +117,12 @@ else
             .ToList();
 
 
-        filteredItems = new List<ItemDto>(items);
+        _filteredItems = new List<ItemDto>(_items);
     }
-
-
+    
     private void ApplyFilters()
     {
-        string normalizedSearch = Normalize(searchText);
-
-
-        filteredItems = items
-            .Where(i =>
-                (string.IsNullOrEmpty(selectedCategory) || i.Category == selectedCategory) &&
-                (string.IsNullOrEmpty(normalizedSearch) ||
-                 Normalize(i.Title).Contains(normalizedSearch) ||
-                 Normalize(i.Description).Contains(normalizedSearch))
-            )
-            .ToList();
-    }
-
-
-    private static string Normalize(string? text)
-    {
-        if (string.IsNullOrWhiteSpace(text))
-            return string.Empty;
-
-
-        text = text.ToLowerInvariant();
-        text = text.Normalize(System.Text.NormalizationForm.FormD);
-        var chars = text.Where(c => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark);
-        return new string(chars.ToArray());
+        _filteredItems = CatalogueServicesInjected.FilterItems(_searchText, _selectedCategory);
     }
 
     private void CreateItem()
@@ -168,13 +145,11 @@ else
         }
     }
 
-
     private void EditItem(int id)
     {
         Navigation.NavigateTo($"/items/edit/{id}");
     }
-
-
+    
     private void GoBack()
     {
         Navigation.NavigateTo("/Home");

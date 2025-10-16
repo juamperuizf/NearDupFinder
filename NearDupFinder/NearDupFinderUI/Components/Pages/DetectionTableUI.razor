@@ -22,7 +22,7 @@
         </tr>
     </thead>
     <tbody>
-        @if (pares.Count == 0)
+        @if (_pares.Count == 0)
         {
             <tr>
                 <td colspan="6" class="text-center text-muted">Did not detect duplicates.</td>
@@ -30,7 +30,7 @@
         }
         else
         {
-            @foreach (var d in pares)
+            @foreach (var d in _pares)
             {
                 <tr>
                     <td>@d.CatalogueTitle</td>
@@ -44,8 +44,8 @@
                         Modelo: @(d.Pair.ModelEq == 1 ? "Same" : "Different")
                     </td>
                     <td>
-                        <button class="btn btn-success btn-sm" @onclick="@(() => Confirmar(d))">Confirm duplicate</button>
-                        <button class="btn btn-danger btn-sm" @onclick="@(() => NoDuplicado(d))">Is not a duplicate</button>
+                        <button class="btn btn-success btn-sm" @onclick="@(() => ConfirmDuplicate(d))">Confirm duplicate</button>
+                        <button class="btn btn-danger btn-sm" @onclick="@(() => DiscardDuplicate(d))">Is not a duplicate</button>
                         <button class="btn btn-secondary btn-sm" @onclick="@(() => Compare(d))">Compare</button>
                     </td>
                 </tr>
@@ -58,49 +58,35 @@
 
 
 @code {
-    private class PairDisplay
-    {
-        public string CatalogueTitle { get; set; } = string.Empty;
-        public PairInfoDto Pair { get; set; } = new PairInfoDto();
-    }
+    private record PairDisplay(string CatalogueTitle, PairInfoDto Pair);
 
-    private List<PairDisplay> pares = new();
-    
+    private List<PairDisplay> _pares = new();
+    private List<CatalogueDto> _catalogues = new();
+
     protected override void OnInitialized()
     {
-        var catsDto = CatalogueServices.GetAllCatalogues();
+        _catalogues = CatalogueServices.GetAllCatalogues();
 
-        foreach (var cat in catsDto)
+        foreach (var cat in _catalogues)
         {
             var paresDeCat = CatalogueServices.GetAllPairInfos(cat);
 
             foreach (var p in paresDeCat)
             {
-                pares.Add(new PairDisplay
-                {
-                    CatalogueTitle = cat.Title,
-                    Pair = p
-                });
+                if (cat.Title != null) _pares.Add(new PairDisplay(cat.Title, p));
             }
         }
     }
 
-    private async void Confirmar(PairDisplay d)
+    private async void ConfirmDuplicate(PairDisplay d)
     {
         try
         {
-            string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
-            var catDto = CatalogueServices.GetAllCatalogues()
-                .FirstOrDefault(c => c.Title == d.CatalogueTitle);
-
-            if (catDto == null)
-            {
-                return;
-            }
-
-            CatalogueServices.ConfirmDuplicate(catDto, d.Pair, currentUserEmail);
-
-            pares.Remove(d);
+        string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
+        var catDto = _catalogues.FirstOrDefault(c => c.Title == d.CatalogueTitle);
+        if (catDto == null) return;
+        CatalogueServices.ConfirmDuplicate(catDto, d.Pair, currentUserEmail);
+        _pares.Remove(d);
         }
         catch (Exception ex)
         {
@@ -108,20 +94,14 @@
         }
     }
     
-    private async void NoDuplicado(PairDisplay d)
+    private async void DiscardDuplicate(PairDisplay d)
     {
         try{
-        string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
-        var catDto = CatalogueServices.GetAllCatalogues()
-            .FirstOrDefault(c => c.Title == d.CatalogueTitle);
-
-        if (catDto == null)
-        {
-            return;
-        }
-
+            string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
+        var catDto = _catalogues.FirstOrDefault(c => c.Title == d.CatalogueTitle);
+        if (catDto == null) return;
         CatalogueServices.DiscardDuplicate(catDto, d.Pair, currentUserEmail);
-        pares.Remove(d);
+        _pares.Remove(d);
         }
         catch (Exception ex)
         {
@@ -135,3 +115,4 @@
         Navigation.NavigateTo($"/compare/{encodedTitle}/{d.Pair.IdA}/{d.Pair.IdB}");
     }
 }
+

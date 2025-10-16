@@ -64,7 +64,7 @@ public class CatalogueList : ICatalogueList
     public CatalogueList()
     {
         this.Catalogues = new List<Catalogue>();
-        
+        /*
         Catalogue c = new Catalogue("title", "description");
         Catalogue c2 = new Catalogue("title2", "description2");
         var item1 = new Item("Title1", "Description1", c, "BrandX1", "ModelY1", "CategoryZ1");
@@ -81,7 +81,7 @@ public class CatalogueList : ICatalogueList
         this.Catalogues.Add(c2);
         Cluster cluster = new Cluster(item4, item2);
         c.AddCluster(cluster);
-        
+        */
     }
     
     public int GetNextInternalId()

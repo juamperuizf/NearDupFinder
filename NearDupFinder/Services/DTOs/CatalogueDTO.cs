@@ -4,8 +4,8 @@ namespace Services.DTOs;
 
 public class CatalogueDto
 {
-    public string Title { get; set; } = null!;
-    public string Description { get; set; } = null!;
+    public string? Title { get; set; } = null!;
+    public string? Description { get; set; } = null!;
     
     public List<ClusterDto> Clusters { get; set; } = new();
     

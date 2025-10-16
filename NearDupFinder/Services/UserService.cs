@@ -13,49 +13,12 @@ public class UserService
 
     public UserService(IUserList repository, AuditService auditService)
     {
-        if (userList == null)
-        {
-            throw new ArgumentException("Repository can't be null");
-        }
+        if (repository == null)
+            throw new ArgumentException("El repositorio no puede ser nulo");
 
         _repository = repository;
         _auditService = auditService;
     }
-    
-    private void ValidateNullUser(User user)
-    {
-        if (user == null)
-        {
-            throw new ArgumentException("User can't be null");
-        }
-    }
-
-    private void ValidateDuplicateUser(User user)
-    {
-        User userNull = SearchUser(user.Email);
-        if (userNull != null)
-        {
-            throw new ArgumentException("User already added");
-        }
-    }
-    
-    private User ValidateReturnUserExistsWithEmail(string email)
-    {
-        User user = SearchUser(email);
-        if (user == null)
-        {
-            throw new ArgumentException("No user with this email");
-        }
-        return user;   
-    }
-
-    public User CreateUser(UserDto dto, string password, string actingUserEmail)
-    {
-        User actingUser = SearchUser(actingUserEmail);
-        if (actingUser.UserRole != User.Role.Admin && actingUser.UserRole != User.Role.AdminSupervisor)
-        {
-            throw new UnauthorizedAccessException("Only an admin can create users");
-        }
 
     
     
@@ -89,16 +52,6 @@ public class UserService
         var actingUser = SearchUser(actingUserEmail);
         ValidateAdminPrivileges(actingUser, "editar usuarios");
 
-    
-    public void DeleteUser(string email, string actingUserEmail)
-    {
-        User actingUser = SearchUser(actingUserEmail);
-        if (actingUser.UserRole != User.Role.Admin && actingUser.UserRole != User.Role.AdminSupervisor)
-        {
-            throw new UnauthorizedAccessException("Only an admin can delete users");
-        }
-        User user = ValidateReturnUserExistsWithEmail(email);
-        _userList.DeleteUser(user);
         var existingUser = GetExistingUser(dto);
 
         EnsureAdminRoleIsNotRemoved(existingUser, dto);
@@ -114,26 +67,6 @@ public class UserService
         int totalUsers = allUsers.Count;
         if (totalUsers == 1)
         {
-            throw new UnauthorizedAccessException("Only an admin can edit users");
-        }
-        
-        User existingUser = SearchUser(dto.Email); 
-        if (existingUser == null)
-            throw new ArgumentException("User not found");
-       
-        if (existingUser.UserRole == User.Role.Admin || existingUser.UserRole == User.Role.AdminSupervisor)
-        {
-            int totalAdmins = _userList.GetAll().Count(u => u.UserRole == User.Role.Admin || u.UserRole == User.Role.AdminSupervisor);
-            if (totalAdmins == 1 && !dto.EsAdmin)
-                throw new InvalidOperationException("Can't change rol");
-        }
-        
-        existingUser.Name = dto.Name;
-        existingUser.Surname = dto.Surname;
-        existingUser.BirthDate = dto.BirthDate;
-        if(passwordChanged){
-            existingUser.Password = password;
-            existingUser.MustChangePassword = true;
             throw new InvalidOperationException("No se puede eliminar el último usuario de la aplicación.");
         }
         if (user.UserRole == User.Role.AdminSupervisor && adminCount == 1)
@@ -154,27 +87,26 @@ public class UserService
     public User Login(string email, string password)
     {
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
-            throw new ArgumentException("Email y password are required");
+            throw new ArgumentException("Email y contraseña son requeridos");
         
-        User user = SearchUser(email);
-        if (user == null)
-            throw new ArgumentException("User not found");
+        User user = SearchUser(email)
+           ?? throw new ArgumentException("Usuario no encontrado");
 
         if (user.Password != User.HashPassword(password))
-            throw new UnauthorizedAccessException("Wrong password");
+            throw new UnauthorizedAccessException("Contraseña incorrecta");
         
         if (user.MustChangePassword)
-            throw new UnauthorizedAccessException("Must change password before login");
+            throw new UnauthorizedAccessException("Debe cambiar la contraseña antes de ingresar");
         
         return user;
     }
     public void ChangePassword(string email, string newPassword, string confirmPassword)
     {
         if (string.IsNullOrWhiteSpace(newPassword) || string.IsNullOrWhiteSpace(confirmPassword))
-            throw new ArgumentException("Insert password in both fields");
+            throw new ArgumentException("Debe ingresar la nueva contraseña en ambos campos");
         
         if (newPassword != confirmPassword)
-            throw new ArgumentException("Passwords do not match");
+            throw new ArgumentException("Las nuevas contraseñas no coinciden");
 
         User user = SearchUser(email);
         user.Password = newPassword;

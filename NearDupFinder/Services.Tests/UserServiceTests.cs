@@ -125,8 +125,6 @@ namespace Services.Tests
         [TestMethod]
         public void DeleteUser_WhenUserExists_ShouldDeleteUser()
         {
-            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
-            _service.AddUser(admin);
             User user1 = new User();
             user1.Email = "EmailA@mail.com";
             User user2 = new User();
@@ -136,7 +134,7 @@ namespace Services.Tests
             _service.AddUser(user1);
             _service.AddUser(user2);
 
-            _service.DeleteUser(user1.Email,admin.Email);
+            _service.DeleteUser(user1.Email);
 
             Assert.IsNull(_service.SearchUser(user1.Email));
             Assert.AreEqual(2, _service.GetAll().Count);
@@ -146,8 +144,7 @@ namespace Services.Tests
         public void DeleteUser_WhenUserDoesNotExist_ShouldThrowException()
         {
             // Arrange
-            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
-            _service.AddUser(admin);
+
             User u1 = new User();
             u1.Email = "EmailA@mail.com";
             User u2 = new User();
@@ -160,7 +157,7 @@ namespace Services.Tests
             _service.AddUser(u3);
 
             // Act
-            Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.DeleteUser("mail@mail.com",admin.Email));
+            Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.DeleteUser("mail@mail.com"));
 
             // Assert
             Assert.AreEqual("No existe un user con el Email especificado", ex.Message);

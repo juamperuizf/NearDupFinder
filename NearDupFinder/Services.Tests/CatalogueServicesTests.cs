@@ -598,6 +598,19 @@ _repo.Catalogues.Add(catalogue);
             Assert.AreEqual("Descripción general", result.Description);
         }
 
-        
+        [TestMethod]
+        public void SearchCatalogueDto_WhenCatalogueDoesNotExist_ShouldReturnNull()
+        {
+            // Arrange
+            var repo = new CatalogueList();
+            var service = new CatalogueServices(repo);
+
+            // Act
+            var result = service.SearchCatalogueDto("Inexistente");
+
+            // Assert
+            Assert.IsNull(result);
+        }
+
     }
 }

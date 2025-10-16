@@ -91,7 +91,7 @@
 @code {
     private List<ItemDto> _items = new();
     private List<ItemDto> _filteredItems = new();
-    private List<string> _categories = new();
+    private List<string?> _categories = new();
 
     private string _searchText = string.Empty;
     private string _selectedCategory = string.Empty;
@@ -118,34 +118,10 @@
 
         _filteredItems = new List<ItemDto>(_items);
     }
-
-
+    
     private void ApplyFilters()
     {
-        string normalizedSearch = Normalize(_searchText);
-
-
-        _filteredItems = _items
-            .Where(i =>
-                (string.IsNullOrEmpty(_selectedCategory) || i.Category == _selectedCategory) &&
-                (string.IsNullOrEmpty(normalizedSearch) ||
-                 Normalize(i.Title).Contains(normalizedSearch) ||
-                 Normalize(i.Description).Contains(normalizedSearch))
-            )
-            .ToList();
-    }
-
-
-    private static string Normalize(string? text)
-    {
-        if (string.IsNullOrWhiteSpace(text))
-            return string.Empty;
-
-
-        text = text.ToLowerInvariant();
-        text = text.Normalize(System.Text.NormalizationForm.FormD);
-        var chars = text.Where(c => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark);
-        return new string(chars.ToArray());
+        _filteredItems = CatalogueServicesInjected.FilterItems(_searchText, _selectedCategory);
     }
 
     private void CreateItem()
@@ -167,13 +143,11 @@
         }
     }
 
-
     private void EditItem(int id)
     {
         Navigation.NavigateTo($"/items/edit/{id}");
     }
-
-
+    
     private void GoBack()
     {
         Navigation.NavigateTo("/Home");

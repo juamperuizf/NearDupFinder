@@ -1,0 +1,46 @@
+using Domain;
+using Microsoft.EntityFrameworkCore;
+using Repository.Interfaces;
+
+namespace Repository.SqlRepository;
+
+public class CatalogueRepository : ICatalogueList
+{
+    private SqlContext _context;
+    
+    public CatalogueRepository(SqlContext context)
+    {
+        _context = context;
+    }
+
+    public List<Catalogue> Catalogues => _context.Catalogues.ToList();
+    
+    public void AddCatalogue(Catalogue c)
+    {
+        if (c == null) throw new ArgumentException("El catalogue no puede ser nulo");
+        if (_context.Catalogues.Any(cat => cat.Title == c.Title))
+            throw new ArgumentException("El catalogue ya fue agregado a la lista");
+        
+        _context.Catalogues.Add(c);
+        _context.SaveChanges();
+    }
+    
+    public Catalogue SearchCatalogue(string title)
+    {
+        return _context.Catalogues
+            .Include(c => c.Items)
+            .FirstOrDefault(c => c.Title == title);
+    }
+
+    public void DeleteCatalogue(string title)
+    {
+        var catalogue = SearchCatalogue(title);
+        if (catalogue == null)
+            throw new ArgumentException("No existe un catalogue con el titulo especificado");
+        
+        _context.Catalogues.Remove(catalogue);
+        _context.SaveChanges();
+    }
+    
+
+}

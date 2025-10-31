@@ -2,6 +2,7 @@ namespace Domain;
 
 public class Cluster
 {
+    public int Id { get; set; } 
 
     private readonly List<Item> _members = new();
     private Item _canonical;
@@ -9,6 +10,7 @@ public class Cluster
     public Item Canonical => _canonical;
     private AuditLogEntry _entry;
     public AuditLogEntry Entry  { get; set; } = new AuditLogEntry();
+    public Cluster() { }
     public Cluster(Item itemA, Item itemB)
     {
         ValidateSameCatalogue(itemA, itemB);

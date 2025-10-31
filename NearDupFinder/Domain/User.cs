@@ -7,6 +7,7 @@ using System.Text.RegularExpressions;
 
 public class User
 {
+    public int Id { get; set; } 
 
     private string _name;
     private string _surname;

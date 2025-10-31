@@ -2,6 +2,8 @@ namespace Domain;
 
 public class PairInfo
 {
+    public int Id { get; set; } 
+
     public int IdA { get; }
     public int IdB { get;  }
     

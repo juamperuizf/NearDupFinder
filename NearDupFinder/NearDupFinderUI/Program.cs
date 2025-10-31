@@ -3,6 +3,8 @@ using Services;
 using Repository.Interfaces;
 using NearDupFinderUI.Data;
 using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
+using Microsoft.EntityFrameworkCore;
+using Repository.SqlRepository;
 using Services.Audit;
 
 
@@ -13,16 +15,20 @@ builder.Services.AddRazorPages();
 builder.Services.AddServerSideBlazor();
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 
-
+builder.Services.AddDbContext<SqlContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"),
+        providerOptions => providerOptions.EnableRetryOnFailure()));
 
 // Repositorios y servicios de dominio
 builder.Services.AddSingleton<IUserList, UserList>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddSingleton<AuditService>();
-builder.Services.AddSingleton<CatalogueList>();
-builder.Services.AddSingleton<ICatalogueList>(sp => sp.GetRequiredService<CatalogueList>());
-builder.Services.AddSingleton<CatalogueServices>();
-builder.Services.AddSingleton<CsvImportService>();
+
+builder.Services.AddScoped<ICatalogueList, CatalogueRepository>();
+builder.Services.AddScoped<CatalogueServices>();
+
+//COMENTADO TEMPORALMENTE
+//builder.Services.AddSingleton<CsvImportService>();
 
 // Session storage + SessionLogic
 builder.Services.AddScoped<ProtectedLocalStorage>();

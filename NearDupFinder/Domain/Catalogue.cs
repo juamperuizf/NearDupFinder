@@ -2,6 +2,8 @@ namespace Domain;
 
 public class Catalogue
 {
+    public int Id { get; set; }
+    
     private string _title = string.Empty;
     private string _description = string.Empty;
 

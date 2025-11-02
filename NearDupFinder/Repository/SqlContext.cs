@@ -17,7 +17,27 @@ public class SqlContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
         modelBuilder.Ignore<AuditLogEntry>();
+        modelBuilder.Entity<Catalogue>(catalogueBuilder =>
+        {
+           
+            catalogueBuilder.Navigation(c => c.Items)
+                .UsePropertyAccessMode(PropertyAccessMode.Field)
+                .HasField("_items");
+    
+           
+            catalogueBuilder.HasMany(c => c.Items)
+                .WithOne() 
+                .IsRequired(false); // Opcional: ajusta la obligatoriedad
 
+           
+            catalogueBuilder.Navigation(c => c.Clusters)
+                .UsePropertyAccessMode(PropertyAccessMode.Field)
+                .HasField("_clusters");
+        
+            catalogueBuilder.Navigation(c => c.Pairs)
+                .UsePropertyAccessMode(PropertyAccessMode.Field)
+                .HasField("_pairs");
+        });
 
     }
 }

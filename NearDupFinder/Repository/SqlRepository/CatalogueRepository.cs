@@ -13,7 +13,7 @@ public class CatalogueRepository : ICatalogueList
         _context = context;
     }
 
-    public List<Catalogue> Catalogues => _context.Catalogues.ToList();
+    public List<Catalogue> Catalogues => _context.Catalogues.Include(c => c.Items).ToList();
     
     public void AddCatalogue(Catalogue c)
     {

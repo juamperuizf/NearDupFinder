@@ -2,7 +2,7 @@
 
 public class Item
 {
-    private static int _nextId = 1;
+    private static int _domainNextId = 1;
 
     private string _title = string.Empty;
     private string _description = string.Empty;
@@ -10,7 +10,14 @@ public class Item
     private string? _model;
     private string? _category;
     private Catalogue _catalogue;
+    private int _catalogueId; 
+    public int CatalogueId 
+    {
+        get => _catalogueId;
+        set => _catalogueId = value;
+    }
     
+    public int DomainId { get; set; }
     public int Id { get; set; }
     public string Title 
     {
@@ -81,7 +88,7 @@ public class Item
 
     private int AssignNextId()
     {
-        return Id = _nextId++;
+        return DomainId = _domainNextId++;
     }
 
     private static void ValidateRequired(string? value, string message)

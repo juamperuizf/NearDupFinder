@@ -22,6 +22,12 @@ public class PairInfo
     public List<string>? TokensDescriptionShared { get; }
     
     public string? Type { get; }
+    private int _catalogueId; 
+    public int CatalogueId 
+    {
+        get => _catalogueId;
+        set => _catalogueId = value;
+    }
     
     public PairInfo(
         int idA, 

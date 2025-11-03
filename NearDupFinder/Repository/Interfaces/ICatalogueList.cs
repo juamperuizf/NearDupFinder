@@ -7,4 +7,5 @@ public interface ICatalogueList
     Catalogue SearchCatalogue(string? name);
     void DeleteCatalogue(string? name);
     List<Catalogue> Catalogues { get; }
+    void UpdateCatalogue(Catalogue catalogue);
 }

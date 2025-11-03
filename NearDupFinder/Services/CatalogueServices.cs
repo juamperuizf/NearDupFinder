@@ -34,6 +34,7 @@ public class CatalogueServices
 
         existingCatalogue.Title = dto.Title;
         existingCatalogue.Description = dto.Description;
+        _repository.UpdateCatalogue(existingCatalogue);
     }
 
     public void DeleteCatalogue(CatalogueDto dto)
@@ -84,6 +85,9 @@ public class CatalogueServices
         DateTimeOffset startDet = DateTimeOffset.UtcNow;
         Item result = catalogue.CreateItem(dto.Title, dto.Description, catalogue,
             dto.Brand, dto.Model, dto.Category);
+        _repository.UpdateCatalogue(catalogue);
+        catalogue.DetectPossibleDuplicates(result);
+        _repository.UpdateCatalogue(catalogue);
         
         _auditService.Log(
             actingUserEmail,
@@ -102,6 +106,8 @@ public class CatalogueServices
             }
             catalogue.Entrys.Clear();
         }
+        
+        
         return result;
     }
 
@@ -118,6 +124,8 @@ public class CatalogueServices
             "Edit Item",
             $"Item '{updatedItem.Id}' in catalogue '{updatedItem.Catalogue.Title}' has been edited."
         );
+        
+        _repository.UpdateCatalogue(catalogue);
         return updatedItem;
     }
 
@@ -132,6 +140,8 @@ public class CatalogueServices
             "Delete Item",
             $"Item '{id}' in catalogue '{catalogueTitle}' has been deleted."
         );
+        
+        _repository.UpdateCatalogue(catalogue);
     }
 
     public List<ItemDto> GetItemsFromCatalogue(string catalogueTitle)
@@ -209,6 +219,7 @@ public class CatalogueServices
             "Confirmed duplicate",
             $"Confirm duplicate of item '{pairDto.IdA}' and '{pairDto.IdB}' in catalogue '{catalogue.Title}'."
         );
+        _repository.UpdateCatalogue(catalogue);
     }
 
 
@@ -230,6 +241,7 @@ public class CatalogueServices
             "Discarded duplicate",
             $"Discarded duplicate of item '{pair.IdA}' and '{pair.IdB}' in catalogue '{catalogue.Title}'."
         );
+        _repository.UpdateCatalogue(catalogue);
 
     }
     
@@ -248,6 +260,7 @@ public class CatalogueServices
         if (cluster != null)
         {
             cluster.UpdateCanonicalAttributes();
+            _repository.UpdateCatalogue(catalogue);
             
             _auditService.Log(
                 actingUserEmail,

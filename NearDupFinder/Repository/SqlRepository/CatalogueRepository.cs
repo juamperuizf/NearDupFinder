@@ -42,5 +42,11 @@ public class CatalogueRepository : ICatalogueList
         _context.SaveChanges();
     }
     
-
+    public void UpdateCatalogue(Catalogue c)
+    {
+        if (c == null) throw new ArgumentException("El catalogue no puede ser nulo");
+        _context.Catalogues.Update(c); 
+        _context.SaveChanges();
+    }
 }
+

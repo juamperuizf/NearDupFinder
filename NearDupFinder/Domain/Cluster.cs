@@ -7,10 +7,20 @@ public class Cluster
     private readonly List<Item> _members = new();
     private Item _canonical;
     public List<Item> Members => _members;
-    public Item Canonical => _canonical;
+    public Item Canonical 
+    { 
+        get => _canonical; 
+        private set => _canonical = value; 
+    }
     private AuditLogEntry _entry;
     public AuditLogEntry Entry  { get; set; } = new AuditLogEntry();
     public Cluster() { }
+    private int _catalogueId; 
+    public int CatalogueId 
+    {
+        get => _catalogueId;
+        set => _catalogueId = value;
+    }
     public Cluster(Item itemA, Item itemB)
     {
         ValidateSameCatalogue(itemA, itemB);
@@ -49,7 +59,7 @@ public class Cluster
         _canonical = _members
             .OrderByDescending(i => i.Description.Length)
             .ThenByDescending(i => i.Title.Length)
-            .ThenBy(i => i.Id)
+            .ThenBy(i => i.DomainId)
             .First();
     }
 

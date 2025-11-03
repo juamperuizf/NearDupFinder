@@ -72,6 +72,9 @@ public class CatalogueList : ICatalogueList
             return 1;
         return Catalogues.SelectMany(c => c.Items).Max(i => i.Id) + 1;
     }
-    
 
+    public void UpdateCatalogue(Catalogue catalogue)
+    {
+        throw new NotImplementedException();
+    }
 }

@@ -1,3 +1,6 @@
+using Microsoft.EntityFrameworkCore;
+using Repository.SqlRepository;
+
 namespace Repository.Test;
 using Repository.Interfaces;
 using Repository;
@@ -7,11 +10,17 @@ using Domain;
 public class UserListTests
 {
     private IUserList _list;
+    private SqlContext _sqlContext;
 
     [TestInitialize]
     public void Setup()
     {
-        _list = new UserList();
+        var optionBuilder = new DbContextOptionsBuilder<SqlContext>();
+        optionBuilder.UseInMemoryDatabase("TestDb");
+        _sqlContext = new SqlContext(optionBuilder.Options);
+        _sqlContext.Database.EnsureDeleted();
+        _list = new UserRepository(_sqlContext);
+        
     }
     
     [TestMethod]
@@ -34,7 +43,15 @@ public class UserListTests
     {
         // Arrange
 
-        User user = new User();
+        User user = new User
+        {
+            Name = "TestName",
+            Surname = "TestSurname",
+            Email = "test@mail.com",
+            Password = "Password.1", 
+            BirthDate = new DateTime(2000, 1, 1),
+            UserRole = User.Role.AdminSupervisor
+        };
 
         // Act
         _list.AddUser(user);
@@ -50,12 +67,33 @@ public class UserListTests
     {
         // Arrange
         
-        User u1 = new User();
-        u1.Email = "emailA@mail.com";
-        User u2 = new User();
-        u2.Email = "emailB@mail.com";
-        User u3 = new User();
-        u3.Email = "emailC@mail.com";
+        User u1 = new User
+        {
+            Name = "TestNameA",
+            Surname = "TestSurnameA",
+            Email = "test1@mail.com",
+            Password = "Password.1", 
+            BirthDate = new DateTime(2000, 1, 1),
+            UserRole = User.Role.AdminSupervisor
+        };
+        User u2 = new User
+        {
+            Name = "TestNameB",
+            Surname = "TestSurnameB",
+            Email = "test2@mail.com",
+            Password = "Password.1", 
+            BirthDate = new DateTime(2000, 1, 1),
+            UserRole = User.Role.AdminSupervisor
+        };
+        User u3 = new User
+        {
+            Name = "TestNameC",
+            Surname = "TestSurnameC",
+            Email = "test3@mail.com",
+            Password = "Password.1", 
+            BirthDate = new DateTime(2000, 1, 1),
+            UserRole = User.Role.AdminSupervisor
+        };
 
         _list.AddUser(u1);
         _list.AddUser(u2);
@@ -74,8 +112,15 @@ public class UserListTests
     public void SearchUser_WhenUserDoesNotExist_ShouldReturnNull()
     {
         // Arrange
-        User user = new User();
-        user.Email = "EsteNoEmailExiste@mail.com";
+        User user = new User
+        {
+            Name = "TestName",
+            Surname = "TestSurname",
+            Email = "test@mail.com",
+            Password = "Password.1", 
+            BirthDate = new DateTime(2000, 1, 1),
+            UserRole = User.Role.AdminSupervisor
+        };
         _list.AddUser(user);
 
         // Act
@@ -94,12 +139,33 @@ public class UserListTests
     {
         // Arrange
 
-        User u1 = new User();
-        u1.Email = "EmailA@mail.com";
-        User u2 = new User();
-        u2.Email = "EmailB@mail.com";
-        User u3 = new User();
-        u3.Email = "EmailC@mail.com";
+        User u1 = new User
+        {
+            Name = "TestNameA",
+            Surname = "TestSurnameA",
+            Email = "test1@mail.com",
+            Password = "Password.1", 
+            BirthDate = new DateTime(2000, 1, 1),
+            UserRole = User.Role.AdminSupervisor
+        };
+        User u2 = new User
+        {
+            Name = "TestNameB",
+            Surname = "TestSurnameB",
+            Email = "test2@mail.com",
+            Password = "Password.1", 
+            BirthDate = new DateTime(2000, 1, 1),
+            UserRole = User.Role.AdminSupervisor
+        };
+        User u3 = new User
+        {
+            Name = "TestNameC",
+            Surname = "TestSurnameC",
+            Email = "test3@mail.com",
+            Password = "Password.1", 
+            BirthDate = new DateTime(2000, 1, 1),
+            UserRole = User.Role.AdminSupervisor
+        };
 
         _list.AddUser(u1);
         _list.AddUser(u2);
@@ -121,10 +187,25 @@ public class UserListTests
     [TestMethod]
     public void DeleteUser_WhenAllUsersDeleted_ShouldLeaveEmptyList()
     {
-        User u1 = new User();
-        u1.Email = "EmailA@mail.com";
-        User u2 = new User();
-        u2.Email = "EmailB@mail.com";
+        User u1 = new User
+        {
+            Name = "TestNameA",
+            Surname = "TestSurnameA",
+            Email = "test1@mail.com",
+            Password = "Password.1", 
+            BirthDate = new DateTime(2000, 1, 1),
+            UserRole = User.Role.AdminSupervisor
+        };
+        User u2 = new User
+        {
+            Name = "TestNameB",
+            Surname = "TestSurnameB",
+            Email = "test2@mail.com",
+            Password = "Password.1", 
+            BirthDate = new DateTime(2000, 1, 1),
+            UserRole = User.Role.AdminSupervisor
+        };
+        
 
         _list.AddUser(u1);
         _list.AddUser(u2);

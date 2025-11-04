@@ -15,7 +15,6 @@ public class CatalogueListTest
     [TestInitialize]
     public void Setup()
     {
-        _list = new CatalogueList();
         var optionBuilder = new DbContextOptionsBuilder<SqlContext>();
         optionBuilder.UseInMemoryDatabase("TestDb");
         _sqlContext = new SqlContext(optionBuilder.Options);

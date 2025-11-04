@@ -25,7 +25,7 @@ public class UserListTests
 
         // Assert
         Assert.IsNotNull(_list);
-        CollectionAssert.AreEqual(_list.GetAll(), new List<User>());
+        CollectionAssert.AreEqual(_list.Users, new List<User>());
 
     }
     
@@ -40,7 +40,7 @@ public class UserListTests
         _list.AddUser(user);
 
         // Assert
-        CollectionAssert.AreEqual(_list.GetAll(), new List<User> { user });
+        CollectionAssert.AreEqual(_list.Users, new List<User> { user });
 
     }
     
@@ -113,7 +113,7 @@ public class UserListTests
         Assert.AreNotEqual(u1, _list.SearchUser(u1.Email));
         Assert.AreEqual(u2, _list.SearchUser(u2.Email));
         Assert.AreEqual(u3, _list.SearchUser(u3.Email));
-        Assert.AreEqual(2, _list.GetAll().Count);
+        Assert.AreEqual(2, _list.Users.Count);
     }
     
     
@@ -132,7 +132,7 @@ public class UserListTests
         _list.DeleteUser(u1);
         _list.DeleteUser(u2);
 
-        Assert.AreEqual(0, _list.GetAll().Count);
+        Assert.AreEqual(0, _list.Users.Count);
     }
     
 }

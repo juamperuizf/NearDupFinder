@@ -13,8 +13,11 @@ public class CatalogueRepository : ICatalogueList
         _context = context;
     }
 
-    public List<Catalogue> Catalogues => _context.Catalogues.Include(c => c.Items).ToList();
-    
+    public List<Catalogue> Catalogues => _context.Catalogues
+        .Include(c => c.Items) 
+        .Include(c => c.Clusters) 
+        .Include(c => c.Pairs) 
+        .ToList();
     public void AddCatalogue(Catalogue c)
     {
         if (c == null) throw new ArgumentException("El catalogue no puede ser nulo");
@@ -28,7 +31,9 @@ public class CatalogueRepository : ICatalogueList
     public Catalogue SearchCatalogue(string title)
     {
         return _context.Catalogues
-            .Include(c => c.Items)
+            .Include(c => c.Items)     
+            .Include(c => c.Clusters)   
+            .Include(c => c.Pairs)     
             .FirstOrDefault(c => c.Title == title);
     }
 

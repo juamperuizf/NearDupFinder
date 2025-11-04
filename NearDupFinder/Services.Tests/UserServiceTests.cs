@@ -527,7 +527,7 @@ namespace Services.Tests
             service.DeleteUser(admin1.Email,admin2.Email);
 
             // Assert
-            var remaining = repo.GetAll().ToList();
+            var remaining = service.GetAll().ToList();
             Assert.AreEqual(1, remaining.Count);
             Assert.AreEqual(admin2.Email, remaining[0].Email);
         }
@@ -552,7 +552,7 @@ namespace Services.Tests
             service.DeleteUser(supervisor.Email,admin.Email);
 
             // Assert
-            var remaining = repo.GetAll().ToList();
+            var remaining = service.GetAll().ToList();
             Assert.AreEqual(1, remaining.Count);
             Assert.AreEqual(admin.Email, remaining[0].Email);
         }
@@ -618,8 +618,8 @@ namespace Services.Tests
             var users = _service.GetAllUserDto();
 
             // Assert
-            Assert.AreEqual(users.Count, _repo.GetAll().Count);
-            Assert.AreEqual(users[0].Email, _repo.GetAll()[0].Email);
+            Assert.AreEqual(users.Count, _service.GetAll().Count);
+            Assert.AreEqual(users[0].Email, _service.GetAll()[0].Email);
         }
 
         [TestMethod]
@@ -632,7 +632,7 @@ namespace Services.Tests
             _service.CreateFirstUser("Admin", "Admin", "admfein@mail.com", new DateTime(1990, 1, 1), "Pass.123");
 
             // Assert
-            Assert.IsTrue(_repo.GetAll().Count>0);
+            Assert.IsTrue(_service.GetAll().Count>0);
         }
 
     }

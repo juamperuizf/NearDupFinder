@@ -20,7 +20,7 @@ builder.Services.AddDbContext<SqlContext>(options =>
         providerOptions => providerOptions.EnableRetryOnFailure()));
 
 // Repositorios y servicios de dominio
-builder.Services.AddSingleton<IUserList, UserList>();
+builder.Services.AddScoped<IUserList, UserRepository>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddSingleton<AuditService>();
 

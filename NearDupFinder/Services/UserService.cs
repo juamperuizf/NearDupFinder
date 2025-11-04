@@ -65,7 +65,7 @@ public class UserService
 
     private void ValidateLastAdmin(User user)
     {
-        var allUsers = _repository.GetAll().ToList();
+        var allUsers = GetAll().ToList();
         int adminCount = allUsers.Count(u => u.UserRole == User.Role.AdminSupervisor);
         int totalUsers = allUsers.Count;
         if (totalUsers == 1)
@@ -124,11 +124,11 @@ public class UserService
     
     public List<UserDto> GetAllUserDto()
     {
-        return UserDto.GetAllUserDto(_repository.GetAll());
+        return UserDto.GetAllUserDto(GetAll());
     }
     public List<User> GetAll()
     {
-        return _repository.GetAll();
+        return _repository.Users;
     }
 
     
@@ -177,8 +177,7 @@ public class UserService
     }
     private int GetAdminCount()
     {
-        return _repository
-            .GetAll()
+        return GetAll()
             .Count(u => u.UserRole == User.Role.Admin || u.UserRole == User.Role.AdminSupervisor);
     }
     private static void UpdateUserFields(User existingUser, UserDto dto, string password, bool passwordChanged)

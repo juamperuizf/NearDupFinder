@@ -56,7 +56,7 @@ public class UserService
 
         EnsureAdminRoleIsNotRemoved(existingUser, dto);
         UpdateUserFields(existingUser, dto, password, passwordChanged);
-
+        _repository.UpdateUser(existingUser);
         
         _auditService.Log( actingUserEmail,"Edited user", $"Edited user '{dto.Email}'.");
 

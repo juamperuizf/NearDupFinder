@@ -1,3 +1,6 @@
+using Microsoft.EntityFrameworkCore;
+using Repository.SqlRepository;
+
 namespace Repository.Test;
 using Repository.Interfaces;
 using Repository;
@@ -7,11 +10,17 @@ using Repository;
 public class CatalogueListTest
 {
     private ICatalogueList _list;
+    private SqlContext _sqlContext;
 
     [TestInitialize]
     public void Setup()
     {
         _list = new CatalogueList();
+        var optionBuilder = new DbContextOptionsBuilder<SqlContext>();
+        optionBuilder.UseInMemoryDatabase("TestDb");
+        _sqlContext = new SqlContext(optionBuilder.Options);
+        _sqlContext.Database.EnsureDeleted();
+        _list = new CatalogueRepository(_sqlContext);
     }
     
     [TestMethod]

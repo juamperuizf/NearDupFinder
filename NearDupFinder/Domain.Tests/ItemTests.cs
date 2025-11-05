@@ -335,5 +335,18 @@ public class ItemTests
         Assert.AreEqual("El stock no puede ser menor a 0", ex.Message);
     }
 
+    [TestMethod]
+    public void CreateItem_WhenImageBase64IsValid_ShouldSetImageBase64()
+    {
+        // Arrange
+        string image = "image";
+
+        // Act
+        Item item = new Item();
+        item.ImageBase64 = image;
+
+        // Assert
+        Assert.AreEqual(image, item.ImageBase64);
+    }
 
 }

@@ -6,13 +6,16 @@ public class Item
 
     private string _title = string.Empty;
     private string _description = string.Empty;
+    private Catalogue _catalogue;
+    private int _price;
+    private int _stock;
     private string? _brand;
     private string? _model;
     private string? _category;
-    private Catalogue _catalogue;
+    
     private int _catalogueId;
-    private int _price;
-    private int _stock;
+    
+    private string? _imageBase64;
     public int CatalogueId 
     {
         get => _catalogueId;
@@ -89,11 +92,12 @@ public class Item
             _stock = value;
         }
     }
+    public string? ImageBase64 { get; set; }
     
     public Item() { }
 
     public Item(string title, string description, Catalogue catalogue, int price, int stock,
-        string? brand = null, string? model = null, string? category = null)
+        string? brand = null, string? model = null, string? category = null, string? imageBase64 = null)
     {
         AssignNextId();
         
@@ -105,7 +109,8 @@ public class Item
         Brand = brand;
         Model = model;
         Category = category;
-        
+        ImageBase64 = imageBase64;
+
     }
 
     private int AssignNextId()

@@ -272,4 +272,19 @@ public class ItemTests
         Assert.IsTrue(item1.Id > 0);
         Assert.IsTrue(item2.Id > item1.Id); 
     }
+    
+    [TestMethod]
+    public void CreateItem_WhenPriceIsValid_ShouldSetPrice()
+    {
+        // Arrange
+        int price = 1;
+
+        // Act
+        Item item = new Item();
+        item.Price = price;
+
+        // Assert
+        Assert.AreEqual(price, item.Price);
+    }
+    
 }

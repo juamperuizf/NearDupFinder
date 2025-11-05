@@ -10,7 +10,8 @@ public class Item
     private string? _model;
     private string? _category;
     private Catalogue _catalogue;
-    private int _catalogueId; 
+    private int _catalogueId;
+    private int _price;
     public int CatalogueId 
     {
         get => _catalogueId;
@@ -70,6 +71,13 @@ public class Item
         set => _catalogue = value ?? throw new ArgumentException("El item debe estar asociado a un catalogo");
     }
     
+    public int Price {
+        get => _price;
+        set
+        {
+            _price = value;
+        }
+    }
     
     public Item() { }
 

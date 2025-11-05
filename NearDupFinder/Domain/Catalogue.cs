@@ -2,6 +2,8 @@ namespace Domain;
 
 public class Catalogue
 {
+    public int Id { get; set; }
+    
     private string _title = string.Empty;
     private string _description = string.Empty;
 
@@ -185,7 +187,7 @@ public class Catalogue
     public void AddItem(Item item)
     {
         EnsureItemIsUnique(item);
-        DetectPossibleDuplicates(item);
+       
         _items.Add(item);
     }
     private void EnsureItemIsUnique(Item item)
@@ -234,7 +236,7 @@ public class Catalogue
             item.Catalogue.Entrys.Add(entry);
         }
     }
-    private void DetectPossibleDuplicates(Item item)
+    public void DetectPossibleDuplicates(Item item)
     {
         foreach (var i in _items)
         {

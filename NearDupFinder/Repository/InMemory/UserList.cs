@@ -35,10 +35,10 @@ public class UserList : IUserList
     {
         _users.Remove(user);
     }
-    
-    public List<User> GetAll()
+
+    public void UpdateUser(User user)
     {
-        return new List<User>(_users);
+        throw new NotImplementedException();
     }
     
     public UserList()

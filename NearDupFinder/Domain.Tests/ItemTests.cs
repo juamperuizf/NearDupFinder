@@ -186,13 +186,13 @@ public class ItemTests
         Assert.AreEqual("La descripción no puede tener más de 400 caracteres", ex.Message);
     }
 
-    
+
     [TestMethod]
     public void CreateItem_WhenCategoryIsSet_ShouldSetCategory()
     {
         // Arrange
         string category = "Marca";
-        
+
         // Act
         Item item = new Item();
         item.Category = category;
@@ -200,7 +200,7 @@ public class ItemTests
         // Assert
         Assert.AreEqual(category, item.Category);
     }
-    
+
     [TestMethod]
     public void CreateItem_WhenCategoryIsNotSet_ShouldNotSetCategory()
     {
@@ -232,7 +232,7 @@ public class ItemTests
         // Assert
         Assert.AreEqual("La categoría no puede tener más de 40 caracteres", ex.Message);
     }
-    
+
     [TestMethod]
     public void CreateItem_WhenCatalogueIsValid_ShouldSetCatalogue()
     {
@@ -246,8 +246,8 @@ public class ItemTests
         // Assert
         Assert.AreEqual(catalogue, item.Catalogue);
     }
-    
-    
+
+
     [TestMethod]
     public void SetCatalog_WhenNull_ShouldThrowException()
     {
@@ -257,11 +257,11 @@ public class ItemTests
 
         // Act 
         Exception ex = Assert.ThrowsException<ArgumentException>(() => item.Catalogue = null);
-        
+
         //Assert
         Assert.AreEqual("El item debe estar asociado a un catalogo", ex.Message);
     }
-    
+
     [TestMethod]
     public void CreateItem_ShouldAssignIdAutomatically()
     {
@@ -270,9 +270,9 @@ public class ItemTests
         Item item2 = new Item("Titulo2", "Desc2", catalogue);
 
         Assert.IsTrue(item1.Id > 0);
-        Assert.IsTrue(item2.Id > item1.Id); 
+        Assert.IsTrue(item2.Id > item1.Id);
     }
-    
+
     [TestMethod]
     public void CreateItem_WhenPriceIsValid_ShouldSetPrice()
     {
@@ -286,7 +286,7 @@ public class ItemTests
         // Assert
         Assert.AreEqual(price, item.Price);
     }
-    
+
     [TestMethod]
     public void CreateItem_WhenPriceIsLowerThanZero_ShouldThrowException()
     {
@@ -300,7 +300,8 @@ public class ItemTests
         // Assert
         Assert.AreEqual("El precio no puede ser menor a 0", ex.Message);
     }
-    
+
+    [TestMethod]
     public void CreateItem_WhenStockIsValid_ShouldSetStock()
     {
         // Arrange
@@ -314,6 +315,6 @@ public class ItemTests
         Assert.AreEqual(stock, item.Stock);
     }
 
-    
-    
+
+
 }

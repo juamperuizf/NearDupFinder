@@ -12,6 +12,7 @@ public class Item
     private Catalogue _catalogue;
     private int _catalogueId;
     private int _price;
+    private int _stock;
     public int CatalogueId 
     {
         get => _catalogueId;
@@ -75,8 +76,17 @@ public class Item
         get => _price;
         set
         {
-            ValidatePrice(value, 1, "El precio no puede ser menor a 0");
+            ValidatePrice(value, 1, "El precio no puede ser menor a 1");
             _price = value;
+        }
+    }
+    
+    public int Stock {
+        get => _stock;
+        set
+        {
+            ValidateStock(value, 0, "El stock no puede ser menor a 0");
+            _stock = value;
         }
     }
     
@@ -121,6 +131,12 @@ public class Item
     private static void ValidatePrice(int value, int minPrice, string message)
     {
         if (value < minPrice)
+            throw new ArgumentException(message);
+    }
+    
+    private static void ValidateStock(int value, int minStock, string message)
+    {
+        if (value < minStock)
             throw new ArgumentException(message);
     }
 

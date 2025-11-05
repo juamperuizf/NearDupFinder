@@ -75,6 +75,7 @@ public class Item
         get => _price;
         set
         {
+            ValidatePrice(value, 1, "El precio no puede ser menor a 0");
             _price = value;
         }
     }
@@ -114,6 +115,12 @@ public class Item
     private static void ValidateOptionalLength(string? value, int maxLength, string message)
     {
         if (!string.IsNullOrEmpty(value) && value.Length > maxLength)
+            throw new ArgumentException(message);
+    }
+    
+    private static void ValidatePrice(int value, int minPrice, string message)
+    {
+        if (value < minPrice)
             throw new ArgumentException(message);
     }
 

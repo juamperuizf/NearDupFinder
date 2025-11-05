@@ -287,4 +287,33 @@ public class ItemTests
         Assert.AreEqual(price, item.Price);
     }
     
+    [TestMethod]
+    public void CreateItem_WhenPriceIsLowerThanZero_ShouldThrowException()
+    {
+        // Arrange
+        Item item = new Item();
+
+        // Act
+        Exception ex =
+            Assert.ThrowsException<ArgumentException>(() => item.Price = 0);
+
+        // Assert
+        Assert.AreEqual("El precio no puede ser menor a 0", ex.Message);
+    }
+    
+    public void CreateItem_WhenStockIsValid_ShouldSetStock()
+    {
+        // Arrange
+        int stock = 1;
+
+        // Act
+        Item item = new Item();
+        item.Stock = stock;
+
+        // Assert
+        Assert.AreEqual(stock, item.Stock);
+    }
+
+    
+    
 }

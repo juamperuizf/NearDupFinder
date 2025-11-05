@@ -83,7 +83,7 @@ public class CatalogueServices
                         ?? throw new NullReferenceException("El catálogo no existe");
 
         DateTimeOffset startDet = DateTimeOffset.UtcNow;
-        Item result = catalogue.CreateItem(dto.Title, dto.Description, catalogue,
+        Item result = catalogue.CreateItem(dto.Title, dto.Description, catalogue, dto.Price, dto.Stock,
             dto.Brand, dto.Model, dto.Category);
         _repository.UpdateCatalogue(catalogue);
         catalogue.DetectPossibleDuplicates(result);

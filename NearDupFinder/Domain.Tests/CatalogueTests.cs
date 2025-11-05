@@ -82,8 +82,8 @@ public class CatalogueTests
     {
         // Arrange
         var cat = new Catalogue("Celulares", "Catálogo de celulares");
-        var i1 = new Item("iPhone 13", "desc", cat);
-        var i2 = new Item("iPhone 13 128Gb", "desc2", cat);
+        var i1 = new Item("iPhone 13", "desc", cat, 1, 1);
+        var i2 = new Item("iPhone 13 128Gb", "desc2", cat, 1, 1);
         var cluster = new Cluster(i1, i2);
 
         // Act
@@ -99,8 +99,8 @@ public class CatalogueTests
     {
         //Arrange
         var cat = new Catalogue("Celulares", "Catálogo de celulares");
-        var i1 = new Item("A", "desc", cat);
-        var i2 = new Item("B", "desc", cat);
+        var i1 = new Item("A", "desc", cat, 1, 1);
+        var i2 = new Item("B", "desc", cat, 1, 1);
         var cluster = new Cluster(i1, i2);
         cat.AddCluster(cluster);
         
@@ -116,8 +116,8 @@ public class CatalogueTests
     {
         //Arrange
         var cat = new Catalogue("Celulares", "Catálogo de celulares");
-        var i1 = new Item("A", "desc", cat);
-        var i2 = new Item("B", "desc", cat);
+        var i1 = new Item("A", "desc", cat, 1, 1);
+        var i2 = new Item("B", "desc", cat, 1, 1);
         
         //Act
         var cluster = new Cluster(i1, i2);
@@ -144,7 +144,7 @@ public class CatalogueTests
     {
         // Arrange
         Catalogue cat = new Catalogue("Celulares", "Catálogo de celulares");
-        Item item = new Item("iPhone 13", "desc", cat);
+        Item item = new Item("iPhone 13", "desc", cat, 1, 1);
         
         // Act
         cat.AddItem(item);
@@ -159,7 +159,7 @@ public class CatalogueTests
     {
         //Arrange
         Catalogue cat = new Catalogue("Celulares", "Catálogo de celulares");
-        Item item = new Item("A", "desc", cat);
+        Item item = new Item("A", "desc", cat, 1, 1);
         cat.AddItem(item);
         
         //Act
@@ -272,17 +272,21 @@ public class CatalogueTests
             string descriptionA = "Smartphone con pantalla AMOLED y camara triple";
             string categoryA = "Celulares";
             Catalogue catalogue = new Catalogue();
+            int priceA = 1;
+            int stockA = 1;
 
             
-                 Item itemA = new Item(titleA, descriptionA, catalogue, brandA, modelA, categoryA );
+                 Item itemA = new Item(titleA, descriptionA, catalogue, priceA, stockA, brandA, modelA, categoryA );
             
             string titleB = "Samsung Galaxy S21 celular";
             string brandB = "Samsung";
             string modelB = "Galaxy S21";
             string descriptionB = "Celular con camara triple y pantalla amoled";
             string categoryB = "Celulares";
+            int priceB = 1;
+            int stockB = 1;
             
-                Item itemB = new Item(titleB, descriptionB, catalogue, brandB, modelB, categoryB);
+                Item itemB = new Item(titleB, descriptionB, catalogue, priceB, stockB, brandB, modelB, categoryB);
         
 
         // Act
@@ -321,17 +325,21 @@ public class CatalogueTests
             string descriptionA = "Smartphone con pantalla AMOLED y camara triple";
             string categoryA = "Celulares";
             Catalogue catalogue = new Catalogue();
+            int priceA = 1;
+            int stockA = 1;
 
             
-                Item itemA = new Item(titleA, descriptionA, catalogue, brandA, modelA, categoryA );
+                Item itemA = new Item(titleA, descriptionA, catalogue, priceA, stockA, brandA, modelA, categoryA );
             
             string titleB = "Samsung Galaxy S21 celular";
             string brandB = "Samsung";
             string modelB = "Galaxy S21";
             string descriptionB = "Celular con camara triple y pantalla amoled";
             string categoryB = "Celulares";
+            int priceB = 1;
+            int stockB = 1;
             
-                Item itemB = new Item(titleB, descriptionB, catalogueB, brandB, modelB, categoryB);
+                Item itemB = new Item(titleB, descriptionB, catalogueB, priceB, stockB, brandB, modelB, categoryB);
         
 
         Exception ex = Assert.ThrowsException<ArgumentException> (() => catalogue.CreatePairInfoForTests(itemA, itemB));
@@ -370,7 +378,7 @@ public class CatalogueTests
     public void AddItem_WhenDuplicateItem_ShouldThrowException()
     {
         Catalogue catalogue = new Catalogue();
-        Item item = new Item("titulo", "desc", catalogue);
+        Item item = new Item("titulo", "desc", catalogue, 1, 1);
         catalogue.AddItem(item);
 
         Exception ex = Assert.ThrowsException<ArgumentException>(() => catalogue.AddItem(item));
@@ -383,7 +391,7 @@ public class CatalogueTests
     {
             
         Catalogue catalogue = new Catalogue();
-        Item item = new Item("titulo", "desc", catalogue);
+        Item item = new Item("titulo", "desc", catalogue,1 ,1);
         catalogue.AddItem(item);
 
         Item? result = catalogue.SearchItem(item.Id);
@@ -396,7 +404,7 @@ public class CatalogueTests
     {
             
         Catalogue catalogue = new Catalogue();
-        Item item = new Item("titulo", "desc", catalogue);
+        Item item = new Item("titulo", "desc", catalogue ,1 ,1);
         catalogue.AddItem(item);
         Item? result = catalogue.SearchItem( 99999);
             
@@ -415,8 +423,8 @@ public class CatalogueTests
     public void DeleteItem_WhenItemExists_ShouldDeleteItem()
     {
         Catalogue catalogue = new Catalogue();
-        Item item1 = new Item("t1", "d1", catalogue);
-        Item item2 = new Item("t2", "d2", catalogue);
+        Item item1 = new Item("t1", "d1", catalogue, 1, 1);
+        Item item2 = new Item("t2", "d2", catalogue,1 ,1 );
 
         catalogue.AddItem(item1);
         catalogue.AddItem(item2);
@@ -433,9 +441,9 @@ public class CatalogueTests
         // Arrange
 
         Catalogue catalogue = new Catalogue();
-        Item i1 = new Item("titulo", "desc", catalogue);
-        Item i2 = new Item("titulo", "desc", catalogue);
-        Item i3 = new Item("titulo", "desc", catalogue);
+        Item i1 = new Item("titulo", "desc", catalogue,1, 1);
+        Item i2 = new Item("titulo", "desc", catalogue, 1, 1);
+        Item i3 = new Item("titulo", "desc", catalogue, 1, 1);
 
         catalogue.AddItem(i1);
         catalogue.AddItem(i2);
@@ -455,9 +463,11 @@ public class CatalogueTests
             Catalogue catalogue = new Catalogue();
             string title = "Titulo";
             string description = "Descripcion";
+            int price = 1;
+            int stock = 1;
 
             //Act
-            Item createdItem = catalogue.CreateItem(title, description, catalogue);
+            Item createdItem = catalogue.CreateItem(title, description, catalogue, price, stock);
             
             //Arrange
             Assert.IsNotNull(createdItem);
@@ -474,7 +484,7 @@ public class CatalogueTests
             
             // Arrange
             Catalogue catalogue = new Catalogue();
-            Item item = new Item("TituloOriginal", "DescripcionOriginal", catalogue, "brand");
+            Item item = new Item("TituloOriginal", "DescripcionOriginal", catalogue, 1, 1, "brand");
             catalogue.AddItem(item);
 
             string newTitle = "TituloEditado";
@@ -497,10 +507,10 @@ public class CatalogueTests
         {
             // Arrange
             Catalogue catalogue = new Catalogue();
-            var item1 = new Item("Item1", "Desc1", catalogue);
-            var item2 = new Item("Item2", "Desc2", catalogue);
-            var item3 = new Item("Item3", "Desc3", catalogue);
-            var item4 = new Item("Item4","Desc4", catalogue );
+            var item1 = new Item("Item1", "Desc1", catalogue,1 ,1);
+            var item2 = new Item("Item2", "Desc2", catalogue,1 ,1);
+            var item3 = new Item("Item3", "Desc3", catalogue,1 ,1);
+            var item4 = new Item("Item4","Desc4", catalogue,1 ,1 );
             
             var clusterA = new Cluster(item1,item2);
             var clusterB = new Cluster(item3,item4);
@@ -518,8 +528,8 @@ public class CatalogueTests
         {
             // Arrange
             Catalogue catalogue = new Catalogue();
-            var item1 = new Item("Item1", "Desc1", catalogue);
-            var item2 = new Item("Item2", "Desc2", catalogue);
+            var item1 = new Item("Item1", "Desc1", catalogue,1 ,1);
+            var item2 = new Item("Item2", "Desc2", catalogue,1 ,1);
             var cluster = new Cluster(item1,item2);
             
             catalogue.AddCluster(cluster);
@@ -535,13 +545,13 @@ public class CatalogueTests
         {
             // Arrange
             Catalogue catalogue = new Catalogue();
-            var item1 = new Item("Item1", "Desc1", catalogue);
-            var item2 = new Item("Item2", "Desc2", catalogue);
+            var item1 = new Item("Item1", "Desc1", catalogue,1 ,1 );
+            var item2 = new Item("Item2", "Desc2", catalogue,1 ,1);
             var cluster = new Cluster(item1,item2);
             
             catalogue.AddCluster(cluster);
 
-            var newItem = new Item("NewItem", "DescNew", catalogue);
+            var newItem = new Item("NewItem", "DescNew", catalogue,1 ,1);
 
             // Act
             Cluster? result = catalogue.FindCluster(newItem);
@@ -555,9 +565,9 @@ public class CatalogueTests
         {
             // Arrange
             Catalogue catalogue = new Catalogue();
-            var item1 = new Item("Item1", "Desc1", catalogue);
-            var item2 = new Item("Item2", "Desc2", catalogue);
-            var item3 = new Item("Item3", "Desc3", catalogue);
+            var item1 = new Item("Item1", "Desc1", catalogue,1 ,1);
+            var item2 = new Item("Item2", "Desc2", catalogue,1 ,1);
+            var item3 = new Item("Item3", "Desc3", catalogue,1 ,1);
             
             var cluster = new Cluster(item1,item2);
             cluster.AddMember(item3);
@@ -579,8 +589,8 @@ public class CatalogueTests
         {
             // Arrange
             Catalogue catalogue = new Catalogue();
-            var item1 = new Item("Item1", "Desc", catalogue);
-            var item2 =  new Item("Item2", "Desc2", catalogue);
+            var item1 = new Item("Item1", "Desc", catalogue,1 ,1);
+            var item2 =  new Item("Item2", "Desc2", catalogue,1 ,1);
             
             var cluster = new Cluster(item1, item2);
             catalogue.AddCluster(cluster);
@@ -599,12 +609,12 @@ public class CatalogueTests
             var catalogue = new Catalogue();
 
             // Item con título largo → se convierte en canonical después del merge
-            var itemCanonical = new Item("Titulo Larguisimo y geraned faeaef", "Descripcion muy larga y grand faea", catalogue, null, null, null);
-            var itemWithBrand = new Item("A", "A", catalogue, null, null, "CategoriaQueNutre");
-            var itemWithLongerBrand = new Item("B", "B", catalogue, "BrandQueNutre", null, null);
+            var itemCanonical = new Item("Titulo Larguisimo y geraned faeaef", "Descripcion muy larga y grand faea", catalogue,1 ,1, null, null, null);
+            var itemWithBrand = new Item("A", "A", catalogue,1 ,1, null, null, "CategoriaQueNutre");
+            var itemWithLongerBrand = new Item("B", "B", catalogue,1 ,1, "BrandQueNutre", null, null);
 
-            var itemWithModel = new Item("C", "C", catalogue, null, null, null);
-            var itemWithLongerModel = new Item("D", "Dos", catalogue, "BrandCorta", "ModeloQueNutre", null);
+            var itemWithModel = new Item("C", "C", catalogue,1 ,1, null, null, null);
+            var itemWithLongerModel = new Item("D", "Dos", catalogue,1 ,1, "BrandCorta", "ModeloQueNutre", null);
 
             // Cluster A: contiene ítem con canonical futuro y algunos valores
             var clusterA = new Cluster(itemCanonical, itemWithBrand);
@@ -628,11 +638,11 @@ public class CatalogueTests
             // Arrange
             var catalogue = new Catalogue("title", "descripcion");
         
-            var item1 = new Item ("Title1", "Description1", catalogue, "BrandX1", "ModelY1", "CategoryZ1");
-            var item2 = new Item ("Title2", "Description2", catalogue, "BrandX2", "ModelY2", "CategoryZ2");
-            var item3 = new Item ("Title3", "Description3 Canonico", catalogue, "BrandX3", "ModelY3", "CategoryZ3");
-            var item4 = new Item ("Title4", "Description4", catalogue, "BrandX4", "ModelY4", "CategoryZ4");
-            var item5 = new Item ("Title5", "Description5 Canonico", catalogue, "BrandX5", "ModelY5", "CategoryZ5");
+            var item1 = new Item ("Title1", "Description1", catalogue,1 ,1, "BrandX1", "ModelY1", "CategoryZ1");
+            var item2 = new Item ("Title2", "Description2", catalogue,1 ,1, "BrandX2", "ModelY2", "CategoryZ2");
+            var item3 = new Item ("Title3", "Description3 Canonico", catalogue,1 ,1, "BrandX3", "ModelY3", "CategoryZ3");
+            var item4 = new Item ("Title4", "Description4", catalogue,1 ,1, "BrandX4", "ModelY4", "CategoryZ4");
+            var item5 = new Item ("Title5", "Description5 Canonico", catalogue,1 ,1, "BrandX5", "ModelY5", "CategoryZ5");
             
             catalogue.Items.Add(item1);
             catalogue.Items.Add(item2);
@@ -664,15 +674,15 @@ public class CatalogueTests
         {
             var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
 
-            var itemA = new Item("iPhone 13", "Smartphone Apple con 128GB", catalogue, "Apple", "13", "Celulares");
-            var itemB = new Item("iPhone 13 128Gb", "iPhone 13 con memoria de 128 gigas", catalogue, "Apple", "13", "Celulares");
+            var itemA = new Item("iPhone 13", "Smartphone Apple con 128GB", catalogue,1 ,1, "Apple", "13", "Celulares");
+            var itemB = new Item("iPhone 13 128Gb", "iPhone 13 con memoria de 128 gigas", catalogue,1 ,1, "Apple", "13", "Celulares");
             catalogue.AddItem(itemA);
             catalogue.AddItem(itemB);
 
             var newItem = catalogue.CreateItem(
                 "iPhone 13 con 128GB",
                 "Smartphone Apple iPhone 13 con memoria 128GB",
-                catalogue, "Apple", "13", "Celulares"
+                catalogue, 1 ,1,"Apple", "13", "Celulares"
             );
 
             Assert.IsTrue(catalogue.Pairs.Count > 0, "No se generaron pares para ítems similares.");
@@ -684,15 +694,15 @@ public class CatalogueTests
             // Arrange
             var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
 
-            var a = new Item("iPhone 13", "Smartphone Apple con 128GB", catalogue, "Apple", "13", "Celulares");
-            var b = new Item("iPhone 13 128Gb", "iPhone 13 con memoria de 128 gigas", catalogue, "Apple", "13", "Celulares");
+            var a = new Item("iPhone 13", "Smartphone Apple con 128GB", catalogue,1 ,1, "Apple", "13", "Celulares");
+            var b = new Item("iPhone 13 128Gb", "iPhone 13 con memoria de 128 gigas", catalogue,1 ,1, "Apple", "13", "Celulares");
             catalogue.AddItem(a);
             catalogue.AddItem(b);
 
             var c = catalogue.CreateItem(
                 "iPhone 13 con 128GB",
                 "Smartphone Apple iPhone 13 con memoria 128GB",
-                catalogue, "Apple", "13", "Celulares"
+                catalogue,1 ,1, "Apple", "13", "Celulares"
             );
 
             // Assert
@@ -705,15 +715,15 @@ public class CatalogueTests
             // Arrange
             var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
 
-            var a = new Item("iPhone 13", "Smartphone Apple con 128GB", catalogue, "Apple", "13", "Celulares");
-            var b = new Item("iPhone 13 128Gb", "iPhone 13 con memoria de 128 gigas", catalogue, "Apple", "13", "Celulares");
+            var a = new Item("iPhone 13", "Smartphone Apple con 128GB", catalogue,1 ,1, "Apple", "13", "Celulares");
+            var b = new Item("iPhone 13 128Gb", "iPhone 13 con memoria de 128 gigas", catalogue,1 ,1, "Apple", "13", "Celulares");
             catalogue.AddItem(a);
             catalogue.AddItem(b);
 
             var c = catalogue.CreateItem(
                 "iPhone 13 con 128GB",
                 "Smartphone Apple iPhone 13 con memoria 128GB",
-                catalogue, "Apple", "13", "Celulares"
+                catalogue,1 ,1 , "Apple", "13", "Celulares"
             );
 
             bool exists =
@@ -729,10 +739,10 @@ public class CatalogueTests
             // Arrange
             var catalogue = new Catalogue("title", "descripcion");
 
-            var item1 = new Item ("Title1", "Description1", catalogue, "BrandX1", "ModelY1", "CategoryZ1");
-            var item2 = new Item ("Title2", "Description2", catalogue, "BrandX2", "ModelY2", "CategoryZ2");
-            var item3 = new Item ("Title3", "Description3 Canonico", catalogue, "BrandX3", "ModelY3", "CategoryZ3");
-            var item4 = new Item ("Title4", "Description4", catalogue, "BrandX4", "ModelY4", "CategoryZ4");
+            var item1 = new Item ("Title1", "Description1", catalogue,1 ,1, "BrandX1", "ModelY1", "CategoryZ1");
+            var item2 = new Item ("Title2", "Description2", catalogue,1 ,1, "BrandX2", "ModelY2", "CategoryZ2");
+            var item3 = new Item ("Title3", "Description3 Canonico", catalogue,1 ,1, "BrandX3", "ModelY3", "CategoryZ3");
+            var item4 = new Item ("Title4", "Description4", catalogue,1 ,1, "BrandX4", "ModelY4", "CategoryZ4");
             
             catalogue.Items.Add(item1);
             catalogue.Items.Add(item2);

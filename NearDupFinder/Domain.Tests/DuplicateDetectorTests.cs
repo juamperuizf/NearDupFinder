@@ -324,6 +324,8 @@ public class DuplicateDetectorTests
             "Celular Samsung Galaxy S21",
             "Smartphone con pantalla AMOLED y camara triple",
             _catalogue,
+            1,
+            1,
             "Samsung",
             "Galaxy S21",
             "Celulares");
@@ -332,6 +334,8 @@ public class DuplicateDetectorTests
             "Samsung Galaxy S21 celular",
             "Celular con camara triple y pantalla amoled",
             _catalogue,
+            1,
+            1,
             "Samsung",
             "Galaxy S21",
             "Celulares");
@@ -366,8 +370,8 @@ public class DuplicateDetectorTests
     {
         // Arrange
         var cat2 = new Catalogue("OtroCat", "desc");
-        var itemA = new Item("iPhone 13", "desc", _catalogue);
-        var itemB = new Item("iPhone 13", "desc", cat2);
+        var itemA = new Item("iPhone 13", "desc", _catalogue, 1 , 1);
+        var itemB = new Item("iPhone 13", "desc", cat2, 1, 1);
 
         // Act
         var ex = Assert.ThrowsException<ArgumentException>(() =>
@@ -381,7 +385,7 @@ public class DuplicateDetectorTests
     public void BuildPairInfo_WhenAnyItemIsNull_ShouldThrowArgumentException()
     {
         // Arrange
-        var validItem = new Item("iPhone 13", "desc", _catalogue);
+        var validItem = new Item("iPhone 13", "desc", _catalogue, 1, 1);
 
         // Act + Assert
         var ex1 = Assert.ThrowsException<ArgumentException>(() => _detector.BuildPairInfo(null, validItem));

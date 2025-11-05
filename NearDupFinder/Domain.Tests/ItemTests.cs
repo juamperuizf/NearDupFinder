@@ -69,9 +69,11 @@ public class ItemTests
         string title = "aaaa";
         string description = "bbbb";
         Catalogue catalogue = new Catalogue();
+        int price = 1;
+        int stock = 1;
 
         // Act
-        Item item = new Item(title, description, catalogue);
+        Item item = new Item(title, description, catalogue, price, stock);
 
         // Assert
         Assert.AreEqual(title, item.Title);
@@ -116,9 +118,11 @@ public class ItemTests
         string title = "aaaa";
         string description = "bbbb";
         Catalogue catalogue = new Catalogue();
+        int price = 1;
+        int stock = 1;
 
         // Act
-        Item item = new Item(title, description, catalogue);
+        Item item = new Item(title, description, catalogue, price, stock);
 
         // Assert
         Assert.AreEqual(title, item.Title);
@@ -186,13 +190,13 @@ public class ItemTests
         Assert.AreEqual("La descripción no puede tener más de 400 caracteres", ex.Message);
     }
 
-    
+
     [TestMethod]
     public void CreateItem_WhenCategoryIsSet_ShouldSetCategory()
     {
         // Arrange
         string category = "Marca";
-        
+
         // Act
         Item item = new Item();
         item.Category = category;
@@ -200,7 +204,7 @@ public class ItemTests
         // Assert
         Assert.AreEqual(category, item.Category);
     }
-    
+
     [TestMethod]
     public void CreateItem_WhenCategoryIsNotSet_ShouldNotSetCategory()
     {
@@ -208,9 +212,11 @@ public class ItemTests
         string title = "aaaa";
         string description = "bbbb";
         Catalogue catalogue = new Catalogue();
+        int price = 1;
+        int stock = 1;
 
         // Act
-        Item item = new Item(title, description, catalogue);
+        Item item = new Item(title, description, catalogue, price, stock);
 
         // Assert
         Assert.AreEqual(title, item.Title);
@@ -232,7 +238,7 @@ public class ItemTests
         // Assert
         Assert.AreEqual("La categoría no puede tener más de 40 caracteres", ex.Message);
     }
-    
+
     [TestMethod]
     public void CreateItem_WhenCatalogueIsValid_ShouldSetCatalogue()
     {
@@ -246,30 +252,101 @@ public class ItemTests
         // Assert
         Assert.AreEqual(catalogue, item.Catalogue);
     }
-    
-    
+
+
     [TestMethod]
     public void SetCatalog_WhenNull_ShouldThrowException()
     {
         // Arrange
         var catalogue = new Catalogue();
-        var item = new Item("Titulo", "Desc", catalogue);
+        var item = new Item("Titulo", "Desc", catalogue, 1, 1);
 
         // Act 
         Exception ex = Assert.ThrowsException<ArgumentException>(() => item.Catalogue = null);
-        
+
         //Assert
         Assert.AreEqual("El item debe estar asociado a un catalogo", ex.Message);
     }
-    
+
     [TestMethod]
     public void CreateItem_ShouldAssignIdAutomatically()
     {
         Catalogue catalogue = new Catalogue();
-        Item item1 = new Item("Titulo1", "Desc1", catalogue);
-        Item item2 = new Item("Titulo2", "Desc2", catalogue);
+        Item item1 = new Item("Titulo1", "Desc1", catalogue,1 ,1);
+        Item item2 = new Item("Titulo2", "Desc2", catalogue, 1 ,1);
 
         Assert.IsTrue(item1.Id > 0);
-        Assert.IsTrue(item2.Id > item1.Id); 
+        Assert.IsTrue(item2.Id > item1.Id);
     }
+
+    [TestMethod]
+    public void CreateItem_WhenPriceIsValid_ShouldSetPrice()
+    {
+        // Arrange
+        int price = 1;
+
+        // Act
+        Item item = new Item();
+        item.Price = price;
+
+        // Assert
+        Assert.AreEqual(price, item.Price);
+    }
+
+    [TestMethod]
+    public void CreateItem_WhenPriceIsZeroOrLower_ShouldThrowException()
+    {
+        // Arrange
+        Item item = new Item();
+
+        // Act
+        Exception ex =
+            Assert.ThrowsException<ArgumentException>(() => item.Price = 0);
+
+        // Assert
+        Assert.AreEqual("El precio no puede ser menor a 0", ex.Message);
+    }
+
+    [TestMethod]
+    public void CreateItem_WhenStockIsValid_ShouldSetStock()
+    {
+        // Arrange
+        int stock = 1;
+
+        // Act
+        Item item = new Item();
+        item.Stock = stock;
+
+        // Assert
+        Assert.AreEqual(stock, item.Stock);
+    }
+    
+    [TestMethod]
+    public void CreateItem_WhenStockIsLowerThanZero_ShouldThrowException()
+    {
+        // Arrange
+        Item item = new Item();
+
+        // Act
+        Exception ex =
+            Assert.ThrowsException<ArgumentException>(() => item.Stock = -1);
+
+        // Assert
+        Assert.AreEqual("El stock no puede ser menor a 0", ex.Message);
+    }
+
+    [TestMethod]
+    public void CreateItem_WhenImageBase64IsValid_ShouldSetImageBase64()
+    {
+        // Arrange
+        string image = "image";
+
+        // Act
+        Item item = new Item();
+        item.ImageBase64 = image;
+
+        // Assert
+        Assert.AreEqual(image, item.ImageBase64);
+    }
+
 }

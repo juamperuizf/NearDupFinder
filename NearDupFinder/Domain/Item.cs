@@ -6,11 +6,16 @@ public class Item
 
     private string _title = string.Empty;
     private string _description = string.Empty;
+    private Catalogue _catalogue;
+    private int _price;
+    private int _stock;
     private string? _brand;
     private string? _model;
     private string? _category;
-    private Catalogue _catalogue;
-    private int _catalogueId; 
+    
+    private int _catalogueId;
+    
+    private string? _imageBase64;
     public int CatalogueId 
     {
         get => _catalogueId;
@@ -70,20 +75,42 @@ public class Item
         set => _catalogue = value ?? throw new ArgumentException("El item debe estar asociado a un catalogo");
     }
     
+    public int Price {
+        get => _price;
+        set
+        {
+            ValidatePrice(value, 1, "El precio no puede ser menor a 1");
+            _price = value;
+        }
+    }
+    
+    public int Stock {
+        get => _stock;
+        set
+        {
+            ValidateStock(value, 0, "El stock no puede ser menor a 0");
+            _stock = value;
+        }
+    }
+    public string? ImageBase64 { get; set; }
     
     public Item() { }
 
-    public Item(string title, string description, Catalogue catalogue,
-        string? brand = null, string? model = null, string? category = null)
+    public Item(string title, string description, Catalogue catalogue, int price, int stock,
+        string? brand = null, string? model = null, string? category = null, string? imageBase64 = null)
     {
         AssignNextId();
         
         Title = title;
         Description = description;
         Catalogue = catalogue;
+        Price = price;
+        Stock = stock;
         Brand = brand;
         Model = model;
         Category = category;
+        ImageBase64 = imageBase64;
+
     }
 
     private int AssignNextId()
@@ -106,6 +133,18 @@ public class Item
     private static void ValidateOptionalLength(string? value, int maxLength, string message)
     {
         if (!string.IsNullOrEmpty(value) && value.Length > maxLength)
+            throw new ArgumentException(message);
+    }
+    
+    private static void ValidatePrice(int value, int minPrice, string message)
+    {
+        if (value < minPrice)
+            throw new ArgumentException(message);
+    }
+    
+    private static void ValidateStock(int value, int minStock, string message)
+    {
+        if (value < minStock)
             throw new ArgumentException(message);
     }
 

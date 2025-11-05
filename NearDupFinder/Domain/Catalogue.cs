@@ -42,19 +42,18 @@ public class Catalogue
     public List<PairInfo> Pairs => _pairs;
     public List<AuditLogEntry> Entrys => _entrys;
 
-    public Item CreateItem(string title, string description, Catalogue catalogue,
-        string? brand = null, string? model = null, string? category = null)
+    public Item CreateItem(string title, string description, Catalogue catalogue, int price, int stock, 
+        string? brand = null, string? model = null, string? category = null, string? imageBase64 = null)
     {
-        var item = new Item(title, description, catalogue, brand, model, category);
+        var item = new Item(title, description, catalogue, price, stock, brand, model, category, imageBase64);
 
         AddItem(item);
-        
         
         return item;
     }
     
     public Item EditItem(int id, string title, string description, Catalogue catalogue,
-                         string? brand = null, string? model = null, string? category = null)
+                         string? brand = null, string? model = null, string? category = null, string? imageBase64 = null)
     {
         var item = GetItemOrThrow(id);
         item.Title = title;
@@ -63,6 +62,7 @@ public class Catalogue
         item.Brand = brand;
         item.Model = model;
         item.Category = category;
+        item.ImageBase64 = imageBase64;
         
         DetectPossibleDuplicates(item); //Error
 

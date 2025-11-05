@@ -288,7 +288,7 @@ public class ItemTests
     }
 
     [TestMethod]
-    public void CreateItem_WhenPriceIsLowerThanZero_ShouldThrowException()
+    public void CreateItem_WhenPriceIsZeroOrLower_ShouldThrowException()
     {
         // Arrange
         Item item = new Item();
@@ -314,7 +314,20 @@ public class ItemTests
         // Assert
         Assert.AreEqual(stock, item.Stock);
     }
+    
+    [TestMethod]
+    public void CreateItem_WhenStockIsLowerThanZero_ShouldThrowException()
+    {
+        // Arrange
+        Item item = new Item();
 
+        // Act
+        Exception ex =
+            Assert.ThrowsException<ArgumentException>(() => item.Stock = -1);
+
+        // Assert
+        Assert.AreEqual("El stock no puede ser menor a 0", ex.Message);
+    }
 
 
 }

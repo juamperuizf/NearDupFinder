@@ -259,7 +259,7 @@ public class ItemTests
     {
         // Arrange
         var catalogue = new Catalogue();
-        var item = new Item("Titulo", "Desc", catalogue);
+        var item = new Item("Titulo", "Desc", catalogue, 1, 1);
 
         // Act 
         Exception ex = Assert.ThrowsException<ArgumentException>(() => item.Catalogue = null);

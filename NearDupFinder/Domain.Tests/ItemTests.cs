@@ -69,9 +69,11 @@ public class ItemTests
         string title = "aaaa";
         string description = "bbbb";
         Catalogue catalogue = new Catalogue();
+        int price = 1;
+        int stock = 1;
 
         // Act
-        Item item = new Item(title, description, catalogue);
+        Item item = new Item(title, description, catalogue, price, stock);
 
         // Assert
         Assert.AreEqual(title, item.Title);

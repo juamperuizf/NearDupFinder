@@ -92,7 +92,7 @@ public class Item
     
     public Item() { }
 
-    public Item(string title, string description, Catalogue catalogue,
+    public Item(string title, string description, Catalogue catalogue, int price, int stock,
         string? brand = null, string? model = null, string? category = null)
     {
         AssignNextId();
@@ -100,9 +100,12 @@ public class Item
         Title = title;
         Description = description;
         Catalogue = catalogue;
+        Price = price;
+        Stock = stock;
         Brand = brand;
         Model = model;
         Category = category;
+        
     }
 
     private int AssignNextId()

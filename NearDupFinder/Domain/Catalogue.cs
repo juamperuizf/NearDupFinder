@@ -42,13 +42,12 @@ public class Catalogue
     public List<PairInfo> Pairs => _pairs;
     public List<AuditLogEntry> Entrys => _entrys;
 
-    public Item CreateItem(string title, string description, Catalogue catalogue,
+    public Item CreateItem(string title, string description, Catalogue catalogue, int price, int stock, 
         string? brand = null, string? model = null, string? category = null)
     {
-        var item = new Item(title, description, catalogue, brand, model, category);
+        var item = new Item(title, description, catalogue, price, stock, brand, model, category);
 
         AddItem(item);
-        
         
         return item;
     }

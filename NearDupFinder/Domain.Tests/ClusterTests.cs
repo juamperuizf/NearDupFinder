@@ -11,8 +11,8 @@ public class ClusterTests
     {
         // Arrange
         var cat = new Catalogue("Celulares", "Catálogo de celulares");
-        var itemA = new Item("iPhone 13", "iPhone 13 con memoria 128GB", cat);
-        var itemB = new Item("iPhone13 128 Gb", "Smartphone Apple iPhone 13 128Gb", cat);
+        var itemA = new Item("iPhone 13", "iPhone 13 con memoria 128GB", cat, 1, 1);
+        var itemB = new Item("iPhone13 128 Gb", "Smartphone Apple iPhone 13 128Gb", cat, 1, 1);
 
         // Act
         var cluster = new Cluster(itemA, itemB);
@@ -29,8 +29,8 @@ public class ClusterTests
         // Arrange
         var cat1 = new Catalogue("Celulares", "Catálogo de celulares");
         var cat2 = new Catalogue("Laptops", "Catálogo de laptops");
-        var itemA = new Item("iPhone 13", "iPhone 13 con memoria 128GB", cat1);
-        var itemB = new Item("Dell XPS", "Notebook", cat2);
+        var itemA = new Item("iPhone 13", "iPhone 13 con memoria 128GB", cat1, 1, 1);
+        var itemB = new Item("Dell XPS", "Notebook", cat2, 1, 1);
         
         //Act
         Exception ex = Assert.ThrowsException<ArgumentException>(() => new Cluster(itemA, itemB));
@@ -44,8 +44,8 @@ public class ClusterTests
     {
         // Arrange
         var cat = new Catalogue("Celulares", "Catálogo de celulares");
-        var itemA = new Item("iphone15 128 Gb", "Smartphone Apple iPhone 15 con memoria 128Gb", cat);
-        var itemB = new Item("iPhone 15", "iPhone 15 128GB", cat);
+        var itemA = new Item("iphone15 128 Gb", "Smartphone Apple iPhone 15 con memoria 128Gb", cat, 1, 1);
+        var itemB = new Item("iPhone 15", "iPhone 15 128GB", cat, 1, 1);
 
         // Act
         var cluster = new Cluster(itemA, itemB);
@@ -59,8 +59,8 @@ public class ClusterTests
     {
         // Arrange
         var cat = new Catalogue("Celulares", "Catálogo de celulares");
-        var itemA = new Item("iphone15 128 Gb", "Smartphone", cat);
-        var itemB = new Item("iPhone 15", "iPhone 15 128GB", cat);
+        var itemA = new Item("iphone15 128 Gb", "Smartphone", cat, 1, 1);
+        var itemB = new Item("iPhone 15", "iPhone 15 128GB", cat, 1, 1);
         
         // Act
         var cluster = new Cluster(itemA, itemB);
@@ -75,8 +75,8 @@ public class ClusterTests
     {
         // Arrange
         var cat = new Catalogue("Celulares", "Catálogo de celulares");
-        var itemA = new Item("iphone15 ", "iphone 13 128gb", cat);
-        var itemB = new Item("iPhone 15 de 128 gb", "iPhone 13 128GB", cat);
+        var itemA = new Item("iphone15 ", "iphone 13 128gb", cat, 1, 1);
+        var itemB = new Item("iPhone 15 de 128 gb", "iPhone 13 128GB", cat, 1, 1);
         
         // Act
         var cluster = new Cluster(itemA, itemB);
@@ -90,8 +90,8 @@ public class ClusterTests
     {
         //Arrange
         var cat = new Catalogue("Celulares", "Catálogo de celulares");
-        var itemA = new Item("iPhone 16 de 256 gb", "iPhone 16 color rojo de 256gb", cat);
-        var itemB = new Item("iPhone 16 de 256 GB", "iphone 16 color Rojo de 256GB", cat);
+        var itemA = new Item("iPhone 16 de 256 gb", "iPhone 16 color rojo de 256gb", cat, 1, 1);
+        var itemB = new Item("iPhone 16 de 256 GB", "iphone 16 color Rojo de 256GB", cat, 1, 1);
         
         //Act
         var cluster = new Cluster(itemB, itemA);
@@ -105,9 +105,9 @@ public class ClusterTests
     {
         // Arrange
         var cat = new Catalogue("Celulares", "Catálogo de celulares");
-        var itemA = new Item("iphone15 128 Gb", "Smartphone Apple iPhone 15 con memoria 128Gb", cat);
-        var itemB = new Item("iPhone 15", "iPhone 15 128GB", cat);
-        var itemC = new Item("iphone 15 ", "Apple iphone 15 rojo", cat);
+        var itemA = new Item("iphone15 128 Gb", "Smartphone Apple iPhone 15 con memoria 128Gb", cat, 1, 1);
+        var itemB = new Item("iPhone 15", "iPhone 15 128GB", cat, 1, 1);
+        var itemC = new Item("iphone 15 ", "Apple iphone 15 rojo", cat, 1, 1);
         
         // Act
         var cluster = new Cluster(itemA, itemB);
@@ -127,8 +127,8 @@ public class ClusterTests
     {
         // Arrange
         var cat = new Catalogue("Celulares", "Catálogo de celulares");
-        var itemA = new Item("iphone15 128 Gb", "Smartphone Apple iPhone 15 con memoria 128Gb", cat);
-        var itemB = new Item("iPhone 15", "iPhone 15 128GB", cat);
+        var itemA = new Item("iphone15 128 Gb", "Smartphone Apple iPhone 15 con memoria 128Gb", cat, 1, 1);
+        var itemB = new Item("iPhone 15", "iPhone 15 128GB", cat, 1, 1);
         
         // Act
         var cluster = new Cluster(itemA, itemB);
@@ -144,9 +144,9 @@ public class ClusterTests
     {
         // Arrange
         var cat = new Catalogue("Celulares", "Catálogo de celulares");
-        var itemA = new Item("iphone15 128 Gb", "Smartphone Apple iPhone 15 con memoria 128Gb", cat);
-        var itemB = new Item("iPhone 15", "iPhone 15 128GB", cat);
-        var itemC = new Item("iPhone 15 rojo", "iPhone 15 con capacidad de 128GB", cat);
+        var itemA = new Item("iphone15 128 Gb", "Smartphone Apple iPhone 15 con memoria 128Gb", cat, 1, 1);
+        var itemB = new Item("iPhone 15", "iPhone 15 128GB", cat, 1, 1);
+        var itemC = new Item("iPhone 15 rojo", "iPhone 15 con capacidad de 128GB", cat, 1, 1);
         
         // Act
         var cluster = new Cluster(itemA, itemB);
@@ -162,9 +162,9 @@ public class ClusterTests
     {
         // Arrange
         var cat = new Catalogue("Celulares", "Catálogo de celulares");
-        var itemA = new Item("iphone15 128 Gb", "Smartphone Apple iPhone 15 con memoria 128Gb", cat);
-        var itemB = new Item("iPhone 15", "iPhone 15 128GB", cat);
-        var itemC = new Item("iPhone 15 rojo", "iPhone 15 con capacidad de 128GB", cat);
+        var itemA = new Item("iphone15 128 Gb", "Smartphone Apple iPhone 15 con memoria 128Gb", cat, 1, 1);
+        var itemB = new Item("iPhone 15", "iPhone 15 128GB", cat, 1, 1);
+        var itemC = new Item("iPhone 15 rojo", "iPhone 15 con capacidad de 128GB", cat, 1, 1);
         
         // Act
         var cluster = new Cluster(itemA, itemB);
@@ -179,9 +179,9 @@ public class ClusterTests
     {
         //Arrange
         var cat = new Catalogue("Celulares", "Catálogo de celulares");
-        var itemA = new Item("iPhone 15", "iPhone 15 128GB", cat);
-        var itemB = new Item("iphone15 128 Gb", "Smartphone Apple iPhone 15 con memoria 128Gb", cat);
-        var itemC = new Item("iPhone 15 rojo", "iPhone 15 con capacidad de 128GB", cat);
+        var itemA = new Item("iPhone 15", "iPhone 15 128GB", cat, 1, 1);
+        var itemB = new Item("iphone15 128 Gb", "Smartphone Apple iPhone 15 con memoria 128Gb", cat, 1, 1);
+        var itemC = new Item("iPhone 15 rojo", "iPhone 15 con capacidad de 128GB", cat, 1, 1);
         
         //Act
         var cluster = new Cluster(itemA, itemB);
@@ -198,8 +198,8 @@ public class ClusterTests
     {
         // Arrange
         var catalogue = new Catalogue();
-        var canonical = new Item("Titulo Canonico", "Descripcion Canonica", catalogue, "BrandX", "ModelX", "CategoryX");
-        var item1 = new Item("Titulo", "Descripcion", catalogue, "BrandY", "ModelY", "CategoryY");
+        var canonical = new Item("Titulo Canonico", "Descripcion Canonica", catalogue, 1, 1, "BrandX", "ModelX", "CategoryX");
+        var item1 = new Item("Titulo", "Descripcion", catalogue, 1, 1 , "BrandY", "ModelY", "CategoryY");
         var cluster = new Cluster(canonical, item1);
 
         // Guardamos valores originales
@@ -210,7 +210,7 @@ public class ClusterTests
         string originalCategory = cluster.Canonical.Category;
 
         // Act
-        var newItem = new Item("Otro Titulo", "Otra Descripcion", catalogue, "BrandZ", "ModelZ", "CategoryZ");
+        var newItem = new Item("Otro Titulo", "Otra Descripcion", catalogue, 1, 1, "BrandZ", "ModelZ", "CategoryZ");
         cluster.AddMember(newItem);
 
         // Assert - nada debería haber cambiado

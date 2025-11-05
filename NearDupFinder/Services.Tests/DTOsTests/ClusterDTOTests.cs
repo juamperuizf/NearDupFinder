@@ -10,9 +10,9 @@ public class ClusterDtoTests
     {
         // Arrange
         var catalogue = new Catalogue();
-        var canonical = new Item("CanonicalTitle", "CanonicalDesc", catalogue);
-        var member1 = new Item("Member1", "Desc1", catalogue);
-        var member2 = new Item("Member2", "Desc2", catalogue);
+        var canonical = new Item("CanonicalTitle", "CanonicalDesc", catalogue,1,1);
+        var member1 = new Item("Member1", "Desc1", catalogue,1,1);
+        var member2 = new Item("Member2", "Desc2", catalogue,1,1);
 
         var cluster = new Cluster(canonical, member1);
         cluster.AddMember(member2);
@@ -31,11 +31,11 @@ public class ClusterDtoTests
     {
         // Arrange
         var catalogue = new Catalogue();
-        var item1 = new Item("Title1", "Description1", catalogue, "BrandX1", "ModelY1", "CategoryZ1");
-        var item2 = new Item("Title2", "Description2", catalogue, "BrandX2", "ModelY2", "CategoryZ2");
-        var item3 = new Item("Title3", "Description3 Canonico", catalogue, "BrandX3", "ModelY3", "CategoryZ3");
-        var item4 = new Item("Title4", "Description4", catalogue, "BrandX4", "ModelY4", "CategoryZ4");
-        var item5 = new Item("Title5", "Description5 Canonico", catalogue, "BrandX5", "ModelY5", "CategoryZ5");
+        var item1 = new Item("Title1", "Description1", catalogue,1,1, "BrandX1", "ModelY1", "CategoryZ1");
+        var item2 = new Item("Title2", "Description2", catalogue,1,1, "BrandX2", "ModelY2", "CategoryZ2");
+        var item3 = new Item("Title3", "Description3 Canonico", catalogue,1,1, "BrandX3", "ModelY3", "CategoryZ3");
+        var item4 = new Item("Title4", "Description4", catalogue,1,1, "BrandX4", "ModelY4", "CategoryZ4");
+        var item5 = new Item("Title5", "Description5 Canonico", catalogue,1,1, "BrandX5", "ModelY5", "CategoryZ5");
 
         Cluster clusterA = new Cluster(item1, item2);
         clusterA.AddMember(item3);

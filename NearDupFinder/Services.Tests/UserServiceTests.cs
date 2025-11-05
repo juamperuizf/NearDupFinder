@@ -1,8 +1,10 @@
 using Repository;
 using Services;
 using Domain;
+using Microsoft.EntityFrameworkCore;
 using Services.DTOs;
 using Repository.Interfaces;
+using Repository.SqlRepository;
 using Services.Audit;
 
 namespace Services.Tests
@@ -15,12 +17,17 @@ namespace Services.Tests
         private UserService _service;
         private UserDto _dto;
         private AuditService _auditService;
+        private SqlContext _sqlContext;
 
         [TestInitialize]
         public void Setup()
         { 
             _auditService = new AuditService();
-            _repo = new UserList();
+            var optionBuilder = new DbContextOptionsBuilder<SqlContext>();
+            optionBuilder.UseInMemoryDatabase("TestDb");
+            _sqlContext = new SqlContext(optionBuilder.Options);
+            _sqlContext.Database.EnsureDeleted();
+            _repo = new UserRepository(_sqlContext);
             _service = new UserService(_repo, _auditService);
             DateTime BirthDate = new DateTime(2004, 1, 1);
             User user = new User("Jane", "Smith", "jane@mail.com", BirthDate , "Passs456.", User.Role.Admin);

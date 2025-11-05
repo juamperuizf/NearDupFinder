@@ -100,7 +100,7 @@ namespace ServicesTests
         public async Task ImportAsync_WhenDuplicateIdExists_ShouldThrow()
         {
             var cat = new Catalogue("Cat", "Desc");
-            var item = new Item("T", "D", cat) { Id = 10 };
+            var item = new Item("T", "D", cat,1,1) { Id = 10 };
             cat.AddItem(item);
             _repo.AddCatalogue(cat);
 

@@ -12,7 +12,7 @@ public class ItemDTOTests
         {
             // Arrange
             var catalogue = new Catalogue();
-            var item = new Item("Title", "Description", catalogue, "BrandX", "ModelY", "CategoryZ");
+            var item = new Item("Title", "Description", catalogue, 1, 1, "BrandX", "ModelY", "CategoryZ");
 
             // Act
             var dto = ItemDto.ToDto(item);
@@ -22,6 +22,8 @@ public class ItemDTOTests
             Assert.AreEqual(item.Title, dto.Title);
             Assert.AreEqual(item.Description, dto.Description);
             Assert.AreEqual(item.Catalogue.Title, dto.CatalogueTitle);
+            Assert.AreEqual(item.Price, dto.Price);
+            Assert.AreEqual(item.Stock, dto.Stock);
             Assert.AreEqual(item.Brand, dto.Brand);
             Assert.AreEqual(item.Model, dto.Model);
             Assert.AreEqual(item.Category, dto.Category);
@@ -38,6 +40,8 @@ public class ItemDTOTests
                 Title = "Titulo",
                 Description = "Descripcion",
                 CatalogueTitle = catalogue.Title,
+                Price = 1,
+                Stock = 1,
                 Brand = "BrandX",
                 Model = "ModelY",
                 Category = "CategoryZ"
@@ -50,6 +54,8 @@ public class ItemDTOTests
             Assert.AreEqual(dto.Title, item.Title);
             Assert.AreEqual(dto.Description, item.Description);
             Assert.AreEqual(catalogue, item.Catalogue);
+            Assert.AreEqual(item.Price, dto.Price);
+            Assert.AreEqual(item.Stock, dto.Stock);
             Assert.AreEqual(dto.Brand, item.Brand);
             Assert.AreEqual(dto.Model, item.Model);
             Assert.AreEqual(dto.Category, item.Category);
@@ -66,6 +72,8 @@ public class ItemDTOTests
                 Title = "Titulo",
                 Description = "Descripcion",
                 CatalogueTitle = catalogue.Title,
+                Price = 1,
+                Stock = 1,
                 Brand = "BrandX",
                 Model = "ModelY",
                 Category = "CategoryZ"
@@ -79,6 +87,8 @@ public class ItemDTOTests
             Assert.AreEqual(dto.Title, item.Title);
             Assert.AreEqual(dto.Description, item.Description);
             Assert.AreEqual(catalogue, item.Catalogue);
+            Assert.AreEqual(item.Price, dto.Price);
+            Assert.AreEqual(item.Stock, dto.Stock);
             Assert.AreEqual(dto.Brand, item.Brand);
             Assert.AreEqual(dto.Model, item.Model);
             Assert.AreEqual(dto.Category, item.Category);
@@ -88,9 +98,9 @@ public class ItemDTOTests
         {
             // Arrange
             var catalogue = new Catalogue();
-            var item1 = new Item("Title1", "Description1", catalogue, "BrandX1", "ModelY1", "CategoryZ1");
-            var item2 = new Item("Title2", "Description2", catalogue, "BrandX2", "ModelY2", "CategoryZ2");
-            var item3 = new Item("Title3", "Description3", catalogue, "BrandX3", "ModelY3", "CategoryZ3");
+            var item1 = new Item("Title1", "Description1", catalogue, 1, 1, "BrandX1", "ModelY1", "CategoryZ1");
+            var item2 = new Item("Title2", "Description2", catalogue, 1, 1, "BrandX2", "ModelY2", "CategoryZ2");
+            var item3 = new Item("Title3", "Description3", catalogue, 1, 1, "BrandX3", "ModelY3", "CategoryZ3");
             List<Item> itemList = new List<Item> { item1, item2, item3 };
             
             // Act
@@ -102,12 +112,16 @@ public class ItemDTOTests
             Assert.AreEqual("Title1", dtos[0].Title);
             Assert.AreEqual("Description1", dtos[0].Description);
             Assert.AreEqual(catalogue.Title, dtos[0].CatalogueTitle);
+            Assert.AreEqual(1, dtos[0].Price);
+            Assert.AreEqual(1, dtos[0].Stock);
             Assert.AreEqual("BrandX1", dtos[0].Brand);
             Assert.AreEqual("ModelY1", dtos[0].Model);
             Assert.AreEqual("CategoryZ1", dtos[0].Category);
             Assert.AreEqual("Title2", dtos[1].Title);
             Assert.AreEqual("Description2", dtos[1].Description);
             Assert.AreEqual(catalogue.Title, dtos[1].CatalogueTitle);
+            Assert.AreEqual(1, dtos[1].Price);
+            Assert.AreEqual(1, dtos[1].Stock);
             Assert.AreEqual("BrandX2", dtos[1].Brand);
             Assert.AreEqual("ModelY2", dtos[1].Model);
             Assert.AreEqual("CategoryZ2", dtos[1].Category);

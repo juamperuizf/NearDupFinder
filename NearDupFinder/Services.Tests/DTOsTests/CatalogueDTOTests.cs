@@ -13,7 +13,7 @@ public class CatalogueDtoTests
         catalogue.Title = "CatalogueTitle";
         catalogue.Description = "CatalogueDescription";
 
-        var item = new Item("ItemTitle", "ItemDesc", catalogue);
+        var item = new Item("ItemTitle", "ItemDesc", catalogue,1,1);
         catalogue.Items.Add(item);
 
         var cluster = new Cluster(item, item); 

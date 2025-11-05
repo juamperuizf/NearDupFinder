@@ -1,6 +1,8 @@
 using Domain;
+using Microsoft.EntityFrameworkCore;
 using Repository;
 using Repository.Interfaces;
+using Repository.SqlRepository;
 using Services;
 using Services.Audit;
 using Services.DTOs;
@@ -20,19 +22,24 @@ namespace ServicesTests
         private ItemDto _dto;
         private AuditService _auditService;
         private User _actingUser;
+        private SqlContext _sqlContext;
 
 
         [TestInitialize]
         public void Setup()
         {
             _auditService = new AuditService();
-            _repo = new CatalogueList();
+            var optionBuilder = new DbContextOptionsBuilder<SqlContext>();
+            optionBuilder.UseInMemoryDatabase("TestDb");
+            _sqlContext = new SqlContext(optionBuilder.Options);
+            _sqlContext.Database.EnsureDeleted();
+            _repo = new CatalogueRepository(_sqlContext);
             _service = new CatalogueServices(_repo, _auditService);
             _catalogue = new Catalogue("_title", "descrip");
 
             _repo.AddCatalogue(_catalogue);
             
-            Item item = new Item( "Titulo", "Descripcion", _catalogue);
+            Item item = new Item( "Titulo", "Descripcion", _catalogue,1,1);
             _dto = ItemDto.ToDto(item);
              _actingUser = new User("actingUser", "surnema", "actingUser@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.AdminSupervisor);
 
@@ -206,7 +213,7 @@ namespace ServicesTests
             var repo = new CatalogueList();
             var service = new CatalogueServices(repo, _auditService);
             var cat = new Catalogue("Celulares", "Desc 1");
-            cat.CreateItem("iPhone 13", "Apple iPhone 13 128GB", cat);
+            cat.CreateItem("iPhone 13", "Apple iPhone 13 128GB", cat,1,1);
             repo.AddCatalogue(cat);
             var catDto = CatalogueDto.ToDto(cat);
 
@@ -220,8 +227,8 @@ namespace ServicesTests
         public void GetAllPairInfos_WhenCatalogueHasPairs_ShouldReturnAllAsDtos()
         {
             var cat = new Catalogue("Celulares", "Desc 1");
-            var item1 = new Item("iPhone 13", "Apple iPhone 13", cat, "Apple", "13", "Smartphone");
-            var item2 = new Item("iPhone 13 128GB", "iPhone Apple 13 128", cat, "Apple", "13", "Smartphone");
+            var item1 = new Item("iPhone 13", "Apple iPhone 13", cat,1,1, "Apple", "13", "Smartphone");
+            var item2 = new Item("iPhone 13 128GB", "iPhone Apple 13 128", cat,1,1, "Apple", "13", "Smartphone");
             cat.Items.Add(item1);
             cat.Items.Add(item2);
             var pair = cat.CreatePairInfoForTests(item1, item2);
@@ -243,8 +250,8 @@ namespace ServicesTests
             var repo = new CatalogueList();
             var service = new CatalogueServices(repo, _auditService);
             var cat = new Catalogue("Celulares", "Desc 1");
-            var item1 = cat.CreateItem("iPhone 13", "Apple iPhone 13", cat, "Apple", "13", "Smartphone");
-            var item2 = cat.CreateItem("iPhone 13 128GB", "iPhone Apple 13 128", cat, "Apple", "13", "Smartphone");
+            var item1 = cat.CreateItem("iPhone 13", "Apple iPhone 13", cat,1,1, "Apple", "13", "Smartphone");
+            var item2 = cat.CreateItem("iPhone 13 128GB", "iPhone Apple 13 128", cat,1,1, "Apple", "13", "Smartphone");
             var pair = cat.CreatePairInfoForTests(item1, item2);
             cat.AddPairInfo(pair);
             var catDto = CatalogueDto.ToDto(cat);
@@ -258,8 +265,8 @@ namespace ServicesTests
         public void ConfirmDuplicate_WhenItemsNotInAnyCluster_ShouldCreateNewCluster()
         {
             var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
-            var itemA = catalogue.CreateItem("iPhone 13", "iPhone 13 con memoria 128GB", catalogue);
-            var itemB = catalogue.CreateItem("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
+            var itemA = catalogue.CreateItem("iPhone 13", "iPhone 13 con memoria 128GB", catalogue,1,1);
+            var itemB = catalogue.CreateItem("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue,1,1);
             _repo.AddCatalogue(catalogue);
             var catDto = CatalogueDto.ToDto(catalogue);
             var pairDto = new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id };
@@ -278,11 +285,11 @@ namespace ServicesTests
             var catalogue = new Catalogue("title", "descripcion");
             repo.Catalogues.Add(catalogue);
         
-            var item1 = new Item ("Title1", "Description1", catalogue, "BrandX1", "ModelY1", "CategoryZ1");
-            var item2 = new Item ("Title2", "Description2", catalogue, "BrandX2", "ModelY2", "CategoryZ2");
-            var item3 = new Item ("Title3", "Description3 Canonico", catalogue, "BrandX3", "ModelY3", "CategoryZ3");
-            var item4 = new Item ("Title4", "Description4", catalogue, "BrandX4", "ModelY4", "CategoryZ4");
-            var item5 = new Item ("Title5", "Description5 Canonico", catalogue, "BrandX5", "ModelY5", "CategoryZ5");
+            var item1 = new Item ("Title1", "Description1", catalogue,1,1, "BrandX1", "ModelY1", "CategoryZ1");
+            var item2 = new Item ("Title2", "Description2", catalogue,1,1, "BrandX2", "ModelY2", "CategoryZ2");
+            var item3 = new Item ("Title3", "Description3 Canonico", catalogue,1,1, "BrandX3", "ModelY3", "CategoryZ3");
+            var item4 = new Item ("Title4", "Description4", catalogue,1,1, "BrandX4", "ModelY4", "CategoryZ4");
+            var item5 = new Item ("Title5", "Description5 Canonico", catalogue,1,1, "BrandX5", "ModelY5", "CategoryZ5");
             
             catalogue.Items.Add(item1);
             catalogue.Items.Add(item2);
@@ -318,9 +325,9 @@ namespace ServicesTests
             var repo = new CatalogueList();
             var service = new CatalogueServices(repo, _auditService);
             var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
-            var itemA = catalogue.CreateItem("iPhone 13", "iPhone 13 con memoria 128GB", catalogue);
-            var itemB = catalogue.CreateItem("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
-            var itemC = catalogue.CreateItem("iPhone 13 de 128Gb", "Celular Apple iPhone 13 128gb", catalogue);
+            var itemA = catalogue.CreateItem("iPhone 13", "iPhone 13 con memoria 128GB", catalogue,1,1);
+            var itemB = catalogue.CreateItem("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue,1,1);
+            var itemC = catalogue.CreateItem("iPhone 13 de 128Gb", "Celular Apple iPhone 13 128gb", catalogue,1,1);
             repo.AddCatalogue(catalogue);
             var catDto = CatalogueDto.ToDto(catalogue);
 
@@ -338,10 +345,10 @@ namespace ServicesTests
             var repo = new CatalogueList();
             var service = new CatalogueServices(repo, _auditService);
             var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
-            var itemA = catalogue.CreateItem("iPhone 13", "iPhone 13 con memoria 128GB", catalogue);
-            var itemB = catalogue.CreateItem("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
-            var itemC = catalogue.CreateItem("iPhone 13 de 128Gb", "Celular Apple iPhone 13 128gb", catalogue);
-            var itemD = catalogue.CreateItem("iphone 13 128 Gb", "Smartphone apple iPhone 13 128 Gb", catalogue);
+            var itemA = catalogue.CreateItem("iPhone 13", "iPhone 13 con memoria 128GB", catalogue,1,1);
+            var itemB = catalogue.CreateItem("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue,1,1);
+            var itemC = catalogue.CreateItem("iPhone 13 de 128Gb", "Celular Apple iPhone 13 128gb", catalogue,1,1);
+            var itemD = catalogue.CreateItem("iphone 13 128 Gb", "Smartphone apple iPhone 13 128 Gb", catalogue,1,1);
             repo.AddCatalogue(catalogue);
             var catDto = CatalogueDto.ToDto(catalogue);
 
@@ -360,8 +367,8 @@ namespace ServicesTests
             var repo = new CatalogueList();
             var service = new CatalogueServices(repo, _auditService);
             var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
-            var itemA = catalogue.CreateItem("iPhone 13", "iPhone 13 con memoria 128GB", catalogue);
-            var itemB = catalogue.CreateItem("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue);
+            var itemA = catalogue.CreateItem("iPhone 13", "iPhone 13 con memoria 128GB", catalogue,1,1);
+            var itemB = catalogue.CreateItem("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue,1,1);
             repo.AddCatalogue(catalogue);
             var catDto = CatalogueDto.ToDto(catalogue);
             var pair = new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id };
@@ -382,8 +389,8 @@ namespace ServicesTests
             var repo = new CatalogueList();
             var service = new CatalogueServices(repo, _auditService);
             var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
-            var itemA = new Item ("iPhone 13", "iPhone 13 con memoria 128GB", catalogue, "Apple", "13");
-            var itemB = new Item ("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue, "Apple", "13");
+            var itemA = new Item ("iPhone 13", "iPhone 13 con memoria 128GB", catalogue,1,1, "Apple", "13");
+            var itemB = new Item ("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue,1,1, "Apple", "13");
             var pair = catalogue.CreatePairInfoForTests(itemA, itemB);
             catalogue.AddPairInfo(pair);
             repo.AddCatalogue(catalogue);
@@ -400,8 +407,8 @@ namespace ServicesTests
         {
             
             var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
-            var itemA = new Item("iPhone 13", "iPhone 13 con memoria 128GB", catalogue, "Apple", "13");
-            var itemB = new Item("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue, "Apple", "13");
+            var itemA = new Item("iPhone 13", "iPhone 13 con memoria 128GB", catalogue,1,1, "Apple", "13");
+            var itemB = new Item("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue,1,1, "Apple", "13");
             _repo.AddCatalogue(catalogue);
             catalogue.Items.Add(itemA);
             catalogue.Items.Add(itemB);
@@ -419,7 +426,7 @@ namespace ServicesTests
         public void AddItem_WhenValidItem_ShouldBeAddedToCatalogue()
         {
             var catalogue = new Catalogue("Test Catalogue", "Descripción");
-            var item = new Item("Titulo", "Descripcion", catalogue);
+            var item = new Item("Titulo", "Descripcion", catalogue,1,1);
             catalogue.AddItem(item);
 
             CollectionAssert.AreEqual(new List<Item> { item }, catalogue.Items);
@@ -429,8 +436,8 @@ namespace ServicesTests
         public void DeleteItem_WhenItemExists_ShouldDeleteItem()
         {
             var catalogue = new Catalogue("Test Catalogue", "Descripción");
-            var item1 = new Item("t1", "d1", catalogue);
-            var item2 = new Item("t2", "d2", catalogue);
+            var item1 = new Item("t1", "d1", catalogue,1,1);
+            var item2 = new Item("t2", "d2", catalogue,1,1);
             catalogue.AddItem(item1);
             catalogue.AddItem(item2);
 
@@ -449,8 +456,8 @@ namespace ServicesTests
             var catalogue = new Catalogue("Test Catalogue", "Descripción");
             repo.AddCatalogue(catalogue);
 
-            var item1 = new Item("t1", "d1", catalogue);
-            var item2 = new Item("t2", "d2", catalogue);
+            var item1 = new Item("t1", "d1", catalogue,1,1);
+            var item2 = new Item("t2", "d2", catalogue,1,1);
             catalogue.AddItem(item1);
             catalogue.AddItem(item2);
 
@@ -473,7 +480,7 @@ namespace ServicesTests
             var service = new CatalogueServices(repo, _auditService);
             var catalogue = new Catalogue("Test Catalogue", "Descripción");
             repo.AddCatalogue(catalogue);
-            var item = catalogue.CreateItem("Titulo", "Descripcion", catalogue);
+            var item = catalogue.CreateItem("Titulo", "Descripcion", catalogue,1,1);
             var dto = ItemDto.ToDto(item);
 
             var createdItem = service.CreateItem(dto, _actingUser.Email);
@@ -491,7 +498,7 @@ namespace ServicesTests
             var service = new CatalogueServices(repo, _auditService);
             var catalogue = new Catalogue("Test Catalogue", "Descripción");
             repo.AddCatalogue(catalogue);
-            var item = new Item("TituloOriginal", "DescripcionOriginal", catalogue, "brand");
+            var item = new Item("TituloOriginal", "DescripcionOriginal", catalogue,1,1, "brand");
             catalogue.AddItem(item);
             var dto = ItemDto.ToDto(item);
             dto.Title = "Nuevo";
@@ -515,11 +522,11 @@ namespace ServicesTests
             // Arrange
             var catalogue = new Catalogue("titleee", "desc");
             _repo.AddCatalogue(catalogue);
-            var item1 = new Item("Title1", "Description1", catalogue, "BrandX1", "ModelY1", "CategoryZ1");
-            var item2 = new Item("Title2", "Description2", catalogue, "BrandX2", "ModelY2", "CategoryZ2");
-            var item3 = new Item("Title3", "Description3 Canonico", catalogue, "BrandX3", "ModelY3", "CategoryZ3");
-            var item4 = new Item("Title4", "Description4", catalogue, "BrandX4", "ModelY4", "CategoryZ4");
-            var item5 = new Item("Title5", "Description5 Canonico", catalogue, "BrandX5", "ModelY5", "CategoryZ5");
+            var item1 = new Item("Title1", "Description1", catalogue,1,1, "BrandX1", "ModelY1", "CategoryZ1");
+            var item2 = new Item("Title2", "Description2", catalogue,1,1, "BrandX2", "ModelY2", "CategoryZ2");
+            var item3 = new Item("Title3", "Description3 Canonico", catalogue,1,1, "BrandX3", "ModelY3", "CategoryZ3");
+            var item4 = new Item("Title4", "Description4", catalogue,1,1, "BrandX4", "ModelY4", "CategoryZ4");
+            var item5 = new Item("Title5", "Description5 Canonico", catalogue,1,1, "BrandX5", "ModelY5", "CategoryZ5");
 
             Cluster clusterA = new Cluster(item1, item2);
             clusterA.AddMember(item3);
@@ -542,9 +549,9 @@ namespace ServicesTests
         public void FusionCanonical_ShouldUpdateCanonical_WhenFieldIsMissing()
         {
             // Arrange
-            Item item =new Item( "Titulo", "Descripcion", _catalogue);
+            Item item =new Item( "Titulo", "Descripcion", _catalogue,1,1);
             _catalogue.AddItem(item);
-            Item otherItem = new Item("OtherTitle", "O", _catalogue, "BrandY", "ModelY", "CategoryY");
+            Item otherItem = new Item("OtherTitle", "O", _catalogue,1,1, "BrandY", "ModelY", "CategoryY");
             _catalogue.AddItem(otherItem);
             Cluster cluster = new Cluster(item, otherItem);
             _catalogue.AddCluster(cluster);
@@ -566,11 +573,11 @@ namespace ServicesTests
             var catalogue = new Catalogue("title", "descripcion");
             _repo.Catalogues.Add(catalogue);
         
-            var item1 = new Item ("Title1", "Description1", catalogue, "BrandX1", "ModelY1", "CategoryZ1");
-            var item2 = new Item ("Title2", "Description2", catalogue, "BrandX2", "ModelY2", "CategoryZ2");
-            var item3 = new Item ("Title3", "Description3 Canonico", catalogue, "BrandX3", "ModelY3", "CategoryZ3");
-            var item4 = new Item ("Title4", "Description4", catalogue, "BrandX4", "ModelY4", "CategoryZ4");
-            var item5 = new Item ("Title5", "Description5 Canonico", catalogue, "BrandX5", "ModelY5", "CategoryZ5");
+            var item1 = new Item ("Title1", "Description1", catalogue,1,1, "BrandX1", "ModelY1", "CategoryZ1");
+            var item2 = new Item ("Title2", "Description2", catalogue,1,1, "BrandX2", "ModelY2", "CategoryZ2");
+            var item3 = new Item ("Title3", "Description3 Canonico", catalogue,1,1, "BrandX3", "ModelY3", "CategoryZ3");
+            var item4 = new Item ("Title4", "Description4", catalogue,1,1, "BrandX4", "ModelY4", "CategoryZ4");
+            var item5 = new Item ("Title5", "Description5 Canonico", catalogue,1,1, "BrandX5", "ModelY5", "CategoryZ5");
             
             catalogue.Items.Add(item1);
             catalogue.Items.Add(item2);
@@ -697,8 +704,8 @@ namespace ServicesTests
             var cat = new Catalogue("Celulares", "Desc");
             _repo.AddCatalogue(cat);
         
-            cat.CreateItem("iPhone 13", "Apple", cat, "Apple", "13", "Smartphone");
-            cat.CreateItem("Samsung TV", "Televisor", cat, "Samsung", "Q60", "TV");
+            cat.CreateItem("iPhone 13", "Apple", cat,1,1, "Apple", "13", "Smartphone");
+            cat.CreateItem("Samsung TV", "Televisor", cat,1,1, "Samsung", "Q60", "TV");
         
             var result = _service.FilterItems("iphone", "Smartphone");
         
@@ -727,8 +734,8 @@ namespace ServicesTests
             repo.AddCatalogue(cat1);
             repo.AddCatalogue(cat2);
     
-            cat1.CreateItem("ItemA", "DescA", cat1);
-            cat2.CreateItem("ItemB", "DescB", cat2);
+            cat1.CreateItem("ItemA", "DescA", cat1,1,1);
+            cat2.CreateItem("ItemB", "DescB", cat2,1,1);
 
             var all = service.GetAllItemsFromAllCatalogues();
 
@@ -741,7 +748,7 @@ namespace ServicesTests
         public void CreateItem_ShouldLogAuditEntry()
         {
             // Arrange
-            Item item = new Item("title", "descripcion", _catalogue);
+            Item item = new Item("title", "descripcion", _catalogue,1,1);
             ItemDto dto = ItemDto.ToDto(item);
            
             // Act
@@ -760,7 +767,7 @@ namespace ServicesTests
         public void EditItem_ShouldLogAuditEntry()
         {
             // Arrange
-            Item item = new Item("title", "descripcion", _catalogue);
+            Item item = new Item("title", "descripcion", _catalogue,1,1);
             _catalogue.Items.Add(item);
             ItemDto dto = ItemDto.ToDto(item);
             dto.Title = "newtitle";
@@ -781,7 +788,7 @@ namespace ServicesTests
         public void DeleteItem_ShouldLogAuditEntry()
         {
             // Arrange
-            Item item = new Item("title", "descripcion", _catalogue);
+            Item item = new Item("title", "descripcion", _catalogue,1,1);
             _catalogue.Items.Add(item);
             ItemDto dto = ItemDto.ToDto(item);
             
@@ -801,8 +808,8 @@ namespace ServicesTests
         public void DuplicateDetected_ShouldLogAuditEntry()
         {
             // Arrange
-            Item item1 = new Item("title", "descripcion", _catalogue, "b", "m", "c");
-            Item item2 = new Item("title a", "descripcion a", _catalogue, "b", "m", "c");
+            Item item1 = new Item("title", "descripcion", _catalogue,1,1, "b", "m", "c");
+            Item item2 = new Item("title a", "descripcion a", _catalogue,1,1, "b", "m", "c");
             ItemDto dto1 = ItemDto.ToDto(item1);
             ItemDto dto2 = ItemDto.ToDto(item2);
 
@@ -823,8 +830,8 @@ namespace ServicesTests
         {
             var catalogue = new Catalogue("titleaaaa", "descripcion");
             _repo.Catalogues.Add(catalogue);
-            var item1 = new Item("Title1", "Description", catalogue, "BrandX", "ModelY", "CategoryZ");
-            var item2 = new Item("Title", "Description", catalogue, "BrandX", "ModelY", "CategoryZ");
+            var item1 = new Item("Title1", "Description", catalogue,1,1, "BrandX", "ModelY", "CategoryZ");
+            var item2 = new Item("Title", "Description", catalogue,1,1, "BrandX", "ModelY", "CategoryZ");
             catalogue.Items.Add(item1);
             catalogue.Items.Add(item2);
             var pair1 = catalogue.CreatePairInfoForTests(item1, item2);
@@ -846,8 +853,8 @@ namespace ServicesTests
         {
             var catalogue = new Catalogue("titleaaa", "descripcion");
             _repo.Catalogues.Add(catalogue);
-            var item1 = new Item("Title1", "Description", catalogue, "BrandX", "ModelY", "CategoryZ");
-            var item2 = new Item("Title", "Description", catalogue, "BrandX", "ModelY", "CategoryZ");
+            var item1 = new Item("Title1", "Description", catalogue,1,1, "BrandX", "ModelY", "CategoryZ");
+            var item2 = new Item("Title", "Description", catalogue,1,1, "BrandX", "ModelY", "CategoryZ");
             catalogue.Items.Add(item1);
             catalogue.Items.Add(item2);
             var pair1 = catalogue.CreatePairInfoForTests(item1, item2);
@@ -869,8 +876,8 @@ namespace ServicesTests
         {
             var catalogue = new Catalogue("titleaaa", "descripcion");
             _repo.Catalogues.Add(catalogue);
-            var item1 = new Item("Title1", "Description Canonical", catalogue, "Brand");
-            var item2 = new Item("Title", "Description", catalogue, "Brand", "ModelY", "CategoryZ");
+            var item1 = new Item("Title1", "Description Canonical", catalogue,1,1, "Brand");
+            var item2 = new Item("Title", "Description", catalogue,1,1, "Brand", "ModelY", "CategoryZ");
             catalogue.Items.Add(item1);
             catalogue.Items.Add(item2);
             Cluster cluster = new Cluster(item1, item2);

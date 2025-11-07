@@ -363,4 +363,17 @@ public class ItemTests
         Assert.AreEqual(umbral, item.StockUmbral);
     }
 
+    [TestMethod]
+    public void CreateItem_WhenStockUmbralIsLowerThanZero_ShouldThrowException()
+    {
+        // Arrange
+        Item item = new Item();
+
+        // Act
+        Exception ex =
+            Assert.ThrowsException<ArgumentException>(() => item.StockUmbral = -1);
+
+        // Assert
+        Assert.AreEqual("El umbral del stock no puede ser menor a 0", ex.Message);
+    }
 }

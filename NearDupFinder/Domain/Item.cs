@@ -95,7 +95,14 @@ public class Item
     public string? ImageBase64 { get; set; }
     
     private int? _stockUmbral;
-    public int? StockUmbral { get; set; }
+    public int? StockUmbral {
+        get => _stockUmbral;
+        set
+        {
+            ValidateStockUmbral(value, 0, "El umbral del stock no puede ser menor a 0");
+            _stockUmbral = value;
+        }
+    }
     
     public Item() { }
 
@@ -150,5 +157,11 @@ public class Item
         if (value < minStock)
             throw new ArgumentException(message);
     }
+    private static void ValidateStockUmbral(int? value, int minStock, string message)
+    {
+        if (value < minStock)
+            throw new ArgumentException(message);
+    }
+    
 
 }

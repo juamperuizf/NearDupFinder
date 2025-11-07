@@ -115,10 +115,11 @@
                                         <td>@it.Category</td>
                                         <td>@it.Price</td>
                                         <td>@it.Stock</td>
-                                        <td>
-                                            @if (!string.IsNullOrEmpty(cluster.Canonical.ImageBase64))
+                                        <td> 
+                                           
+                                            @if (!string.IsNullOrEmpty(it.ImageBase64)) 
                                             {
-                                                <img src="@($"data:image/png;base64,{cluster.Canonical.ImageBase64}")" 
+                                                <img src="@($"data:image/png;base64,{it.ImageBase64}")" 
                                                      alt="@it.Title" 
                                                      style="max-height: 50px; max-width: 50px;" />
                                             }
@@ -176,7 +177,7 @@
                 string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
                 CatalogueServicesInjected.FusionCanonical(canonical, _selectedCatalogue, currentUserEmail);
                 LoadClusters();
-                Navigation.NavigateTo($"/ClusterList/images/{canonical.Id}");
+                Navigation.NavigateTo($"/ClusterList/Edit/{canonical.Id}");
             }catch(Exception ex)
             {
                 Console.WriteLine($"Error al fusionar item: {ex.Message}");

@@ -116,7 +116,7 @@ public class DuplicateDetector
             itemA.Catalogue.Title != itemB.Catalogue.Title)
             throw new ArgumentException("Los ítems deben pertenecer al mismo catálogo");
     }
-    private static string ToLowerCase(string text) => text?.ToLowerInvariant() ?? string.Empty;
+    private static string ToLowerCase(string? text) => text?.ToLowerInvariant() ?? string.Empty;
     private static string RemoveDiacritics(string text)
     {
         var normalized = text.Normalize(NormalizationForm.FormD);

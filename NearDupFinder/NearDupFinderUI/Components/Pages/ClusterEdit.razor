@@ -1,0 +1,150 @@
+@page "/ClusterList/Edit/{id:int}"
+
+@using NearDupFinderUI.Data
+@using Services
+@using Services.DTOs
+@inject SessionLogic SessionLogic
+@inject CatalogueServices CatalogueServicesInjected
+@inject NavigationManager Navigation
+
+<RoleGuard RequireSupervisor="true">
+    <h3 class="mb-4">Edit cluster</h3>
+
+    @if (_cluster == null)
+    {
+        <p>Loading cluster information</p>
+    }
+    else
+    {
+        <h4>Actual canonic item:  (@_cluster.Canonical.Id)</h4>
+    
+        <EditForm Model="@_canonical" OnValidSubmit="OnSubmit">
+        <DataAnnotationsValidator/>
+        <ValidationSummary/>
+        <div class="alert alert-info">
+            <p>Select the new price to represent the canonical of the cluster or leave it empty to keep the original.</p>
+        </div>
+        <div class="form-group">
+            <label for="price">Price</label>
+            <InputNumber id="price" @bind-Value="_canonical.Price" class="form-control" />
+            <ValidationMessage For="@(() => _canonical.Price)" />
+        </div>
+        
+        <div class="alert alert-info">
+            <p>Select the new stock minimum umbral to represent the canonical of the cluster or leave it empty to keep the original.</p>
+        </div>
+        <div class="form-group">
+            <label for="stock">Minimum stock umbral</label>
+            <InputNumber id="stock" @bind-Value="_canonical.StockUmbral" class="form-control" />
+            <ValidationMessage For="@(() => _canonical.StockUmbral)" />
+        </div>
+        
+        <button type="submit" class="btn btn-primary mt-2">Save</button>
+        </EditForm>
+        
+        <div class="alert alert-info">
+            <p>Select the new image to represent the canonical of the cluster or leave it empty.</p>
+        </div>
+
+        <div class="card mb-3 shadow-sm bg-light">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <strong>Default option is to keep the original.</strong>
+                <button class="btn btn-warning" @onclick="() => SelectImage(0)">
+                    No image
+                </button>
+            </div>
+        </div>
+    
+        <hr/>
+    
+        <h4>Cluster members images</h4>
+    
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+        
+            @foreach (var item in _cluster.Items)
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-header text-center">
+                            <strong>ID: @item.Id</strong> - @item.Title
+                        </div>
+                        <div class="card-body text-center">
+                        
+                            @if (!string.IsNullOrEmpty(item.ImageBase64))
+                            {
+                                <img src="@($"data:image/png;base64,{item.ImageBase64}")" 
+                                     alt="@item.Title" 
+                                     style="max-height: 200px; max-width: 100%; object-fit: contain;" 
+                                     class="img-fluid mb-3" />
+                            }
+                            else
+                            {
+                                <div class="alert alert-secondary">No image</div>
+                            }
+                      
+                            <button class="btn btn-success mt-2" @onclick="() => SelectImage(item.Id)">
+                                Choose this image
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    
+        <button class="btn btn-secondary mt-4" @onclick="GoBack">Cancel</button>
+    }
+</RoleGuard>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+    
+    private ClusterDto? _cluster;
+    private ItemDto? _canonical;
+    private string _catalogueTitle;
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        _canonical = CatalogueServicesInjected.SearchItem(Id);
+        _catalogueTitle = _canonical.CatalogueTitle;
+        _cluster = CatalogueServicesInjected.SearchClusterDtoWithCanonicalId(_catalogueTitle, _canonical.Id);
+        
+        
+        if (_cluster != null)
+        {
+            _cluster.Items = new List<ItemDto> { _cluster.Canonical };
+            _cluster.Items.AddRange(_cluster.Items);
+        }
+    }
+    
+    public async void OnSubmit()
+    {
+        try{
+            string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
+            CatalogueServicesInjected.EditItem(_canonical, _catalogueTitle, currentUserEmail); 
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al guardar item: {ex.Message}");
+        }
+    }
+    
+    private void SelectImage(int selectedItemId)
+    {
+        try
+        {
+            CatalogueServicesInjected.FusionImage(Id, selectedItemId, _catalogueTitle);
+            
+            GoBack(); 
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al fusionar la imagen: {ex.Message}");
+        }
+    }
+    
+    
+
+    private void GoBack() => Navigation.NavigateTo("/ClusterList");
+}

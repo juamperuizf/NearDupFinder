@@ -15,7 +15,7 @@ using Domain;
          {
              Canonical = ItemDto.ToDto(cluster.Canonical),
              Items = cluster.Members.Select(ItemDto.ToDto).ToList(),
-             Stock = cluster.Stock
+             //Stock = cluster.Stock
          };
      }
      public static List<ClusterDto> GetAllClusterDto(List<Cluster> clusters)

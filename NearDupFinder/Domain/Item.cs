@@ -94,10 +94,9 @@ public class Item
     }
     public string? ImageBase64 { get; set; }
     
-    /*
     private int? _stockUmbral;
     public int? StockUmbral { get; set; }
-    */
+    
     public Item() { }
 
     public Item(string title, string description, Catalogue catalogue, double price, int stock,

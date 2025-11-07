@@ -312,7 +312,14 @@ public class CatalogueServices
 
     public ClusterDto SearchClusterDtoWithCanonicalId(string catalogueTitle, int canonicalId)
     {
-        throw new NotImplementedException(); 
+        Catalogue catalogue = GetCatalogueByTitle(catalogueTitle);
+        if (catalogue == null)
+        {
+            return null; 
+        }
+        Cluster foundCluster = catalogue.SearchClusterWithCanonicId(canonicalId);
+        
+        return ClusterDto.ToDto(foundCluster);
     }
 
     public void FusionImage(int Id, int selectedItemId, string CatalogueTitle)

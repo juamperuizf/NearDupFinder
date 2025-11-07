@@ -24,7 +24,8 @@ public class ClusterDtoTests
         Assert.IsNotNull(dto.Canonical);
         Assert.AreEqual(cluster.Canonical.Title, dto.Canonical.Title);
         Assert.AreEqual(cluster.Members.Count, dto.Items.Count);
-        
+        Assert.AreEqual(cluster.Stock, 3);
+
     }
     [TestMethod]
     public void GetAllClusterDto_WhenGivenAListOfClusters_ShouldReturnMappedDtos()

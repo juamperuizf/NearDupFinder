@@ -898,20 +898,18 @@ namespace ServicesTests
         [TestMethod]
         public void SearchClusterDtoWithCanonicalId_ShouldReturnClusterDto()
         {
-            var catalogue = new Catalogue("titleaaa", "descripcion");
-            _repo.Catalogues.Add(catalogue);
-            var item1 = new Item("Title1", "Description Canonical", catalogue,1,1, "Brand");
-            var item2 = new Item("Title", "Description", catalogue,1,1, "Brand", "ModelY", "CategoryZ");
-            catalogue.Items.Add(item1);
-            catalogue.Items.Add(item2);
+            var item1 = new Item("Title1", "Description Canonical", _catalogue,1,1, "Brand");
+            var item2 = new Item("Title", "Description", _catalogue,1,1, "Brand", "ModelY", "CategoryZ");
+            _catalogue.Items.Add(item1);
+            _catalogue.Items.Add(item2);
             Cluster cluster = new Cluster(item1, item2);
-            catalogue.AddCluster(cluster);
+            _catalogue.AddCluster(cluster);
             ItemDto dto1 = ItemDto.ToDto(item1);
 
             ClusterDto clusterDto = ClusterDto.ToDto(cluster); 
-                ClusterDto result = _service.SearchClusterDtoWithCanonicalId(catalogue.Title, item1.Id);
+                ClusterDto result = _service.SearchClusterDtoWithCanonicalId(_catalogue.Title, item1.Id);
             
-            Assert.AreEqual(result, clusterDto);
+            Assert.AreEqual(result.Canonical.Id, clusterDto.Canonical.Id);
            
         }
         

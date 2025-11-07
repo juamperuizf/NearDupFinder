@@ -7,7 +7,7 @@ public class Item
     private string _title = string.Empty;
     private string _description = string.Empty;
     private Catalogue _catalogue;
-    private int _price;
+    private double _price;
     private int _stock;
     private string? _brand;
     private string? _model;
@@ -75,7 +75,7 @@ public class Item
         set => _catalogue = value ?? throw new ArgumentException("El item debe estar asociado a un catalogo");
     }
     
-    public int Price {
+    public double Price {
         get => _price;
         set
         {
@@ -94,9 +94,13 @@ public class Item
     }
     public string? ImageBase64 { get; set; }
     
+    /*
+    private int? _stockUmbral;
+    public int? StockUmbral { get; set; }
+    */
     public Item() { }
 
-    public Item(string title, string description, Catalogue catalogue, int price, int stock,
+    public Item(string title, string description, Catalogue catalogue, double price, int stock,
         string? brand = null, string? model = null, string? category = null, string? imageBase64 = null)
     {
         AssignNextId();
@@ -136,7 +140,7 @@ public class Item
             throw new ArgumentException(message);
     }
     
-    private static void ValidatePrice(int value, int minPrice, string message)
+    private static void ValidatePrice(double value, double minPrice, string message)
     {
         if (value < minPrice)
             throw new ArgumentException(message);

@@ -491,7 +491,7 @@ public class CatalogueTests
             string newDescription = "DescripcionEditada";
 
             // Act
-            Item editedItem = catalogue.EditItem( item.Id, newTitle, newDescription, catalogue);
+            Item editedItem = catalogue.EditItem( item.Id, newTitle, newDescription, catalogue, 1, 1);
 
             // Assert
             Assert.AreEqual(newTitle, editedItem.Title);

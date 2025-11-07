@@ -54,6 +54,9 @@
                 <th>Brand</th>
                 <th>Model</th>
                 <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Image</th>
                 <th>State</th>
                 <th></th>
             </tr>
@@ -69,6 +72,20 @@
                     <td>@i.Brand</td>
                     <td>@i.Model</td>
                     <td>@i.Category</td>
+                    <td>@i.Price</td>
+                    <td>@i.Stock</td>
+                    <td>
+                        @if (!string.IsNullOrEmpty(i.ImageBase64))
+                        {
+                            <img src="@($"data:image/png;base64,{i.ImageBase64}")" 
+                                 alt="@i.Title" 
+                                 style="max-height: 50px; max-width: 50px;" />
+                        }
+                        else
+                        {
+                            <span>No Image</span>
+                        }
+                    </td>
                     <td>@CatalogueServicesInjected.ItemDtoState(i.Id, i.CatalogueTitle)</td>
                     <td>
                         <button class="btn btn-sm btn-primary me-1" @onclick="() => EditItem(i.Id)">

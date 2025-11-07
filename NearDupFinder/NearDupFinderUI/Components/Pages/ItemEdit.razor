@@ -66,6 +66,24 @@ else
             <input class="form-control" @bind="itemDto.Category"/>
 
         </div>
+        
+        <div class="form-group">
+            <label for="price">Price</label>
+            <InputNumber id="price" @bind-Value="itemDto.Price" class="form-control" />
+            <ValidationMessage For="@(() => itemDto.Price)" />
+        </div>
+
+        <div class="form-group">
+            <label for="stock">Stock</label>
+            <InputNumber id="stock" @bind-Value="itemDto.Stock" class="form-control" />
+            <ValidationMessage For="@(() => itemDto.Stock)" />
+        </div>
+        
+        <div class="form-group">
+            <label for="imageBase64">Image</label>
+            <InputFile OnChange="@HandleFileSelection" class="form-control" />
+            <InputText id="imageBase64" @bind-Value="itemDto.ImageBase64" class="form-control" readonly />
+        </div>
 
         <button type="submit" class="btn btn-primary mt-2">Save</button>
         <button type="button" class="btn btn-secondary mt-2 ms-2" @onclick="Cancel">Cancel</button>
@@ -80,6 +98,7 @@ else
     private ItemDto? itemDto;
     private List<CatalogueDto> catalogues = new();
     private string oldCatalogue; 
+    private long maxFileSize = 1024 * 1024 * 5;
 
     protected override void OnInitialized()
     {
@@ -112,6 +131,30 @@ else
         }
     }
 
+    private async Task HandleFileSelection(InputFileChangeEventArgs e)
+    {
+        var file = e.File;
+
+        if (file.Size > maxFileSize)
+        {
+            Console.WriteLine($"El archivo es demasiado grande. Tamaño máximo permitido: 5 MB.");
+            itemDto.ImageBase64 = null; 
+            return;
+        }
+
+        try
+        {
+            using var memoryStream = new MemoryStream();
+            await file.OpenReadStream(maxFileSize).CopyToAsync(memoryStream);
+            itemDto.ImageBase64 = Convert.ToBase64String(memoryStream.ToArray());
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al leer el archivo: {ex.Message}");
+            itemDto.ImageBase64 = null;
+        }
+    }
+    
     public async void OnSubmit()
     {
        try{

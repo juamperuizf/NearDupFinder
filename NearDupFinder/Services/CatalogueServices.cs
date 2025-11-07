@@ -117,7 +117,7 @@ public class CatalogueServices
                         ?? throw new NullReferenceException("El catálogo no existe");
 
         var updatedItem = catalogue.EditItem(dto.Id, dto.Title, dto.Description,
-            catalogue, dto.Brand, dto.Model, dto.Category);
+            catalogue, dto.Price, dto.Stock, dto.Brand, dto.Model, dto.Category);
 
         _auditService.Log(
             actingUserEmail,
@@ -308,6 +308,26 @@ public class CatalogueServices
     {
         Catalogue catalogue = GetCatalogueByTitle(catalogueTitle);
         return catalogue.ItemState(id);
+    }
+
+    public ClusterDto SearchClusterDtoWithCanonicalId(string catalogueTitle, int canonicalId)
+    {
+        throw new NotImplementedException(); 
+    }
+
+    public void FusionImage(int Id, int selectedItemId, string CatalogueTitle)
+    {
+        throw new NotImplementedException(); 
+    }
+
+    public void ReserveItem( int selectedItemToReserveId, int quantityToReserve)
+    {
+        throw new NotImplementedException(); 
+    }
+    
+    public void EditCluster(ClusterDto dto, string catalogueTitle, string actingUserEmail)
+    {
+        throw new NotImplementedException(); 
     }
 
 }

@@ -41,7 +41,6 @@ builder.Services.AddScoped<AuthService>();
 
 var app = builder.Build();
 
-
 // Middleware estándar
 if (!app.Environment.IsDevelopment())
 {

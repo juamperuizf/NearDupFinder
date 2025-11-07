@@ -12,7 +12,7 @@ public class ItemDTOTests
         {
             // Arrange
             var catalogue = new Catalogue();
-            var item = new Item("Title", "Description", catalogue, 1, 1, "BrandX", "ModelY", "CategoryZ");
+            var item = new Item("Title", "Description", catalogue, 1, 1, "BrandX", "ModelY", "CategoryZ", null, 0);
 
             // Act
             var dto = ItemDto.ToDto(item);
@@ -27,6 +27,7 @@ public class ItemDTOTests
             Assert.AreEqual(item.Brand, dto.Brand);
             Assert.AreEqual(item.Model, dto.Model);
             Assert.AreEqual(item.Category, dto.Category);
+            Assert.AreEqual(item.StockUmbral, dto.StockUmbral);
         }
         
         [TestMethod]
@@ -76,7 +77,8 @@ public class ItemDTOTests
                 Stock = 1,
                 Brand = "BrandX",
                 Model = "ModelY",
-                Category = "CategoryZ"
+                Category = "CategoryZ",
+                StockUmbral = 1
             };
 
             // Act
@@ -92,6 +94,7 @@ public class ItemDTOTests
             Assert.AreEqual(dto.Brand, item.Brand);
             Assert.AreEqual(dto.Model, item.Model);
             Assert.AreEqual(dto.Category, item.Category);
+            Assert.AreEqual(dto.StockUmbral, item.StockUmbral);
         }
         [TestMethod]
         public void GetAllItemDto_WhenGivenAListOfItems_ShouldReturnMappedDtos()

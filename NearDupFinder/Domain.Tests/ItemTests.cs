@@ -348,5 +348,32 @@ public class ItemTests
         // Assert
         Assert.AreEqual(image, item.ImageBase64);
     }
+    
+    [TestMethod]
+    public void CreateItem_WhenStockUmbralIsValid_ShouldSetStockUmbral()
+    {
+        // Arrange
+        int umbral = 4;
 
+        // Act
+        Item item = new Item();
+        item.StockUmbral = umbral;
+
+        // Assert
+        Assert.AreEqual(umbral, item.StockUmbral);
+    }
+
+    [TestMethod]
+    public void CreateItem_WhenStockUmbralIsLowerThanZero_ShouldThrowException()
+    {
+        // Arrange
+        Item item = new Item();
+
+        // Act
+        Exception ex =
+            Assert.ThrowsException<ArgumentException>(() => item.StockUmbral = -1);
+
+        // Assert
+        Assert.AreEqual("El umbral del stock no puede ser menor a 0", ex.Message);
+    }
 }

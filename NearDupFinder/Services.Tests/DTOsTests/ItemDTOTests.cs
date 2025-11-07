@@ -77,7 +77,8 @@ public class ItemDTOTests
                 Stock = 1,
                 Brand = "BrandX",
                 Model = "ModelY",
-                Category = "CategoryZ"
+                Category = "CategoryZ",
+                StockUmbral = 1
             };
 
             // Act
@@ -93,6 +94,7 @@ public class ItemDTOTests
             Assert.AreEqual(dto.Brand, item.Brand);
             Assert.AreEqual(dto.Model, item.Model);
             Assert.AreEqual(dto.Category, item.Category);
+            Assert.AreEqual(dto.StockUmbral, item.StockUmbral);
         }
         [TestMethod]
         public void GetAllItemDto_WhenGivenAListOfItems_ShouldReturnMappedDtos()

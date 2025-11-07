@@ -18,7 +18,7 @@ public class SqlContext : DbContext
         base.OnModelCreating(modelBuilder);
     
         modelBuilder.Ignore<AuditLogEntry>();
-    
+        
         modelBuilder.Entity<Catalogue>(catalogueBuilder =>
         {
             catalogueBuilder.Navigation(c => c.Items)

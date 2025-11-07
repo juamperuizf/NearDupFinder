@@ -133,4 +133,42 @@ public class Cluster
             .OrderByDescending(v => v!.Length)
             .FirstOrDefault();
     }
+
+    public void ReserveItem(int id, int quantity)
+    {
+        int remainingQuantity = quantity;
+        List<Item> allItems = new List<Item>();
+        allItems.AddRange(_members);
+
+        var itemsByLowestStock = allItems
+            .Where(i => i.Stock > 0)
+            .OrderBy(i => i.Stock)
+            .ToList();
+
+        foreach (var item in itemsByLowestStock)
+        {
+            if (remainingQuantity <= 0)
+            {
+                break;
+            }
+
+            if (item.Stock >= remainingQuantity)
+            {
+                item.Stock -= remainingQuantity;
+                remainingQuantity = 0;
+                break;
+            }
+            else
+            {
+                remainingQuantity -= item.Stock;
+                item.Stock = 0;
+            }
+        }
+
+        if (remainingQuantity > 0)
+        {
+            throw new InvalidOperationException(
+                $"Reserva parcial. Solo se pudieron reservar {quantity - remainingQuantity} unidades. Faltaron {remainingQuantity}.");
+        }
+    }
 }

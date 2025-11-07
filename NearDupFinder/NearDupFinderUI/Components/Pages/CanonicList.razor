@@ -172,7 +172,7 @@
         {
             if (_selectedItemToReserve != null && _quantityToReserve > 0)
             {
-                CatalogueServicesInjected.ReserveItem(_selectedItemToReserve.Id, _quantityToReserve);
+                CatalogueServicesInjected.ReserveItem(_selectedItemToReserve.Id, _quantityToReserve, _selectedCatalogue);
                 CloseReserveModal();
                 LoadClusters();
             }

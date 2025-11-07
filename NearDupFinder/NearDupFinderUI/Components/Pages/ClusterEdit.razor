@@ -8,66 +8,81 @@
 @inject NavigationManager Navigation
 
 <RoleGuard RequireSupervisor="true">
-    <h3 class="mb-4">Edit cluster</h3>
+    <h3 class="mb-4">✏Edit Cluster Canonic</h3>
 
-    @if (_cluster == null)
+    @if (_cluster == null || _canonical == null)
     {
-        <p>Loading cluster information</p>
+        <p>Loading canonic information...</p>
     }
     else
     {
-        <h4>Actual canonic item:  (@_cluster.Canonical.Id)</h4>
+        <h4>Actual canonic item: @_cluster.Canonical.Id - @_canonical.Title</h4>
     
         <EditForm Model="@_canonical" OnValidSubmit="OnSubmit">
-        <DataAnnotationsValidator/>
-        <ValidationSummary/>
-        <div class="alert alert-info">
-            <p>Select the new price to represent the canonical of the cluster or leave it empty to keep the original.</p>
-        </div>
-        <div class="form-group">
-            <label for="price">Price</label>
-            <InputNumber id="price" @bind-Value="_canonical.Price" class="form-control" />
-            <ValidationMessage For="@(() => _canonical.Price)" />
-        </div>
-        
-        <div class="alert alert-info">
-            <p>Select the new stock minimum umbral to represent the canonical of the cluster or leave it empty to keep the original.</p>
-        </div>
-        <div class="form-group">
-            <label for="stock">Minimum stock umbral</label>
-            <InputNumber id="stock" @bind-Value="_canonical.StockUmbral" class="form-control" />
-            <ValidationMessage For="@(() => _canonical.StockUmbral)" />
-        </div>
-        
-        <button type="submit" class="btn btn-primary mt-2">Save</button>
+            <DataAnnotationsValidator/>
+            <ValidationSummary/>
+            
+            <div class="card mb-4 p-3 shadow-sm bg-light">
+                <h5>Canonic properties</h5>
+                
+                <div class="form-group mb-3">
+                    <label for="price">Precio</label>
+                    <InputNumber id="price" @bind-Value="_canonical.Price" class="form-control" />
+                    <small class="form-text text-muted">Select new price or leave it to mantain original.</small>
+                    <ValidationMessage For="@(() => _canonical.Price)" />
+                </div>
+                
+                <div class="form-group mb-3">
+                    <label for="stock">Minimum stock umbral</label>
+                    <InputNumber id="stock" @bind-Value="_canonical.StockUmbral" class="form-control" />
+                    <small class="form-text text-muted">Select new umbral or leave it to mantain original.</small>
+                    <ValidationMessage For="@(() => _canonical.StockUmbral)" />
+                </div>
+                
+                <button type="submit" class="btn btn-primary mt-2">Save</button>
+            </div>
         </EditForm>
         
-        <div class="alert alert-info">
-            <p>Select the new image to represent the canonical of the cluster or leave it empty.</p>
-        </div>
-
-        <div class="card mb-3 shadow-sm bg-light">
-            <div class="card-body d-flex justify-content-between align-items-center">
-                <strong>Default option is to keep the original.</strong>
-                <button class="btn btn-warning" @onclick="() => SelectImage(0)">
-                    No image
-                </button>
-            </div>
-        </div>
-    
         <hr/>
+
+        <div class="alert alert-info d-flex justify-content-between align-items-center shadow-sm">
+            <p class="m-0">
+                Actual Canonic Image:
+                @if (!string.IsNullOrEmpty(_canonical.ImageBase64))
+                {
+                    <img src="@($"data:image/png;base64,{_canonical.ImageBase64}")" 
+                         alt="Actual image" 
+                         style="max-height: 50px; max-width: 50px; margin-left: 10px; border: 2px solid #007bff;" />
+                }
+                else
+                {
+                    <span class="badge bg-warning text-dark">No image assigned</span>
+                }
+            </p>
+            <button class="btn btn-warning" @onclick="() => SelectImage(null)">
+                Choose "No image"
+            </button>
+        </div>
     
-        <h4>Cluster members images</h4>
+        <h4 class="mt-4">Cluster images to choose from</h4>
+        <p class="text-muted">select the image which is going to represent the canonic.</p>
     
         <div class="row row-cols-1 row-cols-md-3 g-4">
         
             @foreach (var item in _cluster.Items)
             {
+                var isCurrent = item.ImageBase64 == _canonical.ImageBase64 && !string.IsNullOrEmpty(item.ImageBase64);
                 <div class="col">
-                    <div class="card h-100 shadow-sm">
-                        <div class="card-header text-center">
+                    <div class="card h-100 shadow-sm @(isCurrent ? "border-success border-3" : "")">
+                        
+                        <div class="card-header text-center @(isCurrent ? "bg-success text-white" : "")">
                             <strong>ID: @item.Id</strong> - @item.Title
+                            @if (isCurrent)
+                            {
+                                <span class="badge bg-light text-success ms-2">Actual</span>
+                            }
                         </div>
+                        
                         <div class="card-body text-center">
                         
                             @if (!string.IsNullOrEmpty(item.ImageBase64))
@@ -82,8 +97,10 @@
                                 <div class="alert alert-secondary">No image</div>
                             }
                       
-                            <button class="btn btn-success mt-2" @onclick="() => SelectImage(item.Id)">
-                                Choose this image
+                            <button class="btn @(isCurrent ? "btn-secondary" : "btn-success") mt-2" 
+                                    @onclick="() => SelectImage(item.ImageBase64)"
+                                    disabled="@isCurrent">
+                                @(isCurrent ? "Actual image" : "Choose this image")
                             </button>
                         </div>
                     </div>
@@ -91,7 +108,7 @@
             }
         </div>
     
-        <button class="btn btn-secondary mt-4" @onclick="GoBack">Cancel</button>
+        <button class="btn btn-secondary mt-4" @onclick="GoBack">Cancel and go back</button>
     }
 </RoleGuard>
 
@@ -110,12 +127,6 @@
         _catalogueTitle = _canonical.CatalogueTitle;
         _cluster = CatalogueServicesInjected.SearchClusterDtoWithCanonicalId(_catalogueTitle, _canonical.Id);
         
-        
-        if (_cluster != null)
-        {
-            _cluster.Items = new List<ItemDto> { _cluster.Canonical };
-            _cluster.Items.AddRange(_cluster.Items);
-        }
     }
     
     public async void OnSubmit()
@@ -130,12 +141,13 @@
         }
     }
     
-    private void SelectImage(int selectedItemId)
+    private async void SelectImage(string? image)
     {
         try
         {
-            CatalogueServicesInjected.FusionImage(Id, selectedItemId, _catalogueTitle);
-            
+            string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
+            _canonical.ImageBase64 = image;
+            CatalogueServicesInjected.EditItem(_canonical, _catalogueTitle, currentUserEmail); 
             GoBack(); 
         }
         catch (Exception ex)

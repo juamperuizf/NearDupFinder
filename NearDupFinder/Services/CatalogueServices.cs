@@ -1,4 +1,5 @@
 using Domain;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Repository.Interfaces;
 using Services.Audit;
 using Services.DTOs;
@@ -84,7 +85,7 @@ public class CatalogueServices
 
         DateTimeOffset startDet = DateTimeOffset.UtcNow;
         Item result = catalogue.CreateItem(dto.Title, dto.Description, catalogue, dto.Price, dto.Stock,
-            dto.Brand, dto.Model, dto.Category);
+            dto.Brand, dto.Model, dto.Category, dto.ImageBase64);
         _repository.UpdateCatalogue(catalogue);
         catalogue.DetectPossibleDuplicates(result);
         _repository.UpdateCatalogue(catalogue);
@@ -117,7 +118,7 @@ public class CatalogueServices
                         ?? throw new NullReferenceException("El catálogo no existe");
 
         var updatedItem = catalogue.EditItem(dto.Id, dto.Title, dto.Description,
-            catalogue, dto.Price, dto.Stock, dto.Brand, dto.Model, dto.Category);
+            catalogue, dto.Price, dto.Stock, dto.Brand, dto.Model, dto.Category, dto.ImageBase64);
 
         _auditService.Log(
             actingUserEmail,
@@ -312,22 +313,21 @@ public class CatalogueServices
 
     public ClusterDto SearchClusterDtoWithCanonicalId(string catalogueTitle, int canonicalId)
     {
-        throw new NotImplementedException(); 
+        Catalogue catalogue = GetCatalogueByTitle(catalogueTitle);
+        if (catalogue == null)
+        {
+            return null; 
+        }
+        Cluster foundCluster = catalogue.SearchClusterWithCanonicId(canonicalId);
+        return ClusterDto.ToDto(foundCluster);
     }
 
-    public void FusionImage(int Id, int selectedItemId, string CatalogueTitle)
+    public void ReserveItem( int selectedItemToReserveId, int quantityToReserve, string catalogueTitle)
     {
-        throw new NotImplementedException(); 
-    }
-
-    public void ReserveItem( int selectedItemToReserveId, int quantityToReserve)
-    {
-        throw new NotImplementedException(); 
-    }
-    
-    public void EditCluster(ClusterDto dto, string catalogueTitle, string actingUserEmail)
-    {
-        throw new NotImplementedException(); 
+        Catalogue catalogue =  GetCatalogueByTitle(catalogueTitle);
+        Cluster cluster = catalogue.SearchClusterWithCanonicId(selectedItemToReserveId);
+        cluster.ReserveItem(selectedItemToReserveId, quantityToReserve);
+        _repository.UpdateCatalogue(catalogue);
     }
 
 }

@@ -21,6 +21,25 @@ public class Cluster
         get => _catalogueId;
         set => _catalogueId = value;
     }
+ /*
+    private int _stock;
+   
+    public int Stock
+    
+    {
+        get
+        {
+            int totalStock = 0; 
+            if (Members != null)
+            {
+                totalStock += Members.Sum(i => i.Stock);
+            }
+            return totalStock;
+        }
+    }
+    
+   
+     */
     public Cluster(Item itemA, Item itemB)
     {
         ValidateSameCatalogue(itemA, itemB);

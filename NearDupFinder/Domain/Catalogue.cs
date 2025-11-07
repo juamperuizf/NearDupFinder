@@ -42,7 +42,7 @@ public class Catalogue
     public List<PairInfo> Pairs => _pairs;
     public List<AuditLogEntry> Entrys => _entrys;
 
-    public Item CreateItem(string title, string description, Catalogue catalogue, int price, int stock, 
+    public Item CreateItem(string title, string description, Catalogue catalogue, double price, int stock, 
         string? brand = null, string? model = null, string? category = null, string? imageBase64 = null)
     {
         var item = new Item(title, description, catalogue, price, stock, brand, model, category, imageBase64);
@@ -52,13 +52,15 @@ public class Catalogue
         return item;
     }
     
-    public Item EditItem(int id, string title, string description, Catalogue catalogue,
+    public Item EditItem(int id, string title, string description, Catalogue catalogue,  double price, int stock,
                          string? brand = null, string? model = null, string? category = null, string? imageBase64 = null)
     {
         var item = GetItemOrThrow(id);
         item.Title = title;
         item.Description = description;
         item.Catalogue = catalogue;
+        item.Price = price;
+        item.Stock = stock;
         item.Brand = brand;
         item.Model = model;
         item.Category = category;

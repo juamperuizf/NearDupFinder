@@ -53,6 +53,24 @@
         <label for="category">Category</label>
         <InputText id="category" @bind-Value="_item.Category" class="form-control" />
     </div>
+    
+    <div class="form-group">
+        <label for="price">Price</label>
+        <InputNumber id="price" @bind-Value="_item.Price" class="form-control" />
+        <ValidationMessage For="@(() => _item.Price)" />
+    </div>
+
+    <div class="form-group">
+        <label for="stock">Stock</label>
+        <InputNumber id="stock" @bind-Value="_item.Stock" class="form-control" />
+        <ValidationMessage For="@(() => _item.Stock)" />
+    </div>
+    
+    <div class="form-group">
+        <label for="imageBase64">Image</label>
+        <InputFile OnChange="@HandleFileSelection" class="form-control" />
+        <InputText id="imageBase64" @bind-Value="_item.ImageBase64" class="form-control" readonly />
+    </div>
 
     <button type="submit" class="btn btn-primary mt-2">Save</button>
     <button type="button" class="btn btn-danger mt-2" @onclick="OnCancel">Cancel</button>
@@ -62,6 +80,7 @@
 @code {
     private ItemDto _item = new ItemDto();
     private List<CatalogueDto> catalogues = new();
+    private long maxFileSize = 1024 * 1024 * 5;
 
     protected override void OnInitialized()
     {
@@ -78,6 +97,30 @@
         catch (Exception ex)
         {
             Console.WriteLine($"Error: {ex.Message}");
+        }
+    }
+    
+    private async Task HandleFileSelection(InputFileChangeEventArgs e)
+    {
+        var file = e.File;
+
+        if (file.Size > maxFileSize)
+        {
+            Console.WriteLine($"El archivo es demasiado grande. Tamaño máximo permitido: 5 MB.");
+            _item.ImageBase64 = null; 
+            return;
+        }
+
+        try
+        {
+            using var memoryStream = new MemoryStream();
+            await file.OpenReadStream(maxFileSize).CopyToAsync(memoryStream);
+            _item.ImageBase64 = Convert.ToBase64String(memoryStream.ToArray());
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al leer el archivo: {ex.Message}");
+            _item.ImageBase64 = null;
         }
     }
     

@@ -236,6 +236,21 @@ public class ClusterTests
         // Assert 
         Assert.AreEqual(cluster.Stock, 3);
     }
+    [TestMethod]
+    public void ClusterStock_ShouldGive0()
+    {
+        // Arrange
+        var catalogue = new Catalogue();
+       
+
+        // Act
+        var canonical = new Item("Titulo Canonico", "Descripcion Canonica", catalogue, 1, 0, "BrandX", "ModelX", "CategoryX");
+                      var item1 = new Item("Titulo", "Descripcion", catalogue, 1, 0 , "BrandY", "ModelY", "CategoryY");
+                      var cluster = new Cluster(canonical, item1);
+        
+        // Assert 
+        Assert.AreEqual(cluster.Stock, 0);
+    }
     
 }
 

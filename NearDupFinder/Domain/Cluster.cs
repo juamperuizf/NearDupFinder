@@ -21,11 +21,9 @@ public class Cluster
         get => _catalogueId;
         set => _catalogueId = value;
     }
- /*
+ 
     private int _stock;
-   
     public int Stock
-    
     {
         get
         {
@@ -38,8 +36,6 @@ public class Cluster
         }
     }
     
-   
-     */
     public Cluster(Item itemA, Item itemB)
     {
         ValidateSameCatalogue(itemA, itemB);

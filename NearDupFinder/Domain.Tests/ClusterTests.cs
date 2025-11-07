@@ -220,6 +220,22 @@ public class ClusterTests
         Assert.AreEqual(originalModel, cluster.Canonical.Model);
         Assert.AreEqual(originalCategory, cluster.Canonical.Category);
     }
+    [TestMethod]
+    public void ClusterStock_ShouldGiveRightAmount()
+    {
+        // Arrange
+        var catalogue = new Catalogue();
+        var canonical = new Item("Titulo Canonico", "Descripcion Canonica", catalogue, 1, 1, "BrandX", "ModelX", "CategoryX");
+        var item1 = new Item("Titulo", "Descripcion", catalogue, 1, 1 , "BrandY", "ModelY", "CategoryY");
+        var cluster = new Cluster(canonical, item1);
+
+        // Act
+        var newItem = new Item("Otro Titulo", "Otra Descripcion", catalogue, 1, 1, "BrandZ", "ModelZ", "CategoryZ");
+        cluster.AddMember(newItem);
+
+        // Assert 
+        Assert.AreEqual(cluster.Stock, 3);
+    }
     
 }
 

@@ -53,8 +53,8 @@ public class ItemDto
                 Brand,
                 Model,
                 Category,
-                ImageBase64
-                //StockUmbral
+                ImageBase64,
+                StockUmbral
             );
 
             if (Id != 0)

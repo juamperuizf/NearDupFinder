@@ -107,7 +107,7 @@ public class Item
     public Item() { }
 
     public Item(string title, string description, Catalogue catalogue, double price, int stock,
-        string? brand = null, string? model = null, string? category = null, string? imageBase64 = null)
+        string? brand = null, string? model = null, string? category = null, string? imageBase64 = null, int? stockUmbral = null)
     {
         AssignNextId();
         
@@ -120,6 +120,7 @@ public class Item
         Model = model;
         Category = category;
         ImageBase64 = imageBase64;
+        StockUmbral = stockUmbral;
 
     }
 

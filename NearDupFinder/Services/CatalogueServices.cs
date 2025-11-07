@@ -322,14 +322,11 @@ public class CatalogueServices
         return ClusterDto.ToDto(foundCluster);
     }
 
-    public void FusionImage(int Id, int selectedItemId, string CatalogueTitle)
+    public void ReserveItem( int selectedItemToReserveId, int quantityToReserve, string catalogueTitle)
     {
-        throw new NotImplementedException(); 
-    }
-
-    public void ReserveItem( int selectedItemToReserveId, int quantityToReserve)
-    {
-        throw new NotImplementedException(); 
+        Catalogue catalogue =  GetCatalogueByTitle(catalogueTitle);
+        Cluster cluster = catalogue.SearchClusterWithCanonicId(selectedItemToReserveId);
+        cluster.ReserveItem(selectedItemToReserveId, quantityToReserve);
     }
     
     public void EditCluster(ClusterDto dto, string catalogueTitle, string actingUserEmail)

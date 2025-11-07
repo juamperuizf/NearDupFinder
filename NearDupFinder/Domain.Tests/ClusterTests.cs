@@ -252,5 +252,22 @@ public class ClusterTests
         Assert.AreEqual(cluster.Stock, 0);
     }
     
+    [TestMethod]
+    public void ReserveItem_ShouldSubtractFromStock()
+    {
+        // Arrange 
+        var catalogue = new Catalogue();
+        
+        var canonical = new Item("Titulo Canonico", "Descripcion Canonica", catalogue, 1.0, 0, "BrandX", "ModelX", "CategoryX");
+        var item1 = new Item("Titulo", "Descripcion", catalogue, 1.0, 4 , "BrandY", "ModelY", "CategoryY");
+        var cluster = new Cluster(canonical, item1);
+    
+        //Act
+        cluster.ReserveItem(item1.Id, 1);
+    
+        // Assert
+        Assert.AreEqual(3, cluster.Stock);
+    }
+    
 }
 

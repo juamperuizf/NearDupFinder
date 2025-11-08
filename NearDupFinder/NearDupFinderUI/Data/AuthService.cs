@@ -50,11 +50,11 @@ public class AuthService
 
     public async Task<bool> IsAdminAsync()
     {
-        return _currentUser?.EsAdmin ?? false;
+        return _currentUser?.IsAdmin ?? false;
     }
     public async Task<bool> IsSupervisorAsync()
     {
-        return _currentUser?.EsSupervisor ?? false;
+        return _currentUser?.IsSupervisor ?? false;
     }
     
 }

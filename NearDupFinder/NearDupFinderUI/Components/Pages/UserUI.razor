@@ -52,15 +52,15 @@
     </div>
 
     <div class="form-check mt-2">
-        <InputCheckbox id="esAdmin" class="form-check-input" @bind-Value="user.EsAdmin" />
+        <InputCheckbox id="esAdmin" class="form-check-input" @bind-Value="user.IsAdmin" />
         <label class="form-check-label" for="esAdmin">Es Administrador</label>
-        <ValidationMessage For="@(() => user.EsAdmin)" />
+        <ValidationMessage For="@(() => user.IsAdmin)" />
     </div>
 
     <div class="form-check mt-2">
-        <InputCheckbox id="esSupervisor" class="form-check-input" @bind-Value="user.EsSupervisor" />
+        <InputCheckbox id="esSupervisor" class="form-check-input" @bind-Value="user.IsSupervisor" />
         <label class="form-check-label" for="esSupervisor">Es Supervisor</label>
-        <ValidationMessage For="@(() => user.EsSupervisor)" />
+        <ValidationMessage For="@(() => user.IsSupervisor)" />
     </div>
 
     <button type="submit" class="btn btn-primary mt-3">Save</button>

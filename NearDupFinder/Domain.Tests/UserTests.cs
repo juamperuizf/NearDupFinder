@@ -381,23 +381,77 @@ public class UserTests
     }
 
     [DataTestMethod]
-    [DataRow(User.Role.Admin)]
-    [DataRow(User.Role.Supervisor)]
-    [DataRow(User.Role.AdminSupervisor)]
-    public void CreateUser_WhenRoleIsAssigned_ShouldSetCorrectRole(User.Role role)
+    [DataRow(UserRoles.Admin)]
+    [DataRow(UserRoles.Supervisor)]
+    [DataRow(UserRoles.Operator)]
+
+    public void AddRole_ShouldContainTheAssignedRole(string roleToAdd)
+
     {
-    
-        //Arrange
+        // Arrange
         User user = new User();
+        
+        // Act
+        user.AddRole(roleToAdd); 
 
-        //Act
-        user.UserRole = role;
+        // Assert
+        Assert.IsTrue(user.Roles.Contains(roleToAdd));
+        Assert.AreEqual(1, user.Roles.Count);
+    }        
+    
+    
+    [TestMethod]
 
-        //Assert
-        Assert.AreEqual(role, user.UserRole);       
+    public void UserRoles_WhenMultipleRolesAssigned_ShouldContainAllRoles()
+
+    {
+
+        // Arrange
+        User user = new User();
+        string role1 = UserRoles.Supervisor;
+        string role2 = UserRoles.Operator;
+
+        // Act
+        user.AddRole(role1); 
+        user.AddRole(role2); 
+
+        // Assert
+        Assert.IsTrue(user.Roles.Contains(role1));
+        Assert.IsTrue(user.Roles.Contains(role2));
+        Assert.AreEqual(2, user.Roles.Count);
 
     }
 
+    [TestMethod]
+    public void RemoveRole_WhenRoleExists_ShouldRemoveRoleAndDecreaseCount()
+    {
+        // Arrange
+        User user = new User();
+        user.Roles.Add(UserRoles.Operator);
 
+        // Act
+        user.RemoveRole(UserRoles.Operator);
+
+        // Assert
+        
+        Assert.IsFalse(user.Roles.Contains(UserRoles.Operator));
+        Assert.AreEqual(0, user.Roles.Count);
+    }
+
+    [TestMethod]
+    public void HasRole_ShouldReturnTrueOnlyWhenRoleIsPresent()
+    {
+        // Arrange
+        User userWithoutRoles = new User();
+        User userWithTwoRoles = new User();
+        userWithTwoRoles.AddRole(UserRoles.Admin);
+        userWithTwoRoles.AddRole(UserRoles.Supervisor);
+        
+
+        
+        Assert.IsTrue(userWithTwoRoles.HasRole(UserRoles.Admin));
+        Assert.IsFalse(userWithTwoRoles.HasRole(UserRoles.Operator));
+        Assert.IsFalse(userWithoutRoles.HasRole(UserRoles.Supervisor));
+    }
 
 }

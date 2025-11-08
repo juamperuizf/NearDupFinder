@@ -29,8 +29,9 @@ namespace ServicesTests
         public void Setup()
         {
             _auditService = new AuditService();
+            var dbName = Guid.NewGuid().ToString();
             var optionBuilder = new DbContextOptionsBuilder<SqlContext>();
-            optionBuilder.UseInMemoryDatabase("TestDb");
+            optionBuilder.UseInMemoryDatabase(dbName);
             _sqlContext = new SqlContext(optionBuilder.Options);
             _sqlContext.Database.EnsureDeleted();
             _repo = new CatalogueRepository(_sqlContext);
@@ -41,7 +42,8 @@ namespace ServicesTests
             
             Item item = new Item( "Titulo", "Descripcion", _catalogue,1,1);
             _dto = ItemDto.ToDto(item);
-             _actingUser = new User("actingUser", "surnema", "actingUser@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.AdminSupervisor);
+            HashSet<string> adminSupervisorR = new HashSet<string> { UserRoles.Admin, UserRoles.Supervisor };
+             _actingUser = new User("actingUser", "surnema", "actingUser@mail.com", new DateTime(2004, 1, 1), "Passs456.", adminSupervisorR);
 
         }
         

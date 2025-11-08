@@ -11,10 +11,12 @@ namespace Services.Tests.DTOsTests
         {
             // Arrange
             var birthDate = new DateTime(1990, 1, 1);
-
-            var supervisor = new User("John", "Doe", "john@mail.com", birthDate, "Passs123.", User.Role.Supervisor);
-            var admin = new User("Jane", "Smith", "jane@mail.com", birthDate, "Passs456.", User.Role.Admin);
-            var adminSupervisor = new User("Alice", "Brown", "alice@mail.com", birthDate, "Passs789.", User.Role.AdminSupervisor);
+            HashSet<string> adminR = new HashSet<string> { UserRoles.Admin };
+            HashSet<string> supervisorR = new HashSet<string> { UserRoles.Supervisor };
+            HashSet<string> adminSupervisorR = new HashSet<string> { UserRoles.Admin, UserRoles.Supervisor };
+            var supervisor = new User("John", "Doe", "john@mail.com", birthDate, "Passs123.", supervisorR);
+            var admin = new User("Jane", "Smith", "jane@mail.com", birthDate, "Passs456.", adminR);
+            var adminSupervisor = new User("Alice", "Brown", "alice@mail.com", birthDate, "Passs789.", adminSupervisorR);
 
             // Act
             var dtoSupervisor = UserDto.ToDto(supervisor);
@@ -46,13 +48,17 @@ namespace Services.Tests.DTOsTests
         [TestMethod]
         public void GetAllUserDto_WhenGivenAListOfUsers_ShouldReturnMappedDtos()
         {
+            
             // Arrange
+            HashSet<string> adminR = new HashSet<string> { UserRoles.Admin };
+            HashSet<string> supervisorR = new HashSet<string> { UserRoles.Supervisor };
+            HashSet<string> adminSupervisorR = new HashSet<string> { UserRoles.Admin, UserRoles.Supervisor };
             DateTime birthDate = new DateTime(1990, 5, 20);
-            User user1 = new User("Juan", "Perez", "juan@mail.com", birthDate, "1234aBcd.", User.Role.Supervisor);
+            User user1 = new User("Juan", "Perez", "juan@mail.com", birthDate, "1234aBcd.", supervisorR);
             User user2 = new User("Ana", "Gomez", "ana@mail.com", new DateTime(1995, 8, 15), "abCd5fdfd.d",
-                User.Role.Admin);
+                adminR);
             User user3 = new User("Luis", "Lopez", "luis@mail.com", new DateTime(1985, 1, 10), "dsfds2.Dxyz",
-                User.Role.AdminSupervisor);
+                adminSupervisorR);
             List<User> users = new List<User>() { user1, user2, user3 };
             
 

@@ -56,5 +56,9 @@ public class AuthService
     {
         return _currentUser?.IsSupervisor ?? false;
     }
-    
+    public async Task<bool> IsOperatorAsync()
+    {
+        return _currentUser?.IsOperator ?? false;
+    }
+
 }

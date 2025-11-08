@@ -191,12 +191,31 @@ public class UserService
             existingUser.Password = password;
             existingUser.MustChangePassword = true;
         }
-/*
-        existingUser.IsAdmin() = dto.EsAdmin
-            ? (existingUser.UserRole == User.Role.AdminSupervisor ? User.Role.AdminSupervisor : User.Role.Admin)
-  
-            : User.Role.Supervisor;
-  */
+
+        if (dto.IsAdmin && !existingUser.IsAdmin())
+        {
+            existingUser.AddRole(UserRoles.Admin);
+        }
+        else if (!dto.IsAdmin && existingUser.IsAdmin())
+        {
+            existingUser.RemoveRole(UserRoles.Admin);
+        }
+        if (dto.IsSupervisor && !existingUser.IsSupervisor())
+        {
+            existingUser.AddRole(UserRoles.Supervisor);
+        }
+        else if (!dto.IsSupervisor && existingUser.IsSupervisor())
+        {
+            existingUser.RemoveRole(UserRoles.Supervisor);
+        }
+        if (dto.IsOperator && !existingUser.IsOperator())
+        {
+            existingUser.AddRole(UserRoles.Operator);
+        }
+        else if (!dto.IsOperator && existingUser.IsOperator())
+        {
+            existingUser.RemoveRole(UserRoles.Operator);
+        }
     }
     public User SearchUser(string email)
     {

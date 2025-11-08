@@ -322,7 +322,16 @@ public class DuplicateDetectorTests
         var result  = detector.RemoveStopwords(tokens);
         
         CollectionAssert.AreEqual(new List<string> {"celular", "apple", "iphone","12", "pro", "max"}, result);
-        
+    }
+
+    [TestMethod]
+    public void RemoveStopWords_WhenOnlyContainsCommonWords_ShouldReturnEmptyList()
+    {
+        var detector = new DuplicateDetector();
+        var tokens = detector.Tokenize("un la las por el");
+        var result  = detector.RemoveStopwords(tokens);
+
+        CollectionAssert.AreEqual(new List<string>(), result);
     }
 } 
 

@@ -209,4 +209,8 @@ public class User
     {
         this.Roles.Remove(role); 
     }
+    public bool HasRole(string role) => Roles.Contains(role);
+    public bool IsAdmin() => HasRole(UserRoles.Admin);
+    public bool IsSupervisor() => HasRole(UserRoles.Supervisor);
+    public bool IsOperative() => HasRole(UserRoles.Operative);
 }

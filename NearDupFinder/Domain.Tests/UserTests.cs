@@ -401,6 +401,31 @@ public class UserTests
         Assert.IsTrue(user.Roles.Contains(roleToAdd));
         Assert.AreEqual(1, user.Roles.Count);
     }        
+    
+    
+    [TestMethod]
+
+    public void UserRoles_WhenMultipleRolesAssigned_ShouldContainAllRoles()
+
+    {
+
+        // Arrange
+        User user = new User();
+        string role1 = UserRoles.Supervisor;
+        string role2 = UserRoles.Operative;
+
+        // Act
+        user.AddRole(role1); 
+        user.AddRole(role2); 
+
+        // Assert
+        Assert.IsTrue(user.Roles.Contains(role1));
+        Assert.IsTrue(user.Roles.Contains(role2));
+        Assert.AreEqual(2, user.Roles.Count);
+
+    }
+
+
 
 
 }

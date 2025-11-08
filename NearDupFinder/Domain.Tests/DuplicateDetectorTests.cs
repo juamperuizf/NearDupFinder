@@ -32,6 +32,21 @@ public class DuplicateDetectorTests
 
     }
     
+    [TestMethod]
+    public void ProcessText_WhenTextIsEmptyOrNoise_ShouldReturnEmptyList()
+    {
+        var detector = new DuplicateDetector();
+        
+        var result1 = detector.ProcessText("");
+        var result2 = detector.ProcessText("    ");
+        var result3 = detector.ProcessText("!!! ??? @@@");
+
+        Assert.AreEqual(0, result1.Count);
+        Assert.AreEqual(0, result2.Count);
+        Assert.AreEqual(0, result3.Count);
+    }
+    
+    
     [DataTestMethod]
     [DataRow("ARBOL", "arbol")]
     [DataRow("PeRRo", "perro")]

@@ -1,6 +1,9 @@
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
+using Lucene.Net.Analysis.Snowball;
+using Lucene.Net.Analysis.TokenAttributes;
+using Lucene.Net.Util;
 
 namespace Domain;
 
@@ -10,6 +13,12 @@ public class DuplicateDetector
     private const double WeightDescription = 0.35;
     private const double WeightBrand = 0.10;
     private const double WeightModel = 0.10;
+    
+    private static readonly HashSet<string> Stopwords = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "el", "la", "los", "las", "en", "de", "y", "a", "un", "una", "por", "para", "con", "se", "su"
+    };
+    
     public PairInfo BuildPairInfo(Item itemA, Item itemB)
     {
         ValidateItems(itemA, itemB);
@@ -60,6 +69,13 @@ public class DuplicateDetector
             .Where(token => token.Length > 1)
             .ToList();
     }
+
+    public List<string> RemoveStopwords(List<string> tokens)
+    {
+        return tokens.Where(token => !Stopwords.Contains(token)).ToList();
+    }
+    
+    
     public List<string> GetSharedTokens(List<string>? tokensA, List<string>? tokensB)
     {
         if (tokensA == null || tokensB == null)
@@ -76,6 +92,7 @@ public class DuplicateDetector
         
         return union == 0 ? 0.0 : intersection / union;
     }
+    
     public int CompareBrands(string brandA, string brandB)
     {
         string brand1 = NormalizeText(brandA);
@@ -83,6 +100,7 @@ public class DuplicateDetector
 
         return brand1 == brand2 ? 1 : 0;
     }
+    
     public int CompareModels(string modelA, string modelB)
     {
         string model1 = NormalizeText(modelA);
@@ -90,6 +108,7 @@ public class DuplicateDetector
 
         return model1 == model2 ? 1 : 0;
     }
+    
     public double CalculateScore(double title, double description, double brand, double model)
     {
         return title * WeightTitle
@@ -97,6 +116,7 @@ public class DuplicateDetector
                + brand * WeightBrand
                + model * WeightModel;
     }
+    
     public string GetPairType(double score)
     {
         if (score < 0.6)

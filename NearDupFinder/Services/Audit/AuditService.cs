@@ -35,7 +35,7 @@ namespace Services.Audit {
         public void ExportToCsv(string path, DateTime start, DateTime end)
         {
             var filteredEntries = GetByDate(start, end);
-            var writer = new StreamWriter(path);
+            using var writer = new StreamWriter(path);
             writer.WriteLine("Timestamp, UserEmail, Action, Details");
             foreach (var e in filteredEntries)
             {

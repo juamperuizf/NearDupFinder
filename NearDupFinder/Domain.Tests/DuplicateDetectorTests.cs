@@ -346,6 +346,17 @@ public class DuplicateDetectorTests
         Assert.AreEqual(tokens.Count, result.Count);
         CollectionAssert.AreEqual(new List<string> { "corr", "corr", "habl", "perr" }, result);
     }
+    
+    [TestMethod]
+    public void ApplyStemming_ShouldReducePluralsAndGenderVariants()
+    {
+        var detector = new DuplicateDetector();
+        var tokens = new List<string> { "perros", "perro", "casas", "casa", "niños", "niñas" };
+
+        var result = detector.ApplyStemming(tokens);
+
+        CollectionAssert.AreEqual(new List<string> { "perr", "perr", "cas", "cas", "niñ", "niñ" }, result);
+    }
 } 
 
 

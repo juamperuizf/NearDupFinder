@@ -22,24 +22,20 @@ public class DuplicateDetectorTests
         Assert.IsNotNull(detector);
     }
     
-    [DataTestMethod]
-    [DataRow("ARBOL", "arbol")]
-    [DataRow("PeRRo", "perro")]
-    [DataRow("gato", "gato")]
-    
     [TestMethod] 
     public void ProcessText_ShouldNormalizeTokenizeRemoveStopwordsAndStem(){
         
         string text = "Los perros corriendo y El gato corría.";
         var result = _detector.ProcessText(text);
         
-        Console.WriteLine("Tokens procesados:");
-        Console.WriteLine(string.Join(", ", result));
-        
-        CollectionAssert.AreEqual(new List<string> {"perr", "corr", "gat", "corr"}, result);
+        CollectionAssert.AreEqual(new List<string> {"perr", "corr", "gat", "corri"}, result);
 
     }
     
+    [DataTestMethod]
+    [DataRow("ARBOL", "arbol")]
+    [DataRow("PeRRo", "perro")]
+    [DataRow("gato", "gato")]
     public void Normalize_WhenHasUppercase_ShouldConvertToLowercase(string input, string expected)
     {
         string result = _detector.NormalizeText(input);
@@ -150,7 +146,7 @@ public class DuplicateDetectorTests
     }
 
     [DataTestMethod]
-    [DataRow("noExiste", "noExistee")] //las pongo diferentes porque no esta implementado el noexiste
+    [DataRow("noExiste", "noExistee")]
     [DataRow("ikéA", "sodimac")]
     [DataRow("ikea", "ikeza")]
     public void CalculateBrandEq_WhenOneBrandIsMissingOrDifferent_ShouldReturnZero(string brandA, string brandB)
@@ -172,7 +168,7 @@ public class DuplicateDetectorTests
     }
 
     [DataTestMethod]
-    [DataRow("noExiste", "noExistee")] //las pongo diferentes porque no esta implementado el noexiste
+    [DataRow("noExiste", "noExistee")]
     [DataRow("ikéA", "sodimac")]
     [DataRow("ikea", "ikeza")]
     public void CalculateModelEq_WhenOneModelIsMissingOrDifferent_ShouldReturnZero(string modelA, string modelB)

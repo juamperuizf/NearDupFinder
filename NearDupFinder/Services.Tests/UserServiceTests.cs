@@ -18,6 +18,9 @@ namespace Services.Tests
         private UserDto _dto;
         private AuditService _auditService;
         private SqlContext _sqlContext;
+        private HashSet<string> _adminR;
+        private HashSet<string> _supervisorR;
+        private HashSet<string> _adminSupervisorR;
 
         [TestInitialize]
         public void Setup()
@@ -30,7 +33,10 @@ namespace Services.Tests
             _repo = new UserRepository(_sqlContext);
             _service = new UserService(_repo, _auditService);
             DateTime BirthDate = new DateTime(2004, 1, 1);
-            User user = new User("Jane", "Smith", "jane@mail.com", BirthDate , "Passs456.", User.Role.Admin);
+            _adminR = new HashSet<string> { UserRoles.Admin };
+            _supervisorR = new HashSet<string> { UserRoles.Supervisor };
+            _adminSupervisorR = new HashSet<string> { UserRoles.Admin, UserRoles.Supervisor };
+            User user = new User("Jane", "Smith", "jane@mail.com", BirthDate , "Passs456.", _adminR);
             _service.AddUser(user);
             _dto = UserDto.ToDto(user);
            
@@ -53,7 +59,7 @@ namespace Services.Tests
         [TestMethod]
         public void AddUser_ShouldDelegateToRepository()
         {
-            User user = new User("Name", "surnmae", "Email@mail.com",  new DateTime(2004, 01,01), "1abcdP.kkk", User.Role.Admin);
+            User user = new User("Name", "surnmae", "Email@mail.com",  new DateTime(2004, 01,01), "1abcdP.kkk", _adminR);
             _service.AddUser(user);
             Assert.AreEqual(2, _service.GetAll().Count);
             Assert.AreSame(user, _service.GetAll()[1]);
@@ -122,7 +128,7 @@ namespace Services.Tests
         [TestMethod]
         public void DeleteUser_WhenUserExists_ShouldDeleteUser()
         {
-            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", _adminR);
             _service.AddUser(admin);
             User user1 = new User();
             user1.Email = "EmailA@mail.com";
@@ -143,7 +149,7 @@ namespace Services.Tests
         public void DeleteUser_WhenUserDoesNotExist_ShouldThrowException()
         {
             // Arrange
-            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", _adminR);
             _service.AddUser(admin);
             User u1 = new User();
             u1.Email = "EmailA@mail.com";
@@ -189,9 +195,9 @@ namespace Services.Tests
             // Arrange
             
             string password = "Password123.";
-            User admin = new User("admiun", "admi", "admintest@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            User admin = new User("admiun", "admi", "admintest@mail.com", new DateTime(2004, 1, 1), "Passs456.", _adminR);
             _service.AddUser(admin);
-            User user = new User("Test", "CreateUser", "CreateUserTest@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            User user = new User("Test", "CreateUser", "CreateUserTest@mail.com", new DateTime(2004, 1, 1), "Passs456.", _adminR);
             UserDto dto = UserDto.ToDto(user);
             
             // Act
@@ -204,7 +210,7 @@ namespace Services.Tests
             Assert.AreEqual(dto.Surname, createdUser.Surname);
             Assert.AreEqual(dto.Email, createdUser.Email);
             Assert.AreEqual(dto.BirthDate, createdUser.BirthDate);
-            Assert.IsTrue(createdUser.UserRole == User.Role.Admin || createdUser.UserRole == User.Role.AdminSupervisor);
+            Assert.IsTrue(createdUser.IsAdmin());
         }
 
         [TestMethod]
@@ -214,7 +220,7 @@ namespace Services.Tests
 
             string password = "Password123.";
             User sup = new User("Jane", "Smith", "sup@mail.com", new DateTime(2004, 1, 1), "Passs456.",
-                User.Role.Supervisor);
+                _supervisorR);
             _service.AddUser(sup);
 
             // Act
@@ -231,11 +237,11 @@ namespace Services.Tests
         {
             // Arrange
             string newPassword = "Newpass123.";
-            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", _adminR);
             _service.AddUser(admin);
-            User user = new User("aaaa", "bbbbb", "edit@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            User user = new User("aaaa", "bbbbb", "edit@mail.com", new DateTime(2004, 1, 1), "Passs456.", _adminR);
             _service.AddUser(user);
-            User u = new User("Jane", "Smith", "edit@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            User u = new User("Jane", "Smith", "edit@mail.com", new DateTime(2004, 1, 1), "Passs456.", _adminR);
             UserDto dto = UserDto.ToDto(u);
 
             // Act
@@ -253,11 +259,11 @@ namespace Services.Tests
         {
             // Arrange
             string newPassword = "Newpass123.";
-            User sup = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Supervisor);
+            User sup = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", _supervisorR);
             _service.AddUser(sup);
-            User user = new User("aaaa", "bbbbb", "edit@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            User user = new User("aaaa", "bbbbb", "edit@mail.com", new DateTime(2004, 1, 1), "Passs456.", _adminR);
             _service.AddUser(user);
-            User u = new User("Jane", "Smith", "edit@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            User u = new User("Jane", "Smith", "edit@mail.com", new DateTime(2004, 1, 1), "Passs456.", _adminR);
             UserDto dto = UserDto.ToDto(u);
 
             // Act
@@ -272,10 +278,10 @@ namespace Services.Tests
         {
             // Arrange
             string newPassword = "Newpass123.";
-            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", _adminR);
             _service.AddUser(admin);
-            User user = new User("aaaa", "bbbbb", "edit@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
-            User u = new User("Jane", "Smith", "edit@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            User user = new User("aaaa", "bbbbb", "edit@mail.com", new DateTime(2004, 1, 1), "Passs456.", _adminR);
+            User u = new User("Jane", "Smith", "edit@mail.com", new DateTime(2004, 1, 1), "Passs456.", _adminR);
             UserDto dto = UserDto.ToDto(u);
 
             // Act 
@@ -292,7 +298,7 @@ namespace Services.Tests
             string email = "test@example.com";
             string password = "1abcdP.kkk";
 
-            User user = new User("John", "Doe", email, DateTime.Now.AddYears(-25), password, User.Role.Admin)
+            User user = new User("John", "Doe", email, DateTime.Now.AddYears(-25), password, _adminR)
             {
                 MustChangePassword = false
             };
@@ -312,7 +318,7 @@ namespace Services.Tests
             // Arrange
             string email = "john@example.com";
             string wrongPassword = "WrongPassword";
-            User user = new User("John", "Doe", email, DateTime.Now.AddYears(-25), "Passs123.", User.Role.Admin);
+            User user = new User("John", "Doe", email, DateTime.Now.AddYears(-25), "Passs123.", _adminR);
             _service.AddUser(user);
             
             // Act
@@ -366,7 +372,7 @@ namespace Services.Tests
             string email = "user@example.com";
             string password = "Password123!";
             
-            var user = new User("Name", "Surname", email, DateTime.Now.AddYears(-25), password, User.Role.Admin)
+            var user = new User("Name", "Surname", email, DateTime.Now.AddYears(-25), password, _adminR)
             {
                 MustChangePassword = true
             };
@@ -388,7 +394,7 @@ namespace Services.Tests
             string confirmPassword = "NewPass456.";
             string email = "user@example.com";
             string password = "Password123!";
-            var user = new User("Name", "Surname", email, DateTime.Now.AddYears(-25), password, User.Role.Admin);
+            var user = new User("Name", "Surname", email, DateTime.Now.AddYears(-25), password, _adminR);
             _service.AddUser(user);
 
             // Act
@@ -407,7 +413,7 @@ namespace Services.Tests
             string confirmPassword = "SomePassword";
             string email = "user@example.com";
             string password = "Password123!";
-            var user = new User("Name", "Surname", email, DateTime.Now.AddYears(-25), password, User.Role.Admin);
+            var user = new User("Name", "Surname", email, DateTime.Now.AddYears(-25), password, _adminR);
             _service.AddUser(user);
             
             // Act
@@ -435,7 +441,7 @@ namespace Services.Tests
             string confirmPassword = "Password456.";
             string email = "user@example.com";
             string password = "Password123!";
-            var user = new User("Name", "Surname", email, DateTime.Now.AddYears(-25), password, User.Role.Admin);
+            var user = new User("Name", "Surname", email, DateTime.Now.AddYears(-25), password, _adminR);
             _service.AddUser(user);
 
             // Act
@@ -474,14 +480,14 @@ namespace Services.Tests
         [TestMethod]
         public void DeleteUser_WhenIsLastUser_ShouldThrowException()
         {
-            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", _adminR);
             _service.AddUser(admin);
                 // Arrange
                 var repo = new UserList();
                 var audit = new AuditService();
                 var service = new UserService(repo, audit);
 
-                var user = new User("Admin", "Admin", "admin@mail.com", new DateTime(1990, 1, 1), "Pass.123", User.Role.AdminSupervisor);
+                var user = new User("Admin", "Admin", "admin@mail.com", new DateTime(1990, 1, 1), "Pass.123", _adminSupervisorR);
                 repo.AddUser(user);
 
                 // Act
@@ -502,8 +508,8 @@ namespace Services.Tests
             var service = new UserService(repo, audit);
 
 
-            var admin = new User("Admin", "Admin", "admin@mail.com", new DateTime(1990, 1, 1), "Pass.123", User.Role.AdminSupervisor);
-            var supervisor = new User("Sup", "Sup", "sup@mail.com", new DateTime(1995, 5, 5), "Pass.123", User.Role.Supervisor);
+            var admin = new User("Admin", "Admin", "admin@mail.com", new DateTime(1990, 1, 1), "Pass.123", _adminSupervisorR);
+            var supervisor = new User("Sup", "Sup", "sup@mail.com", new DateTime(1995, 5, 5), "Pass.123", _supervisorR);
             repo.AddUser(admin);
             repo.AddUser(supervisor);
 
@@ -525,8 +531,8 @@ namespace Services.Tests
             var service = new UserService(repo, audit);
 
 
-            var admin1 = new User("Admin", "Admin", "a1@mail.com", new DateTime(1990, 1, 1), "Pass.123", User.Role.AdminSupervisor);
-            var admin2 = new User("Admin", "Admin", "a2@mail.com", new DateTime(1992, 1, 1), "Pass.123", User.Role.AdminSupervisor);
+            var admin1 = new User("Admin", "Admin", "a1@mail.com", new DateTime(1990, 1, 1), "Pass.123", _adminSupervisorR);
+            var admin2 = new User("Admin", "Admin", "a2@mail.com", new DateTime(1992, 1, 1), "Pass.123", _adminSupervisorR);
             repo.AddUser(admin1);
             repo.AddUser(admin2);
 
@@ -542,7 +548,7 @@ namespace Services.Tests
         [TestMethod]
         public void DeleteUser_WhenSupervisorAndAdminExist_ShouldDeleteSupervisor()
         {
-            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.Admin);
+            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", _adminR);
             _service.AddUser(admin);
             // Arrange
             var repo = new UserList();
@@ -550,8 +556,8 @@ namespace Services.Tests
             var service = new UserService(repo, audit);
 
 
-            var admin1 = new User("Admin", "Admin", "admin@mail.com", new DateTime(1990, 1, 1), "Pass.123", User.Role.AdminSupervisor);
-            var supervisor = new User("Sup", "Sup", "sup@mail.com", new DateTime(1995, 5, 5), "Pass.123", User.Role.Supervisor);
+            var admin1 = new User("Admin", "Admin", "admin@mail.com", new DateTime(1990, 1, 1), "Pass.123", _adminSupervisorR);
+            var supervisor = new User("Sup", "Sup", "sup@mail.com", new DateTime(1995, 5, 5), "Pass.123", _supervisorR);
             repo.AddUser(admin1);
             repo.AddUser(supervisor);
 
@@ -596,7 +602,7 @@ namespace Services.Tests
         {
             // Arrange
             var actingUser = _service.SearchUser("jane@mail.com");
-            User user = new User("name", "surname", "mail1@mail.com", new DateTime(1990, 1, 1), "Pass1234.", User.Role.Admin);
+            User user = new User("name", "surname", "mail1@mail.com", new DateTime(1990, 1, 1), "Pass1234.", _adminR);
             _repo.AddUser(user);
             var dto = UserDto.ToDto(user);
             
@@ -617,8 +623,8 @@ namespace Services.Tests
         public void GetAllUserDto_WhenGivenAListOfUsers_ShouldReturnMappedDtos()
         {
             // Arrange
-            var admin1 = new User("Admin", "Admin", "admfein@mail.com", new DateTime(1990, 1, 1), "Pass.123", User.Role.AdminSupervisor);
-            var supervisor = new User("Sup", "Sup", "supfe@mail.com", new DateTime(1995, 5, 5), "Pass.123", User.Role.Supervisor);
+            var admin1 = new User("Admin", "Admin", "admfein@mail.com", new DateTime(1990, 1, 1), "Pass.123", _adminSupervisorR);
+            var supervisor = new User("Sup", "Sup", "supfe@mail.com", new DateTime(1995, 5, 5), "Pass.123", _supervisorR);
             _service.AddUser(admin1);
             _service.AddUser(supervisor);
             // Act

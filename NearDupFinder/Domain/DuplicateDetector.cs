@@ -26,13 +26,13 @@ public class DuplicateDetector
         int idA = itemA.Id;
         int idB = itemB.Id;
         
-        var tokensTitleA = Tokenize(NormalizeText(itemA.Title));
-        var tokensTitleB = Tokenize(NormalizeText(itemB.Title));
+        var tokensTitleA = ProcessText(itemA.Title);
+        var tokensTitleB = ProcessText(itemB.Title);
         double jaccardTitle = CalculateJaccard(tokensTitleA, tokensTitleB);
         var sharedTitle = GetSharedTokens(tokensTitleA, tokensTitleB);
 
-        var tokensDescA = Tokenize(NormalizeText(itemA.Description));
-        var tokensDescB = Tokenize(NormalizeText(itemB.Description));
+        var tokensDescA = ProcessText(itemA.Description);
+        var tokensDescB = ProcessText(itemB.Description);
         double jaccardDesc = CalculateJaccard(tokensDescA, tokensDescB);
         var sharedDesc = GetSharedTokens(tokensDescA, tokensDescB);
 

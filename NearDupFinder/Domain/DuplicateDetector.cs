@@ -1,6 +1,9 @@
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
+using Lucene.Net.Analysis.Snowball;
+using Lucene.Net.Analysis.TokenAttributes;
+using Lucene.Net.Util;
 
 namespace Domain;
 
@@ -10,6 +13,12 @@ public class DuplicateDetector
     private const double WeightDescription = 0.35;
     private const double WeightBrand = 0.10;
     private const double WeightModel = 0.10;
+    
+    private static readonly HashSet<string> Stopwords = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "el", "la", "los", "las", "en", "de", "y", "a", "un", "una", "por", "para", "con", "se", "su"
+    };
+    
     public PairInfo BuildPairInfo(Item itemA, Item itemB)
     {
         ValidateItems(itemA, itemB);
@@ -17,13 +26,13 @@ public class DuplicateDetector
         int idA = itemA.Id;
         int idB = itemB.Id;
         
-        var tokensTitleA = Tokenize(NormalizeText(itemA.Title));
-        var tokensTitleB = Tokenize(NormalizeText(itemB.Title));
+        var tokensTitleA = ProcessText(itemA.Title);
+        var tokensTitleB = ProcessText(itemB.Title);
         double jaccardTitle = CalculateJaccard(tokensTitleA, tokensTitleB);
         var sharedTitle = GetSharedTokens(tokensTitleA, tokensTitleB);
 
-        var tokensDescA = Tokenize(NormalizeText(itemA.Description));
-        var tokensDescB = Tokenize(NormalizeText(itemB.Description));
+        var tokensDescA = ProcessText(itemA.Description);
+        var tokensDescB = ProcessText(itemB.Description);
         double jaccardDesc = CalculateJaccard(tokensDescA, tokensDescB);
         var sharedDesc = GetSharedTokens(tokensDescA, tokensDescB);
 
@@ -40,6 +49,19 @@ public class DuplicateDetector
             type
         );
     }
+    
+    public List<string> ProcessText(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            return new List<string>();
+
+        string normalized = NormalizeText(text);
+        List<string> tokens = Tokenize(normalized);
+        List<string> filteredTokens = RemoveStopwords(tokens);
+        List<string> stemmedTokens = ApplyStemming(filteredTokens);
+
+        return stemmedTokens;
+    }
 
     public string NormalizeText(string? input)
     {
@@ -53,6 +75,7 @@ public class DuplicateDetector
 
         return result;
     }
+    
     public List<string> Tokenize(string input)
     {
         return input
@@ -60,6 +83,34 @@ public class DuplicateDetector
             .Where(token => token.Length > 1)
             .ToList();
     }
+
+    public List<string> RemoveStopwords(List<string> tokens)
+    {
+        return tokens.Where(token => !Stopwords.Contains(token)).ToList();
+    }
+    
+    
+    public List<string> ApplyStemming(List<string> tokens)
+    {
+        var analyzer = new SnowballAnalyzer(LuceneVersion.LUCENE_48, "Spanish");
+        var stemmedTokens  = new List<string>();
+
+        foreach (var token in tokens)
+        {
+            using var textReader = new StringReader(token);
+            using var tokenStream = analyzer.GetTokenStream("", textReader );
+            var currentTerm  = tokenStream.AddAttribute<ICharTermAttribute>();
+            tokenStream.Reset();
+            
+            if (tokenStream.IncrementToken())
+                stemmedTokens .Add(currentTerm .ToString());
+
+            tokenStream.End();
+        }
+
+        return stemmedTokens ;
+    }
+    
     public List<string> GetSharedTokens(List<string>? tokensA, List<string>? tokensB)
     {
         if (tokensA == null || tokensB == null)
@@ -76,6 +127,7 @@ public class DuplicateDetector
         
         return union == 0 ? 0.0 : intersection / union;
     }
+    
     public int CompareBrands(string brandA, string brandB)
     {
         string brand1 = NormalizeText(brandA);
@@ -83,6 +135,7 @@ public class DuplicateDetector
 
         return brand1 == brand2 ? 1 : 0;
     }
+    
     public int CompareModels(string modelA, string modelB)
     {
         string model1 = NormalizeText(modelA);
@@ -90,6 +143,7 @@ public class DuplicateDetector
 
         return model1 == model2 ? 1 : 0;
     }
+    
     public double CalculateScore(double title, double description, double brand, double model)
     {
         return title * WeightTitle
@@ -97,6 +151,7 @@ public class DuplicateDetector
                + brand * WeightBrand
                + model * WeightModel;
     }
+    
     public string GetPairType(double score)
     {
         if (score < 0.6)
@@ -116,7 +171,7 @@ public class DuplicateDetector
             itemA.Catalogue.Title != itemB.Catalogue.Title)
             throw new ArgumentException("Los ítems deben pertenecer al mismo catálogo");
     }
-    private static string ToLowerCase(string text) => text?.ToLowerInvariant() ?? string.Empty;
+    private static string ToLowerCase(string? text) => text?.ToLowerInvariant() ?? string.Empty;
     private static string RemoveDiacritics(string text)
     {
         var normalized = text.Normalize(NormalizationForm.FormD);

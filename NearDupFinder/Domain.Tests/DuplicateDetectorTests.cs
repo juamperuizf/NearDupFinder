@@ -357,6 +357,17 @@ public class DuplicateDetectorTests
 
         CollectionAssert.AreEqual(new List<string> { "perr", "perr", "cas", "cas", "niñ", "niñ" }, result);
     }
+    
+    [TestMethod]
+    public void ApplyStemming_WhenTokensAreStemmed_ShouldReturn()
+    {
+        var detector = new DuplicateDetector();
+        var tokens = new List<string> { "iphone", "samsung", "galaxy", "s21" };
+
+        var result = detector.ApplyStemming(tokens);
+
+        CollectionAssert.AreEqual(tokens, result);
+    }
 } 
 
 

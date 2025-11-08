@@ -5,6 +5,7 @@
 @inject UserService UserServiceInjected
 @inject NavigationManager Navigation
 @inject AuthService AuthService
+@inject SessionLogic SessionLogic
 
 <RoleGuard RequireAdmin="true">
 <h3>Edit User</h3>
@@ -96,13 +97,14 @@ else
         bool passwordChanged = false;
         try
         {
+            string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
             if ((!string.IsNullOrWhiteSpace(newPassword) || !string.IsNullOrWhiteSpace(confirmPassword)) && newPassword == confirmPassword)
             {
                 passwordChanged = true;
             }
 
-            UserServiceInjected.EditUser(userDto!, newPassword, passwordChanged, email);
-            if (email == userDto.Email)
+            UserServiceInjected.EditUser(userDto!, newPassword, passwordChanged, currentUserEmail);
+            if (currentUserEmail == userDto.Email)
             {
                 await AuthService.LoginAsync(email);
             }

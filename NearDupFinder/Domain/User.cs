@@ -14,7 +14,8 @@ public class User
     private string _email;
     private DateTime _birthDate;
     private string _password;
-
+    private HashSet<string> _roles;
+    
     public string Name
     {
         get => _name;
@@ -61,18 +62,19 @@ public class User
             _password = HashPassword(value);
         }
     }
-    public Role UserRole { get; set; }
+    public HashSet<string> Roles { get; set; } = new HashSet<string>();
+    
     public bool MustChangePassword { get; set; } = false;
     
     public User() { }
-    public User(string name, string surname, string email, DateTime birthDate, string password, Role role )
+    public User(string name, string surname, string email, DateTime birthDate, string password, HashSet<string> roles )
     {
         Name = name;
         Surname = surname;
         Email = email;
         BirthDate = birthDate;
         Password = password;
-        UserRole = role;
+        Roles = roles;
     }
     
     private void ValidateName(string value, string field)
@@ -199,12 +201,12 @@ public class User
         var hash = sha256.ComputeHash(bytes);
         return Convert.ToBase64String(hash);
     }
-    
-    public enum Role
+    public void AddRole(string role)
     {
-        Supervisor,
-        Admin,
-        AdminSupervisor
+        this.Roles.Add(role); 
     }
-    
+    public void RemoveRole(string role)
+    {
+        this.Roles.Remove(role); 
+    }
 }

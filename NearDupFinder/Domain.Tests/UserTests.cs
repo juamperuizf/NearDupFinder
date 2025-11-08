@@ -379,25 +379,8 @@ public class UserTests
         //Assert
         Assert.AreEqual("La contraseña debe contener al menos un caracter especial", ex.Message);
     }
-
-    [DataTestMethod]
-    [DataRow(User.Role.Admin)]
-    [DataRow(User.Role.Supervisor)]
-    [DataRow(User.Role.AdminSupervisor)]
-    public void CreateUser_WhenRoleIsAssigned_ShouldSetCorrectRole(User.Role role)
-    {
     
-        //Arrange
-        User user = new User();
-
-        //Act
-        user.UserRole = role;
-
-        //Assert
-        Assert.AreEqual(role, user.UserRole);       
-
-    }
-
+        
 
 
 }

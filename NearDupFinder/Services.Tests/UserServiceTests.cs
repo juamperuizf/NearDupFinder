@@ -483,8 +483,7 @@ namespace Services.Tests
             _service.AddUser(admin);
                 // Arrange
                 var repo = new UserList();
-                var audit = new AuditService();
-                var service = new UserService(repo, audit);
+                var service = new UserService(repo, _auditService);
 
                 var user = new User("Admin", "Admin", "admin@mail.com", new DateTime(1990, 1, 1), "Pass.123", _adminSupervisorR);
                 repo.AddUser(user);
@@ -503,8 +502,7 @@ namespace Services.Tests
         {
             // Arrange
             var repo = new UserList();
-            var audit = new AuditService();
-            var service = new UserService(repo, audit);
+            var service = new UserService(repo, _auditService);
 
 
             var admin = new User("Admin", "Admin", "admin@mail.com", new DateTime(1990, 1, 1), "Pass.123", _adminSupervisorR);
@@ -526,8 +524,7 @@ namespace Services.Tests
         {
             // Arrange
             var repo = new UserList();
-            var audit = new AuditService();
-            var service = new UserService(repo, audit);
+            var service = new UserService(repo, _auditService);
 
 
             var admin1 = new User("Admin", "Admin", "a1@mail.com", new DateTime(1990, 1, 1), "Pass.123", _adminSupervisorR);
@@ -551,8 +548,7 @@ namespace Services.Tests
             _service.AddUser(admin);
             // Arrange
             var repo = new UserList();
-            var audit = new AuditService();
-            var service = new UserService(repo, audit);
+            var service = new UserService(repo, _auditService);
 
 
             var admin1 = new User("Admin", "Admin", "admin@mail.com", new DateTime(1990, 1, 1), "Pass.123", _adminSupervisorR);

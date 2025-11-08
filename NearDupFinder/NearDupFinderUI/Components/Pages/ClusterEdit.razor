@@ -1,0 +1,162 @@
+@page "/ClusterList/Edit/{id:int}"
+
+@using NearDupFinderUI.Data
+@using Services
+@using Services.DTOs
+@inject SessionLogic SessionLogic
+@inject CatalogueServices CatalogueServicesInjected
+@inject NavigationManager Navigation
+
+<RoleGuard RequireSupervisor="true">
+    <h3 class="mb-4">✏Edit Cluster Canonic</h3>
+
+    @if (_cluster == null || _canonical == null)
+    {
+        <p>Loading canonic information...</p>
+    }
+    else
+    {
+        <h4>Actual canonic item: @_cluster.Canonical.Id - @_canonical.Title</h4>
+    
+        <EditForm Model="@_canonical" OnValidSubmit="OnSubmit">
+            <DataAnnotationsValidator/>
+            <ValidationSummary/>
+            
+            <div class="card mb-4 p-3 shadow-sm bg-light">
+                <h5>Canonic properties</h5>
+                
+                <div class="form-group mb-3">
+                    <label for="price">Precio</label>
+                    <InputNumber id="price" @bind-Value="_canonical.Price" class="form-control" />
+                    <small class="form-text text-muted">Select new price or leave it to mantain original.</small>
+                    <ValidationMessage For="@(() => _canonical.Price)" />
+                </div>
+                
+                <div class="form-group mb-3">
+                    <label for="stock">Minimum stock umbral</label>
+                    <InputNumber id="stock" @bind-Value="_canonical.StockUmbral" class="form-control" />
+                    <small class="form-text text-muted">Select new umbral or leave it to mantain original.</small>
+                    <ValidationMessage For="@(() => _canonical.StockUmbral)" />
+                </div>
+                
+                <button type="submit" class="btn btn-primary mt-2">Save</button>
+            </div>
+        </EditForm>
+        
+        <hr/>
+
+        <div class="alert alert-info d-flex justify-content-between align-items-center shadow-sm">
+            <p class="m-0">
+                Actual Canonic Image:
+                @if (!string.IsNullOrEmpty(_canonical.ImageBase64))
+                {
+                    <img src="@($"data:image/png;base64,{_canonical.ImageBase64}")" 
+                         alt="Actual image" 
+                         style="max-height: 50px; max-width: 50px; margin-left: 10px; border: 2px solid #007bff;" />
+                }
+                else
+                {
+                    <span class="badge bg-warning text-dark">No image assigned</span>
+                }
+            </p>
+            <button class="btn btn-warning" @onclick="() => SelectImage(null)">
+                Choose "No image"
+            </button>
+        </div>
+    
+        <h4 class="mt-4">Cluster images to choose from</h4>
+        <p class="text-muted">select the image which is going to represent the canonic.</p>
+    
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+        
+            @foreach (var item in _cluster.Items)
+            {
+                var isCurrent = item.ImageBase64 == _canonical.ImageBase64 && !string.IsNullOrEmpty(item.ImageBase64);
+                <div class="col">
+                    <div class="card h-100 shadow-sm @(isCurrent ? "border-success border-3" : "")">
+                        
+                        <div class="card-header text-center @(isCurrent ? "bg-success text-white" : "")">
+                            <strong>ID: @item.Id</strong> - @item.Title
+                            @if (isCurrent)
+                            {
+                                <span class="badge bg-light text-success ms-2">Actual</span>
+                            }
+                        </div>
+                        
+                        <div class="card-body text-center">
+                        
+                            @if (!string.IsNullOrEmpty(item.ImageBase64))
+                            {
+                                <img src="@($"data:image/png;base64,{item.ImageBase64}")" 
+                                     alt="@item.Title" 
+                                     style="max-height: 200px; max-width: 100%; object-fit: contain;" 
+                                     class="img-fluid mb-3" />
+                            }
+                            else
+                            {
+                                <div class="alert alert-secondary">No image</div>
+                            }
+                      
+                            <button class="btn @(isCurrent ? "btn-secondary" : "btn-success") mt-2" 
+                                    @onclick="() => SelectImage(item.ImageBase64)"
+                                    disabled="@isCurrent">
+                                @(isCurrent ? "Actual image" : "Choose this image")
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    
+        <button class="btn btn-secondary mt-4" @onclick="GoBack">Cancel and go back</button>
+    }
+</RoleGuard>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+    
+    private ClusterDto? _cluster;
+    private ItemDto? _canonical;
+    private string _catalogueTitle;
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        _canonical = CatalogueServicesInjected.SearchItem(Id);
+        _catalogueTitle = _canonical.CatalogueTitle;
+        _cluster = CatalogueServicesInjected.SearchClusterDtoWithCanonicalId(_catalogueTitle, _canonical.Id);
+        
+    }
+    
+    public async void OnSubmit()
+    {
+        try{
+            string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
+            CatalogueServicesInjected.EditItem(_canonical, _catalogueTitle, currentUserEmail); 
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al guardar item: {ex.Message}");
+        }
+    }
+    
+    private async void SelectImage(string? image)
+    {
+        try
+        {
+            string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
+            _canonical.ImageBase64 = image;
+            CatalogueServicesInjected.EditItem(_canonical, _catalogueTitle, currentUserEmail); 
+            GoBack(); 
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al fusionar la imagen: {ex.Message}");
+        }
+    }
+    
+    
+
+    private void GoBack() => Navigation.NavigateTo("/ClusterList");
+}

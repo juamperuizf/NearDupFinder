@@ -10,57 +10,63 @@
 <RoleGuard RequireAdmin="true">
 <h3>User</h3>
 
-@if (alertVisible)
+@if (_alertVisible)
 {
     <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        <strong>@alertMessage</strong>
+        <strong>@_alertMessage</strong>
         <button type="button" class="btn-close" aria-label="Close" @onclick="ToggleAlertVisibility"></button>
     </div>
 }
 
-<EditForm Model="@user" OnValidSubmit="OnSubmit">
+<EditForm Model="@_user" OnValidSubmit="OnSubmit">
     <DataAnnotationsValidator />
     <ValidationSummary />
 
     <div class="form-group">
         <label for="name">Name</label>
-        <InputText id="name" class="form-control" @bind-Value="user.Name" />
-        <ValidationMessage For="@(() => user.Name)" />
+        <InputText id="name" class="form-control" @bind-Value="_user.Name" />
+        <ValidationMessage For="@(() => _user.Name)" />
     </div>
 
     <div class="form-group">
         <label for="surname">Surname</label>
-        <InputText id="surname" class="form-control" @bind-Value="user.Surname" />
-        <ValidationMessage For="@(() => user.Surname)" />
+        <InputText id="surname" class="form-control" @bind-Value="_user.Surname" />
+        <ValidationMessage For="@(() => _user.Surname)" />
     </div>
 
     <div class="form-group">
         <label for="email">Email</label>
-        <InputText id="email" class="form-control" @bind-Value="user.Email" />
-        <ValidationMessage For="@(() => user.Email)" />
+        <InputText id="email" class="form-control" @bind-Value="_user.Email" />
+        <ValidationMessage For="@(() => _user.Email)" />
     </div>
 
     <div class="form-group">
         <label for="birthDate">Birth Date</label>
-        <InputDate @bind-Value="user.BirthDate" id="birthDate" class="form-control" />
-        <ValidationMessage For="@(() => user.BirthDate)" />
+        <InputDate @bind-Value="_user.BirthDate" id="birthDate" class="form-control" />
+        <ValidationMessage For="@(() => _user.BirthDate)" />
     </div>
 
     <div class="form-group">
         <label for="password">Password</label>
-        <InputText id="password" class="form-control" @bind-Value="password" type="password" />
+        <InputText id="password" class="form-control" @bind-Value="_password" type="password" />
     </div>
 
     <div class="form-check mt-2">
-        <InputCheckbox id="esAdmin" class="form-check-input" @bind-Value="user.EsAdmin" />
-        <label class="form-check-label" for="esAdmin">Es Administrador</label>
-        <ValidationMessage For="@(() => user.EsAdmin)" />
+        <InputCheckbox id="isAdmin" class="form-check-input" @bind-Value="_user.IsAdmin" />
+        <label class="form-check-label" for="isAdmin">Is Administrador</label>
+        <ValidationMessage For="@(() => _user.IsAdmin)" />
     </div>
 
     <div class="form-check mt-2">
-        <InputCheckbox id="esSupervisor" class="form-check-input" @bind-Value="user.EsSupervisor" />
-        <label class="form-check-label" for="esSupervisor">Es Supervisor</label>
-        <ValidationMessage For="@(() => user.EsSupervisor)" />
+        <InputCheckbox id="isSupervisor" class="form-check-input" @bind-Value="_user.IsSupervisor" />
+        <label class="form-check-label" for="isSupervisor">Is Supervisor</label>
+        <ValidationMessage For="@(() => _user.IsSupervisor)" />
+    </div>
+    
+    <div class="form-check mt-2">
+        <InputCheckbox id="isOperator" class="form-check-input" @bind-Value="_user.IsOperator" />
+        <label class="form-check-label" for="isOperator">Is Operator</label>
+        <ValidationMessage For="@(() => _user.IsOperator)" />
     </div>
 
     <button type="submit" class="btn btn-primary mt-3">Save</button>
@@ -69,15 +75,14 @@
 </RoleGuard>
 
 @code {
-    private UserDto user;
-    private bool alertVisible = false;
-    private string alertMessage = "";
-    private string password = "";
-    private string repassword = "";
+    private UserDto _user;
+    private bool _alertVisible;
+    private string _alertMessage = "";
+    private string _password = "";
 
     protected override void OnInitialized()
     {
-        user = new UserDto();
+        _user = new UserDto();
     }
 
     public async Task OnSubmit()
@@ -85,13 +90,13 @@
         try
         {
             string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
-            UserServiceInjected.CreateUser(user, password, currentUserEmail);
+            UserServiceInjected.CreateUser(_user, _password, currentUserEmail);
             Navigation.NavigateTo("/UserList");
         }
         catch (ArgumentException e)
         {
-            alertVisible = true;
-            alertMessage = e.Message;
+            _alertVisible = true;
+            _alertMessage = e.Message;
         }
        
     }
@@ -103,6 +108,6 @@
     
     private void ToggleAlertVisibility()
     {
-        alertVisible = !alertVisible;
+        _alertVisible = !_alertVisible;
     }
 }

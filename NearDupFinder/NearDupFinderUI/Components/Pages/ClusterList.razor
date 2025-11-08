@@ -1,13 +1,14 @@
 @page "/ClusterList"
+@using Microsoft.EntityFrameworkCore.Metadata.Internal
 @using NearDupFinderUI.Data
 @using Services
 @using Services.DTOs
 
 @inject CatalogueServices CatalogueServicesInjected
-@inject NavigationManager NavigationManager
+@inject NavigationManager Navigation
 @inject SessionLogic SessionLogic
 
-
+<RoleGuard RequireSupervisor="true">
     <h3 class="mb-4">Clusters</h3>
 
 
@@ -26,7 +27,7 @@
 
     @if (_clusters.Count == 0)
     {
-        <p>No clusters encontrados.</p>
+        <p>No clusters found.</p>
     }
     else
     {
@@ -51,6 +52,9 @@
                             <th>Brand</th>
                             <th>Model</th>
                             <th>Category</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Image</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -61,6 +65,20 @@
                             <td>@cluster.Canonical.Brand</td>
                             <td>@cluster.Canonical.Model</td>
                             <td>@cluster.Canonical.Category</td>
+                            <td>@cluster.Canonical.Price</td>
+                            <td>@cluster.Canonical.Stock</td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(cluster.Canonical.ImageBase64))
+                                {
+                                    <img src="@($"data:image/png;base64,{cluster.Canonical.ImageBase64}")" 
+                                         alt="@cluster.Canonical.Title" 
+                                         style="max-height: 50px; max-width: 50px;" />
+                                }
+                                else
+                                {
+                                    <span>No Image</span>
+                                }
+                            </td>
                             <td><button class="btn btn-primary" @onclick="() => FusionMember(cluster.Canonical)">Fusionar</button></td>
                         </tr>
                         </tbody>
@@ -68,7 +86,7 @@
 
                     @if (cluster.Items.Count > 0)
                     {
-                        <h6 class="text-secondary mt-3 mb-2">Miembros</h6>
+                        <h6 class="text-secondary mt-3 mb-2">Members</h6>
                         <table class="table table-sm table-hover align-middle">
                             <thead class="table-light">
                             <tr>
@@ -78,6 +96,9 @@
                                 <th>Brand</th>
                                 <th>Model</th>
                                 <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Image</th>
                             </tr>
                             </thead>
                             <tbody>
@@ -92,6 +113,21 @@
                                         <td>@it.Brand</td>
                                         <td>@it.Model</td>
                                         <td>@it.Category</td>
+                                        <td>@it.Price</td>
+                                        <td>@it.Stock</td>
+                                        <td> 
+                                           
+                                            @if (!string.IsNullOrEmpty(it.ImageBase64)) 
+                                            {
+                                                <img src="@($"data:image/png;base64,{it.ImageBase64}")" 
+                                                     alt="@it.Title" 
+                                                     style="max-height: 50px; max-width: 50px;" />
+                                            }
+                                            else
+                                            {
+                                                <span>No Image</span>
+                                            }
+                                        </td>
                                     </tr>
                                 }
                             }
@@ -107,8 +143,9 @@
                 
             </div>
         }
+        <button class="btn btn-secondary mt-2" @onclick="GoBack">Back to home</button>
     }
-
+    </RoleGuard>
 
     @code {
         private string? _selectedCatalogue;
@@ -140,10 +177,11 @@
                 string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
                 CatalogueServicesInjected.FusionCanonical(canonical, _selectedCatalogue, currentUserEmail);
                 LoadClusters();
+                Navigation.NavigateTo($"/ClusterList/Edit/{canonical.Id}");
             }catch(Exception ex)
             {
                 Console.WriteLine($"Error al fusionar item: {ex.Message}");
             }
         }
-
+        private void GoBack() => Navigation.NavigateTo("/Home");
     }

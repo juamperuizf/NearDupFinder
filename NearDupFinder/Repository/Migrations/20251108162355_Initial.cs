@@ -36,7 +36,7 @@ namespace Repository.Migrations
                     Email = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     BirthDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     Password = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    UserRole = table.Column<int>(type: "int", nullable: false),
+                    Roles = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     MustChangePassword = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
@@ -95,6 +95,10 @@ namespace Repository.Migrations
                     Brand = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Model = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Category = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Price = table.Column<double>(type: "float", nullable: false),
+                    Stock = table.Column<int>(type: "int", nullable: false),
+                    ImageBase64 = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    StockUmbral = table.Column<int>(type: "int", nullable: true),
                     ClusterId = table.Column<int>(type: "int", nullable: true)
                 },
                 constraints: table =>

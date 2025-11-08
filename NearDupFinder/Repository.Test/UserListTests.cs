@@ -50,7 +50,7 @@ public class UserListTests
             Email = "test@mail.com",
             Password = "Password.1", 
             BirthDate = new DateTime(2000, 1, 1),
-            UserRole = User.Role.AdminSupervisor
+            Roles = {UserRoles.Admin,  UserRoles.Supervisor}
         };
 
         // Act
@@ -74,7 +74,7 @@ public class UserListTests
             Email = "test1@mail.com",
             Password = "Password.1", 
             BirthDate = new DateTime(2000, 1, 1),
-            UserRole = User.Role.AdminSupervisor
+            Roles = {UserRoles.Admin,  UserRoles.Supervisor}
         };
         User u2 = new User
         {
@@ -83,7 +83,7 @@ public class UserListTests
             Email = "test2@mail.com",
             Password = "Password.1", 
             BirthDate = new DateTime(2000, 1, 1),
-            UserRole = User.Role.AdminSupervisor
+            Roles = {UserRoles.Admin,  UserRoles.Supervisor}
         };
         User u3 = new User
         {
@@ -92,7 +92,7 @@ public class UserListTests
             Email = "test3@mail.com",
             Password = "Password.1", 
             BirthDate = new DateTime(2000, 1, 1),
-            UserRole = User.Role.AdminSupervisor
+            Roles = {UserRoles.Admin,  UserRoles.Supervisor}
         };
 
         _list.AddUser(u1);
@@ -119,7 +119,7 @@ public class UserListTests
             Email = "test@mail.com",
             Password = "Password.1", 
             BirthDate = new DateTime(2000, 1, 1),
-            UserRole = User.Role.AdminSupervisor
+            Roles = {UserRoles.Admin,  UserRoles.Supervisor}
         };
         _list.AddUser(user);
 
@@ -146,7 +146,7 @@ public class UserListTests
             Email = "test1@mail.com",
             Password = "Password.1", 
             BirthDate = new DateTime(2000, 1, 1),
-            UserRole = User.Role.AdminSupervisor
+            Roles = {UserRoles.Admin,  UserRoles.Supervisor}
         };
         User u2 = new User
         {
@@ -155,7 +155,7 @@ public class UserListTests
             Email = "test2@mail.com",
             Password = "Password.1", 
             BirthDate = new DateTime(2000, 1, 1),
-            UserRole = User.Role.AdminSupervisor
+            Roles = {UserRoles.Admin,  UserRoles.Supervisor}
         };
         User u3 = new User
         {
@@ -164,7 +164,7 @@ public class UserListTests
             Email = "test3@mail.com",
             Password = "Password.1", 
             BirthDate = new DateTime(2000, 1, 1),
-            UserRole = User.Role.AdminSupervisor
+            Roles = {UserRoles.Admin,  UserRoles.Supervisor}
         };
 
         _list.AddUser(u1);
@@ -194,7 +194,7 @@ public class UserListTests
             Email = "test1@mail.com",
             Password = "Password.1", 
             BirthDate = new DateTime(2000, 1, 1),
-            UserRole = User.Role.AdminSupervisor
+            Roles = {UserRoles.Admin,  UserRoles.Supervisor}
         };
         User u2 = new User
         {
@@ -203,7 +203,7 @@ public class UserListTests
             Email = "test2@mail.com",
             Password = "Password.1", 
             BirthDate = new DateTime(2000, 1, 1),
-            UserRole = User.Role.AdminSupervisor
+            Roles = {UserRoles.Admin,  UserRoles.Supervisor}
         };
         
 

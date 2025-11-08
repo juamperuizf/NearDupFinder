@@ -19,10 +19,13 @@ namespace Services.DTOs
         public DateTime BirthDate { get; set; }
 
         [Required(ErrorMessage = "Should indicate if it is admin")]
-        public bool EsAdmin { get; set; }
+        public bool IsAdmin { get; set; }
 
         [Required(ErrorMessage = "Should indicate if it is supervisor")]
-        public bool EsSupervisor { get; set; }
+        public bool IsSupervisor { get; set; }
+        
+        [Required(ErrorMessage = "Should indicate if it is operator")]
+        public bool IsOperator { get; set; }
 
         public static UserDto ToDto(User user)
         {
@@ -32,28 +35,35 @@ namespace Services.DTOs
                 Surname = user.Surname,
                 Email = user.Email,
                 BirthDate = user.BirthDate,
-                EsAdmin = user.UserRole == User.Role.Admin || user.UserRole == User.Role.AdminSupervisor,
-                EsSupervisor = user.UserRole == User.Role.Supervisor || user.UserRole == User.Role.AdminSupervisor
+                IsAdmin = user.IsAdmin(),
+                IsSupervisor = user.IsSupervisor(),
+                IsOperator = user.IsOperator()
             };
         }
         public User ToDomain(string password)
-        {
-            User.Role role;
+        { 
+           HashSet<string> roles = new HashSet<string>();
+           if (IsAdmin)
+           {
+               roles.Add(UserRoles.Admin);
+           }
 
-            if (EsAdmin && EsSupervisor)
-                role = User.Role.AdminSupervisor;
-            else if (EsAdmin)
-                role = User.Role.Admin;
-            else
-                role = User.Role.Supervisor;
-
+           if (IsSupervisor)
+           {
+               roles.Add(UserRoles.Supervisor);
+           }
+           
+           if (IsOperator)
+           {
+               roles.Add(UserRoles.Operator);
+           }
             return new User(
                 Name,
                 Surname,
                 Email,
                 BirthDate,
                 password,
-                role
+                roles
             );
         }
         public static List<UserDto> GetAllUserDto(List<User> users)
@@ -64,8 +74,9 @@ namespace Services.DTOs
                 Surname = u.Surname,
                 Email = u.Email,
                 BirthDate = u.BirthDate,
-                EsAdmin = (u.UserRole == User.Role.Admin || u.UserRole == User.Role.AdminSupervisor),
-                EsSupervisor = (u.UserRole == User.Role.Supervisor || u.UserRole == User.Role.AdminSupervisor)
+                IsAdmin = (u.IsAdmin()),
+                IsSupervisor = (u.IsSupervisor()),
+                IsOperator = (u.IsOperator())
             }).ToList();
         }
     }

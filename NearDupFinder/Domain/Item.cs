@@ -7,7 +7,7 @@ public class Item
     private string _title = string.Empty;
     private string _description = string.Empty;
     private Catalogue _catalogue;
-    private int _price;
+    private double _price;
     private int _stock;
     private string? _brand;
     private string? _model;
@@ -75,7 +75,7 @@ public class Item
         set => _catalogue = value ?? throw new ArgumentException("El item debe estar asociado a un catalogo");
     }
     
-    public int Price {
+    public double Price {
         get => _price;
         set
         {
@@ -94,10 +94,20 @@ public class Item
     }
     public string? ImageBase64 { get; set; }
     
+    private int? _stockUmbral;
+    public int? StockUmbral {
+        get => _stockUmbral;
+        set
+        {
+            ValidateStockUmbral(value, 0, "El umbral del stock no puede ser menor a 0");
+            _stockUmbral = value;
+        }
+    }
+    
     public Item() { }
 
-    public Item(string title, string description, Catalogue catalogue, int price, int stock,
-        string? brand = null, string? model = null, string? category = null, string? imageBase64 = null)
+    public Item(string title, string description, Catalogue catalogue, double price, int stock,
+        string? brand = null, string? model = null, string? category = null, string? imageBase64 = null, int? stockUmbral = null)
     {
         AssignNextId();
         
@@ -110,6 +120,7 @@ public class Item
         Model = model;
         Category = category;
         ImageBase64 = imageBase64;
+        StockUmbral = stockUmbral;
 
     }
 
@@ -136,7 +147,7 @@ public class Item
             throw new ArgumentException(message);
     }
     
-    private static void ValidatePrice(int value, int minPrice, string message)
+    private static void ValidatePrice(double value, double minPrice, string message)
     {
         if (value < minPrice)
             throw new ArgumentException(message);
@@ -147,5 +158,11 @@ public class Item
         if (value < minStock)
             throw new ArgumentException(message);
     }
+    private static void ValidateStockUmbral(int? value, int minStock, string message)
+    {
+        if (value < minStock)
+            throw new ArgumentException(message);
+    }
+    
 
 }

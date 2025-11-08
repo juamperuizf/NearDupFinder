@@ -28,7 +28,7 @@ public class UserService
         ValidateAdminPrivileges(actingUser, "crear usuarios");
         
         User user = dto.ToDomain(password);
-        User newUser = new User(user.Name, user.Surname, user.Email, user.BirthDate, password, user.UserRole);
+        User newUser = new User(user.Name, user.Surname, user.Email, user.BirthDate, password, user.Roles);
         AddUser(newUser);
         
         _auditService.Log(
@@ -66,15 +66,15 @@ public class UserService
     private void ValidateLastAdmin(User user)
     {
         var allUsers = GetAll().ToList();
-        int adminCount = allUsers.Count(u => u.UserRole == User.Role.AdminSupervisor);
+        int adminCount = allUsers.Count(u => u.IsAdmin());
         int totalUsers = allUsers.Count;
         if (totalUsers == 1)
         {
-            throw new InvalidOperationException("No se puede eliminar el último usuario de la aplicación.");
+            throw new InvalidOperationException("Can not eliminate the last admin registrated.");
         }
-        if (user.UserRole == User.Role.AdminSupervisor && adminCount == 1)
+        if (user.IsAdmin() && adminCount == 1)
         {
-            throw new InvalidOperationException("No se puede eliminar el último administrador.");
+            throw new InvalidOperationException("Can not eliminate the last admin registrated.");
         }
     }
     public void DeleteUser(string email,string actingUserEmail)
@@ -135,7 +135,7 @@ public class UserService
     
     private void ValidateAdminPrivileges(User actingUser, string action)
     {
-        if (actingUser.UserRole != User.Role.Admin && actingUser.UserRole != User.Role.AdminSupervisor)
+        if (!actingUser.IsAdmin())
             throw new UnauthorizedAccessException($"Solo un admin puede {action}");
     }
     private void ValidateNullUser(User user)
@@ -166,19 +166,19 @@ public class UserService
     }
     private void EnsureAdminRoleIsNotRemoved(User existingUser, UserDto dto)
     {
-        bool isAdmin = existingUser.UserRole == User.Role.Admin || existingUser.UserRole == User.Role.AdminSupervisor;
+        bool isAdmin = existingUser.IsAdmin();
         if (!isAdmin) return;
 
         int totalAdmins = GetAdminCount();
 
-        bool isRemovingAdminRole = !dto.EsAdmin;
+        bool isRemovingAdminRole = !dto.IsAdmin;
         if (totalAdmins == 1 && isRemovingAdminRole)
             throw new InvalidOperationException("No se puede cambiar el rol del último admin a supervisor");
     }
     private int GetAdminCount()
     {
         return GetAll()
-            .Count(u => u.UserRole == User.Role.Admin || u.UserRole == User.Role.AdminSupervisor);
+            .Count(u => u.IsAdmin());
     }
     private static void UpdateUserFields(User existingUser, UserDto dto, string password, bool passwordChanged)
     {
@@ -192,9 +192,30 @@ public class UserService
             existingUser.MustChangePassword = true;
         }
 
-        existingUser.UserRole = dto.EsAdmin
-            ? (existingUser.UserRole == User.Role.AdminSupervisor ? User.Role.AdminSupervisor : User.Role.Admin)
-            : User.Role.Supervisor;
+        if (dto.IsAdmin && !existingUser.IsAdmin())
+        {
+            existingUser.AddRole(UserRoles.Admin);
+        }
+        else if (!dto.IsAdmin && existingUser.IsAdmin())
+        {
+            existingUser.RemoveRole(UserRoles.Admin);
+        }
+        if (dto.IsSupervisor && !existingUser.IsSupervisor())
+        {
+            existingUser.AddRole(UserRoles.Supervisor);
+        }
+        else if (!dto.IsSupervisor && existingUser.IsSupervisor())
+        {
+            existingUser.RemoveRole(UserRoles.Supervisor);
+        }
+        if (dto.IsOperator && !existingUser.IsOperator())
+        {
+            existingUser.AddRole(UserRoles.Operator);
+        }
+        else if (!dto.IsOperator && existingUser.IsOperator())
+        {
+            existingUser.RemoveRole(UserRoles.Operator);
+        }
     }
     public User SearchUser(string email)
     {
@@ -203,7 +224,9 @@ public class UserService
 
     public void CreateFirstUser(string name, string surname, string email, DateTime birthDate, string password)
     {
-        User user = new User(name, surname, email, birthDate, password, User.Role.AdminSupervisor);
+        HashSet<string> roles = new HashSet<string> { UserRoles.Admin };
+        User user = new User(name, surname, email, birthDate, password, roles);
+        
         AddUser(user);
     }
     

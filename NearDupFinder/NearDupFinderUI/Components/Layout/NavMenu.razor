@@ -1,7 +1,7 @@
-﻿@inject NearDupFinderUI.Data.AuthService AuthService
+﻿@inject Data.AuthService AuthService
 @inject NavigationManager Nav
 
-@if (!isLoaded)
+@if (!_isLoaded)
 {
     <p>Loading...</p>
 }
@@ -19,15 +19,15 @@ else
 
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                @if (isLogged)
+                @if (_isLogged)
                 {
-                    @if (isAdmin || isSupervisor)
+                    @if (_isAdmin || _isSupervisor || _isOperator)
                     {
                     <li class="nav-item">
                         <NavLink class="nav-link" href="/Home" Match="NavLinkMatch.All">Home</NavLink>
                     </li>
                 }
-                @if (isAdmin)
+                @if (_isAdmin)
                     {
                         <li class="nav-item">
                             <NavLink class="nav-link" href="/UserList">Users</NavLink>
@@ -35,7 +35,7 @@ else
                     }
 
 
-                    @if (isSupervisor)
+                    @if (_isSupervisor)
                     {
                         <li class="nav-item">
                             <NavLink class="nav-link" href="/GetCatalogues">Catalogues</NavLink>
@@ -53,15 +53,22 @@ else
                             <NavLink class="nav-link" href="/ImportCsv">Import</NavLink>
                         </li>
                     }
+                    
+                    @if (_isOperator)
+                    {
+                        <li class="nav-item">
+                            <NavLink class="nav-link" href="/CanonicList">Reserve</NavLink>
+                        </li>
+                    }
                 }
             </ul>
         </div>
 
 
-        @if (isLogged)
+        @if (_isLogged)
         {
 
-            @if (isAdmin || isSupervisor)
+            @if (_isAdmin || _isSupervisor || _isOperator)
             {
                 <button class="btn btn-outline-light ms-auto" @onclick="Logout">Logout</button>
             }
@@ -71,10 +78,11 @@ else
 
 
 @code {
-    private bool isLogged;
-    private bool isAdmin;
-    private bool isSupervisor;
-    private bool isLoaded = false;
+    private bool _isLogged;
+    private bool _isAdmin;
+    private bool _isSupervisor;
+    private bool _isOperator;
+    private bool _isLoaded;
 
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -83,10 +91,11 @@ else
 
 
         
-        isLogged = await AuthService.IsLoggedInAsync();
-        isAdmin = await AuthService.IsAdminAsync();
-        isSupervisor = await AuthService.IsSupervisorAsync();
-        isLoaded = true;
+        _isLogged = await AuthService.IsLoggedInAsync();
+        _isAdmin = await AuthService.IsAdminAsync();
+        _isSupervisor = await AuthService.IsSupervisorAsync();
+        _isOperator = await AuthService.IsOperatorAsync();
+        _isLoaded = true;
         
         AuthService.OnLoginChanged += AuthStateChanged;
 
@@ -99,9 +108,10 @@ else
     {
         InvokeAsync(async () =>
         {
-            isLogged = await AuthService.IsLoggedInAsync();
-            isAdmin = await AuthService.IsAdminAsync();
-            isSupervisor = await AuthService.IsSupervisorAsync();
+            _isLogged = await AuthService.IsLoggedInAsync();
+            _isAdmin = await AuthService.IsAdminAsync();
+            _isSupervisor = await AuthService.IsSupervisorAsync();
+            _isOperator = await AuthService.IsOperatorAsync();
             StateHasChanged();
         });
     }
@@ -110,9 +120,10 @@ else
     private async Task Logout()
     {
         await AuthService.LogoutAsync();
-        isLogged = false;
-        isAdmin = false;
-        isSupervisor = false;
+        _isLogged = false;
+        _isAdmin = false;
+        _isSupervisor = false;
+        _isOperator = false;
         Nav.NavigateTo("/Login");
     }
 

@@ -491,7 +491,7 @@ public class CatalogueTests
             string newDescription = "DescripcionEditada";
 
             // Act
-            Item editedItem = catalogue.EditItem( item.Id, newTitle, newDescription, catalogue);
+            Item editedItem = catalogue.EditItem( item.Id, newTitle, newDescription, catalogue, 1, 1);
 
             // Assert
             Assert.AreEqual(newTitle, editedItem.Title);
@@ -767,6 +767,32 @@ public class CatalogueTests
             Assert.AreEqual(item3State, "With duplicate candidates");
             Assert.AreEqual(item4State, "No duplicate candidates");
         }
+       
+        [TestMethod]
+        public void SearchClusterWithCanonicId_ShouldGiveCluster()
+        {
+            // Arrange
+            var catalogue = new Catalogue("title", "descripcion");
+
+            var item1 = new Item ("Title1", "Description1", catalogue,1 ,1, "BrandX1", "ModelY1", "CategoryZ1");
+            var itemCanonic = new Item ("Title3", "Description3 Canonico", catalogue,1 ,1, "BrandX3", "ModelY3", "CategoryZ3");
+           
+            catalogue.Items.Add(item1);
+            catalogue.Items.Add(itemCanonic);
+            var cluster = new Cluster(item1, itemCanonic);
+
+            catalogue.AddCluster(cluster);
+            
+            // Act
+            Cluster result = catalogue.SearchClusterWithCanonicId(itemCanonic.Id);
+            
+
+            // Assert
+            Assert.AreEqual(result, cluster);
+            
+        }
+        
+        
         }
 
 

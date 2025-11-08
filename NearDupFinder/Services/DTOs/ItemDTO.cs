@@ -15,12 +15,14 @@ public class ItemDto
     [Required(ErrorMessage = "El catálogo es obligatorio")]
     public string CatalogueTitle { get; set; }
     
-    public int Price { get; set; }
+    public double Price { get; set; }
     
     public int Stock { get; set; }
     public string? Brand { get; set; }
     public string? Model { get; set; }
     public string? Category { get; set; }
+    public string? ImageBase64 { get; set; }
+    public int? StockUmbral { get; set; }
 
     public static ItemDto ToDto(Item? item)
     {
@@ -34,7 +36,9 @@ public class ItemDto
             Stock = item.Stock,
             Brand = item.Brand,
             Model = item.Model,
-            Category = item.Category
+            Category = item.Category,
+            ImageBase64 = item.ImageBase64,
+            StockUmbral =  item.StockUmbral
         };
     }
 
@@ -48,7 +52,9 @@ public class ItemDto
                 Stock,
                 Brand,
                 Model,
-                Category
+                Category,
+                ImageBase64,
+                StockUmbral
             );
 
             if (Id != 0)

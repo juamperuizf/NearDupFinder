@@ -31,10 +31,10 @@ public class ClusterTests
         var cat2 = new Catalogue("Laptops", "Catálogo de laptops");
         var itemA = new Item("iPhone 13", "iPhone 13 con memoria 128GB", cat1, 1, 1);
         var itemB = new Item("Dell XPS", "Notebook", cat2, 1, 1);
-        
+
         //Act
         Exception ex = Assert.ThrowsException<ArgumentException>(() => new Cluster(itemA, itemB));
-        
+
         //Assert
         Assert.AreEqual("Los ítems deben pertenecer al mismo catálogo", ex.Message);
     }
@@ -49,7 +49,7 @@ public class ClusterTests
 
         // Act
         var cluster = new Cluster(itemA, itemB);
-        
+
         //Assert
         Assert.AreEqual(itemA, cluster.Canonical);
     }
@@ -61,13 +61,13 @@ public class ClusterTests
         var cat = new Catalogue("Celulares", "Catálogo de celulares");
         var itemA = new Item("iphone15 128 Gb", "Smartphone", cat, 1, 1);
         var itemB = new Item("iPhone 15", "iPhone 15 128GB", cat, 1, 1);
-        
+
         // Act
         var cluster = new Cluster(itemA, itemB);
-        
+
         //Assert
         Assert.AreEqual(itemB, cluster.Canonical);
-        
+
     }
 
     [TestMethod]
@@ -77,10 +77,10 @@ public class ClusterTests
         var cat = new Catalogue("Celulares", "Catálogo de celulares");
         var itemA = new Item("iphone15 ", "iphone 13 128gb", cat, 1, 1);
         var itemB = new Item("iPhone 15 de 128 gb", "iPhone 13 128GB", cat, 1, 1);
-        
+
         // Act
         var cluster = new Cluster(itemA, itemB);
-        
+
         //Assert
         Assert.AreEqual(itemB, cluster.Canonical);
     }
@@ -92,10 +92,10 @@ public class ClusterTests
         var cat = new Catalogue("Celulares", "Catálogo de celulares");
         var itemA = new Item("iPhone 16 de 256 gb", "iPhone 16 color rojo de 256gb", cat, 1, 1);
         var itemB = new Item("iPhone 16 de 256 GB", "iphone 16 color Rojo de 256GB", cat, 1, 1);
-        
+
         //Act
         var cluster = new Cluster(itemB, itemA);
-        
+
         //Assert
         Assert.AreEqual(itemA, cluster.Canonical);
     }
@@ -108,18 +108,18 @@ public class ClusterTests
         var itemA = new Item("iphone15 128 Gb", "Smartphone Apple iPhone 15 con memoria 128Gb", cat, 1, 1);
         var itemB = new Item("iPhone 15", "iPhone 15 128GB", cat, 1, 1);
         var itemC = new Item("iphone 15 ", "Apple iphone 15 rojo", cat, 1, 1);
-        
+
         // Act
         var cluster = new Cluster(itemA, itemB);
         cluster.AddMember(itemC);
-        
+
         //Assert
         Assert.AreEqual(3, cluster.Members.Count);
-        
+
         Assert.IsTrue(cluster.Members.Contains(itemA));
         Assert.IsTrue(cluster.Members.Contains(itemB));
         Assert.IsTrue(cluster.Members.Contains(itemC));
-        
+
     }
 
     [TestMethod]
@@ -129,15 +129,15 @@ public class ClusterTests
         var cat = new Catalogue("Celulares", "Catálogo de celulares");
         var itemA = new Item("iphone15 128 Gb", "Smartphone Apple iPhone 15 con memoria 128Gb", cat, 1, 1);
         var itemB = new Item("iPhone 15", "iPhone 15 128GB", cat, 1, 1);
-        
+
         // Act
         var cluster = new Cluster(itemA, itemB);
-        Exception ex = Assert.ThrowsException<ArgumentException>(() =>cluster.AddMember(itemB));
-        
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => cluster.AddMember(itemB));
+
         //Act
         Assert.AreEqual("El item seleccionado ya pertenece al cluster", ex.Message);
     }
-    
+
 
     [TestMethod]
     public void RemoveMember_WhenItemExists_ShouldRemoveIt()
@@ -147,16 +147,17 @@ public class ClusterTests
         var itemA = new Item("iphone15 128 Gb", "Smartphone Apple iPhone 15 con memoria 128Gb", cat, 1, 1);
         var itemB = new Item("iPhone 15", "iPhone 15 128GB", cat, 1, 1);
         var itemC = new Item("iPhone 15 rojo", "iPhone 15 con capacidad de 128GB", cat, 1, 1);
-        
+
         // Act
         var cluster = new Cluster(itemA, itemB);
         cluster.AddMember(itemC);
         cluster.RemoveMember(itemB);
-        
+
         //Act
         Assert.AreEqual(2, cluster.Members.Count);
         Assert.IsFalse(cluster.Members.Contains(itemB));
     }
+
     [TestMethod]
     public void RemoveMember_WhenItemNotInCluster_ShouldThrowException()
     {
@@ -165,13 +166,13 @@ public class ClusterTests
         var itemA = new Item("iphone15 128 Gb", "Smartphone Apple iPhone 15 con memoria 128Gb", cat, 1, 1);
         var itemB = new Item("iPhone 15", "iPhone 15 128GB", cat, 1, 1);
         var itemC = new Item("iPhone 15 rojo", "iPhone 15 con capacidad de 128GB", cat, 1, 1);
-        
+
         // Act
         var cluster = new Cluster(itemA, itemB);
-        Exception ex = Assert.ThrowsException<ArgumentException>(() =>cluster.RemoveMember(itemC));
-        
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => cluster.RemoveMember(itemC));
+
         //Assert
-        Assert.AreEqual("El item seleccionado no pertenece al cluster",  ex.Message);
+        Assert.AreEqual("El item seleccionado no pertenece al cluster", ex.Message);
     }
 
     [TestMethod]
@@ -182,24 +183,25 @@ public class ClusterTests
         var itemA = new Item("iPhone 15", "iPhone 15 128GB", cat, 1, 1);
         var itemB = new Item("iphone15 128 Gb", "Smartphone Apple iPhone 15 con memoria 128Gb", cat, 1, 1);
         var itemC = new Item("iPhone 15 rojo", "iPhone 15 con capacidad de 128GB", cat, 1, 1);
-        
+
         //Act
         var cluster = new Cluster(itemA, itemB);
         cluster.AddMember(itemC);
         cluster.RemoveMember(itemB);
-        
+
         //Assert
         Assert.AreEqual(itemC, cluster.Canonical);
     }
-    
-    
+
+
     [TestMethod]
     public void UpdateCanonicalFromItem_WhenCanonicalFieldsAreAlreadyFilled_ShouldNotChangeAnyField()
     {
         // Arrange
         var catalogue = new Catalogue();
-        var canonical = new Item("Titulo Canonico", "Descripcion Canonica", catalogue, 1, 1, "BrandX", "ModelX", "CategoryX");
-        var item1 = new Item("Titulo", "Descripcion", catalogue, 1, 1 , "BrandY", "ModelY", "CategoryY");
+        var canonical = new Item("Titulo Canonico", "Descripcion Canonica", catalogue, 1, 1, "BrandX", "ModelX",
+            "CategoryX");
+        var item1 = new Item("Titulo", "Descripcion", catalogue, 1, 1, "BrandY", "ModelY", "CategoryY");
         var cluster = new Cluster(canonical, item1);
 
         // Guardamos valores originales
@@ -220,6 +222,78 @@ public class ClusterTests
         Assert.AreEqual(originalModel, cluster.Canonical.Model);
         Assert.AreEqual(originalCategory, cluster.Canonical.Category);
     }
+
+    [TestMethod]
+    public void ClusterStock_ShouldGiveRightAmount()
+    {
+        // Arrange
+        var catalogue = new Catalogue();
+        var canonical = new Item("Titulo Canonico", "Descripcion Canonica", catalogue, 1, 1, "BrandX", "ModelX",
+            "CategoryX");
+        var item1 = new Item("Titulo", "Descripcion", catalogue, 1, 1, "BrandY", "ModelY", "CategoryY");
+        var cluster = new Cluster(canonical, item1);
+
+        // Act
+        var newItem = new Item("Otro Titulo", "Otra Descripcion", catalogue, 1, 1, "BrandZ", "ModelZ", "CategoryZ");
+        cluster.AddMember(newItem);
+
+        // Assert 
+        Assert.AreEqual(cluster.Stock, 3);
+    }
+
+    [TestMethod]
+    public void ClusterStock_ShouldGive0()
+    {
+        // Arrange
+        var catalogue = new Catalogue();
+
+
+        // Act
+        var canonical = new Item("Titulo Canonico", "Descripcion Canonica", catalogue, 1, 0, "BrandX", "ModelX",
+            "CategoryX");
+        var item1 = new Item("Titulo", "Descripcion", catalogue, 1, 0, "BrandY", "ModelY", "CategoryY");
+        var cluster = new Cluster(canonical, item1);
+
+        // Assert 
+        Assert.AreEqual(cluster.Stock, 0);
+    }
+
+    [TestMethod]
+    public void ReserveItem_ShouldSubtractFromStock()
+    {
+        // Arrange 
+        var catalogue = new Catalogue();
+
+        var canonical = new Item("Titulo Canonico", "Descripcion Canonica", catalogue, 1.0, 0, "BrandX", "ModelX",
+            "CategoryX");
+        var item1 = new Item("Titulo", "Descripcion", catalogue, 1.0, 4, "BrandY", "ModelY", "CategoryY");
+        var cluster = new Cluster(canonical, item1);
+
+        //Act
+        cluster.ReserveItem(canonical.Id, 1);
+
+        // Assert
+        Assert.AreEqual(3, cluster.Stock);
+    }
+
+    [TestMethod]
+    public void ReserveItem_WhenOneItemHasLessStock_ShouldReserveThatItemFirst()
+    {
+        // Arrange 
+        var catalogue = new Catalogue();
+        
+        var canonical = new Item("Titulo Canonico", "Descripcion Canonica", catalogue, 1.0, 8, "BrandX", "ModelX", "CategoryX");
+        var item1 = new Item("Titulo", "Descripcion", catalogue, 1.0, 4 , "BrandY", "ModelY", "CategoryY");
+        var cluster = new Cluster(canonical, item1);
     
+        //Act
+        cluster.ReserveItem(canonical.Id, 8);
+    
+        // Assert
+        Assert.AreEqual(4, cluster.Stock);
+        Assert.AreEqual(0, item1.Stock);
+        Assert.AreEqual(4, canonical.Stock);
+    }
+
 }
 

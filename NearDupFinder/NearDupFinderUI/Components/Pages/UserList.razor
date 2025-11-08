@@ -1,6 +1,7 @@
 @page "/UserList"
 @using NearDupFinderUI.Data
 @using Services
+@using Services.DTOs
 
 @inject NavigationManager Navigation
 @inject UserService UserServiceInjected
@@ -38,9 +39,12 @@ else
                 <td>@u.Email</td>
                 <td>@u.BirthDate.ToString("dd/MM/yyyy")</td>
                 <td>
-                    <span class="@RoleClass(u.EsAdmin, u.EsSupervisor)">
-                        @Role(u.EsAdmin, u.EsSupervisor)
-                    </span>
+                    @foreach (var badge in GetUserBadges(u))
+                    {
+                        <span class="@badge.CssClass me-1">
+                            @badge.Name
+                        </span>
+                    }
                 </td>
                 <td>
                     <button class="btn btn-sm btn-primary me-1" @onclick="() => EditUser(u.Email)">
@@ -61,6 +65,7 @@ else
 
 @code {
     private List<Services.DTOs.UserDto> users = new();
+public record RoleBadge(string Name, string CssClass);
 
     protected override void OnInitialized()
     {
@@ -72,19 +77,25 @@ else
         users = UserServiceInjected.GetAllUserDto();
     }
 
-    private string Role(bool EsAdmin, bool EsSupervisor)
-    {
-        if (EsAdmin && EsSupervisor) return "Admin & Supervisor";
-        if (EsAdmin) return "Admin";
-        return "Supervisor";
-    }
-    private string RoleClass(bool esAdmin, bool esSupervisor)
-    {
-        if (esAdmin && esSupervisor) return "badge bg-warning text-dark";
-        if (esAdmin) return "badge bg-danger";
-        return "badge bg-primary"; 
-    }
     
+
+    private List<RoleBadge> GetUserBadges(UserDto user)
+    {
+        var badges = new List<RoleBadge>();
+        if (user.IsAdmin)
+        {
+            badges.Add(new RoleBadge("Administrador", "badge bg-danger"));
+        }
+        if (user.IsSupervisor)
+        {
+            badges.Add(new RoleBadge("Supervisor", "badge bg-warning text-dark"));
+        }
+        if (user.IsOperator)
+        {
+            badges.Add(new RoleBadge("Operator", "badge bg-primary"));
+        }
+        return badges;
+    }
 
     private async void DeleteUser(string email)
     {

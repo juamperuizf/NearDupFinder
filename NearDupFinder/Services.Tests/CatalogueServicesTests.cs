@@ -29,8 +29,9 @@ namespace ServicesTests
         public void Setup()
         {
             _auditService = new AuditService();
+            var dbName = Guid.NewGuid().ToString();
             var optionBuilder = new DbContextOptionsBuilder<SqlContext>();
-            optionBuilder.UseInMemoryDatabase("TestDb");
+            optionBuilder.UseInMemoryDatabase(dbName);
             _sqlContext = new SqlContext(optionBuilder.Options);
             _sqlContext.Database.EnsureDeleted();
             _repo = new CatalogueRepository(_sqlContext);
@@ -41,7 +42,8 @@ namespace ServicesTests
             
             Item item = new Item( "Titulo", "Descripcion", _catalogue,1,1);
             _dto = ItemDto.ToDto(item);
-             _actingUser = new User("actingUser", "surnema", "actingUser@mail.com", new DateTime(2004, 1, 1), "Passs456.", User.Role.AdminSupervisor);
+            HashSet<string> adminSupervisorR = new HashSet<string> { UserRoles.Admin, UserRoles.Supervisor };
+             _actingUser = new User("actingUser", "surnema", "actingUser@mail.com", new DateTime(2004, 1, 1), "Passs456.", adminSupervisorR);
 
         }
         
@@ -895,6 +897,39 @@ namespace ServicesTests
                 $"Fusioned members to canonical '{item1.Id}' updating if a field was empty to the longest present in the members: Model: 'ModelY', Category: 'CategoryZ'.");
         }
 
-        
+        [TestMethod]
+        public void SearchClusterDtoWithCanonicalId_ShouldReturnClusterDto()
+        {
+            var item1 = new Item("Title1", "Description Canonical", _catalogue,1,1, "Brand");
+            var item2 = new Item("Title", "Description", _catalogue,1,1, "Brand", "ModelY", "CategoryZ");
+            _catalogue.Items.Add(item1);
+            _catalogue.Items.Add(item2);
+            Cluster cluster = new Cluster(item1, item2);
+            _catalogue.AddCluster(cluster);
+            ItemDto dto1 = ItemDto.ToDto(item1);
+
+            ClusterDto clusterDto = ClusterDto.ToDto(cluster); 
+                ClusterDto result = _service.SearchClusterDtoWithCanonicalId(_catalogue.Title, item1.Id);
+            
+            Assert.AreEqual(result.Canonical.Id, clusterDto.Canonical.Id);
+           
+        }
+       
+        [TestMethod]
+        public void ReserveItem_ShouldReserveItem()
+        {
+            var item1 = new Item("Title1", "Description Canonical", _catalogue,1,1, "Brand");
+            var item2 = new Item("Title", "Description", _catalogue,1,2, "Brand", "ModelY", "CategoryZ");
+            _catalogue.Items.Add(item1);
+            _catalogue.Items.Add(item2);
+            Cluster cluster = new Cluster(item1, item2);
+            _catalogue.AddCluster(cluster);
+            
+            _service.ReserveItem(item1.Id, 1, _catalogue.Title);
+            
+            Assert.AreEqual(2, cluster.Stock);
+            Assert.AreEqual(0, item1.Stock);
+           
+        }
     }
 }

@@ -171,7 +171,7 @@ public class UserService
 
         int totalAdmins = GetAdminCount();
 
-        bool isRemovingAdminRole = !dto.EsAdmin;
+        bool isRemovingAdminRole = !dto.IsAdmin;
         if (totalAdmins == 1 && isRemovingAdminRole)
             throw new InvalidOperationException("No se puede cambiar el rol del último admin a supervisor");
     }

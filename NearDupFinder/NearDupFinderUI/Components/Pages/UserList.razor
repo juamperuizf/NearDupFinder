@@ -38,8 +38,8 @@ else
                 <td>@u.Email</td>
                 <td>@u.BirthDate.ToString("dd/MM/yyyy")</td>
                 <td>
-                    <span class="@RoleClass(u.EsAdmin, u.EsSupervisor)">
-                        @Role(u.EsAdmin, u.EsSupervisor)
+                    <span class="@RoleClass(u.IsAdmin, u.IsSupervisor)">
+                        @Role(u.IsAdmin, u.IsSupervisor)
                     </span>
                 </td>
                 <td>

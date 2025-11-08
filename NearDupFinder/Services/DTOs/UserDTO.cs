@@ -19,10 +19,13 @@ namespace Services.DTOs
         public DateTime BirthDate { get; set; }
 
         [Required(ErrorMessage = "Should indicate if it is admin")]
-        public bool EsAdmin { get; set; }
+        public bool IsAdmin { get; set; }
 
         [Required(ErrorMessage = "Should indicate if it is supervisor")]
-        public bool EsSupervisor { get; set; }
+        public bool IsSupervisor { get; set; }
+        
+        [Required(ErrorMessage = "Should indicate if it is operator")]
+        public bool IsOperator { get; set; }
 
         public static UserDto ToDto(User user)
         {
@@ -32,21 +35,27 @@ namespace Services.DTOs
                 Surname = user.Surname,
                 Email = user.Email,
                 BirthDate = user.BirthDate,
-                EsAdmin = user.IsAdmin(),
-                EsSupervisor = user.IsSupervisor()
+                IsAdmin = user.IsAdmin(),
+                IsSupervisor = user.IsSupervisor(),
+                IsOperator = user.IsOperator()
             };
         }
         public User ToDomain(string password)
         { 
            HashSet<string> roles = new HashSet<string>();
-           if (EsAdmin)
+           if (IsAdmin)
            {
                roles.Add(UserRoles.Admin);
            }
 
-           if (EsSupervisor)
+           if (IsSupervisor)
            {
                roles.Add(UserRoles.Supervisor);
+           }
+           
+           if (IsOperator)
+           {
+               roles.Add(UserRoles.Operator);
            }
             return new User(
                 Name,
@@ -65,8 +74,8 @@ namespace Services.DTOs
                 Surname = u.Surname,
                 Email = u.Email,
                 BirthDate = u.BirthDate,
-                EsAdmin = (u.IsAdmin()),
-                EsSupervisor = (u.IsSupervisor())
+                IsAdmin = (u.IsAdmin()),
+                IsSupervisor = (u.IsSupervisor())
             }).ToList();
         }
     }

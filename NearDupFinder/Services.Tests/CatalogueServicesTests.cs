@@ -29,8 +29,9 @@ namespace ServicesTests
         public void Setup()
         {
             _auditService = new AuditService();
+            var dbName = Guid.NewGuid().ToString();
             var optionBuilder = new DbContextOptionsBuilder<SqlContext>();
-            optionBuilder.UseInMemoryDatabase("TestDb");
+            optionBuilder.UseInMemoryDatabase(dbName);
             _sqlContext = new SqlContext(optionBuilder.Options);
             _sqlContext.Database.EnsureDeleted();
             _repo = new CatalogueRepository(_sqlContext);

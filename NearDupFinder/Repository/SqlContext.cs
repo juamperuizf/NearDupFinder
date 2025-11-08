@@ -1,5 +1,6 @@
 using Domain;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Repository;
 
@@ -60,5 +61,15 @@ public class SqlContext : DbContext
         });
         
         modelBuilder.Entity<Item>().Ignore(i => i.DomainId); 
+        
+        
+        var rolesConverter = new ValueConverter<HashSet<string>, string>(
+            v => string.Join(";", v),              
+            v => v.Split(';', StringSplitOptions.RemoveEmptyEntries).ToHashSet()
+        );
+
+        modelBuilder.Entity<User>()
+            .Property(u => u.Roles)
+            .HasConversion(rolesConverter);
     }
 }

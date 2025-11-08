@@ -383,7 +383,7 @@ public class UserTests
     [DataTestMethod]
     [DataRow(UserRoles.Admin)]
     [DataRow(UserRoles.Supervisor)]
-    [DataRow(UserRoles.Operative)]
+    [DataRow(UserRoles.Operator)]
 
     public void AddRole_ShouldContainTheAssignedRole(string roleToAdd)
 
@@ -409,7 +409,7 @@ public class UserTests
         // Arrange
         User user = new User();
         string role1 = UserRoles.Supervisor;
-        string role2 = UserRoles.Operative;
+        string role2 = UserRoles.Operator;
 
         // Act
         user.AddRole(role1); 
@@ -427,14 +427,14 @@ public class UserTests
     {
         // Arrange
         User user = new User();
-        user.Roles.Add(UserRoles.Operative);
+        user.Roles.Add(UserRoles.Operator);
 
         // Act
-        user.RemoveRole(UserRoles.Operative);
+        user.RemoveRole(UserRoles.Operator);
 
         // Assert
         
-        Assert.IsFalse(user.Roles.Contains(UserRoles.Operative));
+        Assert.IsFalse(user.Roles.Contains(UserRoles.Operator));
         Assert.AreEqual(0, user.Roles.Count);
     }
 
@@ -450,7 +450,7 @@ public class UserTests
 
         
         Assert.IsTrue(userWithTwoRoles.HasRole(UserRoles.Admin));
-        Assert.IsFalse(userWithTwoRoles.HasRole(UserRoles.Operative));
+        Assert.IsFalse(userWithTwoRoles.HasRole(UserRoles.Operator));
         Assert.IsFalse(userWithoutRoles.HasRole(UserRoles.Supervisor));
     }
 

@@ -26,8 +26,9 @@ namespace Services.Tests
         public void Setup()
         { 
             _auditService = new AuditService();
+            var dbName = Guid.NewGuid().ToString();
             var optionBuilder = new DbContextOptionsBuilder<SqlContext>();
-            optionBuilder.UseInMemoryDatabase("TestDb");
+            optionBuilder.UseInMemoryDatabase(dbName);
             _sqlContext = new SqlContext(optionBuilder.Options);
             _sqlContext.Database.EnsureDeleted();
             _repo = new UserRepository(_sqlContext);
@@ -464,8 +465,8 @@ namespace Services.Tests
                 Surname = "Uno Mod",
                 Email = "jane@mail.com",
                 BirthDate = new DateTime(1990, 1, 1),
-                EsAdmin = false, 
-                EsSupervisor = true
+                IsAdmin= false, 
+                IsSupervisor = true
             };
             
             // Act
@@ -581,8 +582,8 @@ namespace Services.Tests
                 Surname = "Uno Mod",
                 Email = "mail1@mail.com",
                 BirthDate = new DateTime(1990, 1, 1),
-                EsAdmin = true, 
-                EsSupervisor = true
+                IsAdmin = true, 
+                IsSupervisor = true
             };
             
             // Act

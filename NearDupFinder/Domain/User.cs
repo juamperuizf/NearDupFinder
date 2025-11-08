@@ -212,5 +212,5 @@ public class User
     public bool HasRole(string role) => Roles.Contains(role);
     public bool IsAdmin() => HasRole(UserRoles.Admin);
     public bool IsSupervisor() => HasRole(UserRoles.Supervisor);
-    public bool IsOperative() => HasRole(UserRoles.Operative);
+    public bool IsOperator() => HasRole(UserRoles.Operator);
 }

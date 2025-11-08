@@ -28,21 +28,21 @@ namespace Services.Tests.DTOsTests
             Assert.AreEqual(supervisor.Surname, dtoSupervisor.Surname);
             Assert.AreEqual(supervisor.Email, dtoSupervisor.Email);
             Assert.AreEqual(supervisor.BirthDate, dtoSupervisor.BirthDate);
-            Assert.IsFalse(dtoSupervisor.EsAdmin);
+            Assert.IsFalse(dtoSupervisor.IsAdmin);
 
             // Assert - Admin
             Assert.AreEqual(admin.Name, dtoAdmin.Name);
             Assert.AreEqual(admin.Surname, dtoAdmin.Surname);
             Assert.AreEqual(admin.Email, dtoAdmin.Email);
             Assert.AreEqual(admin.BirthDate, dtoAdmin.BirthDate);
-            Assert.IsTrue(dtoAdmin.EsAdmin);
+            Assert.IsTrue(dtoAdmin.IsAdmin);
 
             // Assert - AdminSupervisor
             Assert.AreEqual(adminSupervisor.Name, dtoAdminSupervisor.Name);
             Assert.AreEqual(adminSupervisor.Surname, dtoAdminSupervisor.Surname);
             Assert.AreEqual(adminSupervisor.Email, dtoAdminSupervisor.Email);
             Assert.AreEqual(adminSupervisor.BirthDate, dtoAdminSupervisor.BirthDate);
-            Assert.IsTrue(dtoAdminSupervisor.EsAdmin);
+            Assert.IsTrue(dtoAdminSupervisor.IsAdmin);
         }
         
         [TestMethod]
@@ -72,10 +72,10 @@ namespace Services.Tests.DTOsTests
             Assert.AreEqual("Perez", dtos[0].Surname);
             Assert.AreEqual("juan@mail.com", dtos[0].Email);
             Assert.AreEqual(birthDate, dtos[0].BirthDate);
-            Assert.IsFalse(dtos[0].EsAdmin); // Supervisor no es admin
+            Assert.IsFalse(dtos[0].IsAdmin); // Supervisor no es admin
 
-            Assert.IsTrue(dtos[1].EsAdmin);  // Admin
-            Assert.IsTrue(dtos[2].EsAdmin);  // AdminSupervisor
+            Assert.IsTrue(dtos[1].IsAdmin);  // Admin
+            Assert.IsTrue(dtos[2].IsAdmin);  // AdminSupervisor
         }
     }
 }

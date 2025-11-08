@@ -1,4 +1,5 @@
 using Domain;
+using ClosedXML.Excel;
 
 namespace Services.Audit {
     
@@ -32,7 +33,7 @@ namespace Services.Audit {
         {
             _entries.Add(entry);
         }
-        public void ExportToCsv(string path, DateTime start, DateTime end)
+        public void ExportToCsv(string path, DateTimeOffset start, DateTimeOffset end)
         {
             var filteredEntries = GetByDate(start, end);
             using var writer = new StreamWriter(path);
@@ -43,7 +44,31 @@ namespace Services.Audit {
             }
         }
 
+        public void ExportToXlsx(string path, DateTimeOffset start, DateTimeOffset end)
+        {
+            var filteredEntries = GetByDate(start, end);
+            
+            using var workbook = new XLWorkbook();
+            var worksheet = workbook.Worksheets.Add("AuditLog");
+            
+            worksheet.Cell(1, 1).Value = "Timestamp";
+            worksheet.Cell(1, 2).Value = "UserEmail";
+            worksheet.Cell(1, 3).Value = "Action";
+            worksheet.Cell(1, 4).Value = "Details";
+            worksheet.Row(1).Style.Font.Bold = true;
 
+            int row = 2;
+            foreach (var e in filteredEntries)
+            {
+                worksheet.Cell(row, 1).Value = e.Timestamp.DateTime;
+                worksheet.Cell(row, 2).Value = e.UserEmail;
+                worksheet.Cell(row, 3).Value = e.Action;
+                worksheet.Cell(row, 4).Value = e.Details;
+                row++;
+            }
+            worksheet.Columns().AdjustToContents();
+            workbook.SaveAs(path);
+        }
 
         public AuditService() { }
     }

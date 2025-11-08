@@ -76,6 +76,29 @@ public class DuplicateDetector
     }
     
     
+    public List<string> ApplyStemming(List<string> tokens)
+    {
+        var analyzer = new SnowballAnalyzer(LuceneVersion.LUCENE_48, "Spanish");
+        var stemmedTokens  = new List<string>();
+
+        foreach (var token in tokens)
+        {
+            using var textReader = new StringReader(token);
+            using var tokenStream = analyzer.GetTokenStream("", textReader );
+            var currentTerm  = tokenStream.AddAttribute<ICharTermAttribute>();
+            tokenStream.Reset();
+            
+            if (tokenStream.IncrementToken())
+                stemmedTokens .Add(currentTerm .ToString());
+
+            tokenStream.End();
+        }
+
+        return stemmedTokens ;
+    }
+
+    
+    
     public List<string> GetSharedTokens(List<string>? tokensA, List<string>? tokensB)
     {
         if (tokensA == null || tokensB == null)

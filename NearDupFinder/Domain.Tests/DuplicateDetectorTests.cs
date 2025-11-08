@@ -333,6 +333,19 @@ public class DuplicateDetectorTests
 
         CollectionAssert.AreEqual(new List<string>(), result);
     }
+
+    
+    [TestMethod]
+    public void ApplyStemming_ShouldReturnStemmedTokens()
+    {
+        var detector = new DuplicateDetector();
+        var tokens = new List<string> { "corriendo", "corría", "hablando", "perros" };
+
+        var result = detector.ApplyStemming(tokens);
+
+        Assert.AreEqual(tokens.Count, result.Count);
+        CollectionAssert.AreEqual(new List<string> { "corr", "corr", "habl", "perr" }, result);
+    }
 } 
 
 

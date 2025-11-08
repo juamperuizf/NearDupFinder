@@ -425,7 +425,21 @@ public class UserTests
 
     }
 
+    [TestMethod]
+    public void RemoveRole_WhenRoleExists_ShouldRemoveRoleAndDecreaseCount()
+    {
+        // Arrange
+        User user = new User();
+        user.Roles.Add(UserRoles.Operative);
 
+        // Act
+        user.RemoveRole(UserRoles.Operative);
+
+        // Assert
+        
+        Assert.IsFalse(user.Roles.Contains(UserRoles.Operative));
+        Assert.AreEqual(0, user.Roles.Count);
+    }
 
 
 }

@@ -23,6 +23,7 @@ else
 @code {
     [Parameter] public bool RequireAdmin { get; set; }
     [Parameter] public bool RequireSupervisor { get; set; }
+    [Parameter] public bool RequireOperator { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
 
@@ -37,6 +38,7 @@ else
         var isLogged = await AuthService.IsLoggedInAsync();
         var isAdmin = await AuthService.IsAdminAsync();
         var isSupervisor = await AuthService.IsSupervisorAsync();
+        var isOperator = await AuthService.IsOperatorAsync();
 
 
         if (!isLogged)
@@ -46,7 +48,7 @@ else
         }
 
 
-        if ((RequireAdmin && isAdmin) || (RequireSupervisor && isSupervisor) || (!RequireAdmin && !RequireSupervisor))
+        if ((RequireOperator&&isOperator) || (RequireAdmin && isAdmin) || (RequireSupervisor && isSupervisor) || (!RequireAdmin && !RequireSupervisor && !RequireOperator))
         {
             _hasAccess = true;
         }

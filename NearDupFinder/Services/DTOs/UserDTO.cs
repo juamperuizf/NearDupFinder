@@ -75,7 +75,8 @@ namespace Services.DTOs
                 Email = u.Email,
                 BirthDate = u.BirthDate,
                 IsAdmin = (u.IsAdmin()),
-                IsSupervisor = (u.IsSupervisor())
+                IsSupervisor = (u.IsSupervisor()),
+                IsOperator = (u.IsOperator())
             }).ToList();
         }
     }

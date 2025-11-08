@@ -1,9 +1,11 @@
 @page "/ImportCsv"
+@using NearDupFinderUI.Data
 <h3>Import Csv</h3>
 
 @inject NavigationManager Navigation
 @inject Services.CsvImportService ImportService
 
+<RoleGuard RequireSupervisor="true">
 <InputFile OnChange="HandleFileUpload" accept=".csv" />
 @if (!string.IsNullOrEmpty(Message))
 {
@@ -28,3 +30,4 @@
         }
     }
 }
+</RoleGuard>

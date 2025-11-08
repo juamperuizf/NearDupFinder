@@ -27,6 +27,19 @@ public class DuplicateDetectorTests
     [DataRow("PeRRo", "perro")]
     [DataRow("gato", "gato")]
     
+    [TestMethod] 
+    public void ProcessText_ShouldNormalizeTokenizeRemoveStopwordsAndStem(){
+        
+        string text = "Los perros corriendo y El gato corría.";
+        var result = _detector.ProcessText(text);
+        
+        Console.WriteLine("Tokens procesados:");
+        Console.WriteLine(string.Join(", ", result));
+        
+        CollectionAssert.AreEqual(new List<string> {"perr", "corr", "gat", "corr"}, result);
+
+    }
+    
     public void Normalize_WhenHasUppercase_ShouldConvertToLowercase(string input, string expected)
     {
         string result = _detector.NormalizeText(input);
@@ -362,7 +375,7 @@ public class DuplicateDetectorTests
     public void ApplyStemming_WhenTokensAreStemmed_ShouldReturn()
     {
         var detector = new DuplicateDetector();
-        var tokens = new List<string> { "iphone", "samsung", "galaxy", "s21" };
+        var tokens = new List<string> { "iphon", "samsung", "galaxi", "s21" };
 
         var result = detector.ApplyStemming(tokens);
 

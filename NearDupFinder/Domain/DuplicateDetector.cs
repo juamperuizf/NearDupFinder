@@ -49,6 +49,19 @@ public class DuplicateDetector
             type
         );
     }
+    
+    public List<string> ProcessText(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            return new List<string>();
+
+        string normalized = NormalizeText(text);
+        List<string> tokens = Tokenize(normalized);
+        List<string> filteredTokens = RemoveStopwords(tokens);
+        List<string> stemmedTokens = ApplyStemming(filteredTokens);
+
+        return stemmedTokens;
+    }
 
     public string NormalizeText(string? input)
     {
@@ -62,6 +75,7 @@ public class DuplicateDetector
 
         return result;
     }
+    
     public List<string> Tokenize(string input)
     {
         return input
@@ -96,8 +110,6 @@ public class DuplicateDetector
 
         return stemmedTokens ;
     }
-
-    
     
     public List<string> GetSharedTokens(List<string>? tokensA, List<string>? tokensB)
     {

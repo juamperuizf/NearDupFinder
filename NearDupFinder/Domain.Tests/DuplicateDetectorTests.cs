@@ -368,6 +368,17 @@ public class DuplicateDetectorTests
 
         CollectionAssert.AreEqual(tokens, result);
     }
+    
+    [TestMethod]
+    public void ApplyStemming_WhenArentTokens_ShouldReturnEmptyList()
+    {
+        var detector = new DuplicateDetector();
+        var tokens = new List<string>();
+
+        var result = detector.ApplyStemming(tokens);
+
+        Assert.AreEqual(0, result.Count);
+    }
 } 
 
 

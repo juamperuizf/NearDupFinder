@@ -21,12 +21,12 @@ public class DuplicateDetectorTests
 
         Assert.IsNotNull(detector);
     }
-
     
     [DataTestMethod]
     [DataRow("ARBOL", "arbol")]
     [DataRow("PeRRo", "perro")]
     [DataRow("gato", "gato")]
+    
     public void Normalize_WhenHasUppercase_ShouldConvertToLowercase(string input, string expected)
     {
         string result = _detector.NormalizeText(input);
@@ -194,9 +194,7 @@ public class DuplicateDetectorTests
 
         Assert.AreEqual(1, score);
     }
-
-
-
+    
     [DataTestMethod]
     [DataRow(0.2, 0.5, 0.0, 1.0)]
     [DataRow(0.6, 0.0, 1.0, 0.0)]
@@ -297,14 +295,37 @@ public class DuplicateDetectorTests
     public void BuildPairInfo_WhenAnyItemIsNull_ShouldThrowArgumentException()
     {
         var validItem = new Item("iPhone 13", "desc", _catalogue, 1, 1);
-
-
+        
         var ex1 = Assert.ThrowsException<ArgumentException>(() => _detector.BuildPairInfo(null, validItem));
         Assert.AreEqual("Los ítems no pueden ser nulos", ex1.Message);
 
         var ex2 = Assert.ThrowsException<ArgumentException>(() => _detector.BuildPairInfo(validItem, null));
         Assert.AreEqual("Los ítems no pueden ser nulos", ex2.Message);
     }
+
+    
+    [TestMethod]
+    public void RemoveStopWords_WhenContainsCommonWords_ShouldRemoveThem()
+    {
+        var detector = new DuplicateDetector();
+        var tokens = detector.Tokenize("los perros corren en el parque");
+        var result = detector.RemoveStopwords(tokens);
+        
+        CollectionAssert.AreEqual(new List<string> {"perros", "corren", "parque"}, result);
+    }
+    
+    [TestMethod]
+    public void RemoveStopWords_WhenNotContainsCommonWords_ShouldReturn()
+    {
+        var detector = new DuplicateDetector();
+        var tokens = detector.Tokenize("celular apple iphone 12 pro max");
+        var result  = detector.RemoveStopwords(tokens);
+        
+        CollectionAssert.AreEqual(new List<string> {"celular", "apple", "iphone","12", "pro", "max"}, result);
+        
+    }
 } 
+
+
 
 

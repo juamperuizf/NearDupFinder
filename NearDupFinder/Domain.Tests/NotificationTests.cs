@@ -24,6 +24,17 @@ public class NotificationTests
         Assert.IsFalse(noti.IsRead);
         Assert.IsTrue(noti.Date <= DateTime.Now);
     }
+    
+    [TestMethod]
+    public void MarkAsRead_ShouldSetIsReadToTrue()
+    {
+        var noti = new Notification(new User(), new Item());
+
+        noti.MarkAsRead();
+
+        Assert.IsTrue(noti.IsRead);
+    }
+
 
     
 }

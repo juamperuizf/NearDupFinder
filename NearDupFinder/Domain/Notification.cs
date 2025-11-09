@@ -13,4 +13,9 @@ public class Notification {
         Item = item;
         Date = DateTime.Now;
     }
+
+    public void MarkAsRead()
+    {
+        IsRead = true;
+    }
 }

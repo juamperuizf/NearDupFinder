@@ -10,10 +10,20 @@ public class NotificationTests
         var catalogue = new Catalogue();
         var item = new Item("Titulo1", "Desc1", catalogue,1 ,1);
 
-        var notif = new Notification(user, item);
+        var noti = new Notification(user, item);
 
-        Assert.AreEqual(user, notif.User);
-        Assert.AreEqual(item, notif.Item);
+        Assert.AreEqual(user, noti.User);
+        Assert.AreEqual(item, noti.Item);
     }
+    
+    [TestMethod]
+    public void CreateNotification_ShouldInitializeWithDefaults()
+    {
+        var noti = new Notification(new User(), new Item());
+        
+        Assert.IsFalse(noti.IsRead);
+        Assert.IsTrue(noti.Date <= DateTime.Now);
+    }
+
     
 }

@@ -34,7 +34,4 @@ public class NotificationTests
 
         Assert.IsTrue(noti.IsRead);
     }
-
-
-    
 }

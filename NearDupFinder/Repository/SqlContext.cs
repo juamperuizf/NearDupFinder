@@ -10,6 +10,7 @@ public class SqlContext : DbContext
     public DbSet<Catalogue> Catalogues { get; set; }
     public DbSet<Item> Items { get; set; }
 
+    public DbSet<Notification> Notifications { get; set; }
 
     public SqlContext(DbContextOptions<SqlContext> options) : base(options) { }
 

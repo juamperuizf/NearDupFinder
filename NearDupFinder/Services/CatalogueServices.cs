@@ -334,7 +334,7 @@ public class CatalogueServices
         cluster.ReserveItem(selectedItemToReserveId, quantityToReserve);
         _repository.UpdateCatalogue(catalogue);
         
-        //EvaluateStockThreshold(catalogueTitle, selectedItemToReserveId);
+        EvaluateStockThreshold(catalogueTitle, selectedItemToReserveId);
     }
 
     public void EvaluateStockThreshold(string catalogueTitle, int itemId)

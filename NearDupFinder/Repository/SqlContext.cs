@@ -1,5 +1,6 @@
 using Domain;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Repository;
@@ -14,8 +15,10 @@ public class SqlContext : DbContext
     
     public SqlContext(DbContextOptions<SqlContext> options) : base(options)
     {
-        if (!Database.IsInMemory())
+        if (!Database.IsInMemory() && Database.GetPendingMigrations().Any())
+        {
             Database.Migrate();
+        }
     }
 
 
@@ -70,13 +73,21 @@ public class SqlContext : DbContext
         
         
         var rolesConverter = new ValueConverter<HashSet<string>, string>(
-            v => string.Join(";", v),              
+            v => string.Join(";", v),
             v => v.Split(';', StringSplitOptions.RemoveEmptyEntries).ToHashSet()
+        );
+
+        var rolesComparer = new ValueComparer<HashSet<string>>(
+            (c1, c2) => c1.SetEquals(c2),
+            c => c.Aggregate(0, (a, v) => HashCode.Combine(a, v.GetHashCode())),
+            c => new HashSet<string>(c)
         );
 
         modelBuilder.Entity<User>()
             .Property(u => u.Roles)
-            .HasConversion(rolesConverter);
+            .HasConversion(rolesConverter)
+            .Metadata.SetValueComparer(rolesComparer);
+
         
         modelBuilder.Entity<Notification>(b =>
         {

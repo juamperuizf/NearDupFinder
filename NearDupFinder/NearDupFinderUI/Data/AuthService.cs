@@ -1,87 +1,69 @@
-using System.Threading.Tasks;
+using Microsoft.AspNetCore.Components;
 using Services;
 using Services.DTOs;
-
 namespace NearDupFinderUI.Data;
-using System;
-using System.Threading.Tasks;
-
 
 public class AuthService
 {
     private readonly SessionLogic _session;
     private readonly UserService _service;
     private UserDto? _currentUser;
+    private readonly NavigationManager _navigation;
+    public bool IsLogged => _currentUser != null;
+    public event Action? OnChange;
+    
 
-
-    public AuthService(SessionLogic session, UserService service)
+    public AuthService(SessionLogic session, UserService service,NavigationManager navigation)
     {
         _session = session;
         _service = service;
+        _navigation = navigation;
     }
 
     public async Task InitializeAsync()
     {
-        var isActive = await _session.IsUserActiveAsync();
-        if (!isActive)
-        {
-            _currentUser = null;
-            return;
-        }
-
         var email = await _session.GetCurrentUserAsync();
         if (!string.IsNullOrEmpty(email))
         {
             var user = _service.SearchUser(email);
-            if (user != null)
-            {
-                _currentUser = UserDto.ToDto(user);
-            }
-            else
-            {
-                _currentUser = null;
-                await _session.LogoutAsync();
-            }
+            _currentUser = UserDto.ToDto(user);
+            NotifyStateChanged();
         }
     }
-    public event Action? OnLoginChanged;
 
 
     public async Task LoginAsync(string email)
     {
         var user = _service.SearchUser(email);
         if (user == null)
-            throw new Exception ("Usuario no existe");
+            throw new Exception("Usuario no existe");
         _currentUser = UserDto.ToDto(user);
         await _session.SetCurrentUserAsync(email);
-            OnLoginChanged?.Invoke();
-            
-    }
+        NotifyStateChanged();
+}
 
 
     public async Task LogoutAsync()
     {
+        
         await _session.LogoutAsync();
-        OnLoginChanged?.Invoke();
+        _currentUser = null;
+        NotifyStateChanged();
+        _navigation.NavigateTo("/Login", forceLoad: true);
     }
 
-
-    public async Task<bool> IsLoggedInAsync()
-    {
-        return await _session.IsUserActiveAsync();
-    }
-
-    public async Task<bool> IsAdminAsync()
+    public bool IsAdmin()
     {
         return _currentUser?.IsAdmin ?? false;
     }
-    public async Task<bool> IsSupervisorAsync()
+    public bool IsSupervisor()
     {
         return _currentUser?.IsSupervisor ?? false;
     }
-    public async Task<bool> IsOperatorAsync()
+    public bool IsOperator()
     {
         return _currentUser?.IsOperator ?? false;
     }
-
+    private void NotifyStateChanged() => OnChange?.Invoke();
 }
+

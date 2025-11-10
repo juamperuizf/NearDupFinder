@@ -22,16 +22,8 @@
 
 
 @code {
-    
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    protected override async Task OnInitializedAsync()
     {
-        if (firstRender)
-        {
-            var loggedIn = await AuthService.IsLoggedInAsync();
-            if (!loggedIn)
-            {
-                Navigation.NavigateTo("/Login");
-            }
-        }
+        await AuthService.InitializeAsync();
     }
 }

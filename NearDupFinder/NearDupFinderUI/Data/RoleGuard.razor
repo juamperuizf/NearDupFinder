@@ -1,9 +1,6 @@
 @using NearDupFinderUI.Data
 @inject AuthService AuthService
-@inject SessionLogic SessionLogic
 @inject NavigationManager Navigation
-
-
 
 
 @if (!_checked)
@@ -27,36 +24,27 @@ else
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
 
-    private bool _hasAccess = false;
-    private bool _checked = false;
+    private bool _hasAccess;
+    private bool _checked;
 
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    protected override async Task OnInitializedAsync()
     {
-        if (!firstRender) return;
-        
         await AuthService.InitializeAsync();
-        var isLogged = await AuthService.IsLoggedInAsync();
-        var isAdmin = await AuthService.IsAdminAsync();
-        var isSupervisor = await AuthService.IsSupervisorAsync();
-        var isOperator = await AuthService.IsOperatorAsync();
 
-
-        if (!isLogged)
+        if (!AuthService.IsLogged)
         {
-            Navigation.NavigateTo("/Login", forceLoad: true);
+            Navigation.NavigateTo("/Login");
             return;
         }
 
-
-        if ((RequireOperator&&isOperator) || (RequireAdmin && isAdmin) || (RequireSupervisor && isSupervisor) || (!RequireAdmin && !RequireSupervisor && !RequireOperator))
-        {
-            _hasAccess = true;
-        }
-
+        _hasAccess =
+            (RequireAdmin && AuthService.IsAdmin()) ||
+            (RequireSupervisor && AuthService.IsSupervisor()) ||
+            (RequireOperator && AuthService.IsOperator()) ||
+            (!RequireAdmin && !RequireSupervisor && !RequireOperator);
 
         _checked = true;
-        StateHasChanged();
     }
 }
 

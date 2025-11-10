@@ -12,7 +12,12 @@ public class SqlContext : DbContext
     
     public DbSet<Notification> Notifications { get; set; }
     
-    public SqlContext(DbContextOptions<SqlContext> options) : base(options) { }
+    public SqlContext(DbContextOptions<SqlContext> options) : base(options)
+    {
+        if (!Database.IsInMemory())
+            Database.Migrate();
+    }
+
 
     //Configuraciones que quiéramos para la base de datos
     protected override void OnModelCreating(ModelBuilder modelBuilder) 

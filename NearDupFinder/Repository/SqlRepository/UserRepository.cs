@@ -13,7 +13,10 @@ public class UserRepository : IUserList
         _context = context;
     }
 
-    public List<User> Users => _context.Users.ToList();
+    public List<User> Users => _context.Users
+        .Include(u => u.Notifications)
+        .ToList();
+
     
     public void AddUser(User u)
     {
@@ -28,8 +31,10 @@ public class UserRepository : IUserList
     public User SearchUser(string email)
     {
         return _context.Users
+            .Include(u => u.Notifications)
             .FirstOrDefault(u => u.Email == email);
     }
+
 
     public void DeleteUser(User user)
     {

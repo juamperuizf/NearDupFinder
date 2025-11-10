@@ -328,6 +328,8 @@ public class CatalogueServices
         Cluster cluster = catalogue.SearchClusterWithCanonicId(selectedItemToReserveId);
         cluster.ReserveItem(selectedItemToReserveId, quantityToReserve);
         _repository.UpdateCatalogue(catalogue);
+        
+        //UserService.CheckUmbral(selectedItemToReserveId);
     }
 
 }

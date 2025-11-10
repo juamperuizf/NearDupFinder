@@ -78,14 +78,16 @@ public class SqlContext : DbContext
             .Property(u => u.Roles)
             .HasConversion(rolesConverter);
         
-        modelBuilder.Entity<Notification>(builder =>
+        modelBuilder.Entity<Notification>(b =>
         {
-            builder.ToTable("Notifications");
-            builder.HasKey(n => n.Id);
+            b.ToTable("Notifications");
+            b.HasKey(n => n.Id);
 
-            builder.HasOne(n => n.User)
+            b.HasOne(n => n.User)
                 .WithMany(u => u.Notifications)
+                .HasForeignKey(n => n.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
+
     }
 }

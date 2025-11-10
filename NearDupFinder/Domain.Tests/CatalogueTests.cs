@@ -791,8 +791,8 @@ public class CatalogueTests
             Assert.AreEqual(result, cluster);
             
         }
+    
         
-        
-        }
+}
 
 

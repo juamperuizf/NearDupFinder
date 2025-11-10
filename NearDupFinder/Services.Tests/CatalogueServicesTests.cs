@@ -29,24 +29,33 @@ namespace ServicesTests
         [TestInitialize]
         public void Setup()
         {
-            _auditService = new AuditService();
             var dbName = Guid.NewGuid().ToString();
-            var optionBuilder = new DbContextOptionsBuilder<SqlContext>();
-            optionBuilder.UseInMemoryDatabase(dbName);
-            _sqlContext = new SqlContext(optionBuilder.Options);
+
+            var options = new DbContextOptionsBuilder<SqlContext>()
+                .UseInMemoryDatabase(dbName)
+                .Options;
+
+            _sqlContext = new SqlContext(options);
             _sqlContext.Database.EnsureDeleted();
+
+            _auditService = new AuditService();
             _repo = new CatalogueRepository(_sqlContext);
+            _userRepository = new UserRepository(_sqlContext);
+
             _service = new CatalogueServices(_repo, _userRepository, _auditService);
+
             _catalogue = new Catalogue("_title", "descrip");
-
             _repo.AddCatalogue(_catalogue);
-            
-            Item item = new Item( "Titulo", "Descripcion", _catalogue,1,1);
-            _dto = ItemDto.ToDto(item);
-            HashSet<string> adminSupervisorR = new HashSet<string> { UserRoles.Admin, UserRoles.Supervisor };
-             _actingUser = new User("actingUser", "surnema", "actingUser@mail.com", new DateTime(2004, 1, 1), "Passs456.", adminSupervisorR);
 
+            _dto = ItemDto.ToDto(new Item("Titulo", "Descripcion", _catalogue, 1, 1));
+
+            var roles = new HashSet<string> { UserRoles.Admin, UserRoles.Supervisor };
+            _actingUser = new User("actingUser", "surnema", "actingUser@mail.com", 
+                new DateTime(2004, 1, 1), "Passs456.", roles);
+
+            _userRepository.AddUser(_actingUser);
         }
+
         
         [TestMethod]
         public void CreateCatalogue_WhenIsValid_ShouldPersistAndReturnDto()
@@ -941,6 +950,29 @@ namespace ServicesTests
             Assert.AreEqual(supervisor.Email, item.CreatedBy.Email);
             Assert.AreEqual(supervisor.Id, item.CreatedBy.Id);
         }
+        
+        [TestMethod]
+        public void EvaluateStockThreshold_WhenStockBelowThreshold_ShouldCreateNotification()
+        {
+            // Arrange
+            var item = new Item("Mouse", "Gamer", _catalogue, price: 100, stock: 3)
+            {
+                StockUmbral = 5,
+                CreatedBy = _actingUser
+            };
+            _catalogue.AddItem(item);
+
+            // Act
+            _service.EvaluateStockThreshold(_catalogue.Title, item.Id);
+
+            // Assert
+            var notification = _actingUser.Notifications.FirstOrDefault();
+            Assert.IsNotNull(notification, "Debería haberse creado una notificación.");
+            Assert.AreEqual(item, notification.Item);
+            Assert.AreEqual(_actingUser, notification.User);
+        }
+
+
 
     }
 }

@@ -336,6 +336,16 @@ public class CatalogueServices
         
         //EvaluateStockThreshold(catalogueTitle, selectedItemToReserveId);
     }
-    
 
+    public void EvaluateStockThreshold(string catalogueTitle, int itemId)
+    {
+        var catalogue = GetCatalogueByTitle(catalogueTitle);
+        var item = catalogue.SearchItem(itemId);
+
+        var supervisor = item.CreatedBy;
+        var notification = new Notification(supervisor, item);
+        
+        supervisor.AddNotification(notification);
+    
+    }
 }

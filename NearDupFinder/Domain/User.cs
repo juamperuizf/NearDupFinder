@@ -71,6 +71,9 @@ public class User
     
     public bool MustChangePassword { get; set; } = false;
     
+    public void AddNotification(Notification notification) =>
+        Notifications.Add(notification);
+    
     public User() { }
     public User(string name, string surname, string email, DateTime birthDate, string password, HashSet<string> roles )
     {

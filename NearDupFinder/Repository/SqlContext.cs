@@ -61,17 +61,6 @@ public class SqlContext : DbContext
                 .IsRequired(false);
         });
         
-        modelBuilder.Entity<Notification>(builder =>
-        {
-            builder.ToTable("Notifications");
-            builder.HasKey(n => n.Id);
-
-            builder.HasOne(n => n.User)
-                .WithMany(u => u.Notifications)
-                .OnDelete(DeleteBehavior.Cascade);
-        });
-
-        
         modelBuilder.Entity<Item>().Ignore(i => i.DomainId); 
         
         
@@ -83,5 +72,15 @@ public class SqlContext : DbContext
         modelBuilder.Entity<User>()
             .Property(u => u.Roles)
             .HasConversion(rolesConverter);
+        
+        modelBuilder.Entity<Notification>(builder =>
+        {
+            builder.ToTable("Notifications");
+            builder.HasKey(n => n.Id);
+
+            builder.HasOne(n => n.User)
+                .WithMany(u => u.Notifications)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
     }
 }

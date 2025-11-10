@@ -972,6 +972,21 @@ namespace ServicesTests
             Assert.AreEqual(_actingUser, notification.User);
         }
 
+        [TestMethod]
+        public void EvaluateStockThreshold_WhenStockEqualsThreshold_ShouldNotCreateNotification()
+        {
+            var item = new Item("Mouse", "Gamer", _catalogue, price: 100, stock: 3)
+            {
+                StockUmbral = 3,
+                CreatedBy = _actingUser
+            };
+            _catalogue.AddItem(item);
+
+            _service.EvaluateStockThreshold(_catalogue.Title, item.Id);
+
+            Assert.AreEqual(0, _actingUser.Notifications.Count);
+        }
+
 
 
     }

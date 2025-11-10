@@ -339,13 +339,20 @@ public class CatalogueServices
 
     public void EvaluateStockThreshold(string catalogueTitle, int itemId)
     {
-        var catalogue = GetCatalogueByTitle(catalogueTitle);
-        var item = catalogue.SearchItem(itemId);
+        var catalogue = GetCatalogueByTitle(catalogueTitle)
+                        ?? throw new NullReferenceException("El catálogo no existe");
 
-        var supervisor = item.CreatedBy;
-        var notification = new Notification(supervisor, item);
-        
-        supervisor.AddNotification(notification);
-    
+        var item = catalogue.SearchItem(itemId)
+                   ?? throw new NullReferenceException("El ítem no existe");
+
+        if (item.Stock < item.StockUmbral)
+        {
+            var supervisor = item.CreatedBy
+                             ?? throw new NullReferenceException("No existe creador asociado al item");
+            
+            var notification = new Notification(supervisor, item);
+
+            supervisor.AddNotification(notification);
+        }
     }
 }

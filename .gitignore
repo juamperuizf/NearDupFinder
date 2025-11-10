@@ -81,3 +81,7 @@ fabric.properties
 
 # Ignorar carpetas que empiecen con .idea (como .idea.NearDupFinder)
 .idea*
+
+### Base de Datos Local ###
+# Ignorar la carpeta 'data' que mapea los archivos de la base de datos de Docker
+data/

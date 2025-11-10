@@ -31,9 +31,8 @@ builder.Services.AddScoped<CatalogueServices>();
 //builder.Services.AddSingleton<CsvImportService>();
 
 // Session storage + SessionLogic
-builder.Services.AddScoped<ProtectedLocalStorage>();
 builder.Services.AddScoped<SessionLogic>();
-
+builder.Services.AddScoped<ProtectedSessionStorage>();
 
 // AuthService debe ser SCOPED porque usa SessionLogic (scoped)
 builder.Services.AddScoped<AuthService>();

@@ -3,14 +3,18 @@
 @inject NavigationManager Navigation
 
 
+
+<h3>Welcome</h3>
+<p>Successfully logged in.</p>
+
 @code {
     protected override async Task OnInitializedAsync()
     {
-        if (!await AuthService.IsLoggedInAsync())
+       await AuthService.InitializeAsync();
+
+       if (!AuthService.IsLogged)
         {
-            Navigation.NavigateTo("/Login");
+            Navigation.NavigateTo("/Login", forceLoad: true);
         }
     }
 }
-<h3>Welcome</h3>
-<p>Successfully logged in.</p>

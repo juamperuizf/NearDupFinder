@@ -24,6 +24,8 @@ public class Item
     
     public int DomainId { get; set; }
     public int Id { get; set; }
+    public User? CreatedBy { get; set; } 
+
     public string Title 
     {
         get => _title;

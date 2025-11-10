@@ -10,13 +10,15 @@ public class CatalogueServices
 {
     private readonly ICatalogueList _repository;
     private readonly AuditService _auditService;
+    private readonly IUserList _userRepository;
 
-    public CatalogueServices(ICatalogueList repository, AuditService auditService)
+    public CatalogueServices(ICatalogueList repository, IUserList userRepository, AuditService auditService)
     {
         _repository = repository;
+        _userRepository = userRepository;
         _auditService = auditService;
     }
-    
+
     
     public void CreateCatalogue(CatalogueDto dto)
     {
@@ -83,6 +85,8 @@ public class CatalogueServices
         var catalogue = GetCatalogueByTitle(dto.CatalogueTitle)
                         ?? throw new NullReferenceException("El catálogo no existe");
 
+        var creator = _userRepository.Users.FirstOrDefault(u => u.Email == actingUserEmail);
+        
         DateTimeOffset startDet = DateTimeOffset.UtcNow;
         Item result = catalogue.CreateItem(dto.Title, dto.Description, catalogue, dto.Price, dto.Stock,
             dto.Brand, dto.Model, dto.Category, dto.ImageBase64);
@@ -108,6 +112,7 @@ public class CatalogueServices
             catalogue.Entrys.Clear();
         }
         
+        result.CreatedBy = creator;
         
         return result;
     }
@@ -328,6 +333,26 @@ public class CatalogueServices
         Cluster cluster = catalogue.SearchClusterWithCanonicId(selectedItemToReserveId);
         cluster.ReserveItem(selectedItemToReserveId, quantityToReserve);
         _repository.UpdateCatalogue(catalogue);
+        
+        EvaluateStockThreshold(catalogueTitle, selectedItemToReserveId);
     }
 
+    public void EvaluateStockThreshold(string catalogueTitle, int itemId)
+    {
+        var catalogue = GetCatalogueByTitle(catalogueTitle)
+                        ?? throw new NullReferenceException("El catálogo no existe");
+
+        var item = catalogue.SearchItem(itemId)
+                   ?? throw new NullReferenceException("El ítem no existe");
+
+        if (item.Stock < item.StockUmbral)
+        {
+            var supervisor = item.CreatedBy
+                             ?? throw new NullReferenceException("No existe creador asociado al item");
+            
+            var notification = new Notification(supervisor, item);
+
+            supervisor.AddNotification(notification);
+        }
+    }
 }

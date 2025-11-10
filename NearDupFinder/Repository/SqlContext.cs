@@ -8,10 +8,16 @@ public class SqlContext : DbContext
 {
     public DbSet<User> Users { get; set; }
     public DbSet<Catalogue> Catalogues { get; set; }
-    public DbSet<Item> Items { get; set; }
+    public DbSet<Item> Items { get; set; } //No usado
+    
+    public DbSet<Notification> Notifications { get; set; }
+    
+    public SqlContext(DbContextOptions<SqlContext> options) : base(options)
+    {
+        if (!Database.IsInMemory())
+            Database.Migrate();
+    }
 
-
-    public SqlContext(DbContextOptions<SqlContext> options) : base(options) { }
 
     //Configuraciones que quiéramos para la base de datos
     protected override void OnModelCreating(ModelBuilder modelBuilder) 
@@ -71,5 +77,17 @@ public class SqlContext : DbContext
         modelBuilder.Entity<User>()
             .Property(u => u.Roles)
             .HasConversion(rolesConverter);
+        
+        modelBuilder.Entity<Notification>(b =>
+        {
+            b.ToTable("Notifications");
+            b.HasKey(n => n.Id);
+
+            b.HasOne(n => n.User)
+                .WithMany(u => u.Notifications)
+                .HasForeignKey(n => n.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
     }
 }

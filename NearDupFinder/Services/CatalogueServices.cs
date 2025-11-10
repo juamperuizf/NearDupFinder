@@ -329,7 +329,8 @@ public class CatalogueServices
         cluster.ReserveItem(selectedItemToReserveId, quantityToReserve);
         _repository.UpdateCatalogue(catalogue);
         
-        //UserService.CheckUmbral(selectedItemToReserveId);
+        //EvaluateStockThreshold(catalogueTitle, selectedItemToReserveId);
     }
+    
 
 }

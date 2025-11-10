@@ -986,8 +986,20 @@ namespace ServicesTests
 
             Assert.AreEqual(0, _actingUser.Notifications.Count);
         }
+        
+        [TestMethod]
+        public void EvaluateStockThreshold_WhenItemHasNoCreator_ShouldThrowException()
+        {
+            var item = new Item("Monitor", "4K", _catalogue, price: 100, stock: 2)
+            {
+                StockUmbral = 5
+            };
+            _catalogue.AddItem(item);
 
+            var ex = Assert.ThrowsException<NullReferenceException>(
+                () => _service.EvaluateStockThreshold(_catalogue.Title, item.Id));
 
-
+            Assert.AreEqual("No existe creador asociado al item", ex.Message);
+        }
     }
 }

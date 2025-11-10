@@ -20,7 +20,30 @@ public class AuthService
         _service = service;
     }
 
+    public async Task InitializeAsync()
+    {
+        var isActive = await _session.IsUserActiveAsync();
+        if (!isActive)
+        {
+            _currentUser = null;
+            return;
+        }
 
+        var email = await _session.GetCurrentUserAsync();
+        if (!string.IsNullOrEmpty(email))
+        {
+            var user = _service.SearchUser(email);
+            if (user != null)
+            {
+                _currentUser = UserDto.ToDto(user);
+            }
+            else
+            {
+                _currentUser = null;
+                await _session.LogoutAsync();
+            }
+        }
+    }
     public event Action? OnLoginChanged;
 
 

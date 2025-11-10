@@ -8,10 +8,8 @@ public class SqlContext : DbContext
 {
     public DbSet<User> Users { get; set; }
     public DbSet<Catalogue> Catalogues { get; set; }
-    public DbSet<Item> Items { get; set; }
-
-    public DbSet<Notification> Notifications { get; set; }
-
+    public DbSet<Item> Items { get; set; } //No usado
+    
     public SqlContext(DbContextOptions<SqlContext> options) : base(options) { }
 
     //Configuraciones que quiéramos para la base de datos

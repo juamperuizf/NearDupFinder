@@ -32,6 +32,9 @@ else
                         <li class="nav-item">
                             <NavLink class="nav-link" href="/UserList">Users</NavLink>
                         </li>
+                        <li class="nav-item">
+                            <NavLink class="nav-link" href="/ExportAudit">Export Logs</NavLink>
+                        </li>
                     }
 
 
@@ -88,8 +91,9 @@ else
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
-
-
+        
+        AuthService.OnLoginChanged += AuthStateChanged;
+        await AuthService.InitializeAsync(); 
         
         _isLogged = await AuthService.IsLoggedInAsync();
         _isAdmin = await AuthService.IsAdminAsync();
@@ -97,7 +101,7 @@ else
         _isOperator = await AuthService.IsOperatorAsync();
         _isLoaded = true;
         
-        AuthService.OnLoginChanged += AuthStateChanged;
+        
 
 
         StateHasChanged();
@@ -108,6 +112,7 @@ else
     {
         InvokeAsync(async () =>
         {
+            await AuthService.InitializeAsync();
             _isLogged = await AuthService.IsLoggedInAsync();
             _isAdmin = await AuthService.IsAdminAsync();
             _isSupervisor = await AuthService.IsSupervisorAsync();

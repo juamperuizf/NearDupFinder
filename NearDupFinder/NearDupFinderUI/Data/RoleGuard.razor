@@ -35,6 +35,7 @@ else
     {
         if (!firstRender) return;
         
+        await AuthService.InitializeAsync();
         var isLogged = await AuthService.IsLoggedInAsync();
         var isAdmin = await AuthService.IsAdminAsync();
         var isSupervisor = await AuthService.IsSupervisorAsync();

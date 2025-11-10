@@ -1,0 +1,125 @@
+@page "/ExportAudit"
+@using System.IO
+
+@inject NavigationManager Navigation
+@inject Services.Audit.AuditService AuditService
+@inject IJSRuntime JSRuntime
+
+<RoleGuard RequireAdmin="true">
+    <h3>Export Logs</h3>
+    <div class="card shadow-sm p-4">
+        <h5 class="card-title">Select date range</h5>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label for="startDate">Start date</label>
+                <InputDate id="startDate" class="form-control" @bind-Value="StartDate"/>
+            </div>
+            <div class="col-md-6">
+                <label for="endDate">End date</label>
+                <InputDate id="endDate" class="form-control" @bind-Value="EndDate"/>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between mt-3">
+            <button class="btn btn-primary" @onclick="ExportXlsxAudit">
+                Export to XLSX
+            </button>
+            <button class="btn btn-secondary" @onclick="ExportCsvAudit">
+                Export to CSV
+            </button>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Message))
+        {
+            <p class="@MessageCssClass mt-3">@Message</p>
+        }
+    </div>
+</RoleGuard>
+
+@code {
+    private DateTime StartDate = DateTime.Today.AddDays(-30);
+    private DateTime EndDate = DateTime.Today.AddDays(1);
+    private string Message = "";
+    private string MessageCssClass = "text-info";
+    
+  
+    private async Task DownloadTempFileAsync(string tempPath, string fileName)
+    {
+        using var stream = new MemoryStream();
+        try
+        {
+            using (var fileStream = new FileStream(tempPath, FileMode.Open, FileAccess.Read))
+            {
+                await fileStream.CopyToAsync(stream);
+            }
+            stream.Position = 0;
+            
+            await JSRuntime.InvokeVoidAsync("saveAsFile", fileName, Convert.ToBase64String(stream.ToArray()));
+            
+            Message = $"Auditoría exportada exitosamente como {Path.GetExtension(fileName).ToUpper()}.";
+            MessageCssClass = "text-success";
+        }
+        catch (Exception ex)
+        {
+            Message = $"Error al descargar: {ex.Message}";
+            MessageCssClass = "text-danger";
+        }
+        finally
+        {
+            if (File.Exists(tempPath))
+            {
+                File.Delete(tempPath);
+            }
+        }
+    }
+
+    private async Task ExportXlsxAudit()
+    {
+        Message = "Generando archivo XLSX...";
+        MessageCssClass = "text-info";
+        
+        string fileName = $"Auditoria_{StartDate:yyyyMMdd}_to_{EndDate:yyyyMMdd}.xlsx";
+        string tempPath = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".xlsx");
+        
+        try
+        {
+            var startOffset = new DateTimeOffset(StartDate);
+            var endOffset = new DateTimeOffset(EndDate);
+            AuditService.ExportToXlsx(tempPath, startOffset, endOffset);
+
+            await DownloadTempFileAsync(tempPath, fileName);
+        }
+        catch (Exception ex)
+        {
+            Message = $"Error exporting XLSX: {ex.Message}";
+            MessageCssClass = "text-danger";
+           
+            if (File.Exists(tempPath)) File.Delete(tempPath);
+        }
+    }
+
+    private async Task ExportCsvAudit()
+    {
+        Message = "Generando archivo CSV...";
+        MessageCssClass = "text-info";
+
+        string fileName = $"Auditoria_{StartDate:yyyyMMdd}_to_{EndDate:yyyyMMdd}.csv";
+        string tempPath = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".csv");
+        
+        try
+        {
+            var startOffset = new DateTimeOffset(StartDate);
+            var endOffset = new DateTimeOffset(EndDate);
+            AuditService.ExportToCsv(tempPath, startOffset, endOffset);
+
+            await DownloadTempFileAsync(tempPath, fileName);
+        }
+        catch (Exception ex)
+        {
+            Message = $"Error exporting CSV: {ex.Message}";
+            MessageCssClass = "text-danger";
+            if (File.Exists(tempPath)) File.Delete(tempPath);
+        }
+    }
+}

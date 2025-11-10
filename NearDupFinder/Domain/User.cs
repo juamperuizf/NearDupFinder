@@ -16,6 +16,8 @@ public class User
     private string _password;
     private HashSet<string> _roles;
     
+    private List<Notification> _notifications;
+    
     public string Name
     {
         get => _name;
@@ -62,6 +64,9 @@ public class User
             _password = HashPassword(value);
         }
     }
+    
+    public List<Notification> Notifications { get; set; } = new();
+
     public HashSet<string> Roles { get; set; } = new HashSet<string>();
     
     public bool MustChangePassword { get; set; } = false;

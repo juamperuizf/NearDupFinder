@@ -10,6 +10,8 @@ public class SqlContext : DbContext
     public DbSet<Catalogue> Catalogues { get; set; }
     public DbSet<Item> Items { get; set; } //No usado
     
+    public DbSet<Notification> Notifications { get; set; }
+    
     public SqlContext(DbContextOptions<SqlContext> options) : base(options) { }
 
     //Configuraciones que quiéramos para la base de datos
@@ -58,6 +60,17 @@ public class SqlContext : DbContext
                 .HasForeignKey<Cluster>("CanonicalItemId")
                 .IsRequired(false);
         });
+        
+        modelBuilder.Entity<Notification>(builder =>
+        {
+            builder.ToTable("Notifications");
+            builder.HasKey(n => n.Id);
+
+            builder.HasOne(n => n.User)
+                .WithMany(u => u.Notifications)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
         
         modelBuilder.Entity<Item>().Ignore(i => i.DomainId); 
         

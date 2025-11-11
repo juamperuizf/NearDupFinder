@@ -163,6 +163,12 @@ namespace Repository.Migrations
                     b.Property<int>("CatalogueId")
                         .HasColumnType("int");
 
+                    b.Property<int>("IdA")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdB")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CatalogueId");

@@ -79,7 +79,7 @@ public class Catalogue
     public void DeleteItem(int itemId)
     {
         var item = GetItemOrThrow(itemId);
-        RemoveItemRelations(itemId);
+        RemoveItemRelations(item);
         _items.Remove(item);
     }
 
@@ -116,7 +116,24 @@ public class Catalogue
     private List<PairInfo> PairInfoListWithItem(Item item)
     {
         return Pairs
-            .Where(p => p.IdA == item.Id || p.IdB == item.Id)
+            .Where(p => (p.IdA == item.Id || p.IdB == item.Id))
+            .ToList();
+    }
+    private List<PairInfo> PairInfoListWithItemSameCluster(Cluster cluster)
+    {
+        return _pairs
+            .Where(p =>
+            {
+                var itemA = SearchItem(p.IdA);
+                var itemB = SearchItem(p.IdB);
+
+                if (itemA == null || itemB == null) return false;
+
+                var clusterA = FindCluster(itemA);
+                var clusterB = FindCluster(itemB);
+
+                return clusterA == cluster && clusterB == cluster;
+            })
             .ToList();
     }
 
@@ -124,11 +141,23 @@ public class Catalogue
     {
         List<PairInfo> pairsToDelete = PairInfoListWithItem(i);
 
+        DeleteItemFromPairs(pairsToDelete);
+    }
+    
+    public void DeleteItemFromPairInfoListSameCluster(Cluster cluster)
+    {
+        List<PairInfo> pairsToDelete = PairInfoListWithItemSameCluster(cluster);
+
+        DeleteItemFromPairs(pairsToDelete);
+    }
+    public void DeleteItemFromPairs(List<PairInfo> pairsToDelete)
+    {
         foreach (var pair in pairsToDelete)
         {
             DeletePairInfo(pair);
         }
     }
+
 
     public string ItemState(int id)
     {
@@ -170,8 +199,6 @@ public class Catalogue
             clusterA.AddMember(item);
 
         clusterA.SelectCanonicalItem();
-        clusterA.UpdateCanonicalAttributes();
-
         _clusters.Remove(clusterB);
     }
 
@@ -218,9 +245,8 @@ public class Catalogue
         return item;
     }
 
-    private void RemoveItemRelations(int itemId)
+    private void RemoveItemRelations(Item item)
     {
-        var item = GetItemOrThrow(itemId);
         DeleteItemFromPairInfoList(item);
         RemoveItemFromCluster(item);
     }
@@ -294,17 +320,38 @@ public class Catalogue
             throw new ArgumentException("Los ítems deben pertenecer al mismo catálogo");
     }
 
-    private void CreateClusterForItems(Item a, Item b)
+    private void  CreateClusterForItems(Item a, Item b)
     {
         var cluster = new Cluster(a, b);
         AddCluster(cluster);
-        DeleteItemFromPairInfoList(cluster.Canonical);
+        RemoveRedundantPairsAfterConfirm(cluster);
+    }
+    private void RemoveRedundantPairsAfterConfirm(Cluster cluster)
+    {
+        var canonical = cluster.Canonical;
+        var nonCanonicals = cluster.Members.Where(i => i.Id != canonical.Id).ToList();
+
+        var pairsToDelete = _pairs
+            .Where(p =>
+            {
+                var nc = nonCanonicals.FirstOrDefault(n => n.Id == p.IdA || n.Id == p.IdB);
+                if (nc == null) return false;
+                
+                int otherId = (p.IdA == nc.Id) ? p.IdB : p.IdA;
+                return _pairs.Any(pp =>
+                    (pp.IdA == canonical.Id && pp.IdB == otherId) ||
+                    (pp.IdB == canonical.Id && pp.IdA == otherId)
+                );
+            })
+            .ToList();
+        
+        DeleteItemFromPairs(pairsToDelete);
+        
     }
 
     private void AddItemToCluster(Cluster cluster, Item item)
     {
         cluster.AddMember(item);
-        DeleteItemFromPairInfoList(item);
     }
 
     public void ConfirmDuplicate(int idA, int idB)
@@ -317,14 +364,28 @@ public class Catalogue
         var clusterA = FindCluster(itemA);
         var clusterB = FindCluster(itemB);
 
-        if (clusterA == null && clusterB == null)
+        if (clusterA == null && clusterB == null){
             CreateClusterForItems(itemA, itemB);
+        }
         else if (clusterA != null && clusterB == null)
+        {
             AddItemToCluster(clusterA, itemB);
+            RemoveRedundantPairsAfterConfirm(clusterA);
+            DeleteItemFromPairInfoListSameCluster(clusterA);
+        }
         else if (clusterA == null && clusterB != null)
+        {
             AddItemToCluster(clusterB, itemA);
+            RemoveRedundantPairsAfterConfirm(clusterB);
+            DeleteItemFromPairInfoListSameCluster(clusterB);
+        }
         else if (clusterA != clusterB)
+        {
             MergeCluster(clusterA!, clusterB!);
+        RemoveRedundantPairsAfterConfirm(clusterA);
+        DeleteItemFromPairInfoListSameCluster(clusterA);
+        }
+        
     }
 
     public Cluster SearchClusterWithCanonicId(int id)

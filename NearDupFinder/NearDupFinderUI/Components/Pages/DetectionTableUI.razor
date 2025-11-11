@@ -86,7 +86,13 @@
         var catDto = _catalogues.FirstOrDefault(c => c.Title == d.CatalogueTitle);
         if (catDto == null) return;
         CatalogueServices.ConfirmDuplicate(catDto, d.Pair, currentUserEmail);
-        _pares.Remove(d);
+        var paresDeCat = CatalogueServices.GetAllPairInfos(catDto);
+        _pares.Clear();
+        foreach (var p in paresDeCat)
+        {
+           _pares.Add(new PairDisplay(catDto.Title, p));
+        }
+
         }
         catch (Exception ex)
         {

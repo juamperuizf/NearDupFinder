@@ -50,6 +50,8 @@ namespace Repository.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
+                    IdA = table.Column<int>(type: "int", nullable: false),
+                    IdB = table.Column<int>(type: "int", nullable: false),
                     CatalogueId = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>

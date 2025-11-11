@@ -12,7 +12,7 @@ using Repository;
 namespace Repository.Migrations
 {
     [DbContext(typeof(SqlContext))]
-    [Migration("20251110213009_Initial")]
+    [Migration("20251111004702_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
@@ -164,6 +164,12 @@ namespace Repository.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("CatalogueId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdA")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdB")
                         .HasColumnType("int");
 
                     b.HasKey("Id");

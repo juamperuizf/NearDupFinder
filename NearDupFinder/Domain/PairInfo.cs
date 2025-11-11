@@ -4,8 +4,8 @@ public class PairInfo
 {
     public int Id { get; set; } 
 
-    public int IdA { get; }
-    public int IdB { get;  }
+    public int IdA { get; private set; }
+    public int IdB { get; private set; }
     
     public double JaccardTitle { get; }
     public double JaccardDescription { get; }

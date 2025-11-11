@@ -18,18 +18,23 @@
 }
 
 <EditForm Model="@_catalogue" OnValidSubmit="OnSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
     <div class="form-group">
         <label for="title">Title</label>
-        <input type="text" class="form-control" id="title" @bind="_catalogue.Title" />
+        <InputText id="title" class="form-control" @bind-Value="_catalogue.Title" />
+        <ValidationMessage For="@(() => _catalogue.Title)" />
     </div>
+
     <div class="form-group">
         <label for="description">Description</label>
-        <input type="text" id="description" @bind="_catalogue.Description" class="form-control" />
+        <InputText id="description" class="form-control" @bind-Value="_catalogue.Description" />
+        <ValidationMessage For="@(() => _catalogue.Description)" />
     </div>
-    <div>
-        <button type="submit" class="btn btn-primary mt-2">Save</button>
-        <button type="button" class="btn btn-danger mt-2" @onclick="OnCancel">Cancel</button>
-        </div>
+
+    <button type="submit" class="btn btn-primary mt-2">Save</button>
+    <button type="button" class="btn btn-danger mt-2" @onclick="OnCancel">Cancel</button>
 </EditForm>
 </RoleGuard>
 

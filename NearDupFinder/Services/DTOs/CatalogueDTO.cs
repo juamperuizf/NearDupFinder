@@ -1,11 +1,15 @@
+using System.ComponentModel.DataAnnotations;
 using Domain;
 
 namespace Services.DTOs;
 
 public class CatalogueDto
 {
-    public string? Title { get; set; } = null!;
-    public string? Description { get; set; } = null!;
+    [Required(ErrorMessage = "Title is required")]
+    public string Title { get; set; } = "";
+
+    [Required(ErrorMessage = "Description is required")]
+    public string Description { get; set; } = "";
     
     public List<ClusterDto> Clusters { get; set; } = new();
     

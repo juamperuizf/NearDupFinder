@@ -79,7 +79,7 @@ public class Catalogue
     public void DeleteItem(int itemId)
     {
         var item = GetItemOrThrow(itemId);
-        RemoveItemRelations(itemId);
+        RemoveItemRelations(item);
         _items.Remove(item);
     }
 
@@ -245,9 +245,8 @@ public class Catalogue
         return item;
     }
 
-    private void RemoveItemRelations(int itemId)
+    private void RemoveItemRelations(Item item)
     {
-        var item = GetItemOrThrow(itemId);
         DeleteItemFromPairInfoList(item);
         RemoveItemFromCluster(item);
     }

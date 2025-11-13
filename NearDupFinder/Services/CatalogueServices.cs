@@ -237,6 +237,8 @@ public class CatalogueServices
         var catalogue = _repository.SearchCatalogue(catalogueDto.Title)
             ?? throw new NullReferenceException("Catalogue does not exist in database.");
 
+        catalogue.DiscardDuplicate(pairDto.IdA, pairDto.IdB);
+        
         _auditService.Log(
             actingUserEmail,
             "Discarded duplicate",

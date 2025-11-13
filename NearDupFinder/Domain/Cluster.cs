@@ -123,7 +123,7 @@ public class Cluster
     private static void ValidateSameCatalogue(Item a, Item b)
     {
         if (a.Catalogue != b.Catalogue)
-            throw new ArgumentException("Items must belong to the same catalogue");
+            throw new ArgumentException("Items must belong to the same catalogue.");
     }
 
     private string? GetLongestValue(Func<Item, string?> selector)

@@ -287,7 +287,7 @@ public class Catalogue
     private static void ValidateTitle(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
-            throw new ArgumentException("The title cant be empty.");
+            throw new ArgumentException("Title cant be empty.");
 
         if (value.Length > 120)
             throw new ArgumentException("Title cant have more than 120 characters.");

@@ -33,7 +33,7 @@ public class CatalogueTests
         Exception ex = Assert.ThrowsException<ArgumentException>(() => catalogue.Title = title);
     
         // Assert
-        Assert.AreEqual("El título no puede ser vacío", ex.Message);
+        Assert.AreEqual("Title cant be empty.", ex.Message);
     }
  
     [TestMethod]
@@ -47,7 +47,7 @@ public class CatalogueTests
         Exception ex = Assert.ThrowsException<ArgumentException>(() => catalogue.Title = title);
     
         //Assert
-        Assert.AreEqual("El título no puede tener más de 120 caracteres",ex.Message);
+        Assert.AreEqual("Title cant have more than 120 characters.",ex.Message);
     }
 
     [TestMethod]
@@ -61,7 +61,7 @@ public class CatalogueTests
         Exception ex = Assert.ThrowsException<ArgumentException>(() => catalogue.Description = description);
     
         //Assert
-        Assert.AreEqual("La descripción no puede tener más de 400 caracteres",ex.Message);
+        Assert.AreEqual("Description cant have more than 400 characters.",ex.Message);
     }
 
     
@@ -124,7 +124,7 @@ public class CatalogueTests
         var ex = Assert.ThrowsException<InvalidOperationException>(() => cat.DeleteCluster(cluster));
 
         //Assert
-        Assert.AreEqual("El cluster a eliminar no existe", ex.Message);
+        Assert.AreEqual("Cant eliminate cluster, it does not exist.", ex.Message);
     }
     
     [TestMethod]
@@ -212,7 +212,7 @@ public class CatalogueTests
     }
      
     [TestMethod]
-    public void CalculatePairInfoType_WhenScoreIs065_ShouldReturnPosibleDuplicado()
+    public void CalculatePairInfoType_WhenScoreIs065_ShouldReturnPosibleDuplicate()
     {
      
         // Arrange
@@ -223,12 +223,12 @@ public class CatalogueTests
         string result = detector.GetPairType(0.65);         
 
         // Assert
-        Assert.AreEqual("POSIBLE DUPLICADO",result);  
+        Assert.AreEqual("POSIBLE DUPLICATE",result);  
         
     }
     
     [TestMethod]
-    public void CalculatePairInfoType_WhenScoreIs075_ShouldReturnDuplicadoSugerido()
+    public void CalculatePairInfoType_WhenScoreIs075_ShouldReturnDuplicateSuggested()
     {
      
         // Arrange
@@ -239,12 +239,12 @@ public class CatalogueTests
         string result = detector.GetPairType(0.75);         
 
         // Assert
-        Assert.AreEqual("DUPLICADO SUGERIDO",result);   
+        Assert.AreEqual("DUPLICATE SUGGESTED",result);   
         
     }
     
     [TestMethod]
-    public void CalculatePairInfoType_WhenScoreIs059_ShouldReturnNoDuplicado()
+    public void CalculatePairInfoType_WhenScoreIs059_ShouldReturnNoDuplicate()
     {
      
         // Arrange
@@ -255,7 +255,7 @@ public class CatalogueTests
         string result = detector.GetPairType(0.59);         
 
         // Assert
-        Assert.AreEqual("NO DUPLICADO",result);   
+        Assert.AreEqual("NO DUPLICATE",result);   
         
     }
     
@@ -345,7 +345,7 @@ public class CatalogueTests
         Exception ex = Assert.ThrowsException<ArgumentException> (() => catalogue.CreatePairInfoForTests(itemA, itemB));
 
         // Assert
-        Assert.AreEqual("Los ítems deben pertenecer al mismo catálogo", ex.Message);
+        Assert.AreEqual("Items need to belong to the same catalogue.", ex.Message);
         
     }
     
@@ -371,7 +371,7 @@ public class CatalogueTests
         catalogue.AddPairInfo( pairInfo);
 
         Exception ex = Assert.ThrowsException<ArgumentException>(() => catalogue.AddPairInfo(pairInfo));
-        Assert.AreEqual("Pair already exists in catalogue", ex.Message);
+        Assert.AreEqual("Pair already exists in catalogue.", ex.Message);
     }
     
     [TestMethod]
@@ -382,7 +382,7 @@ public class CatalogueTests
         catalogue.AddItem(item);
 
         Exception ex = Assert.ThrowsException<ArgumentException>(() => catalogue.AddItem(item));
-        Assert.AreEqual("El ítem ya existe en el catálogo", ex.Message);
+        Assert.AreEqual("Item already exists in catalogue.", ex.Message);
     }
     
     
@@ -453,7 +453,7 @@ public class CatalogueTests
         Exception ex = Assert.ThrowsException<ArgumentException>(() => catalogue.DeleteItem(4));
 
         // Assert
-        Assert.AreEqual("No existe un ítem con el ID especificado", ex.Message);
+        Assert.AreEqual("No item exist with the specified ID.", ex.Message);
     }
 
      [TestMethod]
@@ -608,19 +608,16 @@ public class CatalogueTests
             // Arrange
             var catalogue = new Catalogue();
 
-            // Item con título largo → se convierte en canonical después del merge
             var itemCanonical = new Item("Titulo Larguisimo y geraned faeaef", "Descripcion muy larga y grand faea", catalogue,1 ,1, null, null, null);
             var itemWithBrand = new Item("A", "A", catalogue,1 ,1, null, null, "CategoriaQueNutre");
             var itemWithLongerBrand = new Item("B", "B", catalogue,1 ,1, "BrandQueNutre", null, null);
 
             var itemWithModel = new Item("C", "C", catalogue,1 ,1, null, null, null);
             var itemWithLongerModel = new Item("D", "Dos", catalogue,1 ,1, "BrandCorta", "ModeloQueNutre", null);
-
-            // Cluster A: contiene ítem con canonical futuro y algunos valores
+            
             var clusterA = new Cluster(itemCanonical, itemWithBrand);
             clusterA.AddMember(itemWithModel);
-
-            // Cluster B: contiene ítems con valores más largos
+            
             var clusterB = new Cluster(itemWithLongerBrand, itemWithLongerModel);
 
             // Act

@@ -107,7 +107,7 @@ public class User
             throw new ArgumentException("Email must contain fullstop.");
 
         if (ExceedsMaxLength(value))
-            throw new ArgumentException("Email cant have more than 50 characters");
+            throw new ArgumentException("Email cant have more than 50 characters.");
         
     }
     

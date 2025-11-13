@@ -32,7 +32,7 @@ public class Item
         set
         {
             ValidateRequired(value, "Title cant be empty.");
-            ValidateMaxLength(value, 120, "Title cant have more than 120 characters");
+            ValidateMaxLength(value, 120, "Title cant have more than 120 characters.");
             _title = value;
         }
     }
@@ -90,7 +90,7 @@ public class Item
         get => _stock;
         set
         {
-            ValidateStock(value, 0, "Stock cant be lower than 0");
+            ValidateStock(value, 0, "Stock cant be lower than 0.");
             _stock = value;
         }
     }
@@ -101,7 +101,7 @@ public class Item
         get => _stockUmbral;
         set
         {
-            ValidateStockUmbral(value, 0, "Stock umbral cant be lower than 0");
+            ValidateStockUmbral(value, 0, "Stock umbral cant be lower than 0.");
             _stockUmbral = value;
         }
     }

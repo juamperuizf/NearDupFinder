@@ -200,4 +200,25 @@ public class CatalogueListTest
         Assert.IsNotNull(result.Clusters); 
         Assert.IsNotNull(result.Pairs); 
     }
+    
+    [TestMethod]
+    public void UpdateCatalogue_WhenCatalogueExists_ShouldUpdateDescription()
+    {
+        // Arrange
+        _list.AddCatalogue(_catalogue);
+
+        string newDescription = "Descripción nueva.";
+        _catalogue.Description = newDescription;
+
+        // Act
+        _list.UpdateCatalogue(_catalogue);
+
+        // Assert
+       
+       Catalogue updated = _list.SearchCatalogue("Titulo");
+       
+        Assert.AreEqual(newDescription, updated.Description);
+        Assert.AreEqual(1, _list.Catalogues.Count); 
+    }
+    
 }

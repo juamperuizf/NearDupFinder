@@ -1,3 +1,4 @@
+using Domain;
 using Microsoft.EntityFrameworkCore;
 using Repository.SqlRepository;
 
@@ -11,6 +12,7 @@ public class CatalogueListTest
 {
     private ICatalogueList _list;
     private SqlContext _sqlContext;
+    private Catalogue  _catalogue;
 
     [TestInitialize]
     public void Setup()
@@ -20,6 +22,7 @@ public class CatalogueListTest
         _sqlContext = new SqlContext(optionBuilder.Options);
         _sqlContext.Database.EnsureDeleted();
         _list = new CatalogueRepository(_sqlContext);
+        _catalogue = new Catalogue ("t", "d");
     }
     
     [TestMethod]
@@ -42,13 +45,11 @@ public class CatalogueListTest
     {
         // Arrange
 
-        Domain.Catalogue c = new Domain.Catalogue();
-
         // Act
-        _list.AddCatalogue(c);
+        _list.AddCatalogue(_catalogue);
 
         // Assert
-        CollectionAssert.AreEqual(_list.Catalogues, new List<Domain.Catalogue> { c });
+        CollectionAssert.AreEqual(_list.Catalogues, new List<Catalogue> { _catalogue });
 
     }
     
@@ -57,15 +58,14 @@ public class CatalogueListTest
     {
 
         // Arrange
-
-        Domain.Catalogue c = new Domain.Catalogue("titulo", "desc");
-        _list.AddCatalogue(c);
+        
+        _list.AddCatalogue(_catalogue);
 
         // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.AddCatalogue(c));
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.AddCatalogue(_catalogue));
 
         // Assert
-        Assert.AreEqual("El catalogue ya fue agregado a la lista", ex.Message);
+        Assert.AreEqual("Catalogue already exists in the database.", ex.Message);
 
     }
     
@@ -76,18 +76,17 @@ public class CatalogueListTest
         //Act
         Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.AddCatalogue(null));
         //Assert
-        Assert.AreEqual("El catalogue no puede ser nulo", ex.Message);
+        Assert.AreEqual("Catalogue cant be null.", ex.Message);
     }
     
     [TestMethod]
     public void SearchCatalogue_WhenCatalogueExists_ShouldBeReturned()
     {
         // Arrange
-
-        Domain.Catalogue cat = new Domain.Catalogue();
-        Domain.Catalogue c1 = new Domain.Catalogue("titulo1", "desc");
-        Domain.Catalogue c2 = new Domain.Catalogue("titulo2", "desc");
-        Domain.Catalogue c3 = new Domain.Catalogue("titulo3", "desc");
+        
+        Catalogue c1 = new Catalogue("titulo1", "desc");
+        Catalogue c2 = new Catalogue("titulo2", "desc");
+        Catalogue c3 = new Catalogue("titulo3", "desc");
 
         _list.AddCatalogue(c1);
         _list.AddCatalogue(c2);
@@ -106,8 +105,8 @@ public class CatalogueListTest
     public void SearchCatalogue_WhenCatalogueDoesNotExist_ShouldReturnNull()
     {
         // Arrange
-        Domain.Catalogue c = new Domain.Catalogue("titulo", "desc");
-        _list.AddCatalogue(c);
+        
+        _list.AddCatalogue(_catalogue);
 
         // Act
         // Assert
@@ -126,9 +125,9 @@ public class CatalogueListTest
         // Arrange
 
         
-        Domain.Catalogue c1 = new Domain.Catalogue("titulo1", "desc");
-        Domain.Catalogue c2 = new Domain.Catalogue("titulo2", "desc");
-        Domain.Catalogue c3 = new Domain.Catalogue("titulo3", "desc");
+        Catalogue c1 = new Catalogue("titulo1", "desc");
+        Catalogue c2 = new Catalogue("titulo2", "desc");
+        Catalogue c3 = new Catalogue("titulo3", "desc");
 
         _list.AddCatalogue(c1);
         _list.AddCatalogue(c2);
@@ -150,9 +149,9 @@ public class CatalogueListTest
         // Arrange
 
         
-        Domain.Catalogue c1 = new Domain.Catalogue("titulo1", "desc");
-        Domain.Catalogue c2 = new Domain.Catalogue("titulo2", "desc");
-        Domain.Catalogue c3 = new Domain.Catalogue("titulo3", "desc");
+        Catalogue c1 = new Catalogue("titulo1", "desc");
+        Catalogue c2 = new Catalogue("titulo2", "desc");
+        Catalogue c3 = new Catalogue("titulo3", "desc");
 
         _list.AddCatalogue(c1);
         _list.AddCatalogue(c2);
@@ -162,14 +161,14 @@ public class CatalogueListTest
         Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.DeleteCatalogue("EsteTituloNoExiste"));
 
         // Assert
-        Assert.AreEqual("No existe un catalogue con el titulo especificado", ex.Message);
+        Assert.AreEqual("No catalogue exists with that title.", ex.Message);
     }
     
     [TestMethod]
     public void DeleteCatalogue_WhenAllCataloguesDeleted_ShouldLeaveEmptyList()
     {
-        Domain.Catalogue c1 = new Domain.Catalogue("t1", "d1");
-        Domain.Catalogue c2 = new Domain.Catalogue("t2", "d2");
+        Catalogue c1 = new Catalogue("t1", "d1");
+        Catalogue c2 = new Catalogue("t2", "d2");
         _list.AddCatalogue(c1);
         _list.AddCatalogue(c2);
 

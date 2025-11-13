@@ -216,4 +216,14 @@ public class UserListTests
         Assert.AreEqual(0, _list.Users.Count);
     }
     
+    [TestMethod]
+    public void DeleteUser_WhenUserIsNull_ShouldThrowException()
+    {
+        // Arrange 
+        //Act
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.DeleteUser(null));
+        //Assert
+        Assert.AreEqual("No existe un user con el email especificado", ex.Message);
+    }
+    
 }

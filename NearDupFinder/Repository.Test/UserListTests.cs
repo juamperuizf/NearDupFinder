@@ -223,7 +223,7 @@ public class UserListTests
         //Act
         Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.DeleteUser(null));
         //Assert
-        Assert.AreEqual("No existe un user con el email especificado", ex.Message);
+        Assert.AreEqual("No user exists with that email.", ex.Message);
     }
     
     [TestMethod]
@@ -261,7 +261,7 @@ public class UserListTests
         Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.UpdateUser(null));
 
         // Assert
-        Assert.AreEqual("El user no puede ser nulo", ex.Message);
+        Assert.AreEqual("User cant be null.", ex.Message);
     }
     
     [TestMethod]

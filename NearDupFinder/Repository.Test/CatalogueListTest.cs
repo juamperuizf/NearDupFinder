@@ -1,7 +1,6 @@
 using Domain;
 using Microsoft.EntityFrameworkCore;
 using Repository.SqlRepository;
-using Domain;
 
 namespace Repository.Test;
 using Repository.Interfaces;
@@ -37,7 +36,7 @@ public class CatalogueListTest
 
         // Assert
         Assert.IsNotNull(_list);
-        CollectionAssert.AreEquivalent(_list.Catalogues, new List<Domain.Catalogue>());
+        CollectionAssert.AreEquivalent(_list.Catalogues, new List<Catalogue>());
 
     }
     
@@ -50,7 +49,7 @@ public class CatalogueListTest
         _list.AddCatalogue(_catalogue);
 
         // Assert
-        CollectionAssert.AreEquivalent(_list.Catalogues, new List<Domain.Catalogue> { _catalogue });
+        CollectionAssert.AreEquivalent(_list.Catalogues, new List<Catalogue> { _catalogue });
 
     }
     
@@ -185,7 +184,7 @@ public class CatalogueListTest
         
         _list.AddCatalogue(_catalogue); 
         
-        var trackedCatalogue = _list.SearchCatalogue("Titulo");
+        var trackedCatalogue = _list.SearchCatalogue("t");
     
        
         var item = new Item("itemA", "desc", trackedCatalogue, 10.0, 5); 
@@ -194,7 +193,7 @@ public class CatalogueListTest
         _sqlContext.SaveChanges();
     
         // Act
-        var result = _list.SearchCatalogue("Titulo");
+        var result = _list.SearchCatalogue("t");
 
         // Assert
         Assert.IsNotNull(result);
@@ -218,7 +217,7 @@ public class CatalogueListTest
 
         // Assert
        
-       Catalogue updated = _list.SearchCatalogue("Titulo");
+       Catalogue updated = _list.SearchCatalogue("t");
        
         Assert.AreEqual(newDescription, updated.Description);
         Assert.AreEqual(1, _list.Catalogues.Count); 
@@ -232,7 +231,7 @@ public class CatalogueListTest
         Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.UpdateCatalogue(null));
 
         // Assert
-        Assert.AreEqual("El catalogue no puede ser nulo", ex.Message);
+        Assert.AreEqual("Catalogue cant be null.", ex.Message);
     }
     
 }

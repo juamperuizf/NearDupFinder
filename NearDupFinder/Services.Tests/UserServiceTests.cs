@@ -59,7 +59,7 @@ namespace Services.Tests
         public void CreateUserService_WithNullRepository_ShouldThrowException()
         {
             var ex = Assert.ThrowsException<ArgumentException>(() => new UserService(null, _auditService));
-            Assert.AreEqual("El repositorio no puede ser nulo", ex.Message);
+            Assert.AreEqual("Repository cant be null.", ex.Message);
         }
         
         [TestMethod]
@@ -83,7 +83,7 @@ namespace Services.Tests
             Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.AddUser(_user1));
 
             // Assert
-            Assert.AreEqual("El user ya fue agregado a la lista", ex.Message);
+            Assert.AreEqual("User already in database.", ex.Message);
 
         }
  
@@ -93,7 +93,7 @@ namespace Services.Tests
             //Act
             Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.AddUser(null));
             //Assert
-            Assert.AreEqual("El user no puede ser nulo", ex.Message);
+            Assert.AreEqual("User cant be null.", ex.Message);
         }
 
         
@@ -166,7 +166,7 @@ namespace Services.Tests
             Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.DeleteUser("mail@mail.com",admin.Email));
 
             // Assert
-            Assert.AreEqual("No existe un user con el Email especificado", ex.Message);
+            Assert.AreEqual("No user with that email exists.", ex.Message);
         }
         
         [TestMethod]
@@ -228,7 +228,7 @@ namespace Services.Tests
 
 
             // Assert
-            Assert.AreEqual(ex.Message, "Solo un admin puede crear usuarios" );
+            Assert.AreEqual(ex.Message, "Only a admin can create user." );
             }
         
         [TestMethod]
@@ -270,7 +270,7 @@ namespace Services.Tests
                 Assert.ThrowsException<UnauthorizedAccessException>(() => _service.EditUser(_dto, newPassword, false, sup.Email));
             
             //Assert
-            Assert.AreEqual(ex.Message, "Solo un admin puede editar usuarios");
+            Assert.AreEqual(ex.Message, "Only a admin can edit user.");
     }
         [TestMethod]
         public void EditUser_WhenUserDoesNotExist_ShouldThrowException()
@@ -287,7 +287,7 @@ namespace Services.Tests
             Exception ex = Assert.ThrowsException<ArgumentException>(() => _service.EditUser(dto, newPassword,false, admin.Email));
             
             //Assert
-            Assert.AreEqual("No se encontró el usuario a editar", ex.Message);
+            Assert.AreEqual("User to edit not found.", ex.Message);
         }
         
         [TestMethod]
@@ -326,7 +326,7 @@ namespace Services.Tests
             );
 
             // Assert
-            Assert.AreEqual("Contraseña incorrecta", ex.Message);
+            Assert.AreEqual("Incorrect password.", ex.Message);
         }
         
         [TestMethod]
@@ -342,12 +342,12 @@ namespace Services.Tests
             );
 
             Exception ex2 = Assert.ThrowsException<ArgumentException>(() =>
-                    _service.Login("user@example.com", "   ") // solo espacios
+                    _service.Login("user@example.com", "   ") 
             );
 
             // Assert
-            Assert.AreEqual("Email y contraseña son requeridos", ex1.Message);
-            Assert.AreEqual("Email y contraseña son requeridos", ex2.Message);
+            Assert.AreEqual("Email and password are required.", ex1.Message);
+            Assert.AreEqual("Email and password are required.", ex2.Message);
         }
         [TestMethod]
         public void Login_WhenUserNotFound_ShouldThrowArgumentException()
@@ -362,7 +362,7 @@ namespace Services.Tests
             );
 
             // Assert
-            Assert.AreEqual("Usuario no encontrado", ex.Message);
+            Assert.AreEqual("User not found.", ex.Message);
         }
         [TestMethod]
         public void Login_WhenUserMustChangePassword_ShouldThrowException()
@@ -382,7 +382,7 @@ namespace Services.Tests
             Exception ex = Assert.ThrowsException<UnauthorizedAccessException>(() => _service.Login(email, password));
            
             //Assert
-            Assert.AreEqual("Debe cambiar la contraseña antes de ingresar", ex.Message);
+            Assert.AreEqual("Should change password before accesing system.", ex.Message);
         }
         
         [TestMethod]
@@ -421,14 +421,14 @@ namespace Services.Tests
             );
 
             // Assert
-            Assert.AreEqual("Debe ingresar la nueva contraseña en ambos campos", ex.Message);
+            Assert.AreEqual("Should add new password in both fields.", ex.Message);
 
            
             ex = Assert.ThrowsException<ArgumentException>(() =>
                 _service.ChangePassword(user.Email, "SomePassword", "")
             );
 
-            Assert.AreEqual("Debe ingresar la nueva contraseña en ambos campos", ex.Message);
+            Assert.AreEqual("Should add new password in both fields.", ex.Message);
         }
         
         
@@ -449,7 +449,7 @@ namespace Services.Tests
             );
 
             // Assert
-            Assert.AreEqual("Las nuevas contraseñas no coinciden", ex.Message);
+            Assert.AreEqual("Passwords do not match.", ex.Message);
         }
         [TestMethod]
         public void EditUser_CannotChangeLastAdminToSupervisor_ShouldThrowException()
@@ -473,7 +473,7 @@ namespace Services.Tests
             );
 
             // Assert
-            Assert.AreEqual("No se puede cambiar el rol del último admin a supervisor", ex.Message);
+            Assert.AreEqual("Cant take away last admin role.", ex.Message);
         }
         
         [TestMethod]

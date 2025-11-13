@@ -237,15 +237,10 @@ public class CatalogueServices
         var catalogue = _repository.SearchCatalogue(catalogueDto.Title)
             ?? throw new NullReferenceException("Catalogue does not exist in database.");
 
-        var pair = FindPairInfo(pairDto, catalogue)
-            ?? throw new ArgumentException("Pair does not belong to catalogue.");
-        
-        catalogue.DeletePairInfo(pair);
-        
         _auditService.Log(
             actingUserEmail,
             "Discarded duplicate",
-            $"Discarded duplicate of item '{pair.IdA}' and '{pair.IdB}' in catalogue '{catalogue.Title}'."
+            $"Discarded duplicate of item '{pairDto.IdA}' and '{pairDto.IdB}' in catalogue '{catalogue.Title}'."
         );
         _repository.UpdateCatalogue(catalogue);
 
@@ -282,13 +277,7 @@ public class CatalogueServices
     {
         return _repository.SearchCatalogue(title);
     }
-    private static PairInfo? FindPairInfo(PairInfoDto pairDto, Catalogue catalogue)
-    {
-        var pair = catalogue.Pairs.Find(p =>
-            (p.IdA == pairDto.IdA && p.IdB == pairDto.IdB) ||
-            (p.IdA == pairDto.IdB && p.IdB == pairDto.IdA));
-        return pair;
-    }
+    
     
     private static string Normalize(string? text)
     {

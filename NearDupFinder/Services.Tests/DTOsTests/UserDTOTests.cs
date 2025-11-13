@@ -72,10 +72,9 @@ namespace Services.Tests.DTOsTests
             Assert.AreEqual("Perez", dtos[0].Surname);
             Assert.AreEqual("juan@mail.com", dtos[0].Email);
             Assert.AreEqual(birthDate, dtos[0].BirthDate);
-            Assert.IsFalse(dtos[0].IsAdmin); // Supervisor no es admin
-
-            Assert.IsTrue(dtos[1].IsAdmin);  // Admin
-            Assert.IsTrue(dtos[2].IsAdmin);  // AdminSupervisor
+            Assert.IsFalse(dtos[0].IsAdmin); 
+            Assert.IsTrue(dtos[1].IsAdmin);  
+            Assert.IsTrue(dtos[2].IsAdmin); 
         }
     }
 }

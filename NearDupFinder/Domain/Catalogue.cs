@@ -355,6 +355,9 @@ public class Catalogue
 
         var clusterA = FindCluster(itemA);
         var clusterB = FindCluster(itemB);
+        var pair = FindPairInfo(idA, idB)
+                   ?? throw new ArgumentException("Pair does not belong to catalogue.");
+        DeletePairInfo(pair);
 
         if (clusterA == null && clusterB == null){
             CreateClusterForItems(itemA, itemB);
@@ -380,10 +383,26 @@ public class Catalogue
         
     }
 
+    public void DiscardDuplicate(int idA, int idB)
+    {
+        var pair = FindPairInfo(idA, idB)
+                   ?? throw new ArgumentException("Pair does not belong to catalogue.");
+        DeletePairInfo(pair);
+        
+    }
+
     public Cluster SearchClusterWithCanonicId(int id)
     {
        return  Clusters
             .FirstOrDefault(c => c.Canonical.Id == id);
+    }
+    
+    private PairInfo? FindPairInfo(int idA, int idB)
+    {
+        var pair = Pairs.Find(p =>
+            (p.IdA == idA && p.IdB == idB) ||
+            (p.IdA == idB && p.IdB == idA));
+        return pair;
     }
     
 }

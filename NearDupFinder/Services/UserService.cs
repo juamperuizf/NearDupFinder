@@ -14,7 +14,7 @@ public class UserService
     public UserService(IUserList repository, AuditService auditService)
     {
         if (repository == null)
-            throw new ArgumentException("Repository cant be null");
+            throw new ArgumentException("Repository cant be null.");
 
         _repository = repository;
         _auditService = auditService;
@@ -110,7 +110,7 @@ public class UserService
     public void ChangePassword(string email, string newPassword, string confirmPassword)
     {
         if (string.IsNullOrWhiteSpace(newPassword) || string.IsNullOrWhiteSpace(confirmPassword))
-            throw new ArgumentException("Shoould add new password in both fields.");
+            throw new ArgumentException("Should add new password in both fields.");
         
         if (newPassword != confirmPassword)
             throw new ArgumentException("Passwords do not match.");
@@ -136,7 +136,7 @@ public class UserService
     private void ValidateAdminPrivileges(User actingUser, string action)
     {
         if (!actingUser.IsAdmin())
-            throw new UnauthorizedAccessException($"Only a admin can {action} .");
+            throw new UnauthorizedAccessException($"Only a admin can {action}.");
     }
     private void ValidateNullUser(User user)
     {

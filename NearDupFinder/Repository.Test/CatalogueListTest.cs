@@ -221,4 +221,15 @@ public class CatalogueListTest
         Assert.AreEqual(1, _list.Catalogues.Count); 
     }
     
+    [TestMethod]
+    public void UpdateCatalogue_WhenCatalogueIsNull_ShouldThrowException()
+    {
+        // Arrange
+        // Act
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.UpdateCatalogue(null));
+
+        // Assert
+        Assert.AreEqual("El catalogue no puede ser nulo", ex.Message);
+    }
+    
 }

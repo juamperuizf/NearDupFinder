@@ -14,7 +14,7 @@ public class UserService
     public UserService(IUserList repository, AuditService auditService)
     {
         if (repository == null)
-            throw new ArgumentException("El repositorio no puede ser nulo");
+            throw new ArgumentException("Repository cant be null.");
 
         _repository = repository;
         _auditService = auditService;
@@ -25,7 +25,7 @@ public class UserService
     public User CreateUser(UserDto dto, string password, string actingUserEmail)
     {
         User actingUser = SearchUser(actingUserEmail);
-        ValidateAdminPrivileges(actingUser, "crear usuarios");
+        ValidateAdminPrivileges(actingUser, "create user");
         
         User user = dto.ToDomain(password);
         User newUser = new User(user.Name, user.Surname, user.Email, user.BirthDate, password, user.Roles);
@@ -50,7 +50,7 @@ public class UserService
     public User EditUser(UserDto dto, string password, bool passwordChanged, string actingUserEmail)
     {
         var actingUser = SearchUser(actingUserEmail);
-        ValidateAdminPrivileges(actingUser, "editar usuarios");
+        ValidateAdminPrivileges(actingUser, "edit user");
 
         var existingUser = GetExistingUser(dto);
 
@@ -80,7 +80,7 @@ public class UserService
     public void DeleteUser(string email,string actingUserEmail)
     {
         var actingUser = SearchUser(actingUserEmail);
-        ValidateAdminPrivileges(actingUser, "eliminar usuarios");
+        ValidateAdminPrivileges(actingUser, "elminate user");
         
         User user = ValidateReturnUserExistsWithEmail(email);
        ValidateLastAdmin(user);
@@ -94,26 +94,26 @@ public class UserService
     public User Login(string email, string password)
     {
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
-            throw new ArgumentException("Email y contraseña son requeridos");
+            throw new ArgumentException("Email and password are required.");
         
         User user = SearchUser(email)
-           ?? throw new ArgumentException("Usuario no encontrado");
+           ?? throw new ArgumentException("User not found.");
 
         if (user.Password != User.HashPassword(password))
-            throw new UnauthorizedAccessException("Contraseña incorrecta");
+            throw new UnauthorizedAccessException("Incorrect password.");
         
         if (user.MustChangePassword)
-            throw new UnauthorizedAccessException("Debe cambiar la contraseña antes de ingresar");
+            throw new UnauthorizedAccessException("Should change password before accesing system.");
         
         return user;
     }
     public void ChangePassword(string email, string newPassword, string confirmPassword)
     {
         if (string.IsNullOrWhiteSpace(newPassword) || string.IsNullOrWhiteSpace(confirmPassword))
-            throw new ArgumentException("Debe ingresar la nueva contraseña en ambos campos");
+            throw new ArgumentException("Should add new password in both fields.");
         
         if (newPassword != confirmPassword)
-            throw new ArgumentException("Las nuevas contraseñas no coinciden");
+            throw new ArgumentException("Passwords do not match.");
 
         User user = SearchUser(email);
         user.Password = newPassword;
@@ -136,31 +136,31 @@ public class UserService
     private void ValidateAdminPrivileges(User actingUser, string action)
     {
         if (!actingUser.IsAdmin())
-            throw new UnauthorizedAccessException($"Solo un admin puede {action}");
+            throw new UnauthorizedAccessException($"Only a admin can {action}.");
     }
     private void ValidateNullUser(User user)
     {
         if (user == null)
-            throw new ArgumentException("El user no puede ser nulo");
+            throw new ArgumentException("User cant be null.");
     }
     private void ValidateDuplicateUser(User user)
     {
         User userNull = SearchUser(user.Email);
         
         if (userNull != null)
-            throw new ArgumentException("El user ya fue agregado a la lista");
+            throw new ArgumentException("User already in database.");
     }
     private User ValidateReturnUserExistsWithEmail(string email)
     {
         User user = SearchUser(email)
-                    ?? throw new ArgumentException("No existe un user con el Email especificado");
+                    ?? throw new ArgumentException("No user with that email exists.");
         
         return user;   
     }
     private User GetExistingUser(UserDto dto)
     {
         var existingUser = SearchUser(dto.Email)
-            ?? throw new ArgumentException("No se encontró el usuario a editar");
+            ?? throw new ArgumentException("User to edit not found.");
         
         return existingUser;
     }
@@ -173,7 +173,7 @@ public class UserService
 
         bool isRemovingAdminRole = !dto.IsAdmin;
         if (totalAdmins == 1 && isRemovingAdminRole)
-            throw new InvalidOperationException("No se puede cambiar el rol del último admin a supervisor");
+            throw new InvalidOperationException("Cant take away last admin role.");
     }
     private int GetAdminCount()
     {

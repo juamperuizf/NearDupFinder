@@ -6,13 +6,13 @@ public class ItemDto
 {
     public int Id { get; set; }
 
-    [Required(ErrorMessage = "El título es obligatorio")]
+    [Required(ErrorMessage = "Title is required")]
     public string Title { get; set; }
 
-    [Required(ErrorMessage = "La descripción es obligatoria")]
+    [Required(ErrorMessage = "Description is required")]
     public string Description { get; set; }
 
-    [Required(ErrorMessage = "El catálogo es obligatorio")]
+    [Required(ErrorMessage = "Catalogue is required")]
     public string CatalogueTitle { get; set; }
     
     public double Price { get; set; }

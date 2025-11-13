@@ -22,7 +22,7 @@ public class CatalogueServices
     
     public void CreateCatalogue(CatalogueDto dto)
     {
-        ValidateNotNull(dto, "El catálogo no puede ser nulo");
+        ValidateNotNull(dto, "Catalogue to create cant be null.");
 
         var catalogue = dto.ToDomain();
         _repository.AddCatalogue(catalogue);
@@ -30,10 +30,10 @@ public class CatalogueServices
 
     public void EditCatalogue(CatalogueDto dto, string oldTitle)
     {
-        ValidateNotNull(dto, "El catálogo no puede ser nulo");
+        ValidateNotNull(dto, "Catalogue to edit cant be null.");
 
         var existingCatalogue = GetCatalogueByTitle(oldTitle)
-            ?? throw new NullReferenceException("No existe un catálogo con el título especificado");
+            ?? throw new NullReferenceException("No catalogue exists with that title.");
 
         existingCatalogue.Title = dto.Title;
         existingCatalogue.Description = dto.Description;
@@ -42,7 +42,7 @@ public class CatalogueServices
 
     public void DeleteCatalogue(CatalogueDto dto)
     {
-        ValidateNotNull(dto, "El catálogo a eliminar no puede ser nulo");
+        ValidateNotNull(dto, "Catalogue to delete cant be null.");
 
         _repository.DeleteCatalogue(dto.Title);
     }
@@ -57,7 +57,7 @@ public class CatalogueServices
     public CatalogueDto? SearchCatalogueDto(string title)
     {
         if (string.IsNullOrWhiteSpace(title))
-            throw new ArgumentException("El título no puede ser vacío");
+            throw new ArgumentException("Title cant be empty or null.");
 
         var catalogue = GetCatalogueByTitle(title);
         return catalogue == null ? null : CatalogueDto.ToDto(catalogue);
@@ -83,7 +83,7 @@ public class CatalogueServices
     public Item CreateItem(ItemDto dto, string actingUserEmail)
     {
         var catalogue = GetCatalogueByTitle(dto.CatalogueTitle)
-                        ?? throw new NullReferenceException("El catálogo no existe");
+                        ?? throw new NullReferenceException("Catalogue does not exist.");
 
         var creator = _userRepository.Users.FirstOrDefault(u => u.Email == actingUserEmail);
         
@@ -120,7 +120,7 @@ public class CatalogueServices
     public Item EditItem(ItemDto dto, string catalogueTitle, string actingUserEmail)
     {
         var catalogue = GetCatalogueByTitle(catalogueTitle)
-                        ?? throw new NullReferenceException("El catálogo no existe");
+                        ?? throw new NullReferenceException("Catalogue does not exist in database.");
 
         var updatedItem = catalogue.EditItem(dto.Id, dto.Title, dto.Description,
             catalogue, dto.Price, dto.Stock, dto.Brand, dto.Model, dto.Category, dto.ImageBase64);
@@ -138,7 +138,7 @@ public class CatalogueServices
     public void DeleteItem(int id, string catalogueTitle, string actingUserEmail)
     {
         var catalogue = GetCatalogueByTitle(catalogueTitle)
-                        ?? throw new NullReferenceException("El catálogo no existe");
+                        ?? throw new NullReferenceException("Catalogue does not exist in database.");
 
         catalogue.DeleteItem(id);
         _auditService.Log(
@@ -153,7 +153,7 @@ public class CatalogueServices
     public List<ItemDto> GetItemsFromCatalogue(string catalogueTitle)
     {
         var catalogue = GetCatalogueByTitle(catalogueTitle)
-                        ?? throw new NullReferenceException("El catálogo no existe");
+                        ?? throw new NullReferenceException("Catalogue does not exist in database.");
 
         return ItemDto.GetAllItemDto(catalogue.Items);
     }
@@ -191,10 +191,10 @@ public class CatalogueServices
 
     public List<PairInfoDto> GetAllPairInfos(CatalogueDto dto)
     {
-        ValidateNotNull(dto, "El catálogo no puede ser nulo");
+        ValidateNotNull(dto, "Catalogue cant be null.");
 
         var catalogue = GetCatalogueByTitle(dto.Title)
-                        ?? throw new NullReferenceException("El catálogo no existe");
+                        ?? throw new NullReferenceException("Catalogue does not exist in database.");
 
         return catalogue.Pairs
             .Select(PairInfoDto.ToDto)
@@ -203,7 +203,7 @@ public class CatalogueServices
     
     public PairInfoDto? GetPairInfo(CatalogueDto catDto, int idA, int idB)
     {
-        ValidateNotNull(catDto, "El catálogo no puede ser nulo");
+        ValidateNotNull(catDto, "Catalogue cant be null.");
 
         return GetAllPairInfos(catDto)
             .FirstOrDefault(p =>
@@ -213,10 +213,10 @@ public class CatalogueServices
     
     public void ConfirmDuplicate(CatalogueDto catDto, PairInfoDto pairDto, string actingUserEmail)
     {
-        ValidateNotNull(catDto, "El catálogo no puede ser nulo");
+        ValidateNotNull(catDto, "Catalogue cant be null.");
 
         var catalogue = _repository.SearchCatalogue(catDto.Title)
-                        ?? throw new NullReferenceException("El catálogo no existe");
+                        ?? throw new NullReferenceException("Catalogue does not exist in database.");
 
         catalogue.ConfirmDuplicate(pairDto.IdA, pairDto.IdB);
         
@@ -232,20 +232,15 @@ public class CatalogueServices
 
     public void DiscardDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto, string actingUserEmail)
     {
-        ValidateNotNull(catalogueDto, "El catálogo no puede ser nulo");
+        ValidateNotNull(catalogueDto, "Catalogue cant be null.");
 
         var catalogue = _repository.SearchCatalogue(catalogueDto.Title)
-            ?? throw new NullReferenceException("El catálogo no existe");
+            ?? throw new NullReferenceException("Catalogue does not exist in database.");
 
-        var pair = FindPairInfo(pairDto, catalogue)
-            ?? throw new ArgumentException("El par no existe en el catálogo.");
-        
-        catalogue.DeletePairInfo(pair);
-        
         _auditService.Log(
             actingUserEmail,
             "Discarded duplicate",
-            $"Discarded duplicate of item '{pair.IdA}' and '{pair.IdB}' in catalogue '{catalogue.Title}'."
+            $"Discarded duplicate of item '{pairDto.IdA}' and '{pairDto.IdB}' in catalogue '{catalogue.Title}'."
         );
         _repository.UpdateCatalogue(catalogue);
 
@@ -282,13 +277,7 @@ public class CatalogueServices
     {
         return _repository.SearchCatalogue(title);
     }
-    private static PairInfo? FindPairInfo(PairInfoDto pairDto, Catalogue catalogue)
-    {
-        var pair = catalogue.Pairs.Find(p =>
-            (p.IdA == pairDto.IdA && p.IdB == pairDto.IdB) ||
-            (p.IdA == pairDto.IdB && p.IdB == pairDto.IdA));
-        return pair;
-    }
+    
     
     private static string Normalize(string? text)
     {
@@ -340,15 +329,15 @@ public class CatalogueServices
     public void EvaluateStockThreshold(string catalogueTitle, int itemId)
     {
         var catalogue = GetCatalogueByTitle(catalogueTitle)
-                        ?? throw new NullReferenceException("El catálogo no existe");
+                        ?? throw new NullReferenceException("Catalogue does not exist in database.");
 
         var item = catalogue.SearchItem(itemId)
-                   ?? throw new NullReferenceException("El ítem no existe");
+                   ?? throw new NullReferenceException("Item does not belong to catalogue.");
 
         if (item.Stock < item.StockUmbral)
         {
             var supervisor = item.CreatedBy
-                             ?? throw new NullReferenceException("No existe creador asociado al item");
+                             ?? throw new NullReferenceException("No author recorded for the item.");
             
             var notification = new Notification(supervisor, item);
 

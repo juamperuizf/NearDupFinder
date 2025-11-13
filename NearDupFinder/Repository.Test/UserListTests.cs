@@ -226,4 +226,31 @@ public class UserListTests
         Assert.AreEqual("No existe un user con el email especificado", ex.Message);
     }
     
+    [TestMethod]
+    public void UpdateUser_WhenUserExists_ShouldUpdateName()
+    {
+        // Arrange
+        User user = new User
+        {
+            Name = "TestName",
+            Surname = "TestSurname",
+            Email = "test@mail.com",
+            Password = "Password.1", 
+            BirthDate = new DateTime(2000, 1, 1),
+            Roles = {UserRoles.Admin,  UserRoles.Supervisor}
+        };
+        _list.AddUser(user);
+        
+        string newName = "nuevo";
+        user.Name = newName; 
+
+        // Act
+        _list.UpdateUser(user);
+
+        // Assert
+        User updated = _list.SearchUser("test@mail.com");
+        Assert.AreEqual(newName, updated.Name);
+        Assert.AreEqual(1, _list.Users.Count);
+    }
+    
 }

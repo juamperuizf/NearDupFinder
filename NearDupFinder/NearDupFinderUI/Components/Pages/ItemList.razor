@@ -14,15 +14,15 @@
 
     <div class="mb-3 d-flex gap-3 align-items-end">
         <div>
-            <label class="form-label">Buscar</label>
-            <input class="form-control" @bind="_searchText" placeholder="Título o descripción..." />
+            <label class="form-label">Search</label>
+            <input class="form-control" @bind="_searchText" placeholder="Title or description..." />
         </div>
 
 
         <div>
             <label class="form-label">Categoría</label>
             <select class="form-select" @bind="_selectedCategory">
-                <option value="">Todas</option>
+                <option value="">All</option>
                 @foreach (var cat in _categories)
                 {
                     <option value="@cat">@cat</option>
@@ -31,7 +31,7 @@
         </div>
 
 
-        <button class="btn btn-primary" @onclick="ApplyFilters">Buscar</button>
+        <button class="btn btn-primary" @onclick="ApplyFilters">Search</button>
         <button type="button" class="btn btn-success" @onclick="CreateItem">
             Create
         </button>
@@ -58,7 +58,6 @@
                 <th>Stock</th>
                 <th>Image</th>
                 <th>State</th>
-                <th></th>
             </tr>
             </thead>
             <tbody>
@@ -158,7 +157,7 @@
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error al eliminar: {ex.Message}");
+            Console.WriteLine($"Error at eliminating: {ex.Message}");
         }
     }
 

@@ -27,7 +27,6 @@ else
             <th>Email</th>
             <th>Birth Date</th>
             <th>Role</th>
-            <th></th>
         </tr>
         </thead>
         <tbody>
@@ -84,7 +83,7 @@ public record RoleBadge(string Name, string CssClass);
         var badges = new List<RoleBadge>();
         if (user.IsAdmin)
         {
-            badges.Add(new RoleBadge("Administrador", "badge bg-danger"));
+            badges.Add(new RoleBadge("Administrator", "badge bg-danger"));
         }
         if (user.IsSupervisor)
         {
@@ -107,7 +106,7 @@ public record RoleBadge(string Name, string CssClass);
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error al eliminar: {ex.Message}");
+            Console.WriteLine($"Error at eliminating: {ex.Message}");
         }
     }
     private void CreateUser()
@@ -121,6 +120,6 @@ public record RoleBadge(string Name, string CssClass);
     }
     private void GoBack()
     {
-        Navigation.NavigateTo("/Home"); // Home o ruta principal
+        Navigation.NavigateTo("/Home"); 
     }
 }

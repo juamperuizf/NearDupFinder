@@ -31,8 +31,8 @@ public class Item
         get => _title;
         set
         {
-            ValidateRequired(value, "El título no puede ser vacío");
-            ValidateMaxLength(value, 120, "El título no puede tener más de 120 caracteres");
+            ValidateRequired(value, "Title cant be empty.");
+            ValidateMaxLength(value, 120, "Title cant have more than 120 characters.");
             _title = value;
         }
     }
@@ -41,8 +41,8 @@ public class Item
         get => _description;
         set
         {
-            ValidateRequired(value, "La descripción no puede ser vacía");
-            ValidateMaxLength(value, 400, "La descripción no puede tener más de 400 caracteres");
+            ValidateRequired(value, "Description cant be empty.");
+            ValidateMaxLength(value, 400, "Description cant have more than 400 characters.");
             _description = value;
         }
     }
@@ -51,7 +51,7 @@ public class Item
         get => _brand;
         set
         {
-            ValidateOptionalLength(value, 60, "La marca no puede tener más de 60 caracteres");
+            ValidateOptionalLength(value, 60, "Brand cant have more than 60 characters.");
             _brand = value;
         }
     }
@@ -60,7 +60,7 @@ public class Item
         get => _model;
         set
         {
-            ValidateOptionalLength(value, 60, "El modelo no puede tener más de 60 caracteres");
+            ValidateOptionalLength(value, 60, "Model cant have more than 60 characters.");
             _model = value;
         }
     }
@@ -68,20 +68,20 @@ public class Item
         get => _category;
         set
         {
-            ValidateOptionalLength(value, 40, "La categoría no puede tener más de 40 caracteres");
+            ValidateOptionalLength(value, 40, "Category cant have more than 40 characters.");
             _category = value;
         }
     }
     public Catalogue Catalogue { 
         get => _catalogue;
-        set => _catalogue = value ?? throw new ArgumentException("El item debe estar asociado a un catalogo");
+        set => _catalogue = value ?? throw new ArgumentException("Item must belong to a catalogue.");
     }
     
     public double Price {
         get => _price;
         set
         {
-            ValidatePrice(value, 1, "El precio no puede ser menor a 1");
+            ValidatePrice(value, 1, "Price cant be lower than 1.");
             _price = value;
         }
     }
@@ -90,7 +90,7 @@ public class Item
         get => _stock;
         set
         {
-            ValidateStock(value, 0, "El stock no puede ser menor a 0");
+            ValidateStock(value, 0, "Stock cant be lower than 0.");
             _stock = value;
         }
     }
@@ -101,7 +101,7 @@ public class Item
         get => _stockUmbral;
         set
         {
-            ValidateStockUmbral(value, 0, "El umbral del stock no puede ser menor a 0");
+            ValidateStockUmbral(value, 0, "Stock umbral cant be lower than 0.");
             _stockUmbral = value;
         }
     }

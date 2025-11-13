@@ -36,7 +36,7 @@ public class AuthService
     {
         var user = _service.SearchUser(email);
         if (user == null)
-            throw new Exception("Usuario no existe");
+            throw new Exception("User does not exist.");
         _currentUser = UserDto.ToDto(user);
         await _session.SetCurrentUserAsync(email);
         NotifyStateChanged();

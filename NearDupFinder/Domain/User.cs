@@ -23,7 +23,7 @@ public class User
         get => _name;
         set
         {
-            ValidateName(value, "nombre");
+            ValidateName(value, "Name");
             _name = value;
         }
     }
@@ -32,7 +32,7 @@ public class User
         get => _surname;
         set
         {
-            ValidateName(value, "apellido");
+            ValidateName(value, "Surname");
             _surname = value;
         }
     }
@@ -95,26 +95,26 @@ public class User
     private static void ValidateEmail(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
-            throw new ArgumentException("El email no puede ser vacío");
+            throw new ArgumentException("Email cant be empty.");
 
         if (!HasSingleAtSymbol(value))
-            throw new ArgumentException("El email debe contener un solo @");
+            throw new ArgumentException("Email must contain only one @.");
 
         if (!HasDomainPart(value))
-            throw new ArgumentException("El email debe contener dominio");
+            throw new ArgumentException("Email must contain domain.");
 
         if (!HasDotInDomain(value))
-            throw new ArgumentException("El email debe contener punto");
+            throw new ArgumentException("Email must contain fullstop.");
 
         if (ExceedsMaxLength(value))
-            throw new ArgumentException("El email no puede tener más de 50 caracteres");
+            throw new ArgumentException("Email cant have more than 50 characters.");
         
     }
     
     private static void ValidateBirthday(DateTime value)
     {
         if (value > DateTime.Today || value < DateTime.Today.AddYears(-100))
-            throw new ArgumentException("La fecha de nacimiento no es válida");
+            throw new ArgumentException("Birth date is not valid.");
         
     }
     private static void ValidatePassword(string value)
@@ -130,48 +130,48 @@ public class User
     private static void EnsureNotEmpty(string value, string field)
     {
         if (string.IsNullOrWhiteSpace(value))
-            throw new ArgumentNullException(field, $"El {field} no puede ser vacío");
+            throw new ArgumentNullException(field, $"{field} cant be empty.");
     }
     private static void EnsureNotDigits(string value, string field)
     {
         if (Regex.IsMatch(value, @"\d"))
-            throw new ArgumentException($"El {field} no puede tener números");
+            throw new ArgumentException($"{field} cant have numbers.");
     }
     private static void EnsureNoSpecialChars(string value, string field)
     {
         if (!Regex.IsMatch(value, @"^[\p{L}\s]+$"))
-            throw new ArgumentException($"El {field} no puede tener caracteres especiales");
+            throw new ArgumentException($"{field} cant have special characters.");
     }
     private static void EnsureMinLength(string value, string field)
     {
         if (value.Length > 30)
-            throw new ArgumentOutOfRangeException(field, $"El {field} no puede tener más de 30 caracteres");
+            throw new ArgumentOutOfRangeException(field, $"{field} cant have more than 30 characters.");
     }
     
     private static void EnsureContainsSpecialCharacter(string value)
     {
         if (!value.Any(ch => !char.IsLetterOrDigit(ch)))
-            throw new ArgumentException("La contraseña debe contener al menos un caracter especial");
+            throw new ArgumentException("Password must contain at least one special character.");
     }
     private static void EnsureContainsNumber(string value)
     {
         if (!value.Any(char.IsNumber))
-            throw new ArgumentException("La contraseña debe contener al menos un número");
+            throw new ArgumentException("Password must contain at least one number.");
     }
     private static void EnsureContainsLowercase(string value)
     {
         if (!value.Any(char.IsLower))
-            throw new ArgumentException("La contraseña debe contener al menos una minúscula");
+            throw new ArgumentException("Password must contain at least one lowercase.");
     }
     private static void EnsureContainsUppercase(string value)
     {
         if (!value.Any(char.IsUpper))
-            throw new ArgumentException("La contraseña debe contener al menos una mayúscula");
+            throw new ArgumentException("Password must contain at least one uppercase.");
     }
     private static void EnsureMinLength(string value)
     {
         if (value.Length < 8)
-            throw new ArgumentException("La contraseña debe contener al menos 8 caracteres");
+            throw new ArgumentException("Password must contain at least 8 characters.");
     }
     
     private static bool HasSingleAtSymbol(string email)

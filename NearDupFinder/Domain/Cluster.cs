@@ -49,7 +49,7 @@ public class Cluster
     public void AddMember(Item item)
     {
         if (_members.Contains(item))
-            throw new ArgumentException("El item seleccionado ya pertenece al cluster");
+            throw new ArgumentException("Item already exists in cluster.");
 
         _members.Add(item);
     }
@@ -57,7 +57,7 @@ public class Cluster
     public void RemoveMember(Item item)
     {
         if (!_members.Contains(item))
-            throw new ArgumentException("El item seleccionado no pertenece al cluster");
+            throw new ArgumentException("Item does not belong to the cluster.");
 
         bool wasCanonical = IsCanonical(item);
         _members.Remove(item);
@@ -111,7 +111,7 @@ public class Cluster
 
         Entry.Details = details.Count > 0 
             ? string.Join(", ", details) 
-            : "No hubo cambios en atributos";
+            : "No changes in attributes.";
         }
     
 
@@ -123,7 +123,7 @@ public class Cluster
     private static void ValidateSameCatalogue(Item a, Item b)
     {
         if (a.Catalogue != b.Catalogue)
-            throw new ArgumentException("Los ítems deben pertenecer al mismo catálogo");
+            throw new ArgumentException("Items must belong to the same catalogue.");
     }
 
     private string? GetLongestValue(Func<Item, string?> selector)
@@ -169,7 +169,7 @@ public class Cluster
         if (remainingQuantity > 0)
         {
             throw new InvalidOperationException(
-                $"Reserva parcial. Solo se pudieron reservar {quantity - remainingQuantity} unidades. Faltaron {remainingQuantity}.");
+                $"Reserve not finished. Only {quantity - remainingQuantity} units could be reserved. Missing {remainingQuantity}.");
         }
     }
 }

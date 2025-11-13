@@ -155,21 +155,21 @@ public class DuplicateDetector
     public string GetPairType(double score)
     {
         if (score < 0.6)
-            return "NO DUPLICADO";
+            return "NO DUPLICATE";
         if (score >= 0.75)
-            return "DUPLICADO SUGERIDO";
+            return "DUPLICATE SUGGESTED";
         
-        return "POSIBLE DUPLICADO";
+        return "POSIBLE DUPLICATE";
     }
     
     private static void ValidateItems(Item itemA, Item itemB)
     {
         if (itemA is null || itemB is null)
-            throw new ArgumentException("Los ítems no pueden ser nulos");
+            throw new ArgumentException("Items cant be null.");
 
         if ((itemA.Catalogue != itemB.Catalogue) &&
             itemA.Catalogue.Title != itemB.Catalogue.Title)
-            throw new ArgumentException("Los ítems deben pertenecer al mismo catálogo");
+            throw new ArgumentException("Items must belong to the same catalogue.");
     }
     private static string ToLowerCase(string? text) => text?.ToLowerInvariant() ?? string.Empty;
     private static string RemoveDiacritics(string text)

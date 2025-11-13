@@ -292,7 +292,7 @@ public class DuplicateDetectorTests
         Assert.AreEqual(1, result.BrandSimilarity);
         Assert.AreEqual(1, result.ModelSimilarity);
         Assert.IsTrue(result.Score > 0.8);
-        Assert.AreEqual("DUPLICADO SUGERIDO", result.Type);
+        Assert.AreEqual("DUPLICATE SUGGESTED", result.Type);
     }
 
     
@@ -306,7 +306,7 @@ public class DuplicateDetectorTests
         var ex = Assert.ThrowsException<ArgumentException>(() =>
             _detector.BuildPairInfo(itemA, itemB));
 
-        Assert.AreEqual("Los ítems deben pertenecer al mismo catálogo", ex.Message);
+        Assert.AreEqual("Items must belong to the same catalogue.", ex.Message);
     }
     
     [TestMethod]
@@ -315,10 +315,10 @@ public class DuplicateDetectorTests
         var validItem = new Item("iPhone 13", "desc", _catalogue, 1, 1);
         
         var ex1 = Assert.ThrowsException<ArgumentException>(() => _detector.BuildPairInfo(null, validItem));
-        Assert.AreEqual("Los ítems no pueden ser nulos", ex1.Message);
+        Assert.AreEqual("Items cant be null.", ex1.Message);
 
         var ex2 = Assert.ThrowsException<ArgumentException>(() => _detector.BuildPairInfo(validItem, null));
-        Assert.AreEqual("Los ítems no pueden ser nulos", ex2.Message);
+        Assert.AreEqual("Items cant be null.", ex2.Message);
     }
 
     

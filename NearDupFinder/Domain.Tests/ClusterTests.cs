@@ -36,7 +36,7 @@ public class ClusterTests
         Exception ex = Assert.ThrowsException<ArgumentException>(() => new Cluster(itemA, itemB));
 
         //Assert
-        Assert.AreEqual("Los ítems deben pertenecer al mismo catálogo", ex.Message);
+        Assert.AreEqual("Items must belong to the same catalogue.", ex.Message);
     }
 
     [TestMethod]
@@ -135,7 +135,7 @@ public class ClusterTests
         Exception ex = Assert.ThrowsException<ArgumentException>(() => cluster.AddMember(itemB));
 
         //Act
-        Assert.AreEqual("El item seleccionado ya pertenece al cluster", ex.Message);
+        Assert.AreEqual("Item already exists in cluster.", ex.Message);
     }
 
 
@@ -172,7 +172,7 @@ public class ClusterTests
         Exception ex = Assert.ThrowsException<ArgumentException>(() => cluster.RemoveMember(itemC));
 
         //Assert
-        Assert.AreEqual("El item seleccionado no pertenece al cluster", ex.Message);
+        Assert.AreEqual("Item does not belong to the cluster.", ex.Message);
     }
 
     [TestMethod]
@@ -203,8 +203,7 @@ public class ClusterTests
             "CategoryX");
         var item1 = new Item("Titulo", "Descripcion", catalogue, 1, 1, "BrandY", "ModelY", "CategoryY");
         var cluster = new Cluster(canonical, item1);
-
-        // Guardamos valores originales
+        
         string originalTitle = cluster.Canonical.Title;
         string originalDescription = cluster.Canonical.Description;
         string originalBrand = cluster.Canonical.Brand;
@@ -215,7 +214,7 @@ public class ClusterTests
         var newItem = new Item("Otro Titulo", "Otra Descripcion", catalogue, 1, 1, "BrandZ", "ModelZ", "CategoryZ");
         cluster.AddMember(newItem);
 
-        // Assert - nada debería haber cambiado
+        // Assert
         Assert.AreEqual(originalTitle, cluster.Canonical.Title);
         Assert.AreEqual(originalDescription, cluster.Canonical.Description);
         Assert.AreEqual(originalBrand, cluster.Canonical.Brand);

@@ -30,7 +30,7 @@
     <div class="form-group">
         <label>Catalogue</label>
         <select class="form-control" @bind="_item.CatalogueTitle">
-            <option value="" disabled selected>Seleccione un catálogo</option>
+            <option value="" disabled selected>Select a catalogue</option>
             @foreach (var catalogue in catalogues)
             {
                 <option value="@catalogue.Title">@catalogue.Title</option>
@@ -106,7 +106,7 @@
 
         if (file.Size > maxFileSize)
         {
-            Console.WriteLine($"El archivo es demasiado grande. Tamaño máximo permitido: 5 MB.");
+            Console.WriteLine($"The file is too big. Maximium file size permited: 5 MB.");
             _item.ImageBase64 = null; 
             return;
         }
@@ -119,7 +119,7 @@
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error al leer el archivo: {ex.Message}");
+            Console.WriteLine($"Error reading file: {ex.Message}");
             _item.ImageBase64 = null;
         }
     }

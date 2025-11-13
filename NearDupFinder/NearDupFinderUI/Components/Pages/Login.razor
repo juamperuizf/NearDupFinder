@@ -36,7 +36,7 @@
 
     <div class="form-check mt-2">
         <InputCheckbox id="changePassword" class="form-check-input" @bind-Value="loginModel.ChangePassword" />
-        <label class="form-check-label" for="changePassword">Cambiar contraseña</label>
+        <label class="form-check-label" for="changePassword">Change password</label>
     </div>
 
 
@@ -77,11 +77,11 @@
     
     public class LoginModel
     {
-        [Required(ErrorMessage = "Email es requerido")]
+        [Required(ErrorMessage = "Email is required")]
         public string Email { get; set; } = string.Empty;
 
 
-        [Required(ErrorMessage = "Contraseña es requerida")]
+        [Required(ErrorMessage = "Contraseña is required")]
         public string Password { get; set; } = string.Empty;
 
 

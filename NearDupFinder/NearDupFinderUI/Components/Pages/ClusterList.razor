@@ -15,13 +15,13 @@
     <div class="mb-3 d-flex align-items-center">
         <label for="catalogue">Catalogue: </label>
         <select class="form-select me-2" id="catalogue" style="width: 250px;" @bind="_selectedCatalogue">
-            <option  value="">Seleccione catálogo</option>
+            <option  value="">Select catalogue</option>
             @foreach (var c in _catalogues)
             {
                 <option value="@c.Title">@c.Title</option>
             }
         </select>
-        <button class="btn btn-primary" @onclick="LoadClusters">Buscar</button>
+        <button class="btn btn-primary" @onclick="LoadClusters">Search</button>
     </div>
 
 
@@ -42,7 +42,7 @@
 
                 <div class="card-body">
 
-                    <h5 class="card-title text-primary">Canónico</h5>
+                    <h5 class="card-title text-primary">Canonic</h5>
                     <table class="table table-sm table-bordered mb-4">
                         <thead class="table-light">
                         <tr>
@@ -79,7 +79,7 @@
                                     <span>No Image</span>
                                 }
                             </td>
-                            <td><button class="btn btn-primary" @onclick="() => FusionMember(cluster.Canonical)">Fusionar</button></td>
+                            <td><button class="btn btn-primary" @onclick="() => FusionMember(cluster.Canonical)">Fusion</button></td>
                         </tr>
                         </tbody>
                     </table>
@@ -136,7 +136,7 @@
                     }
                     else
                     {
-                        <p class="text-muted fst-italic">Este cluster no tiene otros miembros.</p>
+                        <p class="text-muted fst-italic">This cluster does not have other members.</p>
                     }
                     
                 </div>
@@ -180,7 +180,7 @@
                 Navigation.NavigateTo($"/ClusterList/Edit/{canonical.Id}");
             }catch(Exception ex)
             {
-                Console.WriteLine($"Error al fusionar item: {ex.Message}");
+                Console.WriteLine($"Error at fusioning item: {ex.Message}");
             }
         }
         private void GoBack() => Navigation.NavigateTo("/Home");

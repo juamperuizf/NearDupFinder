@@ -371,7 +371,7 @@ public class CatalogueTests
         catalogue.AddPairInfo( pairInfo);
 
         Exception ex = Assert.ThrowsException<ArgumentException>(() => catalogue.AddPairInfo(pairInfo));
-        Assert.AreEqual("El par ya existe en el catálogo", ex.Message);
+        Assert.AreEqual("Pair already exists in catalogue", ex.Message);
     }
     
     [TestMethod]

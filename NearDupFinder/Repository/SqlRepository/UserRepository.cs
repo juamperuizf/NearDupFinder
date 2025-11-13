@@ -20,9 +20,9 @@ public class UserRepository : IUserList
     
     public void AddUser(User u)
     {
-        if (u == null) throw new ArgumentException("El user no puede ser nulo");
+        if (u == null) throw new ArgumentException("User cant be null.");
         if (_context.Users.Any(user => user.Email == u.Email))
-            throw new ArgumentException("El user ya fue agregado a la lista");
+            throw new ArgumentException("User already added to the database.");
         
         _context.Users.Add(u);
         _context.SaveChanges();
@@ -39,7 +39,7 @@ public class UserRepository : IUserList
     public void DeleteUser(User user)
     {
         if (user == null)
-            throw new ArgumentException("No existe un user con el email especificado");
+            throw new ArgumentException("No user exists with that email.");
         
         _context.Users.Remove(user);
         _context.SaveChanges();
@@ -47,7 +47,7 @@ public class UserRepository : IUserList
     
     public void UpdateUser(User u)
     {
-        if (u == null) throw new ArgumentException("El user no puede ser nulo");
+        if (u == null) throw new ArgumentException("User cant be null.");
         _context.Users.Update(u); 
         _context.SaveChanges();
     }

@@ -20,9 +20,9 @@ public class CatalogueRepository : ICatalogueList
         .ToList();
     public void AddCatalogue(Catalogue c)
     {
-        if (c == null) throw new ArgumentException("El catalogue no puede ser nulo");
+        if (c == null) throw new ArgumentException("Catalogue cant be null.");
         if (_context.Catalogues.Any(cat => cat.Title == c.Title))
-            throw new ArgumentException("El catalogue ya fue agregado a la lista");
+            throw new ArgumentException("Catalogue already exists in the database.");
         
         _context.Catalogues.Add(c);
         _context.SaveChanges();
@@ -41,7 +41,7 @@ public class CatalogueRepository : ICatalogueList
     {
         var catalogue = SearchCatalogue(title);
         if (catalogue == null)
-            throw new ArgumentException("No existe un catalogue con el titulo especificado");
+            throw new ArgumentException("No catalogue exists with that title.");
         
         _context.Catalogues.Remove(catalogue);
         _context.SaveChanges();
@@ -49,7 +49,7 @@ public class CatalogueRepository : ICatalogueList
     
     public void UpdateCatalogue(Catalogue c)
     {
-        if (c == null) throw new ArgumentException("El catalogue no puede ser nulo");
+        if (c == null) throw new ArgumentException("Catalogue cant be null.");
         _context.Catalogues.Update(c); 
         _context.SaveChanges();
     }

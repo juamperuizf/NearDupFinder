@@ -1,6 +1,7 @@
 using Domain;
 using Microsoft.EntityFrameworkCore;
 using Repository.SqlRepository;
+using Domain;
 
 namespace Repository.Test;
 using Repository.Interfaces;
@@ -36,7 +37,7 @@ public class CatalogueListTest
 
         // Assert
         Assert.IsNotNull(_list);
-        CollectionAssert.AreEqual(_list.Catalogues, new List<Domain.Catalogue>());
+        CollectionAssert.AreEquivalent(_list.Catalogues, new List<Domain.Catalogue>());
 
     }
     
@@ -49,7 +50,7 @@ public class CatalogueListTest
         _list.AddCatalogue(_catalogue);
 
         // Assert
-        CollectionAssert.AreEqual(_list.Catalogues, new List<Catalogue> { _catalogue });
+        CollectionAssert.AreEquivalent(_list.Catalogues, new List<Domain.Catalogue> { _catalogue });
 
     }
     
@@ -176,6 +177,62 @@ public class CatalogueListTest
         _list.DeleteCatalogue(c2.Title);
 
         Assert.AreEqual(0, _list.Catalogues.Count);
+    }
+    [TestMethod]
+    public void SearchCatalogue_ShouldEagerLoadRelatedCollections()
+    {
+        // Arrange
+        
+        _list.AddCatalogue(_catalogue); 
+        
+        var trackedCatalogue = _list.SearchCatalogue("Titulo");
+    
+       
+        var item = new Item("itemA", "desc", trackedCatalogue, 10.0, 5); 
+        trackedCatalogue.Items.Add(item); 
+        _sqlContext.Items.Add(item);
+        _sqlContext.SaveChanges();
+    
+        // Act
+        var result = _list.SearchCatalogue("Titulo");
+
+        // Assert
+        Assert.IsNotNull(result);
+        Assert.IsFalse(result.Items.Count == 0); 
+        Assert.IsTrue(result.Items.Any(i => i.Title == "itemA")); 
+        Assert.IsNotNull(result.Clusters); 
+        Assert.IsNotNull(result.Pairs); 
+    }
+    
+    [TestMethod]
+    public void UpdateCatalogue_WhenCatalogueExists_ShouldUpdateDescription()
+    {
+        // Arrange
+        _list.AddCatalogue(_catalogue);
+
+        string newDescription = "Descripción nueva.";
+        _catalogue.Description = newDescription;
+
+        // Act
+        _list.UpdateCatalogue(_catalogue);
+
+        // Assert
+       
+       Catalogue updated = _list.SearchCatalogue("Titulo");
+       
+        Assert.AreEqual(newDescription, updated.Description);
+        Assert.AreEqual(1, _list.Catalogues.Count); 
+    }
+    
+    [TestMethod]
+    public void UpdateCatalogue_WhenCatalogueIsNull_ShouldThrowException()
+    {
+        // Arrange
+        // Act
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.UpdateCatalogue(null));
+
+        // Assert
+        Assert.AreEqual("El catalogue no puede ser nulo", ex.Message);
     }
     
 }

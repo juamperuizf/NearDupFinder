@@ -253,4 +253,15 @@ public class UserListTests
         Assert.AreEqual(1, _list.Users.Count);
     }
     
+    [TestMethod]
+    public void UpdateUser_WhenUserIsNull_ShouldThrowException()
+    {
+        //Arrange
+        // Act
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.UpdateUser(null));
+
+        // Assert
+        Assert.AreEqual("El user no puede ser nulo", ex.Message);
+    }
+    
 }

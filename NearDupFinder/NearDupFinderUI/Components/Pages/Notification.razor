@@ -1,9 +1,10 @@
 @page "/notification"
+@using Services.DTOs
 
 <h3>Notificaciones</h3>
 
 
-@if (notifications == null || !notifications.Any())
+@if (_notifications == null || !_notifications.Any())
 {
     <p>Sin notificaciones</p>
 }
@@ -11,7 +12,7 @@
 else
 {
     <ul class="notification-list">
-        @foreach (var noti in notifications)
+        @foreach (var noti in _notifications)
         {
             <li class="notification-item">
                 <div class="text">@noti.Message</div>
@@ -29,7 +30,7 @@ else
 
 
 @code {
-    private List<NotificationDTO> notifications;
+    private List<NotificationDto>? _notifications;
 
     private async Task MarkAsRead(int id)
     {

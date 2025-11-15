@@ -230,5 +230,13 @@ public class UserService
         AddUser(user);
     }
     
+    public List<NotificationDto> GetNotificationsForUser(string email)
+    {
+        var user = SearchUser(email)
+                   ?? throw new ArgumentException("User not found.");
+
+        return NotificationDto.GetAllNotificationDto(user.Notifications);
+    }
+
     
 }

@@ -642,6 +642,28 @@ namespace Services.Tests
             // Assert
             Assert.IsTrue(_service.GetAll().Count>0);
         }
+        
+        [TestMethod]
+        public void GetNotificationsForUser_WhenUserHasNotifications_ShouldReturnDtos()
+        {
+            // Arrange
+            var item = new Item("Mouse", "Gamer", new Catalogue("c", "d"), 100, 1);
+            var notif1 = new Notification(_user1, item);
+            var notif2 = new Notification(_user1, item);
+
+            _user1.Notifications.Add(notif1);
+            _user1.Notifications.Add(notif2);
+            _repo.UpdateUser(_user1);
+
+            // Act
+            var result = _service.GetNotificationsForUser(_user1.Email);
+
+            // Assert
+            Assert.AreEqual(2, result.Count);
+            Assert.AreEqual(result[0].Id, notif1.Id);
+            Assert.AreEqual(result[1].Id, notif2.Id);
+        }
+
 
     }
 }

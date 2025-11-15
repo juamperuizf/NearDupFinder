@@ -15,7 +15,6 @@ namespace Services.DTOs
 
         public string ItemTitle { get; set; } = null!;
 
-        // ------------------- MAPEO: DOMAIN → DTO -------------------
         public static NotificationDto ToDto(Notification n)
         {
             return new NotificationDto

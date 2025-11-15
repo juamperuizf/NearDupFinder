@@ -672,6 +672,25 @@ namespace Services.Tests
 
             Assert.AreEqual("User not found.", ex.Message);
         }
+        
+        [TestMethod]
+        public void MarkNotificationAsRead_WhenValid_ShouldMarkAsRead()
+        {
+            // Arrange
+            var item = new Item("TV", "4K", new Catalogue("c", "d"), 100, 2);
+            var notif = new Notification(_user1, item);
+
+            _user1.Notifications.Add(notif);
+            _repo.UpdateUser(_user1);
+
+            // Act
+            _service.MarkNotificationAsRead(notif.Id, _user1.Email);
+
+            // Assert
+            var updated = _repo.SearchUser(_user1.Email);
+            Assert.IsTrue(updated.Notifications.First().IsRead);
+        }
+
 
     }
 }

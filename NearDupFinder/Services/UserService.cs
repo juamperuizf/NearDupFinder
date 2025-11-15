@@ -237,6 +237,18 @@ public class UserService
 
         return NotificationDto.GetAllNotificationDto(user.Notifications);
     }
+    
+    public void MarkNotificationAsRead(int notificationId, string email)
+    {
+        var user = SearchUser(email);
+
+        var notif = user.Notifications.FirstOrDefault(n => n.Id == notificationId);
+
+        notif.MarkAsRead();
+
+        _repository.UpdateUser(user);
+    }
+
 
     
 }

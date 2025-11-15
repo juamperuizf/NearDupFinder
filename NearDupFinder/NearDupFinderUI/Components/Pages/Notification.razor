@@ -1,0 +1,66 @@
+@page "/notification"
+@using NearDupFinderUI.Data
+@using Services
+@using Services.DTOs
+@inject AuthService Auth
+@inject UserService UserService
+
+<h3>Notificaciones</h3>
+
+<div class="notifications-container">
+
+    @if (notifications == null)
+    {
+        <p>Cargando...</p>
+    }
+    else if (notifications.Count == 0)
+    {
+        <p>No tienes notificaciones</p>
+    }
+    else
+    {
+        <ul class="notification-list">
+            @foreach (var n in notifications)
+            {
+                <li class="notification-item">
+                    <div class="left">
+                        <strong>@n.ItemTitle</strong>
+                        <div>@n.Message</div>
+                        <small>@n.Date.ToString("dd/MM/yyyy HH:mm")</small>
+                    </div>
+
+                    @if (!n.IsRead)
+                    {
+                        <button class="mark-btn" @onclick="() => MarkAsRead(n.Id)">
+                            Marcar como leída
+                        </button>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    private List<NotificationDto>? notifications;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Auth.InitializeAsync();
+
+        if (!Auth.IsLogged) return;
+
+        var email = Auth._currentUser!.Email;
+
+        notifications = UserService.GetNotificationsForUser(email);
+    }
+
+    private void MarkAsRead(int id)
+    {
+        var email = Auth._currentUser!.Email;
+
+        UserService.MarkNotificationAsRead(id, email);
+
+        notifications!.First(n => n.Id == id).IsRead = true;
+    }
+}

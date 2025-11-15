@@ -7,7 +7,7 @@ public class AuthService
 {
     private readonly SessionLogic _session;
     private readonly UserService _service;
-    private UserDto? _currentUser;
+    public UserDto? _currentUser;
     private readonly NavigationManager _navigation;
     public bool IsLogged => _currentUser != null;
     public event Action? OnChange;

@@ -240,14 +240,17 @@ public class UserService
     
     public void MarkNotificationAsRead(int notificationId, string email)
     {
-        var user = SearchUser(email);
+        var user = SearchUser(email)
+                   ?? throw new ArgumentException("User not found.");
 
-        var notif = user.Notifications.FirstOrDefault(n => n.Id == notificationId);
+        var notif = user.Notifications.FirstOrDefault(n => n.Id == notificationId)
+                    ?? throw new ArgumentException("Notification not found.");
 
         notif.MarkAsRead();
 
         _repository.UpdateUser(user);
     }
+
 
 
     

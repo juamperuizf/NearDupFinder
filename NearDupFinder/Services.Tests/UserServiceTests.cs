@@ -690,7 +690,6 @@ namespace Services.Tests
             var updated = _repo.SearchUser(_user1.Email);
             Assert.IsTrue(updated.Notifications.First().IsRead);
         }
-
-
+        
     }
 }

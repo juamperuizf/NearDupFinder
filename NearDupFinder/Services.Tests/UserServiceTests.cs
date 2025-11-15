@@ -663,7 +663,15 @@ namespace Services.Tests
             Assert.AreEqual(result[0].Id, notif1.Id);
             Assert.AreEqual(result[1].Id, notif2.Id);
         }
+        
+        [TestMethod]
+        public void GetNotificationsForUser_WhenUserDoesNotExist_ShouldThrowException()
+        {
+            var ex = Assert.ThrowsException<ArgumentException>(
+                () => _service.GetNotificationsForUser("noexiste@mail.com"));
 
+            Assert.AreEqual("User not found.", ex.Message);
+        }
 
     }
 }

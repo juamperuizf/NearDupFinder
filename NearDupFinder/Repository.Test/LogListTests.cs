@@ -45,4 +45,13 @@ public class LogListTests
         Assert.AreEqual("Some details", savedEntry.Details);
     }
     
+    [TestMethod]
+    public void Add_ShouldThrowException_WhenEntryIsNull()
+    {
+        // Act
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.Add(null));
+
+        
+    }
+    
 }

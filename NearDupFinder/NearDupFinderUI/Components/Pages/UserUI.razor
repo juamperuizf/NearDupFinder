@@ -87,8 +87,16 @@
 
     public async Task OnSubmit()
     {
+        
         try
         {
+            if (!_user.IsAdmin && !_user.IsSupervisor && !_user.IsOperator)
+            {
+                _alertVisible = true;
+                _alertMessage = "You must select at least one role.";
+                return;
+            }
+            
             string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
             UserServiceInjected.CreateUser(_user, _password, currentUserEmail);
             Navigation.NavigateTo("/UserList");

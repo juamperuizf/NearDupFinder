@@ -55,7 +55,7 @@
         ErrorMessage = string.Empty;
         try
         {
-            var user = UserServiceInjected.Login(loginModel.Email, loginModel.Password);
+            var user = UserServiceInjected.Login(loginModel.Email, loginModel.Password, loginModel.ChangePassword);
             if (loginModel.ChangePassword)
             {
                 Navigation.NavigateTo($"/change-password/{user.Email}");

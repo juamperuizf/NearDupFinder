@@ -96,7 +96,7 @@ public record RoleBadge(string Name, string CssClass);
         return badges;
     }
 
-    private async void DeleteUser(string email)
+    private async Task DeleteUser(string email)
     {
         try
         {

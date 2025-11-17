@@ -93,6 +93,9 @@ public class SqlContext : DbContext
         
         modelBuilder.Entity<Cluster>(clusterBuilder =>
         {
+            clusterBuilder.Ignore(c => c.Entry);
+            clusterBuilder.Ignore("_entry");
+            
             clusterBuilder.HasOne(c => c.Canonical)
                 .WithOne()
                 .HasForeignKey<Cluster>(c => c.CanonicalItemId)

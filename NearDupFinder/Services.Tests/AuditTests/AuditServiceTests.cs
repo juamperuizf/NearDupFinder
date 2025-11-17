@@ -1,6 +1,10 @@
 using Domain;
 using Services.Audit;
 using ClosedXML.Excel;
+using Microsoft.EntityFrameworkCore;
+using Repository;
+using Repository.Interfaces;
+using Repository.SqlRepository;
 
 namespace ServicesTests.AuditTests
 {
@@ -8,6 +12,8 @@ namespace ServicesTests.AuditTests
     public class AuditServiceTests
     {
         private AuditService _service;
+        private IAuditLogRepository _repo;
+        private SqlContext _sqlContext;
         private string _testFilePathX;
         private string _testFilePathC;
 
@@ -16,7 +22,13 @@ namespace ServicesTests.AuditTests
         public void Setup()
         {
 
-            _service = new AuditService();
+            var dbName = Guid.NewGuid().ToString();
+            var optionBuilder = new DbContextOptionsBuilder<SqlContext>();
+            optionBuilder.UseInMemoryDatabase(dbName);
+            _sqlContext = new SqlContext(optionBuilder.Options);
+            _sqlContext.Database.EnsureDeleted();
+            _repo = new AuditLogRepository(_sqlContext);
+            _service = new AuditService(_repo);
             _testFilePathC = Path.Combine(Path.GetTempPath(), $"audit_test_{Guid.NewGuid()}.csv");
             _testFilePathX = Path.Combine(Path.GetTempPath(), $"audit_test_{Guid.NewGuid()}.xlsx");
         }

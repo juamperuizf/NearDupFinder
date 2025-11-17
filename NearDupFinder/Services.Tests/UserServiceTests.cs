@@ -28,12 +28,13 @@ namespace Services.Tests
         [TestInitialize]
         public void Setup()
         { 
-            _auditService = new AuditService();
             var dbName = Guid.NewGuid().ToString();
             var optionBuilder = new DbContextOptionsBuilder<SqlContext>();
             optionBuilder.UseInMemoryDatabase(dbName);
             _sqlContext = new SqlContext(optionBuilder.Options);
             _sqlContext.Database.EnsureDeleted();
+            var auditLogRepo = new AuditLogRepository(_sqlContext);
+            _auditService = new AuditService(auditLogRepo);
             _repo = new UserRepository(_sqlContext);
             _service = new UserService(_repo, _auditService);
             DateTime BirthDate = new DateTime(2004, 1, 1);

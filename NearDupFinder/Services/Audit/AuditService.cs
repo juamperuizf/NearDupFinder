@@ -76,7 +76,6 @@ namespace Services.Audit {
             worksheet.Columns().AdjustToContents();
             workbook.SaveAs(path);
         }
-
-        public AuditService() { }
+        
     }
 }

@@ -71,7 +71,16 @@ public class Catalogue
         item.Category = category;
         item.ImageBase64 = imageBase64;
 
-        DetectPossibleDuplicates(item); //Error
+        Cluster cluster = FindCluster(item);
+        if (cluster != null)
+        {
+            int canonicFromItemCluster = cluster.Canonical.Id;
+            DetectPossibleDuplicatesIgnoreItem(item, canonicFromItemCluster);
+        }
+        else
+        {
+            DetectPossibleDuplicates(item);
+        }
 
         return item;
     }
@@ -220,6 +229,7 @@ public class Catalogue
 
     public void RemoveItemFromCluster(Item item)
     {
+        int deletedItemId = item.Id;
         var cluster = FindCluster(item);
         Console.WriteLine($"=== busco cluster === " );
         if (cluster == null)
@@ -244,6 +254,7 @@ public class Catalogue
         if (wasCanonical)
         {
             cluster.SelectCanonicalItem();
+            DetectPossibleDuplicatesIgnoreItem(cluster.Canonical, deletedItemId);
             Console.WriteLine($"canonico nuevo — A{cluster.Canonical}");
         }
     }
@@ -317,6 +328,10 @@ public class Catalogue
         var detector = new DuplicateDetector();
         var pair = detector.BuildPairInfo(item, existing);
 
+        if (FindPairInfo(item.Id, existing.Id) != null)
+        {
+            return;
+        }
         if (pair.Score >= 0.6)
         {
             AddPairInfo(pair);
@@ -336,6 +351,20 @@ public class Catalogue
             if (ShouldCreatePair(item, i))
             {
                 CreateDuplicatePair(i, item);
+            }
+        }
+    }
+    
+    public void DetectPossibleDuplicatesIgnoreItem(Item item, int ignoreItemId)
+    {
+        foreach (var i in _items)
+        {
+            if (i.Id != ignoreItemId)
+            {
+                if (ShouldCreatePair(item, i))
+                {
+                    CreateDuplicatePair(i, item);
+                }
             }
         }
     }

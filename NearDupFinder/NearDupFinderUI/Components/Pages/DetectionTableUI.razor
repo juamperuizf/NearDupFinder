@@ -78,7 +78,7 @@
         }
     }
 
-    private async void ConfirmDuplicate(PairDisplay d)
+    private async Task ConfirmDuplicate(PairDisplay d)
     {
         try
         {
@@ -100,7 +100,7 @@
         }
     }
     
-    private async void DiscardDuplicate(PairDisplay d)
+    private async Task DiscardDuplicate(PairDisplay d)
     {
         try{
             string currentUserEmail = await SessionLogic.GetCurrentUserAsync();

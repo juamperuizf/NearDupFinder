@@ -54,4 +54,34 @@ public class LogListTests
         
     }
     
+    [TestMethod]
+    public void GetAllLogs_ShouldReturnAllEntries()
+    {
+        // Arrange
+        var entry1 = new AuditLogEntry
+        {
+            UserEmail = "user1@example.com",
+            Action = "Action1",
+            Details = "Details1"
+        };
+        var entry2 = new AuditLogEntry
+        {
+            UserEmail = "user2@example.com",
+            Action = "Action2",
+            Details = "Details2"
+        };
+
+        _sqlContext.AuditLogs.Add(entry1);
+        _sqlContext.AuditLogs.Add(entry2);
+        _sqlContext.SaveChanges();
+
+        // Act
+        var logs = _list.GetAllLogs();
+
+        // Assert
+        Assert.AreEqual(2, logs.Count);
+        Assert.IsTrue(logs.Any(l => l.UserEmail == "user1@example.com" && l.Action == "Action1"));
+        Assert.IsTrue(logs.Any(l => l.UserEmail == "user2@example.com" && l.Action == "Action2"));
+    }
+    
 }

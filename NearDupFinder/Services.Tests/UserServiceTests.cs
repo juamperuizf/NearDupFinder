@@ -694,7 +694,7 @@ namespace Services.Tests
         [TestMethod]
         public void HasUserChangedPassword_WhenMustChangePasswordIsTrue_ReturnsFalse()
         {
-            // Arrange
+           
             // Arrange
             string email = "user@example.com";
             string password = "Password123!";
@@ -707,6 +707,24 @@ namespace Services.Tests
 
             // Assert
             Assert.IsFalse(result);
+        }
+        
+        [TestMethod]
+        public void HasUserChangedPassword_WhenMustChangePasswordIsFalse_ReturnsTrue()
+        {
+           
+            // Arrange
+            string email = "user@example.com";
+            string password = "Password123!";
+            var user = new User("Name", "Surname", email, DateTime.Now.AddYears(-25), password, _adminR);
+            user.MustChangePassword = false;
+            _service.AddUser(user);
+
+            // Act
+            var result = _service.HasUserChangedPassword("user@example.com");
+
+            // Assert
+            Assert.IsTrue(result);
         }
     }
 }

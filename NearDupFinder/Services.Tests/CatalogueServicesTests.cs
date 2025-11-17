@@ -37,8 +37,10 @@ namespace ServicesTests
 
             _sqlContext = new SqlContext(options);
             _sqlContext.Database.EnsureDeleted();
+            
+            var auditLogRepo = new AuditLogRepository(_sqlContext);
+            _auditService = new AuditService(auditLogRepo);
 
-            _auditService = new AuditService();
             _repo = new CatalogueRepository(_sqlContext);
             _userRepository = new UserRepository(_sqlContext);
 
@@ -936,7 +938,8 @@ namespace ServicesTests
         {
             // Arrange
             var userRepo = new UserRepository(_sqlContext);
-            var audit = new AuditService();
+            var auditLogRepo = new AuditLogRepository(_sqlContext); 
+            var audit = new AuditService(auditLogRepo);
             var catalogueRepo = new CatalogueRepository(_sqlContext);
             var catalogueService = new CatalogueServices(catalogueRepo, userRepo, audit);
 

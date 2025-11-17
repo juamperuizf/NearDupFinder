@@ -29,7 +29,9 @@ builder.Services.AddDbContext<SqlContext>(options =>
 // Repositorios y servicios de dominio
 builder.Services.AddScoped<IUserList, UserRepository>();
 builder.Services.AddScoped<UserService>();
-builder.Services.AddSingleton<AuditService>();
+builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
+builder.Services.AddScoped<AuditService>();
+
 
 builder.Services.AddScoped<ICatalogueList, CatalogueRepository>();
 builder.Services.AddScoped<CatalogueServices>();
@@ -56,10 +58,10 @@ using (var scope = app.Services.CreateScope())
 }
 
 /*
-    var userService = scope.ServiceProvider.GetRequiredService<UserService>();
-                                                    userService.CreateFirstUser("FirstUser", "AllPriviliges", "admin@mail.com", new DateTime(1988, 7, 10), "Admin.123");
+   
+   var userService = scope.ServiceProvider.GetRequiredService<UserService>();
+                                                            userService.CreateFirstUser("FirstUser", "AllPriviliges", "admin@mail.com", new DateTime(1988, 7, 10), "Admin.123");
 
-  
   
 */
 // Middleware estándar

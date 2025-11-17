@@ -1,82 +1,99 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace Domain;
 
 public class Cluster
 {
     public int Id { get; set; } 
-
-    private readonly List<Item> _members = new();
-    private Item _canonical;
-    public List<Item> Members => _members;
-    public Item Canonical 
-    { 
-        get => _canonical; 
-        private set => _canonical = value; 
+    
+    [NotMapped]
+    public List<Item> Members => ClusterItems.Select(ci => ci.Item).ToList();
+    
+    private Item? _canonical;
+    public Item? Canonical
+    {
+        get => _canonical;
+        set => _canonical = value;
     }
+    public int? CanonicalItemId { get; set; }
+    
+    public List<ClusterItem> ClusterItems { get; set; } = new();
+
     private AuditLogEntry _entry;
     public AuditLogEntry Entry  { get; set; } = new AuditLogEntry();
     public Cluster() { }
-    private int _catalogueId; 
-    public int CatalogueId 
+    private int? _catalogueId; 
+    public int? CatalogueId 
     {
         get => _catalogueId;
         set => _catalogueId = value;
     }
+
  
     private int _stock;
+    
     public int Stock
     {
         get
         {
-            int totalStock = 0; 
-            if (Members != null)
-            {
-                totalStock += Members.Sum(i => i.Stock);
-            }
-            return totalStock;
+            return ClusterItems?
+                .Where(ci => ci.Item != null)
+                .Sum(ci => ci.Item.Stock) ?? 0;
         }
     }
+
+    
     
     public Cluster(Item itemA, Item itemB)
     {
         ValidateSameCatalogue(itemA, itemB);
 
-        _members.Add(itemA);
-        _members.Add(itemB);
+        ClusterItems.Add(new ClusterItem { Item = itemA, ItemId = itemA.Id });
+        ClusterItems.Add(new ClusterItem { Item = itemB, ItemId = itemB.Id });
 
         SelectCanonicalItem();
     }
 
     public void AddMember(Item item)
     {
-        if (_members.Contains(item))
+        if (ClusterItems.Any(ci => ci.ItemId == item.Id))
             throw new ArgumentException("Item already exists in cluster.");
 
-        _members.Add(item);
+        ClusterItems.Add(new ClusterItem { Item = item, ItemId = item.Id });
     }
 
     public void RemoveMember(Item item)
     {
-        if (!_members.Contains(item))
+        var ci = ClusterItems.FirstOrDefault(c => c.ItemId == item.Id);
+        if (ci == null)
             throw new ArgumentException("Item does not belong to the cluster.");
 
-        bool wasCanonical = IsCanonical(item);
-        _members.Remove(item);
-        
-        if (wasCanonical)
-        {
-            SelectCanonicalItem();
-        }
+        ClusterItems.Remove(ci);
+
     }
+
 
 
 
     public void SelectCanonicalItem()
     {
-        _canonical = _members
-            .OrderByDescending(i => i.Description.Length)
-            .ThenByDescending(i => i.Title.Length)
+        var members = ClusterItems.Select(ci => ci.Item).ToList();
+
+        if (members.Count == 0)
+        {
+            _canonical = null;
+            CanonicalItemId = null;
+            return;
+        }
+
+        Item item = members
+            .OrderByDescending(i => i.Description?.Length ?? 0)
+            .ThenByDescending(i => i.Title?.Length ?? 0)
             .ThenBy(i => i.DomainId)
             .First();
+
+        _canonical = item;
+        CanonicalItemId = item.Id;
     }
 
     public void UpdateCanonicalAttributes()
@@ -128,7 +145,7 @@ public class Cluster
 
     private string? GetLongestValue(Func<Item, string?> selector)
     {
-        return _members
+        return Members
             .Select(selector)
             .Where(v => !string.IsNullOrWhiteSpace(v))
             .OrderByDescending(v => v!.Length)
@@ -138,10 +155,8 @@ public class Cluster
     public void ReserveItem(int id, int quantity)
     {
         int remainingQuantity = quantity;
-        List<Item> allItems = new List<Item>();
-        allItems.AddRange(_members);
-
-        var itemsByLowestStock = allItems
+        var itemsByLowestStock = ClusterItems
+            .Select(ci => ci.Item)
             .Where(i => i.Stock > 0)
             .OrderBy(i => i.Stock)
             .ToList();
@@ -172,4 +187,14 @@ public class Cluster
                 $"Reserve not finished. Only {quantity - remainingQuantity} units could be reserved. Missing {remainingQuantity}.");
         }
     }
+    public void RemoveAllMembers()
+    {
+        var items = ClusterItems.Select(ci => ci.Item).ToList();
+
+        foreach (var item in items)
+        {
+            RemoveMember(item);
+        }
+    }
+
 }

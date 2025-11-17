@@ -34,9 +34,13 @@ namespace Repository.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Title")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Title")
+                        .IsUnique()
+                        .HasFilter("[Title] IS NOT NULL");
 
                     b.ToTable("Catalogues");
                 });
@@ -52,7 +56,7 @@ namespace Repository.Migrations
                     b.Property<int?>("CanonicalItemId")
                         .HasColumnType("int");
 
-                    b.Property<int>("CatalogueId")
+                    b.Property<int?>("CatalogueId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -64,6 +68,21 @@ namespace Repository.Migrations
                     b.HasIndex("CatalogueId");
 
                     b.ToTable("Cluster");
+                });
+
+            modelBuilder.Entity("Domain.ClusterItem", b =>
+                {
+                    b.Property<int>("ClusterId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("int");
+
+                    b.HasKey("ClusterId", "ItemId");
+
+                    b.HasIndex("ItemId");
+
+                    b.ToTable("ClusterItem");
                 });
 
             modelBuilder.Entity("Domain.Item", b =>
@@ -82,9 +101,6 @@ namespace Repository.Migrations
 
                     b.Property<string>("Category")
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("ClusterId")
-                        .HasColumnType("int");
 
                     b.Property<int?>("CreatedById")
                         .HasColumnType("int");
@@ -116,11 +132,9 @@ namespace Repository.Migrations
 
                     b.HasIndex("CatalogueId");
 
-                    b.HasIndex("ClusterId");
-
                     b.HasIndex("CreatedById");
 
-                    b.ToTable("Items");
+                    b.ToTable("Item");
                 });
 
             modelBuilder.Entity("Domain.Notification", b =>
@@ -160,6 +174,9 @@ namespace Repository.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<double>("BrandSimilarity")
+                        .HasColumnType("float");
+
                     b.Property<int>("CatalogueId")
                         .HasColumnType("int");
 
@@ -168,6 +185,36 @@ namespace Repository.Migrations
 
                     b.Property<int>("IdB")
                         .HasColumnType("int");
+
+                    b.Property<double>("JaccardDescription")
+                        .HasColumnType("float");
+
+                    b.Property<double>("JaccardTitle")
+                        .HasColumnType("float");
+
+                    b.Property<double>("ModelSimilarity")
+                        .HasColumnType("float");
+
+                    b.Property<double>("Score")
+                        .HasColumnType("float");
+
+                    b.Property<string>("TokensDescriptionA")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TokensDescriptionB")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TokensDescriptionShared")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TokensTitleA")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TokensTitleB")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TokensTitleShared")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -219,15 +266,34 @@ namespace Repository.Migrations
                 {
                     b.HasOne("Domain.Item", "Canonical")
                         .WithOne()
-                        .HasForeignKey("Domain.Cluster", "CanonicalItemId");
+                        .HasForeignKey("Domain.Cluster", "CanonicalItemId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Domain.Catalogue", null)
                         .WithMany("Clusters")
                         .HasForeignKey("CatalogueId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Canonical");
+                });
+
+            modelBuilder.Entity("Domain.ClusterItem", b =>
+                {
+                    b.HasOne("Domain.Cluster", "Cluster")
+                        .WithMany("ClusterItems")
+                        .HasForeignKey("ClusterId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Canonical");
+                    b.HasOne("Domain.Item", "Item")
+                        .WithMany("ClusterItems")
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Cluster");
+
+                    b.Navigation("Item");
                 });
 
             modelBuilder.Entity("Domain.Item", b =>
@@ -237,10 +303,6 @@ namespace Repository.Migrations
                         .HasForeignKey("CatalogueId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.HasOne("Domain.Cluster", null)
-                        .WithMany("Members")
-                        .HasForeignKey("ClusterId");
 
                     b.HasOne("Domain.User", "CreatedBy")
                         .WithMany()
@@ -290,7 +352,12 @@ namespace Repository.Migrations
 
             modelBuilder.Entity("Domain.Cluster", b =>
                 {
-                    b.Navigation("Members");
+                    b.Navigation("ClusterItems");
+                });
+
+            modelBuilder.Entity("Domain.Item", b =>
+                {
+                    b.Navigation("ClusterItems");
                 });
 
             modelBuilder.Entity("Domain.User", b =>

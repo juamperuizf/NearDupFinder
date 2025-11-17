@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -9,7 +10,6 @@ public class SqlContext : DbContext
 {
     public DbSet<User> Users { get; set; }
     public DbSet<Catalogue> Catalogues { get; set; }
-    public DbSet<Item> Items { get; set; } //No usado
     
     public DbSet<Notification> Notifications { get; set; }
     
@@ -26,6 +26,7 @@ public class SqlContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder) 
     {
         base.OnModelCreating(modelBuilder);
+
     
         modelBuilder.Ignore<AuditLogEntry>();
         
@@ -34,10 +35,6 @@ public class SqlContext : DbContext
             catalogueBuilder.Navigation(c => c.Items)
                 .UsePropertyAccessMode(PropertyAccessMode.Field)
                 .HasField("_items");
-
-            catalogueBuilder.HasMany(c => c.Items)
-                .WithOne(i => i.Catalogue)
-                .HasForeignKey(i => i.CatalogueId);
        
             catalogueBuilder.Navigation(c => c.Clusters)
                 .UsePropertyAccessMode(PropertyAccessMode.Field)
@@ -47,30 +44,56 @@ public class SqlContext : DbContext
                 .UsePropertyAccessMode(PropertyAccessMode.Field)
                 .HasField("_pairs");
 
-            
+            catalogueBuilder.HasMany(c => c.Items)
+                .WithOne(i => i.Catalogue)
+                .HasForeignKey(i => i.CatalogueId)
+                .OnDelete(DeleteBehavior.Cascade);
+
             catalogueBuilder.HasMany(c => c.Clusters)
                 .WithOne()
-                .HasForeignKey("CatalogueId"); 
-            
+                .HasForeignKey("CatalogueId")
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.NoAction);
+
             catalogueBuilder.HasMany(c => c.Pairs)
                 .WithOne()
-                .HasForeignKey("CatalogueId"); 
+                .HasForeignKey("CatalogueId")
+                .OnDelete(DeleteBehavior.Cascade);
+            
+            catalogueBuilder.HasIndex(c => c.Title).IsUnique();
         });
-       
+        
         modelBuilder.Entity<Cluster>(clusterBuilder =>
         {
-            clusterBuilder.Navigation(c => c.Canonical)
-                .UsePropertyAccessMode(PropertyAccessMode.Field)
-                .HasField("_canonical"); 
-            
             clusterBuilder.HasOne(c => c.Canonical)
-                .WithOne()                   
-                .HasForeignKey<Cluster>("CanonicalItemId")
+                .WithOne()
+                .HasForeignKey<Cluster>(c => c.CanonicalItemId)
+                .OnDelete(DeleteBehavior.Restrict)
                 .IsRequired(false);
+            
+        });
+
+        
+        modelBuilder.Entity<Item>(itemBuilder =>
+        {
+            itemBuilder.Ignore(i => i.DomainId);
+            
         });
         
-        modelBuilder.Entity<Item>().Ignore(i => i.DomainId); 
-        
+        modelBuilder.Entity<ClusterItem>(ciBuilder =>
+        {
+            ciBuilder.HasKey(ci => new { ci.ClusterId, ci.ItemId });
+
+            ciBuilder.HasOne(ci => ci.Cluster)
+                .WithMany(c => c.ClusterItems)
+                .HasForeignKey(ci => ci.ClusterId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            ciBuilder.HasOne(ci => ci.Item)
+                .WithMany(i => i.ClusterItems)
+                .HasForeignKey(ci => ci.ItemId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
         
         var rolesConverter = new ValueConverter<HashSet<string>, string>(
             v => string.Join(";", v),
@@ -99,6 +122,45 @@ public class SqlContext : DbContext
                 .HasForeignKey(n => n.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
+        
+        var jsonOptions = new JsonSerializerOptions();
 
+        var jsonListConverter = new ValueConverter<List<string>, string>(
+            v => JsonSerializer.Serialize(v, jsonOptions),
+            v => JsonSerializer.Deserialize<List<string>>(v, jsonOptions) ?? new List<string>()
+        );
+        
+        var listComparer = new ValueComparer<List<string>>(
+            (c1, c2) => c1 != null && c2 != null && c1.SequenceEqual(c2),
+            c => c == null ? 0 : c.Aggregate(0, (a, v) => HashCode.Combine(a, v.GetHashCode())),
+            c => c == null ? null : c.ToList()
+        );
+        
+        modelBuilder.Entity<PairInfo>(builder =>
+        {
+            builder.Property(p => p.TokensTitleA)
+                .HasConversion(jsonListConverter)
+                .Metadata.SetValueComparer(listComparer);
+
+            builder.Property(p => p.TokensTitleB)
+                .HasConversion(jsonListConverter)
+                .Metadata.SetValueComparer(listComparer);
+
+            builder.Property(p => p.TokensTitleShared)
+                .HasConversion(jsonListConverter)
+                .Metadata.SetValueComparer(listComparer);
+
+            builder.Property(p => p.TokensDescriptionA)
+                .HasConversion(jsonListConverter)
+                .Metadata.SetValueComparer(listComparer);
+
+            builder.Property(p => p.TokensDescriptionB)
+                .HasConversion(jsonListConverter)
+                .Metadata.SetValueComparer(listComparer);
+
+            builder.Property(p => p.TokensDescriptionShared)
+                .HasConversion(jsonListConverter)
+                .Metadata.SetValueComparer(listComparer);
+        });
     }
 }

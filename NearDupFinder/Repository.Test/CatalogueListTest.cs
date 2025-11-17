@@ -189,7 +189,6 @@ public class CatalogueListTest
        
         var item = new Item("itemA", "desc", trackedCatalogue, 10.0, 5); 
         trackedCatalogue.Items.Add(item); 
-        _sqlContext.Items.Add(item);
         _sqlContext.SaveChanges();
     
         // Act

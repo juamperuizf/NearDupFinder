@@ -14,6 +14,7 @@ public class CatalogueRepository : ICatalogueList
     }
 
     public List<Catalogue> Catalogues => _context.Catalogues
+        .AsSplitQuery()
         .Include(c => c.Items) 
         .Include(c => c.Clusters) 
         .Include(c => c.Pairs) 
@@ -28,12 +29,15 @@ public class CatalogueRepository : ICatalogueList
         _context.SaveChanges();
     }
     
-    public Catalogue SearchCatalogue(string title)
+    public Catalogue? SearchCatalogue(string title)
     {
         return _context.Catalogues
-            .Include(c => c.Items)     
-            .Include(c => c.Clusters)   
-            .Include(c => c.Pairs)     
+            .AsSplitQuery()
+            .Include(c => c.Items)
+            .Include(c => c.Clusters)
+            .ThenInclude(cl => cl.ClusterItems)
+            .ThenInclude(ci => ci.Item)
+            .Include(c => c.Pairs)
             .FirstOrDefault(c => c.Title == title);
     }
 
@@ -45,13 +49,16 @@ public class CatalogueRepository : ICatalogueList
         
         _context.Catalogues.Remove(catalogue);
         _context.SaveChanges();
+        _context.ChangeTracker.Clear();
     }
     
     public void UpdateCatalogue(Catalogue c)
     {
         if (c == null) throw new ArgumentException("Catalogue cant be null.");
-        _context.Catalogues.Update(c); 
         _context.SaveChanges();
+
     }
+    
+    
 }
 

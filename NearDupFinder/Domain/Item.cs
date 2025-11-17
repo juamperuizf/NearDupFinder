@@ -106,6 +106,9 @@ public class Item
         }
     }
     
+    public List<ClusterItem> ClusterItems { get; set; } = new();
+
+    
     public Item() { }
 
     public Item(string title, string description, Catalogue catalogue, double price, int stock,

@@ -8,6 +8,8 @@ using Repository.SqlRepository;
 using Services.Audit;
 
 
+
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -16,8 +18,13 @@ builder.Services.AddServerSideBlazor();
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 
 builder.Services.AddDbContext<SqlContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"),
-        providerOptions => providerOptions.EnableRetryOnFailure()));
+{
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection"),
+        providerOptions => providerOptions.EnableRetryOnFailure()
+    );
+    
+});
 
 // Repositorios y servicios de dominio
 builder.Services.AddScoped<IUserList, UserRepository>();
@@ -39,12 +46,21 @@ builder.Services.AddScoped<AuthService>();
 
 
 var app = builder.Build();
-/*
+
 using (var scope = app.Services.CreateScope())
-{ 
-    var userService = scope.ServiceProvider.GetRequiredService<UserService>();
-    userService.CreateFirstUser("FirstUser", "AllPriviliges", "admin@mail.com", new DateTime(1988, 7, 10), "Admin.123");
+{
+    var context = scope.ServiceProvider.GetRequiredService<SqlContext>();
+    context.Database.Migrate();
+    
+      
 }
+
+/*
+
+      var userService = scope.ServiceProvider.GetRequiredService<UserService>();
+                                                userService.CreateFirstUser("FirstUser", "AllPriviliges", "admin@mail.com", new DateTime(1988, 7, 10), "Admin.123");
+
+  
 */
 // Middleware estándar
 if (!app.Environment.IsDevelopment())

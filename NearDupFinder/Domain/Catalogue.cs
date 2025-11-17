@@ -317,6 +317,10 @@ public class Catalogue
         var detector = new DuplicateDetector();
         var pair = detector.BuildPairInfo(item, existing);
 
+        if (FindPairInfo(item.Id, existing.Id) != null)
+        {
+            return;
+        }
         if (pair.Score >= 0.6)
         {
             AddPairInfo(pair);

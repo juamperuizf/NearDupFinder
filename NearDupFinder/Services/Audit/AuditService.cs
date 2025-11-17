@@ -1,11 +1,17 @@
 using Domain;
 using ClosedXML.Excel;
+using Repository.Interfaces;
 
 namespace Services.Audit {
     
     public class AuditService
     {
-        private readonly List<AuditLogEntry> _entries = new();
+        private readonly IAuditLogRepository _entries;
+        
+        public AuditService(IAuditLogRepository repo)
+        {
+            _entries = repo;
+        }
         public void Log(string userEmail, string action, string details)
         {
             var entry = new AuditLogEntry
@@ -21,14 +27,15 @@ namespace Services.Audit {
         }
 
 
-        public IEnumerable<AuditLogEntry> GetAll() => _entries.ToList();
+        public IEnumerable<AuditLogEntry> GetAll() => _entries.GetAllLogs();
 
 
         public IEnumerable<AuditLogEntry> GetByDate(DateTimeOffset start, DateTimeOffset end)
         {
-            return _entries.Where(e => e.Timestamp >= start && e.Timestamp <= end);
+            return _entries.GetAllLogs()
+                .Where(e => e.Timestamp >= start && e.Timestamp <= end);
         }
-        
+
         public void SeedEntry(AuditLogEntry entry)
         {
             _entries.Add(entry);

@@ -13,6 +13,9 @@ public class SqlContext : DbContext
     
     public DbSet<Notification> Notifications { get; set; }
     
+    public DbSet<AuditLogEntry> AuditLogs { get; set; }
+
+    
     public SqlContext(DbContextOptions<SqlContext> options) : base(options)
     {
         if (!Database.IsInMemory() && Database.GetPendingMigrations().Any())
@@ -27,8 +30,33 @@ public class SqlContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
-    
-        modelBuilder.Ignore<AuditLogEntry>();
+        
+        modelBuilder.Entity<AuditLogEntry>(AuditLogEntryBuilder =>
+        {
+            AuditLogEntryBuilder.ToTable("AuditLogEntries");
+
+            AuditLogEntryBuilder.HasKey(a => a.Id);
+
+            AuditLogEntryBuilder.Property(a => a.Id)
+                .ValueGeneratedOnAdd();
+
+            AuditLogEntryBuilder.Property(a => a.Timestamp)
+                .IsRequired();
+
+            AuditLogEntryBuilder.Property(a => a.UserEmail)
+                .IsRequired()
+                .HasMaxLength(200);
+
+            AuditLogEntryBuilder.Property(a => a.Action)
+                .IsRequired()
+                .HasMaxLength(200);
+
+            AuditLogEntryBuilder.Property(a => a.Details)
+                .IsRequired(false);
+
+            AuditLogEntryBuilder.Ignore(a => a.End);
+            
+        });
         
         modelBuilder.Entity<Catalogue>(catalogueBuilder =>
         {

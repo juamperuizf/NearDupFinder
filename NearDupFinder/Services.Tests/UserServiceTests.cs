@@ -304,7 +304,7 @@ namespace Services.Tests
             _service.AddUser(user);
 
             // Act
-            var result = _service.Login(email, password);
+            var result = _service.Login(email, password, false);
 
             // Assert
             Assert.IsNotNull(result);
@@ -322,7 +322,7 @@ namespace Services.Tests
             
             // Act
             Exception ex = Assert.ThrowsException<UnauthorizedAccessException>(() =>
-                _service.Login(email, wrongPassword)
+                _service.Login(email, wrongPassword, false)
             );
 
             // Assert
@@ -338,11 +338,11 @@ namespace Services.Tests
 
             // Act
             Exception ex1 = Assert.ThrowsException<ArgumentException>(() =>
-                _service.Login(emptyEmail, password)
+                _service.Login(emptyEmail, password, false)
             );
 
             Exception ex2 = Assert.ThrowsException<ArgumentException>(() =>
-                    _service.Login("user@example.com", "   ") 
+                    _service.Login("user@example.com", "   ", false) 
             );
 
             // Assert
@@ -358,7 +358,7 @@ namespace Services.Tests
 
             // Act
             Exception ex = Assert.ThrowsException<ArgumentException>(() =>
-                _service.Login(email, password)
+                _service.Login(email, password, false)
             );
 
             // Assert
@@ -379,7 +379,7 @@ namespace Services.Tests
             _service.AddUser(user);
     
             // Act 
-            Exception ex = Assert.ThrowsException<UnauthorizedAccessException>(() => _service.Login(email, password));
+            Exception ex = Assert.ThrowsException<UnauthorizedAccessException>(() => _service.Login(email, password, false));
            
             //Assert
             Assert.AreEqual("Should change password before accesing system.", ex.Message);
@@ -691,5 +691,22 @@ namespace Services.Tests
             Assert.IsTrue(updated.Notifications.First().IsRead);
         }
         
+        [TestMethod]
+        public void HasUserChangedPassword_WhenMustChangePasswordIsTrue_ReturnsFalse()
+        {
+            // Arrange
+            // Arrange
+            string email = "user@example.com";
+            string password = "Password123!";
+            var user = new User("Name", "Surname", email, DateTime.Now.AddYears(-25), password, _adminR);
+            user.MustChangePassword = true;
+            _service.AddUser(user);
+
+            // Act
+            var result = _service.HasUserChangedPassword("user@example.com");
+
+            // Assert
+            Assert.IsFalse(result);
+        }
     }
 }

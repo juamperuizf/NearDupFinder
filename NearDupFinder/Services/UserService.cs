@@ -91,7 +91,7 @@ public class UserService
     
     
     
-    public User Login(string email, string password)
+    public User Login(string email, string password, bool checkedChangePassword)
     {
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             throw new ArgumentException("Email and password are required.");
@@ -102,7 +102,7 @@ public class UserService
         if (user.Password != User.HashPassword(password))
             throw new UnauthorizedAccessException("Incorrect password.");
         
-        if (user.MustChangePassword)
+        if (user.MustChangePassword && !checkedChangePassword)
             throw new UnauthorizedAccessException("Should change password before accesing system.");
         
         return user;
@@ -116,8 +116,9 @@ public class UserService
             throw new ArgumentException("Passwords do not match.");
 
         User user = SearchUser(email);
-        user.Password = newPassword;
-        user.MustChangePassword = false;
+        user.ChangePassword(newPassword);
+        _repository.UpdateUser(user);
+
     }
     
     
@@ -182,40 +183,8 @@ public class UserService
     }
     private static void UpdateUserFields(User existingUser, UserDto dto, string password, bool passwordChanged)
     {
-        existingUser.Name = dto.Name;
-        existingUser.Surname = dto.Surname;
-        existingUser.BirthDate = dto.BirthDate;
+        existingUser.UpdateUser(dto.Name, dto.Surname, dto.BirthDate, password, passwordChanged, dto.IsAdmin, dto.IsSupervisor, dto.IsOperator);
 
-        if (passwordChanged)
-        {
-            existingUser.Password = password;
-            existingUser.MustChangePassword = true;
-        }
-
-        if (dto.IsAdmin && !existingUser.IsAdmin())
-        {
-            existingUser.AddRole(UserRoles.Admin);
-        }
-        else if (!dto.IsAdmin && existingUser.IsAdmin())
-        {
-            existingUser.RemoveRole(UserRoles.Admin);
-        }
-        if (dto.IsSupervisor && !existingUser.IsSupervisor())
-        {
-            existingUser.AddRole(UserRoles.Supervisor);
-        }
-        else if (!dto.IsSupervisor && existingUser.IsSupervisor())
-        {
-            existingUser.RemoveRole(UserRoles.Supervisor);
-        }
-        if (dto.IsOperator && !existingUser.IsOperator())
-        {
-            existingUser.AddRole(UserRoles.Operator);
-        }
-        else if (!dto.IsOperator && existingUser.IsOperator())
-        {
-            existingUser.RemoveRole(UserRoles.Operator);
-        }
     }
     public User SearchUser(string email)
     {
@@ -251,7 +220,16 @@ public class UserService
         _repository.UpdateUser(user);
     }
 
+    public bool HasUserChangedPassword(string email)
+    {
+        User user = SearchUser(email);
+        if (user.MustChangePassword)
+        {
+            return false;
+        }
 
+        return true;
+    }
 
     
 }

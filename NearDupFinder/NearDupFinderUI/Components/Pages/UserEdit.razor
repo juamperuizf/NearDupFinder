@@ -55,11 +55,6 @@ else
             <input type="password" class="form-control" @bind="newPassword" />
         </div>
 
-        <div class="form-group">
-            <label>Confirm Password</label>
-            <input type="password" class="form-control" @bind="confirmPassword" />
-        </div>
-
         <button type="submit" class="btn btn-primary mt-2">Save</button>
         <button type="button" class="btn btn-secondary mt-2 ms-2" @onclick="Cancel">Cancel</button>
     </EditForm>
@@ -72,8 +67,10 @@ else
     private Login.LoginModel loginModel = new();
     private UserDto? userDto;
     private string newPassword = string.Empty;
-    private string confirmPassword = string.Empty;
-
+    private bool _alertVisible;
+    private string _alertMessage = "";
+    private string _password = "";
+    
     protected override void OnInitialized()
     {
         LoadUser();
@@ -97,8 +94,15 @@ else
         bool passwordChanged = false;
         try
         {
+          
+            if (userDto != null && !userDto.IsAdmin && !userDto.IsSupervisor && !userDto.IsOperator)
+            {
+                _alertVisible = true;
+                _alertMessage = "You must select at least one role.";
+                return;
+            }
             string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
-            if ((!string.IsNullOrWhiteSpace(newPassword) || !string.IsNullOrWhiteSpace(confirmPassword)) && newPassword == confirmPassword)
+            if (!string.IsNullOrWhiteSpace(newPassword))
             {
                 passwordChanged = true;
             }
@@ -113,7 +117,8 @@ else
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error at storing user: {ex.Message}");
+            _alertVisible = true;
+            _alertMessage = ex.Message;
         }
     }
 
@@ -121,4 +126,9 @@ else
     {
         Navigation.NavigateTo("/UserList");
     }
+    private void ToggleAlertVisibility()
+    {
+        _alertVisible = !_alertVisible;
+    }
+    
 }

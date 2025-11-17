@@ -221,4 +221,50 @@ public class User
     public bool IsAdmin() => HasRole(UserRoles.Admin);
     public bool IsSupervisor() => HasRole(UserRoles.Supervisor);
     public bool IsOperator() => HasRole(UserRoles.Operator);
+
+    public void UpdateUser(string name, string surname, DateTime birthDate, string password, bool passwordChanged, bool dtoIsAdmin,  bool dtoIsSupervisor, bool dtoIsOperator)
+    {
+        Name = name;
+        Surname = surname;
+        BirthDate = birthDate;
+
+        if (passwordChanged)
+        {
+            Password = password;
+            MustChangePassword = true;
+        }
+
+        if (dtoIsAdmin && !IsAdmin())
+        {
+            AddRole(UserRoles.Admin);
+        }
+        else if (!dtoIsAdmin && IsAdmin())
+        {
+           RemoveRole(UserRoles.Admin);
+        }
+        if (dtoIsSupervisor && !IsSupervisor())
+        {
+            AddRole(UserRoles.Supervisor);
+        }
+        else if (!dtoIsSupervisor && IsSupervisor())
+        {
+            RemoveRole(UserRoles.Supervisor);
+        }
+        if (dtoIsOperator && !IsOperator())
+        {
+            AddRole(UserRoles.Operator);
+        }
+        else if (!dtoIsOperator && IsOperator())
+        {
+            RemoveRole(UserRoles.Operator);
+        }
+    }
+
+    public void ChangePassword(string newPassword)
+    {
+        Password = newPassword;
+        MustChangePassword = false;
+    }
+    
+    
 }

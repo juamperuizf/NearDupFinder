@@ -553,12 +553,15 @@ public class CatalogueTests
             // Arrange
             Catalogue catalogue = new Catalogue();
             var item1 = new Item("Item1", "Desc1", catalogue,1 ,1 );
+            item1.Id = 1;
             var item2 = new Item("Item2", "Desc2", catalogue,1 ,1);
+            item2.Id = 2;
             var cluster = new Cluster(item1,item2);
             
             catalogue.AddCluster(cluster);
 
             var newItem = new Item("NewItem", "DescNew", catalogue,1 ,1);
+            newItem.Id = 3;
 
             // Act
             Cluster? result = catalogue.FindCluster(newItem);

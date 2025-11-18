@@ -64,7 +64,7 @@ public class Cluster
 
     public void RemoveMember(Item item)
     {
-        var ci = ClusterItems.FirstOrDefault(c => c.ItemId == item.Id);
+        var ci = ClusterItems.FirstOrDefault(c => c.Item == item);
         if (ci == null)
             throw new ArgumentException("Item does not belong to the cluster.");
 

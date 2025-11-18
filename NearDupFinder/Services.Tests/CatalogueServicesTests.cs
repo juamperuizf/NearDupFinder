@@ -268,13 +268,26 @@ namespace ServicesTests
         public void ConfirmDuplicate_WhenItemsNotInAnyCluster_ShouldCreateNewCluster()
         {
             var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
-            var itemA = catalogue.CreateItem("iPhone 13", "iPhone 13 con memoria 128GB", catalogue,1,1);
-            var itemB = catalogue.CreateItem("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue,1,1);
+            var itemA = new Item("iPhone 13 1", "iPhone 13 con memoria 128GB", catalogue,1,1);
+            var itemB =  new Item("iPhone 13 2", "iPhone 13 con memoria 128G", catalogue,1,1);
+            
+            ItemDto dto1 = ItemDto.ToDto(itemA);
+            ItemDto dto2 = ItemDto.ToDto(itemB);
+            
             _repo.AddCatalogue(catalogue);
-            var catDto = CatalogueDto.ToDto(catalogue);
-            var pairDto = new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id };
-
-            _service.ConfirmDuplicate(catDto, pairDto, _actingUser.Email);
+            _service.CreateItem(dto1, _actingUser.Email);
+            _service.CreateItem(dto2, _actingUser.Email);
+            
+            var trackedCat = _repo.SearchCatalogue(catalogue.Title);
+            var trackedItem1 = trackedCat.Items.First(i => i.Title == "iPhone 13 1");
+            var trackedItem2 = trackedCat.Items.First(i => i.Title == "iPhone 13 2");
+           
+            var pair1 = trackedCat.Pairs.Find(p => (p.IdA == trackedItem1.Id && p.IdB == trackedItem2.Id)||(p.IdA == trackedItem2.Id && p.IdB == trackedItem1.Id));
+            var catalogueDto = CatalogueDto.ToDto(trackedCat);
+            var pairDto1 = catalogueDto.Pairs.Find(p => p.IdA == pair1.IdA && p.IdB == pair1.IdB);
+            
+            
+            _service.ConfirmDuplicate(catalogueDto, pairDto1, _actingUser.Email);
 
             Assert.AreEqual(1, catalogue.Clusters.Count);
             Assert.AreEqual(2, catalogue.Clusters.First().Members.Count);

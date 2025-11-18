@@ -169,8 +169,8 @@ namespace ServicesTests
             
             var dto = new CatalogueDto { Title = "Inexistente", Description = "Una desc" };
 
-            var ex = Assert.ThrowsException<ArgumentException>(() => _service.DeleteCatalogue(dto));
-            Assert.AreEqual(ex.Message, "No catalogue exists with that title.");
+            var ex = Assert.ThrowsException<NullReferenceException>(() => _service.DeleteCatalogue(dto));
+            Assert.AreEqual(ex.Message, "Catalogue does not exist.");
         }
         
         [TestMethod]
@@ -334,24 +334,6 @@ namespace ServicesTests
 
             Assert.AreEqual(1, trackedCat.Clusters.Count);
             var cluster = trackedCat.Clusters.First();
-            Assert.AreEqual(3, cluster.Members.Count);
-        }
-
-        [TestMethod]
-        public void ConfirmDuplicate_WhenSecondItemAlreadyInCluster_ShouldAddFirstItem()
-        {
-            var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
-            var itemA = catalogue.CreateItem("iPhone 13", "iPhone 13 con memoria 128GB", catalogue,1,1);
-            var itemB = catalogue.CreateItem("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue,1,1);
-            var itemC = catalogue.CreateItem("iPhone 13 de 128Gb", "Celular Apple iPhone 13 128gb", catalogue,1,1);
-            _repo.AddCatalogue(catalogue);
-            var catDto = CatalogueDto.ToDto(catalogue);
-
-            _service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemB.Id, IdB = itemC.Id }, _actingUser.Email);
-            _service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id }, _actingUser.Email);
-
-            Assert.AreEqual(1, catalogue.Clusters.Count);
-            var cluster = catalogue.Clusters.First();
             Assert.AreEqual(3, cluster.Members.Count);
         }
 

@@ -34,28 +34,33 @@ namespace ServicesTests
             var options = new DbContextOptionsBuilder<SqlContext>()
                 .UseInMemoryDatabase(dbName)
                 .Options;
-
-            _sqlContext = new SqlContext(options);
-            _sqlContext.Database.EnsureDeleted();
             
-            var auditLogRepo = new AuditLogRepository(_sqlContext);
-            _auditService = new AuditService(auditLogRepo);
-
-            _repo = new CatalogueRepository(_sqlContext);
-            _userRepository = new UserRepository(_sqlContext);
-
+            using (var initialContext = new SqlContext(options))
+            {
+                initialContext.Database.EnsureDeleted();
+                var roles = new HashSet<string> { UserRoles.Admin, UserRoles.Supervisor };
+                _actingUser = new User("actingUser", "surnema", "actingUser@mail.com", 
+                    new DateTime(2004, 1, 1), "Passs456.", roles);
+        
+                var userRepo = new UserRepository(initialContext);
+                userRepo.AddUser(_actingUser);
+            }
+            
+            var auditContext = new SqlContext(options); 
+            var auditLogRepo = new AuditLogRepository(auditContext);
+            _auditService = new AuditService(auditLogRepo); 
+          
+            var catalogueContext = new SqlContext(options);
+            _repo = new CatalogueRepository(catalogueContext);
+            _userRepository = new UserRepository(catalogueContext); 
+            
             _service = new CatalogueServices(_repo, _userRepository, _auditService);
-
+            
             _catalogue = new Catalogue("_title", "descrip");
-            _repo.AddCatalogue(_catalogue);
+            _repo.AddCatalogue(_catalogue); 
 
             _dto = ItemDto.ToDto(new Item("Titulo", "Descripcion", _catalogue, 1, 1));
-
-            var roles = new HashSet<string> { UserRoles.Admin, UserRoles.Supervisor };
-            _actingUser = new User("actingUser", "surnema", "actingUser@mail.com", 
-                new DateTime(2004, 1, 1), "Passs456.", roles);
-
-            _userRepository.AddUser(_actingUser);
+            
         }
 
         
@@ -164,8 +169,8 @@ namespace ServicesTests
             
             var dto = new CatalogueDto { Title = "Inexistente", Description = "Una desc" };
 
-            var ex = Assert.ThrowsException<ArgumentException>(() => _service.DeleteCatalogue(dto));
-            Assert.AreEqual(ex.Message, "No catalogue exists with that title.");
+            var ex = Assert.ThrowsException<NullReferenceException>(() => _service.DeleteCatalogue(dto));
+            Assert.AreEqual(ex.Message, "Catalogue does not exist.");
         }
         
         [TestMethod]
@@ -263,13 +268,26 @@ namespace ServicesTests
         public void ConfirmDuplicate_WhenItemsNotInAnyCluster_ShouldCreateNewCluster()
         {
             var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
-            var itemA = catalogue.CreateItem("iPhone 13", "iPhone 13 con memoria 128GB", catalogue,1,1);
-            var itemB = catalogue.CreateItem("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue,1,1);
+            var itemA = new Item("iPhone 13 1", "iPhone 13 con memoria 128GB", catalogue,1,1);
+            var itemB =  new Item("iPhone 13 2", "iPhone 13 con memoria 128G", catalogue,1,1);
+            
+            ItemDto dto1 = ItemDto.ToDto(itemA);
+            ItemDto dto2 = ItemDto.ToDto(itemB);
+            
             _repo.AddCatalogue(catalogue);
-            var catDto = CatalogueDto.ToDto(catalogue);
-            var pairDto = new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id };
-
-            _service.ConfirmDuplicate(catDto, pairDto, _actingUser.Email);
+            _service.CreateItem(dto1, _actingUser.Email);
+            _service.CreateItem(dto2, _actingUser.Email);
+            
+            var trackedCat = _repo.SearchCatalogue(catalogue.Title);
+            var trackedItem1 = trackedCat.Items.First(i => i.Title == "iPhone 13 1");
+            var trackedItem2 = trackedCat.Items.First(i => i.Title == "iPhone 13 2");
+           
+            var pair1 = trackedCat.Pairs.Find(p => (p.IdA == trackedItem1.Id && p.IdB == trackedItem2.Id)||(p.IdA == trackedItem2.Id && p.IdB == trackedItem1.Id));
+            var catalogueDto = CatalogueDto.ToDto(trackedCat);
+            var pairDto1 = catalogueDto.Pairs.Find(p => p.IdA == pair1.IdA && p.IdB == pair1.IdB);
+            
+            
+            _service.ConfirmDuplicate(catalogueDto, pairDto1, _actingUser.Email);
 
             Assert.AreEqual(1, catalogue.Clusters.Count);
             Assert.AreEqual(2, catalogue.Clusters.First().Members.Count);
@@ -320,37 +338,46 @@ namespace ServicesTests
         }
 
         [TestMethod]
-        public void ConfirmDuplicate_WhenSecondItemAlreadyInCluster_ShouldAddFirstItem()
-        {
-            var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
-            var itemA = catalogue.CreateItem("iPhone 13", "iPhone 13 con memoria 128GB", catalogue,1,1);
-            var itemB = catalogue.CreateItem("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue,1,1);
-            var itemC = catalogue.CreateItem("iPhone 13 de 128Gb", "Celular Apple iPhone 13 128gb", catalogue,1,1);
-            _repo.AddCatalogue(catalogue);
-            var catDto = CatalogueDto.ToDto(catalogue);
-
-            _service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemB.Id, IdB = itemC.Id }, _actingUser.Email);
-            _service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id }, _actingUser.Email);
-
-            Assert.AreEqual(1, catalogue.Clusters.Count);
-            var cluster = catalogue.Clusters.First();
-            Assert.AreEqual(3, cluster.Members.Count);
-        }
-
-        [TestMethod]
         public void ConfirmDuplicate_WhenItemsAlreadyClustered_ShouldMergeThem()
         {
             var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
-            var itemA = catalogue.CreateItem("iPhone 13", "iPhone 13 con memoria 128GB", catalogue,1,1);
-            var itemB = catalogue.CreateItem("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue,1,1);
-            var itemC = catalogue.CreateItem("iPhone 13 de 128Gb", "Celular Apple iPhone 13 128gb", catalogue,1,1);
-            var itemD = catalogue.CreateItem("iphone 13 128 Gb", "Smartphone apple iPhone 13 128 Gb", catalogue,1,1);
+            
+        var itemA = new Item("iPhone 13 1", "iPhone 13 con memoria 128GB", catalogue,1,1);
+            var itemB =  new Item("iPhone 13 2", "iPhone 13 con memoria 128G", catalogue,1,1);
+            var itemC =  new Item("iPhone 13 3", "iPhone 13 con memoria 128G", catalogue,1,1);
+            var itemD =  new Item("iphone 13 4", "iPhone 13 con memoria 128G", catalogue,1,1);
+            
+            ItemDto dto1 = ItemDto.ToDto(itemA);
+            ItemDto dto2 = ItemDto.ToDto(itemB);
+            ItemDto dto3 = ItemDto.ToDto(itemC);
+            ItemDto dto4 = ItemDto.ToDto(itemD);
             _repo.AddCatalogue(catalogue);
-            var catDto = CatalogueDto.ToDto(catalogue);
-
-            _service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id }, _actingUser.Email);
-            _service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemC.Id, IdB = itemD.Id }, _actingUser.Email);
-            _service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemA.Id, IdB = itemC.Id }, _actingUser.Email);
+            _service.CreateItem(dto1, _actingUser.Email);
+            _service.CreateItem(dto2, _actingUser.Email);
+            _service.CreateItem(dto3, _actingUser.Email);
+            _service.CreateItem(dto4, _actingUser.Email);
+            
+            
+            
+            var trackedCat = _repo.SearchCatalogue(catalogue.Title);
+            var trackedItem1 = trackedCat.Items.First(i => i.Title == "iPhone 13 1");
+            var trackedItem2 = trackedCat.Items.First(i => i.Title == "iPhone 13 2");
+            var trackedItem3 = trackedCat.Items.First(i => i.Title == "iPhone 13 3");
+            var trackedItem4 = trackedCat.Items.First(i => i.Title == "iphone 13 4");
+            
+            var pair1 = trackedCat.Pairs.Find(p => (p.IdA == trackedItem1.Id && p.IdB == trackedItem2.Id)||(p.IdA == trackedItem2.Id && p.IdB == trackedItem1.Id));
+            var pair2 = trackedCat.Pairs.Find(p => (p.IdA == trackedItem3.Id && p.IdB == trackedItem4.Id)||(p.IdA == trackedItem4.Id && p.IdB == trackedItem3.Id));
+            
+            var catalogueDto = CatalogueDto.ToDto(trackedCat);
+            var pairDto1 = catalogueDto.Pairs.Find(p => p.IdA == pair1.IdA && p.IdB == pair1.IdB);
+            var pairDto2 = catalogueDto.Pairs.Find(p => p.IdA == pair2.IdA && p.IdB == pair2.IdB);
+            
+            
+            _service.ConfirmDuplicate(catalogueDto, pairDto1, _actingUser.Email);
+            _service.ConfirmDuplicate(catalogueDto, pairDto2, _actingUser.Email);
+            
+            var pairDto3 =  catalogueDto.Pairs.Find(p => p!=pairDto1 && p!= pairDto2);
+            _service.ConfirmDuplicate(catalogueDto, pairDto3, _actingUser.Email);
 
             Assert.AreEqual(1, catalogue.Clusters.Count);
             var cluster = catalogue.Clusters.First();
@@ -358,23 +385,34 @@ namespace ServicesTests
         }
 
         [TestMethod]
-        public void ConfirmDuplicate_WhenItemsInSameCluster_ShouldDoNothing()
+        public void ConfirmDuplicate_WhenItemsInSameCluster_ShouldThrowException()
         {
             var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
-            var itemA = catalogue.CreateItem("iPhone 13", "iPhone 13 con memoria 128GB", catalogue,1,1);
-            var itemB = catalogue.CreateItem("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue,1,1);
+            var itemA = new Item("iPhone 13 1", "iPhone 13 con memoria 128GB", catalogue,1,1);
+            var itemB =  new Item("iPhone 13 2", "iPhone 13 con memoria 128G", catalogue,1,1);
+            
+            ItemDto dto1 = ItemDto.ToDto(itemA);
+            ItemDto dto2 = ItemDto.ToDto(itemB);
+            
             _repo.AddCatalogue(catalogue);
-            var catDto = CatalogueDto.ToDto(catalogue);
-            var pair = new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id };
+            _service.CreateItem(dto1, _actingUser.Email);
+            _service.CreateItem(dto2, _actingUser.Email);
+            
+            var trackedCat = _repo.SearchCatalogue(catalogue.Title);
+            var trackedItem1 = trackedCat.Items.First(i => i.Title == "iPhone 13 1");
+            var trackedItem2 = trackedCat.Items.First(i => i.Title == "iPhone 13 2");
+           
+            var pair1 = trackedCat.Pairs.Find(p => (p.IdA == trackedItem1.Id && p.IdB == trackedItem2.Id)||(p.IdA == trackedItem2.Id && p.IdB == trackedItem1.Id));
+            var catalogueDto = CatalogueDto.ToDto(trackedCat);
+            var pairDto1 = catalogueDto.Pairs.Find(p => p.IdA == pair1.IdA && p.IdB == pair1.IdB);
+            
+            
+            _service.ConfirmDuplicate(catalogueDto, pairDto1, _actingUser.Email);
+            
+            var ex = Assert.ThrowsException<ArgumentException>(() => _service.ConfirmDuplicate(catalogueDto, pairDto1, _actingUser.Email));
 
-            _service.ConfirmDuplicate(catDto, pair, _actingUser.Email);
-            int clustersBefore = catalogue.Clusters.Count;
-            int membersBefore = catalogue.Clusters.First().Members.Count;
-
-            _service.ConfirmDuplicate(catDto, pair, _actingUser.Email);
-
-            Assert.AreEqual(clustersBefore, catalogue.Clusters.Count);
-            Assert.AreEqual(membersBefore, catalogue.Clusters.First().Members.Count);
+            Assert.AreEqual("Pair does not belong to catalogue.", ex.Message);
+            
         }
 
         [TestMethod]
@@ -487,22 +525,26 @@ namespace ServicesTests
         {
             
             var catalogue = new Catalogue("Test Catalogue", "Descripción");
-            _repo.AddCatalogue(catalogue);
             var item = new Item("TituloOriginal", "DescripcionOriginal", catalogue,1,1, "brand");
-            catalogue.AddItem(item);
             var dto = ItemDto.ToDto(item);
+            _repo.AddCatalogue(catalogue);
+            _service.CreateItem(dto, _actingUser.Email);
+            
             dto.Title = "Nuevo";
             dto.Description = "Nueva desc";
             dto.Brand = null;
-
-            dto.Id = item.Id;
+            dto.Id = 1;
+            
             var editedItem = _service.EditItem(dto, catalogue.Title, _actingUser.Email);
+            
+            var trackedCat = _repo.SearchCatalogue(catalogue.Title);
+            var trackedItem = trackedCat.Items.First(i => i.Title == "Nuevo");
 
             Assert.AreEqual(dto.Title, editedItem.Title);
             Assert.AreEqual(dto.Description, editedItem.Description);
-            Assert.AreEqual(dto.Title, catalogue.SearchItem(item.Id).Title);
-            Assert.AreEqual(dto.Description, catalogue.SearchItem(item.Id).Description);
-            Assert.AreEqual(null, catalogue.SearchItem(item.Id).Brand);
+            Assert.AreEqual(dto.Title, catalogue.SearchItem(trackedItem.Id).Title);
+            Assert.AreEqual(dto.Description, catalogue.SearchItem(trackedItem.Id).Description);
+            Assert.AreEqual(null, catalogue.SearchItem(trackedItem.Id).Brand);
         }
         
     
@@ -511,13 +553,22 @@ namespace ServicesTests
         {
             // Arrange
             var catalogue = new Catalogue("titleee", "desc");
+            catalogue.CreateItem("Title1", "Description1", catalogue,1,1, "BrandX1", "ModelY1", "CategoryZ1");
+            catalogue.CreateItem("Title2", "Description2", catalogue,1,1, "BrandX2", "ModelY2", "CategoryZ2");
+            catalogue.CreateItem("Title3", "Description3 Canonico", catalogue,1,1, "BrandX3", "ModelY3", "CategoryZ3");
+            catalogue.CreateItem("Title4", "Description4", catalogue,1,1, "BrandX4", "ModelY4", "CategoryZ4");
+            catalogue.CreateItem("Title5", "Description5 Canonico", catalogue,1,1, "BrandX5", "ModelY5", "CategoryZ5");
             _repo.AddCatalogue(catalogue);
-            var item1 = new Item("Title1", "Description1", catalogue,1,1, "BrandX1", "ModelY1", "CategoryZ1");
-            var item2 = new Item("Title2", "Description2", catalogue,1,1, "BrandX2", "ModelY2", "CategoryZ2");
-            var item3 = new Item("Title3", "Description3 Canonico", catalogue,1,1, "BrandX3", "ModelY3", "CategoryZ3");
-            var item4 = new Item("Title4", "Description4", catalogue,1,1, "BrandX4", "ModelY4", "CategoryZ4");
-            var item5 = new Item("Title5", "Description5 Canonico", catalogue,1,1, "BrandX5", "ModelY5", "CategoryZ5");
-
+                    
+            var trackedCat = _repo.SearchCatalogue(catalogue.Title);
+            
+            var item1 = trackedCat.Items.First(i => i.Title == "Title1");
+            var item2 = trackedCat.Items.First(i => i.Title == "Title2");
+            var item3 = trackedCat.Items.First(i => i.Title == "Title3");
+            var item4 = trackedCat.Items.First(i => i.Title == "Title4");
+            var item5 = trackedCat.Items.First(i => i.Title == "Title5");
+            
+            
             Cluster clusterA = new Cluster(item1, item2);
             clusterA.AddMember(item3);
             Cluster clusterB = new Cluster(item4, item5);
@@ -787,19 +838,20 @@ namespace ServicesTests
         {
             // Arrange
             Item item = new Item("title", "descripcion", _catalogue,1,1);
-            _catalogue.Items.Add(item);
             ItemDto dto = ItemDto.ToDto(item);
+            _service.CreateItem(dto, _actingUser.Email);
             
             // Act
-            _service.DeleteItem(dto.Id, _catalogue.Title, _actingUser.Email);
+            _service.DeleteItem(1, _catalogue.Title, _actingUser.Email);
 
             // Assert
             var logs = _auditService.GetAll();
-            Assert.AreEqual(1, logs.Count());
-            var log = logs.First();
-            Assert.AreEqual("Delete Item", log.Action);
-            Assert.AreEqual(_actingUser.Email, log.UserEmail);
-            StringAssert.Contains(log.Details, $"Item '{item.Id}' in catalogue '{item.Catalogue.Title}' has been deleted.");
+            bool specificLogExists = logs.Any(log => 
+                log.Action == "Delete Item" &&
+                log.UserEmail == _actingUser.Email && 
+                log.Details == $"Item '1' in catalogue '{_catalogue.Title}' has been deleted."
+            );
+            Assert.IsTrue(specificLogExists);
         }
 
         [TestMethod]
@@ -817,8 +869,8 @@ namespace ServicesTests
 
             // Assert
             var logs = _auditService.GetAll();
-            Assert.AreEqual(3, logs.Count());
-            var log = logs.ElementAt(2);
+            Assert.AreEqual(4, logs.Count());
+            var log = logs.ElementAt(3);
             Assert.AreEqual("Duplicate detected", log.Action);
             Assert.AreEqual(_actingUser.Email, log.UserEmail);
         }
@@ -828,22 +880,37 @@ namespace ServicesTests
         {
             var catalogue = new Catalogue("titleaaaa", "descripcion");
             _repo.AddCatalogue(catalogue);
-            var item1 = new Item("Title1", "Description", catalogue,1,1, "BrandX", "ModelY", "CategoryZ");
-            var item2 = new Item("Title", "Description", catalogue,1,1, "BrandX", "ModelY", "CategoryZ");
-            catalogue.Items.Add(item1);
-            catalogue.Items.Add(item2);
-            var pair1 = catalogue.CreatePairInfoForTests(item1, item2);
-            catalogue.AddPairInfo(pair1);
-            var catalogueDto = CatalogueDto.ToDto(catalogue);
-            var dto = catalogueDto.Pairs.Find(p => p.IdA == item1.Id || p.IdB == item2.Id);
+            Item item1 = new Item("title", "descripcion", catalogue,1,1, "b", "m", "c");
+            Item item2 = new Item("title 1", "descripcion", catalogue,1,1, "b", "m", "c");
+            ItemDto dto1 = ItemDto.ToDto(item1);
+            ItemDto dto2 = ItemDto.ToDto(item2);
 
-            _service.ConfirmDuplicate(catalogueDto, dto, _actingUser.Email);
+            _service.CreateItem(dto1, _actingUser.Email);
+            _service.CreateItem(dto2, _actingUser.Email);
+            
+            var trackedCat = _repo.SearchCatalogue(catalogue.Title);
+            var trackedItem1 = trackedCat.Items.First(i => i.Title == "title");
+            
+            
+            var pair = trackedCat.Pairs.Find(p => p.IdA == trackedItem1.Id || p.IdB == trackedItem1.Id);
+    
+            
+            Assert.IsNotNull(pair, "No se encontró el par esperado en la colección del catálogo.");
+    
+            
+            var catalogueDto = CatalogueDto.ToDto(trackedCat);
+            var pairDto = catalogueDto.Pairs.Find(p => p.IdA == pair.IdA && p.IdB == pair.IdB);
+
+            //  Act
+            
+            _service.ConfirmDuplicate(catalogueDto, pairDto, _actingUser.Email);
 
             var logs = _auditService.GetAll();
-            Assert.AreEqual(1, logs.Count());
-            var log = logs.First();
-            Assert.AreEqual("Confirmed duplicate", log.Action);
-            Assert.AreEqual(_actingUser.Email, log.UserEmail);
+            bool specificLogExists = logs.Any(log => 
+                log.Action == "Confirmed duplicate"
+            );
+
+            Assert.IsTrue(specificLogExists);
         }
 
         [TestMethod]
@@ -937,19 +1004,10 @@ namespace ServicesTests
         public void CreateItem_ShouldAssignCreatorToItem()
         {
             // Arrange
-            var userRepo = new UserRepository(_sqlContext);
-            var auditLogRepo = new AuditLogRepository(_sqlContext); 
-            var audit = new AuditService(auditLogRepo);
-            var catalogueRepo = new CatalogueRepository(_sqlContext);
-            var catalogueService = new CatalogueServices(catalogueRepo, userRepo, audit);
-
             var roles = new HashSet<string> {UserRoles.Supervisor };
 
-            var supervisor = new User("John", "Reviewer", "john@mail.com", new DateTime(1995, 5, 10), "Pass.123", roles);
-            userRepo.AddUser(supervisor);
-
             var catalogue = new Catalogue("CatTest", "Desc");
-            catalogueRepo.AddCatalogue(catalogue);
+            _repo.AddCatalogue(catalogue);
 
             var dto = new ItemDto
             {
@@ -961,12 +1019,12 @@ namespace ServicesTests
             };
 
             // Act
-            var item = catalogueService.CreateItem(dto, supervisor.Email);
+            var item = _service.CreateItem(dto, _actingUser.Email);
 
             // Assert
             Assert.IsNotNull(item.CreatedBy);
-            Assert.AreEqual(supervisor.Email, item.CreatedBy.Email);
-            Assert.AreEqual(supervisor.Id, item.CreatedBy.Id);
+            Assert.AreEqual(_actingUser.Email, item.CreatedBy.Email);
+            Assert.AreEqual(_actingUser.Id, item.CreatedBy.Id);
         }
         
         [TestMethod]

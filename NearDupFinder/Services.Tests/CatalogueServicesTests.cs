@@ -346,16 +346,43 @@ namespace ServicesTests
         public void ConfirmDuplicate_WhenItemsAlreadyClustered_ShouldMergeThem()
         {
             var catalogue = new Catalogue("Celulares", "Catálogo de celulares");
-            var itemA = catalogue.CreateItem("iPhone 13", "iPhone 13 con memoria 128GB", catalogue,1,1);
-            var itemB = catalogue.CreateItem("iPhone 13 128Gb", "Smartphone Apple iPhone 13 128Gb", catalogue,1,1);
-            var itemC = catalogue.CreateItem("iPhone 13 de 128Gb", "Celular Apple iPhone 13 128gb", catalogue,1,1);
-            var itemD = catalogue.CreateItem("iphone 13 128 Gb", "Smartphone apple iPhone 13 128 Gb", catalogue,1,1);
-            _repo.AddCatalogue(catalogue);
-            var catDto = CatalogueDto.ToDto(catalogue);
-
-            _service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemA.Id, IdB = itemB.Id }, _actingUser.Email);
-            _service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemC.Id, IdB = itemD.Id }, _actingUser.Email);
-            _service.ConfirmDuplicate(catDto, new PairInfoDto { IdA = itemA.Id, IdB = itemC.Id }, _actingUser.Email);
+            
+        var itemA = new Item("iPhone 13 1", "iPhone 13 con memoria 128GB", catalogue,1,1);
+            var itemB =  new Item("iPhone 13 2", "iPhone 13 con memoria 128G", catalogue,1,1);
+            var itemC =  new Item("iPhone 13 3", "iPhone 13 con memoria 128G", catalogue,1,1);
+            var itemD =  new Item("iphone 13 4", "iPhone 13 con memoria 128G", catalogue,1,1);
+            
+            ItemDto dto1 = ItemDto.ToDto(itemA);
+            ItemDto dto2 = ItemDto.ToDto(itemB);
+            ItemDto dto3 = ItemDto.ToDto(itemC);
+            ItemDto dto4 = ItemDto.ToDto(itemD);
+_repo.AddCatalogue(catalogue);
+            _service.CreateItem(dto1, _actingUser.Email);
+            _service.CreateItem(dto2, _actingUser.Email);
+            _service.CreateItem(dto3, _actingUser.Email);
+            _service.CreateItem(dto4, _actingUser.Email);
+            
+            
+            
+            var trackedCat = _repo.SearchCatalogue(catalogue.Title);
+            var trackedItem1 = trackedCat.Items.First(i => i.Title == "iPhone 13 1");
+            var trackedItem2 = trackedCat.Items.First(i => i.Title == "iPhone 13 2");
+            var trackedItem3 = trackedCat.Items.First(i => i.Title == "iPhone 13 3");
+            var trackedItem4 = trackedCat.Items.First(i => i.Title == "iphone 13 4");
+            
+            var pair1 = trackedCat.Pairs.Find(p => (p.IdA == trackedItem1.Id && p.IdB == trackedItem2.Id)||(p.IdA == trackedItem2.Id && p.IdB == trackedItem1.Id));
+            var pair2 = trackedCat.Pairs.Find(p => (p.IdA == trackedItem3.Id && p.IdB == trackedItem4.Id)||(p.IdA == trackedItem4.Id && p.IdB == trackedItem3.Id));
+            
+            var catalogueDto = CatalogueDto.ToDto(trackedCat);
+            var pairDto1 = catalogueDto.Pairs.Find(p => p.IdA == pair1.IdA && p.IdB == pair1.IdB);
+            var pairDto2 = catalogueDto.Pairs.Find(p => p.IdA == pair2.IdA && p.IdB == pair2.IdB);
+            
+            
+            _service.ConfirmDuplicate(catalogueDto, pairDto1, _actingUser.Email);
+            _service.ConfirmDuplicate(catalogueDto, pairDto2, _actingUser.Email);
+            
+            var pairDto3 =  catalogueDto.Pairs.Find(p => p!=pairDto1 && p!= pairDto2);
+            _service.ConfirmDuplicate(catalogueDto, pairDto3, _actingUser.Email);
 
             Assert.AreEqual(1, catalogue.Clusters.Count);
             var cluster = catalogue.Clusters.First();

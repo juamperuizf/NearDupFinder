@@ -68,8 +68,11 @@ public class Cluster
         if (ci == null)
             throw new ArgumentException("Item does not belong to the cluster.");
 
+        bool wasCanonical = IsCanonical(ci.Item);
         ClusterItems.Remove(ci);
 
+        if (wasCanonical)
+            SelectCanonicalItem();
     }
 
 

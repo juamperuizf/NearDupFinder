@@ -58,11 +58,11 @@ using (var scope = app.Services.CreateScope())
 }
 
 /*
-   
-   var userService = scope.ServiceProvider.GetRequiredService<UserService>();
-                                                            userService.CreateFirstUser("FirstUser", "AllPriviliges", "admin@mail.com", new DateTime(1988, 7, 10), "Admin.123");
-
-  
+     var userService = scope.ServiceProvider.GetRequiredService<UserService>();
+                                                                   userService.CreateFirstUser("FirstUser", "AllPriviliges", "admin@mail.com", new DateTime(1988, 7, 10), "Admin.123");
+       
+         
+ 
 */
 // Middleware estándar
 if (!app.Environment.IsDevelopment())

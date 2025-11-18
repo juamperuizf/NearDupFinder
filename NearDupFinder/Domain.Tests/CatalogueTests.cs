@@ -277,6 +277,7 @@ public class CatalogueTests
 
             
                  Item itemA = new Item(titleA, descriptionA, catalogue, priceA, stockA, brandA, modelA, categoryA );
+                 
             
             string titleB = "Samsung Galaxy S21 celular";
             string brandB = "Samsung";
@@ -290,22 +291,23 @@ public class CatalogueTests
         
 
         // Act
-        PairInfo pi = catalogue.CreatePairInfoForTests(itemA, itemB);         
+        PairInfo pi = catalogue.CreatePairInfoForTests(itemA, itemB);
+        
 
         // Assert
         Assert.IsNotNull(pi);
         Assert.AreEqual(1, pi.JaccardTitle);
-        Assert.AreEqual(0.714, pi.JaccardDescription, 0.001);
+        Assert.AreEqual(0.6666, pi.JaccardDescription, 0.001);
         Assert.AreEqual(1, pi.BrandSimilarity);
         Assert.AreEqual(1, pi.ModelSimilarity);
-        Assert.AreEqual(0.9, pi.Score, 0.001);
-        CollectionAssert.AreEqual(new List<string> {"celular", "samsung", "galaxy", "s21"}, pi.TokensTitleA);
-        CollectionAssert.AreEqual(new List<string> {"samsung", "galaxy", "s21", "celular"}, pi.TokensTitleB);
-        CollectionAssert.AreEqual(new List<string> {"celular", "samsung", "galaxy", "s21"}, pi.TokensTitleShared);
-        CollectionAssert.AreEqual(new List<string> {"smartphone", "con", "pantalla", "amoled", "camara", "triple"}, pi.TokensDescriptionA);
-        CollectionAssert.AreEqual(new List<string> {"celular", "con", "camara", "triple", "pantalla", "amoled"}, pi.TokensDescriptionB);
-        CollectionAssert.AreEqual(new List<string> {"con", "pantalla", "amoled", "camara", "triple"}, pi.TokensDescriptionShared);
-        Assert.AreEqual("DUPLICADO SUGERIDO",pi.Type );
+        Assert.AreEqual(0.88333, pi.Score, 0.001);
+        CollectionAssert.AreEquivalent(new List<string> {"celul", "samsung", "galaxy", "s21"}, pi.TokensTitleA);
+        CollectionAssert.AreEquivalent(new List<string> {"samsung", "galaxy", "s21", "celul"}, pi.TokensTitleB);
+        CollectionAssert.AreEquivalent(new List<string> {"celul", "samsung", "galaxy", "s21"}, pi.TokensTitleShared);
+        CollectionAssert.AreEquivalent(new List<string> {"smartphon", "pantall", "amol", "cam", "tripl"}, pi.TokensDescriptionA);
+        CollectionAssert.AreEquivalent(new List<string> {"celul", "cam", "tripl", "pantall", "amol"}, pi.TokensDescriptionB);
+        CollectionAssert.AreEquivalent(new List<string> {"amol", "cam", "tripl", "pantall"}, pi.TokensDescriptionShared);
+        Assert.AreEqual("DUPLICATE SUGGESTED",pi.Type );
         
     }
     

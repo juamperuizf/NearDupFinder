@@ -12,8 +12,10 @@ public class ClusterDtoTests
         var catalogue = new Catalogue();
         var canonical = new Item("CanonicalTitle", "CanonicalDesc", catalogue,1,1);
         var member1 = new Item("Member1", "Desc1", catalogue,1,1);
+        member1.Id = 1;
         var member2 = new Item("Member2", "Desc2", catalogue,1,1);
-
+        member2.Id = 2;
+        
         var cluster = new Cluster(canonical, member1);
         cluster.AddMember(member2);
 
@@ -38,6 +40,13 @@ public class ClusterDtoTests
         var item4 = new Item("Title4", "Description4", catalogue,1,1, "BrandX4", "ModelY4", "CategoryZ4");
         var item5 = new Item("Title5", "Description5 Canonico", catalogue,1,1, "BrandX5", "ModelY5", "CategoryZ5");
 
+        item1.Id = 1;
+        item2.Id = 2;
+        item3.Id = 3;
+        item4.Id = 4;
+        item5.Id = 5;
+        
+        
         Cluster clusterA = new Cluster(item1, item2);
         clusterA.AddMember(item3);
         Cluster clusterB = new Cluster(item4, item5);

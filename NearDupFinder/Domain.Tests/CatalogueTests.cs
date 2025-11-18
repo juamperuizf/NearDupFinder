@@ -426,14 +426,19 @@ public class CatalogueTests
     {
         Catalogue catalogue = new Catalogue();
         Item item1 = new Item("t1", "d1", catalogue, 1, 1);
+        item1.Id = 1;
         Item item2 = new Item("t2", "d2", catalogue,1 ,1 );
+        item1.Id = 2;
 
         catalogue.AddItem(item1);
         catalogue.AddItem(item2);
 
         catalogue.DeleteItem(item1.Id);
 
-        Assert.IsNull(catalogue.SearchItem(item1.Id));
+        bool itemIsPresent = catalogue.Items.Any(item => item.Id == item1.Id); 
+        
+        Assert.IsFalse(itemIsPresent);
+        
         Assert.AreEqual(1, catalogue.Items.Count);
     }
         

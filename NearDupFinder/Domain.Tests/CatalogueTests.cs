@@ -625,9 +625,15 @@ public class CatalogueTests
             var itemCanonical = new Item("Titulo Larguisimo y geraned faeaef", "Descripcion muy larga y grand faea", catalogue,1 ,1, null, null, null);
             var itemWithBrand = new Item("A", "A", catalogue,1 ,1, null, null, "CategoriaQueNutre");
             var itemWithLongerBrand = new Item("B", "B", catalogue,1 ,1, "BrandQueNutre", null, null);
+            
+            itemCanonical.Id = 1;
+            itemWithBrand.Id = 2;
+            itemWithLongerBrand.Id = 3;
 
             var itemWithModel = new Item("C", "C", catalogue,1 ,1, null, null, null);
             var itemWithLongerModel = new Item("D", "Dos", catalogue,1 ,1, "BrandCorta", "ModeloQueNutre", null);
+            itemWithModel.Id = 4;
+            itemWithLongerModel.Id = 5;
             
             var clusterA = new Cluster(itemCanonical, itemWithBrand);
             clusterA.AddMember(itemWithModel);
@@ -636,6 +642,7 @@ public class CatalogueTests
 
             // Act
             catalogue.MergeCluster(clusterA, clusterB);
+            clusterA.UpdateCanonicalAttributes();
 
             // Assert
             Assert.AreEqual(itemCanonical, clusterA.Canonical);

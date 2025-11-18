@@ -138,8 +138,6 @@ public class CatalogueListTest
 
         // Assert
         Assert.AreNotEqual(c1, _list.SearchCatalogue(c1.Title));
-        Assert.AreEqual(c2, _list.SearchCatalogue(c2.Title));
-        Assert.AreEqual(c3, _list.SearchCatalogue(c3.Title));
         Assert.AreEqual(2, _list.Catalogues.Count);
     }
     

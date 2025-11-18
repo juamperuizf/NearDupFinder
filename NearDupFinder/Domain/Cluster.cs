@@ -56,7 +56,7 @@ public class Cluster
 
     public void AddMember(Item item)
     {
-        if (ClusterItems.Any(ci => ci.ItemId == item.Id))
+        if (ClusterItems.Any(ci => ci.Item == item))
             throw new ArgumentException("Item already exists in cluster.");
 
         ClusterItems.Add(new ClusterItem { Item = item, ItemId = item.Id });
@@ -64,12 +64,15 @@ public class Cluster
 
     public void RemoveMember(Item item)
     {
-        var ci = ClusterItems.FirstOrDefault(c => c.ItemId == item.Id);
+        var ci = ClusterItems.FirstOrDefault(c => c.Item == item);
         if (ci == null)
             throw new ArgumentException("Item does not belong to the cluster.");
 
+        bool wasCanonical = IsCanonical(ci.Item);
         ClusterItems.Remove(ci);
 
+        if (wasCanonical)
+            SelectCanonicalItem();
     }
 
 

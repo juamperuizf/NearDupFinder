@@ -38,26 +38,23 @@ public class CatalogueList : ICatalogueList
 
     public Catalogue SearchCatalogue(string title)
     {
-        int index = 0;
-        while (index < _catalogues.Count)
-        {
-            if (_catalogues[index].Title == title)
-            {
-                return _catalogues[index];
-            }
+        title = title.Trim().ToLower();
 
-            index++;
+        foreach (var c in _catalogues)
+        {
+            if (c.Title.Trim().ToLower() == title)
+                return c;
         }
 
         return null;
     }
 
+
     public void DeleteCatalogue(string title)
     {
         Catalogue catalogue = SearchCatalogue(title);
         if (catalogue == null)
-            throw new ArgumentException("No existe un catalogue con el titulo especificado");
-
+            return;
         _catalogues.Remove(catalogue);
     }
 

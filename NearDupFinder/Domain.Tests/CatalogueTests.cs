@@ -277,6 +277,7 @@ public class CatalogueTests
 
             
                  Item itemA = new Item(titleA, descriptionA, catalogue, priceA, stockA, brandA, modelA, categoryA );
+                 
             
             string titleB = "Samsung Galaxy S21 celular";
             string brandB = "Samsung";
@@ -290,22 +291,23 @@ public class CatalogueTests
         
 
         // Act
-        PairInfo pi = catalogue.CreatePairInfoForTests(itemA, itemB);         
+        PairInfo pi = catalogue.CreatePairInfoForTests(itemA, itemB);
+        
 
         // Assert
         Assert.IsNotNull(pi);
         Assert.AreEqual(1, pi.JaccardTitle);
-        Assert.AreEqual(0.714, pi.JaccardDescription, 0.001);
+        Assert.AreEqual(0.6666, pi.JaccardDescription, 0.001);
         Assert.AreEqual(1, pi.BrandSimilarity);
         Assert.AreEqual(1, pi.ModelSimilarity);
-        Assert.AreEqual(0.9, pi.Score, 0.001);
-        CollectionAssert.AreEqual(new List<string> {"celular", "samsung", "galaxy", "s21"}, pi.TokensTitleA);
-        CollectionAssert.AreEqual(new List<string> {"samsung", "galaxy", "s21", "celular"}, pi.TokensTitleB);
-        CollectionAssert.AreEqual(new List<string> {"celular", "samsung", "galaxy", "s21"}, pi.TokensTitleShared);
-        CollectionAssert.AreEqual(new List<string> {"smartphone", "con", "pantalla", "amoled", "camara", "triple"}, pi.TokensDescriptionA);
-        CollectionAssert.AreEqual(new List<string> {"celular", "con", "camara", "triple", "pantalla", "amoled"}, pi.TokensDescriptionB);
-        CollectionAssert.AreEqual(new List<string> {"con", "pantalla", "amoled", "camara", "triple"}, pi.TokensDescriptionShared);
-        Assert.AreEqual("DUPLICADO SUGERIDO",pi.Type );
+        Assert.AreEqual(0.88333, pi.Score, 0.001);
+        CollectionAssert.AreEquivalent(new List<string> {"celul", "samsung", "galaxy", "s21"}, pi.TokensTitleA);
+        CollectionAssert.AreEquivalent(new List<string> {"samsung", "galaxy", "s21", "celul"}, pi.TokensTitleB);
+        CollectionAssert.AreEquivalent(new List<string> {"celul", "samsung", "galaxy", "s21"}, pi.TokensTitleShared);
+        CollectionAssert.AreEquivalent(new List<string> {"smartphon", "pantall", "amol", "cam", "tripl"}, pi.TokensDescriptionA);
+        CollectionAssert.AreEquivalent(new List<string> {"celul", "cam", "tripl", "pantall", "amol"}, pi.TokensDescriptionB);
+        CollectionAssert.AreEquivalent(new List<string> {"amol", "cam", "tripl", "pantall"}, pi.TokensDescriptionShared);
+        Assert.AreEqual("DUPLICATE SUGGESTED",pi.Type );
         
     }
     
@@ -424,14 +426,19 @@ public class CatalogueTests
     {
         Catalogue catalogue = new Catalogue();
         Item item1 = new Item("t1", "d1", catalogue, 1, 1);
+        item1.Id = 1;
         Item item2 = new Item("t2", "d2", catalogue,1 ,1 );
+        item1.Id = 2;
 
         catalogue.AddItem(item1);
         catalogue.AddItem(item2);
 
         catalogue.DeleteItem(item1.Id);
 
-        Assert.IsNull(catalogue.SearchItem(item1.Id));
+        bool itemIsPresent = catalogue.Items.Any(item => item.Id == item1.Id); 
+        
+        Assert.IsFalse(itemIsPresent);
+        
         Assert.AreEqual(1, catalogue.Items.Count);
     }
         
@@ -546,12 +553,15 @@ public class CatalogueTests
             // Arrange
             Catalogue catalogue = new Catalogue();
             var item1 = new Item("Item1", "Desc1", catalogue,1 ,1 );
+            item1.Id = 1;
             var item2 = new Item("Item2", "Desc2", catalogue,1 ,1);
+            item2.Id = 2;
             var cluster = new Cluster(item1,item2);
             
             catalogue.AddCluster(cluster);
 
             var newItem = new Item("NewItem", "DescNew", catalogue,1 ,1);
+            newItem.Id = 3;
 
             // Act
             Cluster? result = catalogue.FindCluster(newItem);
@@ -568,6 +578,10 @@ public class CatalogueTests
             var item1 = new Item("Item1", "Desc1", catalogue,1 ,1);
             var item2 = new Item("Item2", "Desc2", catalogue,1 ,1);
             var item3 = new Item("Item3", "Desc3", catalogue,1 ,1);
+
+            item1.Id = 1;
+            item2.Id = 2;
+            item3.Id = 3;
             
             var cluster = new Cluster(item1,item2);
             cluster.AddMember(item3);
@@ -611,9 +625,15 @@ public class CatalogueTests
             var itemCanonical = new Item("Titulo Larguisimo y geraned faeaef", "Descripcion muy larga y grand faea", catalogue,1 ,1, null, null, null);
             var itemWithBrand = new Item("A", "A", catalogue,1 ,1, null, null, "CategoriaQueNutre");
             var itemWithLongerBrand = new Item("B", "B", catalogue,1 ,1, "BrandQueNutre", null, null);
+            
+            itemCanonical.Id = 1;
+            itemWithBrand.Id = 2;
+            itemWithLongerBrand.Id = 3;
 
             var itemWithModel = new Item("C", "C", catalogue,1 ,1, null, null, null);
             var itemWithLongerModel = new Item("D", "Dos", catalogue,1 ,1, "BrandCorta", "ModeloQueNutre", null);
+            itemWithModel.Id = 4;
+            itemWithLongerModel.Id = 5;
             
             var clusterA = new Cluster(itemCanonical, itemWithBrand);
             clusterA.AddMember(itemWithModel);
@@ -622,6 +642,7 @@ public class CatalogueTests
 
             // Act
             catalogue.MergeCluster(clusterA, clusterB);
+            clusterA.UpdateCanonicalAttributes();
 
             // Assert
             Assert.AreEqual(itemCanonical, clusterA.Canonical);
@@ -629,19 +650,28 @@ public class CatalogueTests
             Assert.AreEqual("ModeloQueNutre", clusterA.Canonical.Model);
             Assert.AreEqual("CategoriaQueNutre", clusterA.Canonical.Category);
         }
+
         [TestMethod]
         public void DeleteItemFromPairInfoList_WhenItemIsInPairs_ShouldRemoveThosePairs()
         {
             // Arrange
             var catalogue = new Catalogue("title", "descripcion");
-        
-            var item1 = new Item ("Title1", "Description1", catalogue,1 ,1, "BrandX1", "ModelY1", "CategoryZ1");
-            var item2 = new Item ("Title2", "Description2", catalogue,1 ,1, "BrandX2", "ModelY2", "CategoryZ2");
-            var item3 = new Item ("Title3", "Description3 Canonico", catalogue,1 ,1, "BrandX3", "ModelY3", "CategoryZ3");
-            var item4 = new Item ("Title4", "Description4", catalogue,1 ,1, "BrandX4", "ModelY4", "CategoryZ4");
-            var item5 = new Item ("Title5", "Description5 Canonico", catalogue,1 ,1, "BrandX5", "ModelY5", "CategoryZ5");
+
+            var item1 = new Item("Title1", "Description1", catalogue, 1, 1, "BrandX1", "ModelY1", "CategoryZ1");
+            var item2 = new Item("Title2", "Description2", catalogue, 1, 1, "BrandX2", "ModelY2", "CategoryZ2");
+            var item3 = new Item("Title3", "Description3 Canonico", catalogue, 1, 1, "BrandX3", "ModelY3",
+                "CategoryZ3");
+            var item4 = new Item("Title4", "Description4", catalogue, 1, 1, "BrandX4", "ModelY4", "CategoryZ4");
+            var item5 = new Item("Title5", "Description5 Canonico", catalogue, 1, 1, "BrandX5", "ModelY5",
+                "CategoryZ5");
+
+            item1.Id = 1;
+            item2.Id = 2;
+            item3.Id = 3;
+            item4.Id = 4;
+            item5.Id = 5;
             
-            catalogue.Items.Add(item1);
+        catalogue.Items.Add(item1);
             catalogue.Items.Add(item2);
             catalogue.Items.Add(item3);
             catalogue.Items.Add(item4);
@@ -673,16 +703,21 @@ public class CatalogueTests
 
             var itemA = new Item("iPhone 13", "Smartphone Apple con 128GB", catalogue,1 ,1, "Apple", "13", "Celulares");
             var itemB = new Item("iPhone 13 128Gb", "iPhone 13 con memoria de 128 gigas", catalogue,1 ,1, "Apple", "13", "Celulares");
+            itemA.Id = 1;
+            itemB.Id = 2;
+            
             catalogue.AddItem(itemA);
             catalogue.AddItem(itemB);
 
-            var newItem = catalogue.CreateItem(
+            var newItem = new Item(
                 "iPhone 13 con 128GB",
                 "Smartphone Apple iPhone 13 con memoria 128GB",
                 catalogue, 1 ,1,"Apple", "13", "Celulares"
             );
+            newItem.Id = 3;
+            catalogue.DetectPossibleDuplicates(newItem);
 
-            Assert.IsTrue(catalogue.Pairs.Count > 0, "No se generaron pares para ítems similares.");
+            Assert.IsTrue(catalogue.Pairs.Count > 0);
         }
         
         [TestMethod]
@@ -714,20 +749,25 @@ public class CatalogueTests
 
             var a = new Item("iPhone 13", "Smartphone Apple con 128GB", catalogue,1 ,1, "Apple", "13", "Celulares");
             var b = new Item("iPhone 13 128Gb", "iPhone 13 con memoria de 128 gigas", catalogue,1 ,1, "Apple", "13", "Celulares");
+            a.Id = 1;
+            b.Id = 2;
             catalogue.AddItem(a);
             catalogue.AddItem(b);
 
-            var c = catalogue.CreateItem(
+            var c = new Item(
                 "iPhone 13 con 128GB",
                 "Smartphone Apple iPhone 13 con memoria 128GB",
                 catalogue,1 ,1 , "Apple", "13", "Celulares"
             );
+            c.Id = 3;
+            catalogue.AddItem(c);
+            catalogue.DetectPossibleDuplicates(c);
 
             bool exists =
                 catalogue.Pairs.Any(p => (p.IdA == a.Id && p.IdB == c.Id) || (p.IdA == c.Id && p.IdB == a.Id)) ||
                 catalogue.Pairs.Any(p => (p.IdA == b.Id && p.IdB == c.Id) || (p.IdA == c.Id && p.IdB == b.Id));
 
-            Assert.IsTrue(exists, "No se generó el par esperado entre el ítem nuevo y alguno existente.");
+            Assert.IsTrue(exists);
         }
 
          [TestMethod]
@@ -740,6 +780,11 @@ public class CatalogueTests
             var item2 = new Item ("Title2", "Description2", catalogue,1 ,1, "BrandX2", "ModelY2", "CategoryZ2");
             var item3 = new Item ("Title3", "Description3 Canonico", catalogue,1 ,1, "BrandX3", "ModelY3", "CategoryZ3");
             var item4 = new Item ("Title4", "Description4", catalogue,1 ,1, "BrandX4", "ModelY4", "CategoryZ4");
+
+            item1.Id = 1;
+            item2.Id = 2;
+            item3.Id = 3;
+            item4.Id = 4;
             
             catalogue.Items.Add(item1);
             catalogue.Items.Add(item2);

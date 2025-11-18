@@ -275,8 +275,8 @@ public class ItemTests
         Item item1 = new Item("Title1", "Desc1", catalogue,1 ,1);
         Item item2 = new Item("Title2", "Desc2", catalogue, 1 ,1);
 
-        Assert.IsTrue(item1.Id > 0);
-        Assert.IsTrue(item2.Id > item1.Id);
+        Assert.IsTrue(item1.DomainId > 0);
+        Assert.IsTrue(item2.DomainId > item1.DomainId);
     }
 
     [TestMethod]

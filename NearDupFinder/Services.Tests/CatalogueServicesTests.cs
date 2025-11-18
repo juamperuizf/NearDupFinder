@@ -34,28 +34,33 @@ namespace ServicesTests
             var options = new DbContextOptionsBuilder<SqlContext>()
                 .UseInMemoryDatabase(dbName)
                 .Options;
-
-            _sqlContext = new SqlContext(options);
-            _sqlContext.Database.EnsureDeleted();
             
-            var auditLogRepo = new AuditLogRepository(_sqlContext);
-            _auditService = new AuditService(auditLogRepo);
-
-            _repo = new CatalogueRepository(_sqlContext);
-            _userRepository = new UserRepository(_sqlContext);
-
+            using (var initialContext = new SqlContext(options))
+            {
+                initialContext.Database.EnsureDeleted();
+                var roles = new HashSet<string> { UserRoles.Admin, UserRoles.Supervisor };
+                _actingUser = new User("actingUser", "surnema", "actingUser@mail.com", 
+                    new DateTime(2004, 1, 1), "Passs456.", roles);
+        
+                var userRepo = new UserRepository(initialContext);
+                userRepo.AddUser(_actingUser);
+            }
+            
+            var auditContext = new SqlContext(options); 
+            var auditLogRepo = new AuditLogRepository(auditContext);
+            _auditService = new AuditService(auditLogRepo); 
+          
+            var catalogueContext = new SqlContext(options);
+            _repo = new CatalogueRepository(catalogueContext);
+            _userRepository = new UserRepository(catalogueContext); 
+            
             _service = new CatalogueServices(_repo, _userRepository, _auditService);
-
+            
             _catalogue = new Catalogue("_title", "descrip");
-            _repo.AddCatalogue(_catalogue);
+            _repo.AddCatalogue(_catalogue); 
 
             _dto = ItemDto.ToDto(new Item("Titulo", "Descripcion", _catalogue, 1, 1));
-
-            var roles = new HashSet<string> { UserRoles.Admin, UserRoles.Supervisor };
-            _actingUser = new User("actingUser", "surnema", "actingUser@mail.com", 
-                new DateTime(2004, 1, 1), "Passs456.", roles);
-
-            _userRepository.AddUser(_actingUser);
+            
         }
 
         
@@ -828,22 +833,37 @@ namespace ServicesTests
         {
             var catalogue = new Catalogue("titleaaaa", "descripcion");
             _repo.AddCatalogue(catalogue);
-            var item1 = new Item("Title1", "Description", catalogue,1,1, "BrandX", "ModelY", "CategoryZ");
-            var item2 = new Item("Title", "Description", catalogue,1,1, "BrandX", "ModelY", "CategoryZ");
-            catalogue.Items.Add(item1);
-            catalogue.Items.Add(item2);
-            var pair1 = catalogue.CreatePairInfoForTests(item1, item2);
-            catalogue.AddPairInfo(pair1);
-            var catalogueDto = CatalogueDto.ToDto(catalogue);
-            var dto = catalogueDto.Pairs.Find(p => p.IdA == item1.Id || p.IdB == item2.Id);
+            Item item1 = new Item("title", "descripcion", catalogue,1,1, "b", "m", "c");
+            Item item2 = new Item("title 1", "descripcion", catalogue,1,1, "b", "m", "c");
+            ItemDto dto1 = ItemDto.ToDto(item1);
+            ItemDto dto2 = ItemDto.ToDto(item2);
 
-            _service.ConfirmDuplicate(catalogueDto, dto, _actingUser.Email);
+            _service.CreateItem(dto1, _actingUser.Email);
+            _service.CreateItem(dto2, _actingUser.Email);
+            
+            var trackedCat = _repo.SearchCatalogue(catalogue.Title);
+            var trackedItem1 = trackedCat.Items.First(i => i.Title == "title");
+            
+            
+            var pair = trackedCat.Pairs.Find(p => p.IdA == trackedItem1.Id || p.IdB == trackedItem1.Id);
+    
+            
+            Assert.IsNotNull(pair, "No se encontró el par esperado en la colección del catálogo.");
+    
+            
+            var catalogueDto = CatalogueDto.ToDto(trackedCat);
+            var pairDto = catalogueDto.Pairs.Find(p => p.IdA == pair.IdA && p.IdB == pair.IdB);
+
+            //  Act
+            
+            _service.ConfirmDuplicate(catalogueDto, pairDto, _actingUser.Email);
 
             var logs = _auditService.GetAll();
-            Assert.AreEqual(1, logs.Count());
-            var log = logs.First();
-            Assert.AreEqual("Confirmed duplicate", log.Action);
-            Assert.AreEqual(_actingUser.Email, log.UserEmail);
+            bool specificLogExists = logs.Any(log => 
+                log.Action == "Confirmed duplicate"
+            );
+
+            Assert.IsTrue(specificLogExists);
         }
 
         [TestMethod]

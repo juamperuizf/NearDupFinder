@@ -730,20 +730,25 @@ public class CatalogueTests
 
             var a = new Item("iPhone 13", "Smartphone Apple con 128GB", catalogue,1 ,1, "Apple", "13", "Celulares");
             var b = new Item("iPhone 13 128Gb", "iPhone 13 con memoria de 128 gigas", catalogue,1 ,1, "Apple", "13", "Celulares");
+            a.Id = 1;
+            b.Id = 2;
             catalogue.AddItem(a);
             catalogue.AddItem(b);
 
-            var c = catalogue.CreateItem(
+            var c = new Item(
                 "iPhone 13 con 128GB",
                 "Smartphone Apple iPhone 13 con memoria 128GB",
                 catalogue,1 ,1 , "Apple", "13", "Celulares"
             );
+            c.Id = 3;
+            catalogue.AddItem(c);
+            catalogue.DetectPossibleDuplicates(c);
 
             bool exists =
                 catalogue.Pairs.Any(p => (p.IdA == a.Id && p.IdB == c.Id) || (p.IdA == c.Id && p.IdB == a.Id)) ||
                 catalogue.Pairs.Any(p => (p.IdA == b.Id && p.IdB == c.Id) || (p.IdA == c.Id && p.IdB == b.Id));
 
-            Assert.IsTrue(exists, "No se generó el par esperado entre el ítem nuevo y alguno existente.");
+            Assert.IsTrue(exists);
         }
 
          [TestMethod]

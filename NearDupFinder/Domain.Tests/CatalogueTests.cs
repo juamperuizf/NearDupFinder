@@ -578,6 +578,10 @@ public class CatalogueTests
             var item1 = new Item("Item1", "Desc1", catalogue,1 ,1);
             var item2 = new Item("Item2", "Desc2", catalogue,1 ,1);
             var item3 = new Item("Item3", "Desc3", catalogue,1 ,1);
+
+            item1.Id = 1;
+            item2.Id = 2;
+            item3.Id = 3;
             
             var cluster = new Cluster(item1,item2);
             cluster.AddMember(item3);
@@ -769,6 +773,11 @@ public class CatalogueTests
             var item2 = new Item ("Title2", "Description2", catalogue,1 ,1, "BrandX2", "ModelY2", "CategoryZ2");
             var item3 = new Item ("Title3", "Description3 Canonico", catalogue,1 ,1, "BrandX3", "ModelY3", "CategoryZ3");
             var item4 = new Item ("Title4", "Description4", catalogue,1 ,1, "BrandX4", "ModelY4", "CategoryZ4");
+
+            item1.Id = 1;
+            item2.Id = 2;
+            item3.Id = 3;
+            item4.Id = 4;
             
             catalogue.Items.Add(item1);
             catalogue.Items.Add(item2);

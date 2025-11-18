@@ -1004,19 +1004,10 @@ namespace ServicesTests
         public void CreateItem_ShouldAssignCreatorToItem()
         {
             // Arrange
-            var userRepo = new UserRepository(_sqlContext);
-            var auditLogRepo = new AuditLogRepository(_sqlContext); 
-            var audit = new AuditService(auditLogRepo);
-            var catalogueRepo = new CatalogueRepository(_sqlContext);
-            var catalogueService = new CatalogueServices(catalogueRepo, userRepo, audit);
-
             var roles = new HashSet<string> {UserRoles.Supervisor };
 
-            var supervisor = new User("John", "Reviewer", "john@mail.com", new DateTime(1995, 5, 10), "Pass.123", roles);
-            userRepo.AddUser(supervisor);
-
             var catalogue = new Catalogue("CatTest", "Desc");
-            catalogueRepo.AddCatalogue(catalogue);
+            _repo.AddCatalogue(catalogue);
 
             var dto = new ItemDto
             {
@@ -1028,12 +1019,12 @@ namespace ServicesTests
             };
 
             // Act
-            var item = catalogueService.CreateItem(dto, supervisor.Email);
+            var item = _service.CreateItem(dto, _actingUser.Email);
 
             // Assert
             Assert.IsNotNull(item.CreatedBy);
-            Assert.AreEqual(supervisor.Email, item.CreatedBy.Email);
-            Assert.AreEqual(supervisor.Id, item.CreatedBy.Id);
+            Assert.AreEqual(_actingUser.Email, item.CreatedBy.Email);
+            Assert.AreEqual(_actingUser.Id, item.CreatedBy.Id);
         }
         
         [TestMethod]

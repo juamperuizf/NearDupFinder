@@ -689,16 +689,21 @@ public class CatalogueTests
 
             var itemA = new Item("iPhone 13", "Smartphone Apple con 128GB", catalogue,1 ,1, "Apple", "13", "Celulares");
             var itemB = new Item("iPhone 13 128Gb", "iPhone 13 con memoria de 128 gigas", catalogue,1 ,1, "Apple", "13", "Celulares");
+            itemA.Id = 1;
+            itemB.Id = 2;
+            
             catalogue.AddItem(itemA);
             catalogue.AddItem(itemB);
 
-            var newItem = catalogue.CreateItem(
+            var newItem = new Item(
                 "iPhone 13 con 128GB",
                 "Smartphone Apple iPhone 13 con memoria 128GB",
                 catalogue, 1 ,1,"Apple", "13", "Celulares"
             );
+            newItem.Id = 3;
+            catalogue.DetectPossibleDuplicates(newItem);
 
-            Assert.IsTrue(catalogue.Pairs.Count > 0, "No se generaron pares para ítems similares.");
+            Assert.IsTrue(catalogue.Pairs.Count > 0);
         }
         
         [TestMethod]

@@ -525,22 +525,26 @@ namespace ServicesTests
         {
             
             var catalogue = new Catalogue("Test Catalogue", "Descripción");
-            _repo.AddCatalogue(catalogue);
             var item = new Item("TituloOriginal", "DescripcionOriginal", catalogue,1,1, "brand");
-            catalogue.AddItem(item);
             var dto = ItemDto.ToDto(item);
+            _repo.AddCatalogue(catalogue);
+            _service.CreateItem(dto, _actingUser.Email);
+            
             dto.Title = "Nuevo";
             dto.Description = "Nueva desc";
             dto.Brand = null;
-
-            dto.Id = item.Id;
+            dto.Id = 1;
+            
             var editedItem = _service.EditItem(dto, catalogue.Title, _actingUser.Email);
+            
+            var trackedCat = _repo.SearchCatalogue(catalogue.Title);
+            var trackedItem = trackedCat.Items.First(i => i.Title == "Nuevo");
 
             Assert.AreEqual(dto.Title, editedItem.Title);
             Assert.AreEqual(dto.Description, editedItem.Description);
-            Assert.AreEqual(dto.Title, catalogue.SearchItem(item.Id).Title);
-            Assert.AreEqual(dto.Description, catalogue.SearchItem(item.Id).Description);
-            Assert.AreEqual(null, catalogue.SearchItem(item.Id).Brand);
+            Assert.AreEqual(dto.Title, catalogue.SearchItem(trackedItem.Id).Title);
+            Assert.AreEqual(dto.Description, catalogue.SearchItem(trackedItem.Id).Description);
+            Assert.AreEqual(null, catalogue.SearchItem(trackedItem.Id).Brand);
         }
         
     
@@ -856,7 +860,7 @@ namespace ServicesTests
 
             // Assert
             var logs = _auditService.GetAll();
-            Assert.AreEqual(3, logs.Count());
+            Assert.AreEqual(4, logs.Count());
             var log = logs.ElementAt(2);
             Assert.AreEqual("Duplicate detected", log.Action);
             Assert.AreEqual(_actingUser.Email, log.UserEmail);

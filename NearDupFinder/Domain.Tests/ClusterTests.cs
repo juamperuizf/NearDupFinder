@@ -115,11 +115,10 @@ public class ClusterTests
 
         //Assert
         Assert.AreEqual(3, cluster.Members.Count);
-
         Assert.IsTrue(cluster.Members.Contains(itemA));
         Assert.IsTrue(cluster.Members.Contains(itemB));
         Assert.IsTrue(cluster.Members.Contains(itemC));
-
+        
     }
 
     [TestMethod]
@@ -137,6 +136,7 @@ public class ClusterTests
         //Act
         Assert.AreEqual("Item already exists in cluster.", ex.Message);
     }
+    
 
 
     [TestMethod]

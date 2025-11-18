@@ -56,7 +56,7 @@ public class Cluster
 
     public void AddMember(Item item)
     {
-        if (ClusterItems.Any(ci => ci.ItemId == item.Id))
+        if (ClusterItems.Any(ci => ci.Item == item))
             throw new ArgumentException("Item already exists in cluster.");
 
         ClusterItems.Add(new ClusterItem { Item = item, ItemId = item.Id });

@@ -553,13 +553,22 @@ namespace ServicesTests
         {
             // Arrange
             var catalogue = new Catalogue("titleee", "desc");
+            catalogue.CreateItem("Title1", "Description1", catalogue,1,1, "BrandX1", "ModelY1", "CategoryZ1");
+            catalogue.CreateItem("Title2", "Description2", catalogue,1,1, "BrandX2", "ModelY2", "CategoryZ2");
+            catalogue.CreateItem("Title3", "Description3 Canonico", catalogue,1,1, "BrandX3", "ModelY3", "CategoryZ3");
+            catalogue.CreateItem("Title4", "Description4", catalogue,1,1, "BrandX4", "ModelY4", "CategoryZ4");
+            catalogue.CreateItem("Title5", "Description5 Canonico", catalogue,1,1, "BrandX5", "ModelY5", "CategoryZ5");
             _repo.AddCatalogue(catalogue);
-            var item1 = new Item("Title1", "Description1", catalogue,1,1, "BrandX1", "ModelY1", "CategoryZ1");
-            var item2 = new Item("Title2", "Description2", catalogue,1,1, "BrandX2", "ModelY2", "CategoryZ2");
-            var item3 = new Item("Title3", "Description3 Canonico", catalogue,1,1, "BrandX3", "ModelY3", "CategoryZ3");
-            var item4 = new Item("Title4", "Description4", catalogue,1,1, "BrandX4", "ModelY4", "CategoryZ4");
-            var item5 = new Item("Title5", "Description5 Canonico", catalogue,1,1, "BrandX5", "ModelY5", "CategoryZ5");
-
+                    
+            var trackedCat = _repo.SearchCatalogue(catalogue.Title);
+            
+            var item1 = trackedCat.Items.First(i => i.Title == "Title1");
+            var item2 = trackedCat.Items.First(i => i.Title == "Title2");
+            var item3 = trackedCat.Items.First(i => i.Title == "Title3");
+            var item4 = trackedCat.Items.First(i => i.Title == "Title4");
+            var item5 = trackedCat.Items.First(i => i.Title == "Title5");
+            
+            
             Cluster clusterA = new Cluster(item1, item2);
             clusterA.AddMember(item3);
             Cluster clusterB = new Cluster(item4, item5);

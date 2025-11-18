@@ -861,7 +861,7 @@ namespace ServicesTests
             // Assert
             var logs = _auditService.GetAll();
             Assert.AreEqual(4, logs.Count());
-            var log = logs.ElementAt(2);
+            var log = logs.ElementAt(3);
             Assert.AreEqual("Duplicate detected", log.Action);
             Assert.AreEqual(_actingUser.Email, log.UserEmail);
         }

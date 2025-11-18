@@ -825,19 +825,20 @@ namespace ServicesTests
         {
             // Arrange
             Item item = new Item("title", "descripcion", _catalogue,1,1);
-            _catalogue.Items.Add(item);
             ItemDto dto = ItemDto.ToDto(item);
+            _service.CreateItem(dto, _actingUser.Email);
             
             // Act
-            _service.DeleteItem(dto.Id, _catalogue.Title, _actingUser.Email);
+            _service.DeleteItem(1, _catalogue.Title, _actingUser.Email);
 
             // Assert
             var logs = _auditService.GetAll();
-            Assert.AreEqual(1, logs.Count());
-            var log = logs.First();
-            Assert.AreEqual("Delete Item", log.Action);
-            Assert.AreEqual(_actingUser.Email, log.UserEmail);
-            StringAssert.Contains(log.Details, $"Item '{item.Id}' in catalogue '{item.Catalogue.Title}' has been deleted.");
+            bool specificLogExists = logs.Any(log => 
+                log.Action == "Delete Item" &&
+                log.UserEmail == _actingUser.Email && 
+                log.Details == $"Item '1' in catalogue '{_catalogue.Title}' has been deleted."
+            );
+            Assert.IsTrue(specificLogExists);
         }
 
         [TestMethod]

@@ -346,11 +346,25 @@ public class ClusterTests
         // Assert 
         Assert.AreEqual(42, cluster.CatalogueId);
 
-        // Act – cambiar valor
+        // Act
         cluster.CatalogueId = null;
 
         // Assert 
         Assert.IsNull(cluster.CatalogueId);
+    }
+
+    [TestMethod]
+    public void IdProperty_GetAndSet_ShouldWorkCorrectly()
+    {
+        // Arrange
+        var cluster = new Cluster();
+
+        // Act
+        int defaultId = cluster.Id;   
+        cluster.Id = 42;              
+        // Assert
+        Assert.AreEqual(0, defaultId);    
+        Assert.AreEqual(42, cluster.Id);
     }
 
     

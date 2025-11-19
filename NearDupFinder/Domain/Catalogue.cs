@@ -73,7 +73,14 @@ public class Catalogue
         item.StockUmbral = stockUmbral;
         
         item.Validate();
+        
+        GenerateNewDuplicatesAfterEdit(item);
 
+        return item;
+    }
+
+    private void  GenerateNewDuplicatesAfterEdit(Item item)
+    {
         Cluster cluster = FindCluster(item);
         if (cluster != null)
         {
@@ -84,8 +91,6 @@ public class Catalogue
         {
             DetectPossibleDuplicates(item);
         }
-
-        return item;
     }
 
     public void DeleteItem(int itemId)
@@ -160,7 +165,7 @@ public class Catalogue
         DeletePairsList(pairsToDelete);
     }
     
-    public void DeleteItemFromPairInfoListSameCluster(Cluster cluster)
+    private void DeleteItemFromPairInfoListSameCluster(Cluster cluster)
     {
         var pairsToDelete = PairInfoListWithItemSameCluster(cluster);
 
@@ -169,7 +174,7 @@ public class Catalogue
 
         DeletePairsList(pairsToDelete);
     }
-    public void DeletePairsList(List<PairInfo> pairsToDelete)
+    private void DeletePairsList(List<PairInfo> pairsToDelete)
     {
         foreach (var pair in pairsToDelete)
         {
@@ -180,8 +185,16 @@ public class Catalogue
 
     public string ItemState(int id)
     {
-        Item item = SearchItem(id);
-        Cluster cluster = FindCluster(item);
+        Item item = SearchItem(id)
+            ??  throw new ArgumentException("Item cant be null.");
+        string state =  CalculateItemState(item);
+        return state;
+
+    }
+
+    private string CalculateItemState(Item item)
+    {
+        Cluster? cluster = FindCluster(item);
         if (cluster != null)
         {
             return "In cluster";
@@ -206,28 +219,10 @@ public class Catalogue
 
     public void MergeCluster(Cluster clusterA, Cluster clusterB)
     {
-        var itemsToMove = clusterB.ClusterItems.ToList();
-
-        foreach (var ci in itemsToMove)
-        {
-            clusterB.ClusterItems.Remove(ci);
-            
-            clusterA.ClusterItems.Add(new ClusterItem 
-            {
-                Item = ci.Item,
-                ItemId = ci.ItemId,
-                Cluster = clusterA,
-                ClusterId = clusterA.Id
-            });
-        }
-        
-        clusterA.SelectCanonicalItem();
-        
-        clusterB.Canonical = null;
-        clusterB.CanonicalItemId = null;
-
+        clusterA.MergeWith(clusterB);
         _clusters.Remove(clusterB);
     }
+    
 
     public void RemoveItemFromCluster(Item item)
     {

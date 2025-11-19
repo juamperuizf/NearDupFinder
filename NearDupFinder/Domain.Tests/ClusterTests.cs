@@ -367,6 +367,32 @@ public class ClusterTests
         Assert.AreEqual(42, cluster.Id);
     }
 
-    
+    [TestMethod]
+    public void MergeWith_TransfersItemsAndResetsOtherCluster()
+    {
+        // Arrange
+        var catalogue = new Catalogue();
+        
+        var canonical = new Item("Titulo Canonico 1 ", "Descripcion Canonica", catalogue, 1.0, 8, "BrandX", "ModelX", "CategoryX");
+        var item1 = new Item("Titulo", "Descripcion", catalogue, 1.0, 4 , "BrandY", "ModelY", "CategoryY");
+        var cluster1 = new Cluster(canonical, item1);
+        var canonical2 = new Item("Titulo Canonico 2", "Descripcion Canonica", catalogue, 1.0, 8, "BrandX", "ModelX", "CategoryX");
+        var item2 = new Item("Titulo", "Descripcion", catalogue, 1.0, 4 , "BrandY", "ModelY", "CategoryY");
+        var cluster2 = new Cluster(canonical2, item2);
+
+        // Act
+        cluster1.MergeWith(cluster2);
+
+        // Assert
+        CollectionAssert.IsSubsetOf(cluster2.ClusterItems.Select(ci => ci.Item).ToList(), cluster1.ClusterItems.Select(ci => ci.Item).ToList());
+        
+        Assert.AreEqual(0, cluster2.ClusterItems.Count);
+        Assert.IsNull(cluster2.Canonical);
+        Assert.IsNull(cluster2.CanonicalItemId);
+        
+        Assert.IsNotNull(cluster1.Canonical);
+        Assert.IsTrue(cluster1.ClusterItems.Contains(cluster1.ClusterItems.First(ci => ci.Item == cluster1.Canonical)));
+    }
 }
+
 

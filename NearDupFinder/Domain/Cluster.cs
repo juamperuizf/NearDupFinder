@@ -226,8 +226,15 @@ public class Cluster
        
         SelectCanonicalItem();
         
-        other.ClusterItems.Clear();
+        other.RemoveAllMembers();
         other.Canonical = null;
         other.CanonicalItemId = null;
+    }
+    
+    public void ClearCluster()
+    {
+        RemoveAllMembers();
+        Canonical = null;
+        CanonicalItemId = null;
     }
 }

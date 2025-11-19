@@ -262,10 +262,9 @@ public class Catalogue
         if (!_clusters.Contains(cluster))
             throw new InvalidOperationException("Cant eliminate cluster, it does not exist.");
       
-        cluster.RemoveAllMembers();
+        cluster.ClearCluster();
         _clusters.Remove(cluster); 
-        cluster.Canonical = null;
-        cluster.CanonicalItemId = null;
+        
     }
     
     public void AddItem(Item item)
@@ -294,7 +293,6 @@ public class Catalogue
     {
       
         DeleteItemFromPairInfoList(item);
-        
         RemoveItemFromCluster(item);
         
     }

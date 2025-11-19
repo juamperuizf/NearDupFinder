@@ -11,13 +11,7 @@
 <RoleGuard RequireOperator="true">
     <h3 class="mb-4">Canonic Items</h3>
 
-    @if (_alertVisible)
-    {
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <strong>@_alertMessage</strong>
-            <button type="button" class="btn-close" aria-label="Close" @onclick="ToggleAlertVisibility"></button>
-        </div>
-    }
+   
 
 
     <div class="mb-3 d-flex align-items-center">
@@ -103,23 +97,30 @@
         <div class="modal fade show d-block" tabindex="-1">
             <div class="modal-dialog">
                 <div class="modal-content">
-                
+                    @if (_alertVisible)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <strong>@_alertMessage</strong>
+                            <button type="button" class="btn-close" aria-label="Close" @onclick="ToggleAlertVisibility"></button>
+                        </div>
+                    }
+
                     <div class="modal-header">
                         <h5 class="modal-title">Reserve quantity</h5>
                         <button type="button" class="btn-close" @onclick="CloseReserveModal"></button>
                     </div>
-                
+
                     @if (_selectedItemToReserve != null)
                     {
                         <div class="modal-body">
                             <p>How much units do you want to reserve?</p>
-                        
+
                             <div class="form-group">
                                 <label for="reserveQuantity">Quantity to reserve:</label>
-                                <InputNumber @bind-Value="_quantityToReserve" 
-                                             class="form-control" 
-                                             id="reserveQuantity" 
-                                             min="1" />
+                                <InputNumber @bind-Value="_quantityToReserve"
+                                             class="form-control"
+                                             id="reserveQuantity"
+                                             min="1"/>
                             </div>
                         </div>
                     }
@@ -187,7 +188,8 @@ private bool _alertVisible;
                 if (_quantityToReserve > _clusterStock)
                 {
                     _alertVisible = true;
-                    _alertMessage = $"Cannot reserve {_quantityToReserve} units. Only {_clusterStock} will be reserved.";
+                    _alertMessage = $"Cannot reserve {_quantityToReserve} units. Only {_quantityToReserve-_clusterStock} missing.";
+                    return;
                 }
                 if (_selectedItemToReserve != null && _quantityToReserve > 0)
                 {

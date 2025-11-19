@@ -157,6 +157,12 @@ public class Cluster
 
     public void ReserveItem(int id, int quantity)
     {
+        if (quantity > Stock)
+        {
+            throw new InvalidOperationException(
+                $"Cannot reserve {quantity} units. Only {Stock} available.");
+        }
+        
         int remainingQuantity = quantity;
         var itemsByLowestStock = ClusterItems
             .Select(ci => ci.Item)
@@ -183,12 +189,7 @@ public class Cluster
                 item.Stock = 0;
             }
         }
-
-        if (remainingQuantity > 0)
-        {
-            throw new InvalidOperationException(
-                $"Reserve not finished. Only {quantity - remainingQuantity} units could be reserved. Missing {remainingQuantity}.");
-        }
+        
     }
     public void RemoveAllMembers()
     {

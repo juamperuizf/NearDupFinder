@@ -1154,5 +1154,24 @@ namespace ServicesTests
             Assert.AreEqual(ex.Message, "CanonicId is not a canonic member.");
         }
         
+        [TestMethod]
+        public void SearchItem_ReturnsItemDto_WhenItemExists()
+        {
+            // Arrange
+            Item item1 = new Item("title 1", "descripcion", _catalogue, 1, 1);
+            item1.Id = 1;
+            ItemDto dto1 = ItemDto.ToDto(item1);
+            
+            _service.CreateItem(dto1, _actingUser.Email);
+
+            // Act
+            var result = _service.SearchItem(1);
+
+            // Assert
+            Assert.IsNotNull(result);
+            Assert.AreEqual(1, result.Id);
+            Assert.AreEqual("title 1", result.Title);
+        }
+        
     }
 }

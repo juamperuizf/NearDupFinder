@@ -79,7 +79,12 @@
                                     <span>No Image</span>
                                 }
                             </td>
-                            <td><button class="btn btn-primary" @onclick="() => FusionMember(cluster.Canonical)">Fusion</button></td>
+                            <td><button class="btn btn-primary" @onclick="@(async () => await FusionMember(cluster.Canonical))">Fusion</button>
+                            </td>
+                            <td><button class="btn btn-secondary ms-2" 
+                                    @onclick="() => EditCanonical(cluster.Canonical)">
+                                Edit Canoncial
+                            </button></td>
                         </tr>
                         </tbody>
                     </table>
@@ -170,18 +175,31 @@
                 _clusters.Clear();
         }
 
-        private async void FusionMember(ItemDto canonical)
+        private async Task FusionMember(ItemDto canonical)
         {
             try
             {
                 string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
                 CatalogueServicesInjected.FusionCanonical(canonical, _selectedCatalogue, currentUserEmail);
                 LoadClusters();
+                
                 Navigation.NavigateTo($"/ClusterList/Edit/{canonical.Id}");
             }catch(Exception ex)
             {
                 Console.WriteLine($"Error at fusioning item: {ex.Message}");
             }
         }
+        
+        private void EditCanonical(ItemDto canonical)
+        {
+            try
+            {
+                Navigation.NavigateTo($"/ClusterList/Edit/{canonical.Id}");
+            }catch(Exception ex)
+            {
+                Console.WriteLine($"Error at editing item: {ex.Message}");
+            }
+        }
+        
         private void GoBack() => Navigation.NavigateTo("/Home");
     }

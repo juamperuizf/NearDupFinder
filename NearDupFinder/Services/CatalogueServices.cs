@@ -125,7 +125,7 @@ public class CatalogueServices
                         ?? throw new NullReferenceException("Catalogue does not exist in database.");
 
         var updatedItem = catalogue.EditItem(dto.Id, dto.Title, dto.Description,
-            catalogue, dto.Price, dto.Stock, dto.Brand, dto.Model, dto.Category, dto.ImageBase64);
+            catalogue, dto.Price, dto.Stock, dto.Brand, dto.Model, dto.Category, dto.ImageBase64, dto.StockUmbral);
 
         _auditService.Log(
             actingUserEmail,
@@ -264,7 +264,7 @@ public class CatalogueServices
     {
         Catalogue catalogue = GetCatalogueByTitle(catalogueTitle);
         Cluster? cluster = catalogue.FindCluster(catalogue.SearchItem(canonicalDto.Id));
-    
+        
         if (cluster != null)
         {
             cluster.UpdateCanonicalAttributes();
@@ -323,14 +323,14 @@ public class CatalogueServices
         return ClusterDto.ToDto(foundCluster);
     }
 
-    public void ReserveItem( int selectedItemToReserveId, int quantityToReserve, string catalogueTitle)
+    public void ReserveItem(int selectedItemToReserveId, int quantityToReserve, string catalogueTitle)
     {
-        Catalogue catalogue =  GetCatalogueByTitle(catalogueTitle);
+        Catalogue catalogue = GetCatalogueByTitle(catalogueTitle);
         Cluster cluster = catalogue.SearchClusterWithCanonicId(selectedItemToReserveId);
         cluster.ReserveItem(selectedItemToReserveId, quantityToReserve);
         _repository.UpdateCatalogue(catalogue);
-        
-        EvaluateStockThreshold(catalogueTitle, selectedItemToReserveId);
+
+    EvaluateStockThreshold(catalogueTitle, selectedItemToReserveId);
     }
 
     public void EvaluateStockThreshold(string catalogueTitle, int itemId)
@@ -349,6 +349,7 @@ public class CatalogueServices
             var notification = new Notification(supervisor, item);
 
             supervisor.AddNotification(notification);
+            _userRepository.UpdateUser(supervisor);
         }
     }
 }

@@ -8,7 +8,7 @@
 @inject NavigationManager Navigation
 
 <RoleGuard RequireSupervisor="true">
-    <h3 class="mb-4">✏Edit Cluster Canonic</h3>
+    <h3 class="mb-4">Edit Cluster Canonic</h3>
 
     @if (_cluster == null || _canonical == null)
     {
@@ -26,7 +26,7 @@
                 <h5>Canonic properties</h5>
                 
                 <div class="form-group mb-3">
-                    <label for="price">Precio</label>
+                    <label for="price">Price</label>
                     <InputNumber id="price" @bind-Value="_canonical.Price" class="form-control" />
                     <small class="form-text text-muted">Select new price or leave it to mantain original.</small>
                     <ValidationMessage For="@(() => _canonical.Price)" />
@@ -38,8 +38,11 @@
                     <small class="form-text text-muted">Select new umbral or leave it to mantain original.</small>
                     <ValidationMessage For="@(() => _canonical.StockUmbral)" />
                 </div>
-                
                 <button type="submit" class="btn btn-primary mt-2">Save</button>
+                @if (_savedSuccessfully)
+                {
+                    <p class="text-success mt-2">Saved successfully.</p>
+                }
             </div>
         </EditForm>
         
@@ -107,18 +110,21 @@
                 </div>
             }
         </div>
-    
+        
+        <div>
         <button class="btn btn-secondary mt-4" @onclick="GoBack">Cancel and go back</button>
+        </div>
     }
 </RoleGuard>
 
 @code {
-    [Parameter]
-    public int Id { get; set; }
+    [Parameter] public int Id { get; set; }
     
     private ClusterDto? _cluster;
     private ItemDto? _canonical;
     private string _catalogueTitle;
+    private bool _savedSuccessfully = false;
+
 
     protected override async Task OnInitializedAsync()
     {
@@ -134,6 +140,9 @@
         try{
             string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
             CatalogueServicesInjected.EditItem(_canonical, _catalogueTitle, currentUserEmail); 
+            _savedSuccessfully = true;  
+            StateHasChanged();
+            GoBack();
         }
         catch (Exception ex)
         {
@@ -148,7 +157,6 @@
             string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
             _canonical.ImageBase64 = image;
             CatalogueServicesInjected.EditItem(_canonical, _catalogueTitle, currentUserEmail); 
-            GoBack(); 
         }
         catch (Exception ex)
         {

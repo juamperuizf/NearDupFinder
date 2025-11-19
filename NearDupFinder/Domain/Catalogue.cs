@@ -58,7 +58,7 @@ public class Catalogue
     }
 
     public Item EditItem(int id, string title, string description, Catalogue catalogue, double price, int stock,
-        string? brand = null, string? model = null, string? category = null, string? imageBase64 = null)
+        string? brand = null, string? model = null, string? category = null, string? imageBase64 = null, int? stockUmbral = null)
     {
         var item = GetItemOrThrow(id);
         item.Title = title;
@@ -70,6 +70,7 @@ public class Catalogue
         item.Model = model;
         item.Category = category;
         item.ImageBase64 = imageBase64;
+        item.StockUmbral = stockUmbral;
 
         Cluster cluster = FindCluster(item);
         if (cluster != null)
@@ -521,6 +522,7 @@ public class Catalogue
             (p.IdB == id));
         return pair;
     }
-            
+    
+    
 }
 

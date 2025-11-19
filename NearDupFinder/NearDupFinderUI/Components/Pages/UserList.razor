@@ -16,6 +16,14 @@
 }
 else
 {
+    @if (_alertVisible)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong>@_alertMessage</strong>
+            <button type="button" class="btn-close" aria-label="Close" @onclick="ToggleAlertVisibility"></button>
+        </div>
+    }
+    
     <button type="button" class="btn btn-success" @onclick="() => CreateUser()">
         Create
     </button>
@@ -64,6 +72,9 @@ else
 
 @code {
     private List<Services.DTOs.UserDto> users = new();
+    private bool _alertVisible;
+    private string _alertMessage = "";
+    
 public record RoleBadge(string Name, string CssClass);
 
     protected override void OnInitialized()
@@ -106,7 +117,8 @@ public record RoleBadge(string Name, string CssClass);
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error at eliminating: {ex.Message}");
+            _alertVisible = true;
+            _alertMessage = $"Error at eliminating: {ex.Message}";
         }
     }
     private void CreateUser()
@@ -121,5 +133,9 @@ public record RoleBadge(string Name, string CssClass);
     private void GoBack()
     {
         Navigation.NavigateTo("/Home"); 
+    }
+    private void ToggleAlertVisibility()
+    {
+        _alertVisible = !_alertVisible;
     }
 }

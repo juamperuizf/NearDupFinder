@@ -9,6 +9,14 @@
 <RoleGuard RequireSupervisor="true">
 <h3>Catalogues</h3>
 
+@if (_alertVisible)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <strong>@_alertMessage</strong>
+        <button type="button" class="btn-close" aria-label="Close" @onclick="ToggleAlertVisibility"></button>
+    </div>
+}
+
 <div class="mb-3 d-flex gap-3 align-items-end">
     <div>
         <label class="form-label">Search</label>
@@ -59,6 +67,8 @@ else
     
     private List<CatalogueDto> _filteredCatalogues = new();
     private string _searchText = string.Empty;
+    private bool _alertVisible;
+    private string _alertMessage = "";
 
     protected override void OnInitialized() => LoadCatalogues();
 
@@ -95,9 +105,14 @@ else
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            _alertVisible = true;
+            _alertMessage = $"Error deleting catalogue. {ex.Message}";
         }
     }
-
+    private void ToggleAlertVisibility()
+    {
+        _alertVisible = !_alertVisible;
+    }
+    
     private void GoBack() => Navigation.NavigateTo("/Home");
 }

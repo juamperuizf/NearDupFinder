@@ -9,11 +9,18 @@
 @inject SessionLogic SessionLogic
 
 <RoleGuard RequireSupervisor="true">
-<h3>Item</h3>
+    <h3>Item</h3>
+    
+    @if (_alertVisible)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong>@_alertMessage</strong>
+            <button type="button" class="btn-close" aria-label="Close" @onclick="ToggleAlertVisibility"></button>
+        </div>
+    }
 
-<EditForm Model="@_item" OnValidSubmit="OnSubmit">
+    <EditForm Model="@_item" OnValidSubmit="OnSubmit">
     <DataAnnotationsValidator />
-    <ValidationSummary />
 
     <div class="form-group">
         <label for="title">Title</label>
@@ -81,6 +88,8 @@
     private ItemDto _item = new ItemDto();
     private List<CatalogueDto> catalogues = new();
     private long maxFileSize = 1024 * 1024 * 5;
+    private bool _alertVisible = false;
+    private string _alertMessage = "";
 
     protected override void OnInitialized()
     {
@@ -96,7 +105,9 @@
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            _alertVisible = true;
+            _alertMessage = "Unable to load catalogues.";
+            catalogues = new List<CatalogueDto>();
         }
     }
     
@@ -106,7 +117,8 @@
 
         if (file.Size > maxFileSize)
         {
-            Console.WriteLine($"The file is too big. Maximium file size permited: 5 MB.");
+            _alertVisible = true;
+            _alertMessage = "The selected image exceeds the maximum file size (5 MB).";
             _item.ImageBase64 = null; 
             return;
         }
@@ -119,7 +131,8 @@
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error reading file: {ex.Message}");
+            _alertVisible = true;
+            _alertMessage = ex.Message;
             _item.ImageBase64 = null;
         }
     }
@@ -131,9 +144,15 @@
             CatalogueServicesInjected.CreateItem(_item, currentUserEmail);
             Navigation.NavigateTo("/ItemList");
         }
-        catch (Exception ex)
+        catch (ArgumentException e)
         {
-            Console.WriteLine($"Error: {ex.Message}");
+            _alertVisible = true;
+            _alertMessage = $"Error at creating item. {e.Message}";
+        }
+        catch (Exception e)
+        {
+            _alertVisible = true;
+            _alertMessage = "An unenxpected error occurred. Please try again.";
         }
        
     }
@@ -143,4 +162,9 @@
         Navigation.NavigateTo("/ItemList");
     }
 
+    
+    private void ToggleAlertVisibility()
+    {
+        _alertVisible = !_alertVisible;
+    }
 }

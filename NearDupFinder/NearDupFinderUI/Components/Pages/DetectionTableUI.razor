@@ -8,8 +8,16 @@
 @inject SessionLogic SessionLogic
 
 <RoleGuard RequireSupervisor="true">
-<h3>Listado de detecciones</h3>
-
+    <h3>Listado de detecciones</h3>
+    
+@if (_alertVisible)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <strong>@_alertMessage</strong>
+        <button type="button" class="btn-close" aria-label="Close" @onclick="ToggleAlertVisibility"></button>
+    </div>
+}
+    
 <table class="table table-striped">
     <thead>
         <tr>
@@ -62,6 +70,8 @@
 
     private List<PairDisplay> _pares = new();
     private List<CatalogueDto> _catalogues = new();
+    private bool _alertVisible;
+    private string _alertMessage = "";
 
     protected override void OnInitialized()
     {
@@ -96,7 +106,8 @@
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error at confirming duplicate: {ex.Message}");
+            _alertVisible = true;
+            _alertMessage = $"Error at confirming duplicate: {ex.Message}";
         }
     }
     
@@ -111,7 +122,8 @@
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error at discarding duplicate: {ex.Message}");
+            _alertVisible = true;
+            _alertMessage = $"Error at discarding duplicate: {ex.Message}";
         }
     }
 
@@ -120,5 +132,11 @@
         var encodedTitle = Uri.EscapeDataString(d.CatalogueTitle);
         Navigation.NavigateTo($"/compare/{encodedTitle}/{d.Pair.IdA}/{d.Pair.IdB}");
     }
+    
+    private void ToggleAlertVisibility()
+    {
+        _alertVisible = !_alertVisible;
+    }
+
 }
 

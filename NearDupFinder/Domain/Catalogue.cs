@@ -76,7 +76,7 @@ public class Catalogue
         if (cluster != null)
         {
             int canonicFromItemCluster = cluster.Canonical.Id;
-            DetectPossibleDuplicatesIgnoreItem(item, canonicFromItemCluster);
+            DetectPossibleDuplicates(item, canonicFromItemCluster);
         }
         else
         {
@@ -254,7 +254,7 @@ public class Catalogue
         if (wasCanonical)
         {
             cluster.SelectCanonicalItem();
-            DetectPossibleDuplicatesIgnoreItem(cluster.Canonical, deletedItemId);
+            DetectPossibleDuplicates(cluster.Canonical, deletedItemId);
           
         }
     }
@@ -344,31 +344,20 @@ public class Catalogue
         }
     }
 
-    public void DetectPossibleDuplicates(Item item)
+    public void DetectPossibleDuplicates(Item item, int? ignoreItemId = null)
     {
         foreach (var i in _items)
         {
+            if (ignoreItemId.HasValue && i.Id == ignoreItemId.Value)
+                continue;
+
             if (ShouldCreatePair(item, i))
             {
                 CreateDuplicatePair(i, item);
             }
         }
     }
-    
-    public void DetectPossibleDuplicatesIgnoreItem(Item item, int ignoreItemId)
-    {
-        foreach (var i in _items)
-        {
-            if (i.Id != ignoreItemId)
-            {
-                if (ShouldCreatePair(item, i))
-                {
-                    CreateDuplicatePair(i, item);
-                }
-            }
-        }
-    }
-
+   
     private static void ValidateTitle(string value)
     {
         if (string.IsNullOrWhiteSpace(value))

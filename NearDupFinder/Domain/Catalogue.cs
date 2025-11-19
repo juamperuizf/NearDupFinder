@@ -51,7 +51,7 @@ public class Catalogue
         string? brand = null, string? model = null, string? category = null, string? imageBase64 = null)
     {
         var item = new Item(title, description, catalogue, price, stock, brand, model, category, imageBase64);
-
+        item.Validate();
         AddItem(item);
 
         return item;
@@ -71,7 +71,16 @@ public class Catalogue
         item.Category = category;
         item.ImageBase64 = imageBase64;
         item.StockUmbral = stockUmbral;
+        
+        item.Validate();
+        
+        GenerateNewDuplicatesAfterEdit(item);
 
+        return item;
+    }
+
+    private void  GenerateNewDuplicatesAfterEdit(Item item)
+    {
         Cluster cluster = FindCluster(item);
         if (cluster != null)
         {
@@ -82,8 +91,6 @@ public class Catalogue
         {
             DetectPossibleDuplicates(item);
         }
-
-        return item;
     }
 
     public void DeleteItem(int itemId)
@@ -158,7 +165,7 @@ public class Catalogue
         DeletePairsList(pairsToDelete);
     }
     
-    public void DeleteItemFromPairInfoListSameCluster(Cluster cluster)
+    private void DeleteItemFromPairInfoListSameCluster(Cluster cluster)
     {
         var pairsToDelete = PairInfoListWithItemSameCluster(cluster);
 
@@ -167,7 +174,7 @@ public class Catalogue
 
         DeletePairsList(pairsToDelete);
     }
-    public void DeletePairsList(List<PairInfo> pairsToDelete)
+    private void DeletePairsList(List<PairInfo> pairsToDelete)
     {
         foreach (var pair in pairsToDelete)
         {
@@ -178,8 +185,16 @@ public class Catalogue
 
     public string ItemState(int id)
     {
-        Item item = SearchItem(id);
-        Cluster cluster = FindCluster(item);
+        Item item = SearchItem(id)
+            ??  throw new ArgumentException("Item cant be null.");
+        string state =  CalculateItemState(item);
+        return state;
+
+    }
+
+    private string CalculateItemState(Item item)
+    {
+        Cluster? cluster = FindCluster(item);
         if (cluster != null)
         {
             return "In cluster";
@@ -204,28 +219,10 @@ public class Catalogue
 
     public void MergeCluster(Cluster clusterA, Cluster clusterB)
     {
-        var itemsToMove = clusterB.ClusterItems.ToList();
-
-        foreach (var ci in itemsToMove)
-        {
-            clusterB.ClusterItems.Remove(ci);
-            
-            clusterA.ClusterItems.Add(new ClusterItem 
-            {
-                Item = ci.Item,
-                ItemId = ci.ItemId,
-                Cluster = clusterA,
-                ClusterId = clusterA.Id
-            });
-        }
-        
-        clusterA.SelectCanonicalItem();
-        
-        clusterB.Canonical = null;
-        clusterB.CanonicalItemId = null;
-
+        clusterA.MergeWith(clusterB);
         _clusters.Remove(clusterB);
     }
+    
 
     public void RemoveItemFromCluster(Item item)
     {
@@ -265,18 +262,9 @@ public class Catalogue
         if (!_clusters.Contains(cluster))
             throw new InvalidOperationException("Cant eliminate cluster, it does not exist.");
       
-        cluster.RemoveAllMembers();
+        cluster.ClearCluster();
         _clusters.Remove(cluster); 
-        cluster.Canonical = null;
-        cluster.CanonicalItemId = null;
-    }
-
-    public void RemoveClusterRelations()
-    {
-        foreach (var cluster in _clusters)
-        {
-            cluster.RemoveAllMembers();
-        }
+        
     }
     
     public void AddItem(Item item)
@@ -305,7 +293,6 @@ public class Catalogue
     {
       
         DeleteItemFromPairInfoList(item);
-        
         RemoveItemFromCluster(item);
         
     }
@@ -357,6 +344,136 @@ public class Catalogue
             }
         }
     }
+    
+     private void  CreateClusterForItems(Item a, Item b)
+    {
+        var cluster = new Cluster(a, b);
+       
+        AddCluster(cluster);
+       
+        RemoveRedundantPairsAfterConfirm(cluster);
+    }
+    private void RemoveRedundantPairsAfterConfirm(Cluster cluster)
+    {
+        var canonical = cluster.Canonical;
+        var nonCanonicals = GetAllNonCanonicals(cluster);
+        
+
+        var pairsToDelete = _pairs
+            .Where(p =>
+            {
+                var nc = nonCanonicals.FirstOrDefault(n => n.Id == p.IdA || n.Id == p.IdB);
+                if (nc == null) return false;
+                
+                int otherId = (p.IdA == nc.Id) ? p.IdB : p.IdA;
+                return _pairs.Any(pp =>
+                    (pp.IdA == canonical.Id && pp.IdB == otherId) ||
+                    (pp.IdB == canonical.Id && pp.IdA == otherId)
+                );
+            })
+            .ToList();
+        
+
+        DeletePairsList(pairsToDelete);
+    }
+
+    private List<Item> GetAllNonCanonicals(Cluster cluster)
+    {
+        return cluster.GetAllNonCanonicals();
+    }
+    
+    private void AddItemToCluster(Cluster cluster, Item item)
+    {
+        cluster.AddMember(item);
+    }
+
+    public void ConfirmDuplicate(int idA, int idB)
+    {
+        
+        var itemA = GetItemOrThrow(idA);
+        var itemB = GetItemOrThrow(idB);
+                   
+        Cluster clusterA = null;
+        Cluster clusterB = null;
+        
+        if (_clusters.Count > 0)
+        {
+          clusterA = FindCluster(itemA);
+          clusterB = FindCluster(itemB);
+        }
+
+        var pair = FindPairInfo(idA, idB)
+            ?? throw new ArgumentException("Pair does not belong to catalogue.");
+        
+        HandleClusterActions(clusterA, clusterB, itemA, itemB);
+
+        RemovePairIfExists(pair);
+
+    }
+
+    private void HandleClusterActions(Cluster? clusterA, Cluster? clusterB, Item itemA, Item itemB)
+    {
+        if (clusterA == null && clusterB == null){
+            CreateClusterForItems(itemA, itemB);
+        }
+        else if (clusterA != null && clusterB == null)
+        {
+            AddItemToClusterAndCleanup(clusterA, itemB);
+        }
+        else if (clusterA == null && clusterB != null)
+        {
+            AddItemToClusterAndCleanup(clusterB, itemA);
+        }
+        else if (clusterA != clusterB)
+        {
+            MergeClustersAndCleanup(clusterA, clusterB);
+        }
+    }
+    
+    private void AddItemToClusterAndCleanup(Cluster cluster, Item item)
+    {
+        AddItemToCluster(cluster, item);
+        RemoveRedundantPairsAfterConfirm(cluster);
+        DeleteItemFromPairInfoListSameCluster(cluster);
+    }
+
+    private void MergeClustersAndCleanup(Cluster clusterA, Cluster clusterB)
+    {
+        MergeCluster(clusterA, clusterB);
+        RemoveRedundantPairsAfterConfirm(clusterA);
+        DeleteItemFromPairInfoListSameCluster(clusterA);
+    }
+    
+    private void RemovePairIfExists(PairInfo pair)
+    {
+        if (Pairs.Contains(pair))
+            DeletePairInfo(pair);
+    }
+    
+
+    public void DiscardDuplicate(int idA, int idB)
+    {
+        var pair = FindPairInfo(idA, idB)
+                   ?? throw new ArgumentException("Pair does not belong to catalogue.");
+        DeletePairInfo(pair);
+        
+    }
+
+    public Cluster SearchClusterWithCanonicId(int id)
+    {
+       return  Clusters
+            .FirstOrDefault(c => c.Canonical.Id == id);
+    }
+    
+    private PairInfo? FindPairInfo(int idA, int idB)
+    {
+        
+        var pair = Pairs.Find(p =>
+            (p.IdA == idA && p.IdB == idB) ||
+            (p.IdA == idB && p.IdB == idA));
+        return pair;
+    }
+    
    
     private static void ValidateTitle(string value)
     {
@@ -386,122 +503,6 @@ public class Catalogue
             throw new ArgumentException("Items need to belong to the same catalogue.");
     }
 
-    private void  CreateClusterForItems(Item a, Item b)
-    {
-        var cluster = new Cluster(a, b);
-       
-        AddCluster(cluster);
-       
-        RemoveRedundantPairsAfterConfirm(cluster);
-    }
-    private void RemoveRedundantPairsAfterConfirm(Cluster cluster)
-    {
-        var canonical = cluster.Canonical;
-        var nonCanonicals = cluster.ClusterItems
-            .Where(ci => ci.ItemId != canonical.Id)
-            .Select(ci => ci.Item)
-            .ToList();
-        
-
-        var pairsToDelete = _pairs
-            .Where(p =>
-            {
-                var nc = nonCanonicals.FirstOrDefault(n => n.Id == p.IdA || n.Id == p.IdB);
-                if (nc == null) return false;
-                
-                int otherId = (p.IdA == nc.Id) ? p.IdB : p.IdA;
-                return _pairs.Any(pp =>
-                    (pp.IdA == canonical.Id && pp.IdB == otherId) ||
-                    (pp.IdB == canonical.Id && pp.IdA == otherId)
-                );
-            })
-            .ToList();
-        
-
-        DeletePairsList(pairsToDelete);
-        
-        
-    }
-
-    private void AddItemToCluster(Cluster cluster, Item item)
-    {
-        cluster.AddMember(item);
-    }
-
-    public void ConfirmDuplicate(int idA, int idB)
-    {
-        
-        var itemA = SearchItem(idA)
-                    ?? throw new ArgumentException("ItemA has not been found on the catalogue.");
-        var itemB = SearchItem(idB)
-                    ?? throw new ArgumentException("ItemB has not been found on the catalogue.");
-        Cluster clusterA = null;
-        Cluster clusterB = null;
-        
-        
-        if (_clusters.Count > 0)
-        {
-          clusterA = FindCluster(itemA);
-          clusterB = FindCluster(itemB);
-        }
-
-        var pair = FindPairInfo(idA, idB)
-            ?? throw new ArgumentException("Pair does not belong to catalogue.");
-        
-        
-
-
-        if (clusterA == null && clusterB == null){
-            CreateClusterForItems(itemA, itemB);
-        }
-        else if (clusterA != null && clusterB == null)
-        {
-            AddItemToCluster(clusterA, itemB);
-            RemoveRedundantPairsAfterConfirm(clusterA);
-            DeleteItemFromPairInfoListSameCluster(clusterA);
-        }
-        else if (clusterA == null && clusterB != null)
-        {
-            AddItemToCluster(clusterB, itemA);
-            RemoveRedundantPairsAfterConfirm(clusterB);
-            DeleteItemFromPairInfoListSameCluster(clusterB);
-        }
-        else if (clusterA != clusterB)
-        {
-            MergeCluster(clusterA!, clusterB!);
-        RemoveRedundantPairsAfterConfirm(clusterA);
-        DeleteItemFromPairInfoListSameCluster(clusterA);
-        }
-        if (Pairs.Contains(pair)){
-            
-            DeletePairInfo(pair);
-             
-        }
-        
-    }
-
-    public void DiscardDuplicate(int idA, int idB)
-    {
-        var pair = FindPairInfo(idA, idB)
-                   ?? throw new ArgumentException("Pair does not belong to catalogue.");
-        DeletePairInfo(pair);
-        
-    }
-
-    public Cluster SearchClusterWithCanonicId(int id)
-    {
-       return  Clusters
-            .FirstOrDefault(c => c.Canonical.Id == id);
-    }
-    
-    private PairInfo? FindPairInfo(int idA, int idB)
-    {
-        
-        var pair = Pairs.Find(p =>
-            (p.IdA == idA && p.IdB == idB) ||
-            (p.IdA == idB && p.IdB == idA));
-        return pair;
-    }
-    
+   
 }
 

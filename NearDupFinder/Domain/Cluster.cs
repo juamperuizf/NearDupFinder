@@ -4,34 +4,40 @@ namespace Domain;
 
 public class Cluster
 {
-    public int Id { get; set; } 
-    
-    [NotMapped]
-    public List<Item> Members => ClusterItems.Select(ci => ci.Item).ToList();
-    
+    public int Id { get; set; }
+
+    [NotMapped] public List<Item> Members => ClusterItems.Select(ci => ci.Item).ToList();
+
     private Item? _canonical;
+
     public Item? Canonical
     {
         get => _canonical;
         set => _canonical = value;
     }
+
     public int? CanonicalItemId { get; set; }
-    
+
     public List<ClusterItem> ClusterItems { get; set; } = new();
 
     private AuditLogEntry _entry;
-    public AuditLogEntry Entry  { get; set; } = new AuditLogEntry();
-    public Cluster() { }
-    private int? _catalogueId; 
-    public int? CatalogueId 
+    public AuditLogEntry Entry { get; set; } = new AuditLogEntry();
+
+    public Cluster()
+    {
+    }
+
+    private int? _catalogueId;
+
+    public int? CatalogueId
     {
         get => _catalogueId;
         set => _catalogueId = value;
     }
 
- 
+
     private int _stock;
-    
+
     public int Stock
     {
         get
@@ -42,8 +48,8 @@ public class Cluster
         }
     }
 
-    
-    
+
+
     public Cluster(Item itemA, Item itemB)
     {
         ValidateSameCatalogue(itemA, itemB);
@@ -122,24 +128,24 @@ public class Cluster
 
         if (string.IsNullOrWhiteSpace(_canonical.Category))
         {
-                _canonical.Category = GetLongestValue(i => i.Category);
-                if (_canonical.Category != null)
-                {
-                    details.Add($"Category: '{_canonical.Category}'");
-                }
+            _canonical.Category = GetLongestValue(i => i.Category);
+            if (_canonical.Category != null)
+            {
+                details.Add($"Category: '{_canonical.Category}'");
+            }
         }
 
-        Entry.Details = details.Count > 0 
-            ? string.Join(", ", details) 
+        Entry.Details = details.Count > 0
+            ? string.Join(", ", details)
             : "No changes in attributes.";
-        }
-    
+    }
+
 
     private bool IsCanonical(Item item)
     {
         return item == _canonical;
     }
-    
+
     private static void ValidateSameCatalogue(Item a, Item b)
     {
         if (a.Catalogue != b.Catalogue)
@@ -162,7 +168,7 @@ public class Cluster
             throw new InvalidOperationException(
                 $"Cannot reserve {quantity} units. Only {Stock} available.");
         }
-        
+
         int remainingQuantity = quantity;
         var itemsByLowestStock = ClusterItems
             .Select(ci => ci.Item)
@@ -189,8 +195,9 @@ public class Cluster
                 item.Stock = 0;
             }
         }
-        
+
     }
+
     public void RemoveAllMembers()
     {
         var items = ClusterItems.Select(ci => ci.Item).ToList();
@@ -200,5 +207,43 @@ public class Cluster
             RemoveMember(item);
         }
     }
+    
+    public void MergeWith(Cluster other)
+    {
+        if (other == null) throw new ArgumentNullException(nameof(other));
 
+        foreach (var ci in other.ClusterItems.ToList())
+        {
+                ClusterItems.Add(new ClusterItem
+                {
+                    Item = ci.Item,
+                    ItemId = ci.ItemId,
+                    Cluster = this,
+                    ClusterId = this.Id
+                });
+        }
+
+       
+        SelectCanonicalItem();
+        
+        other.RemoveAllMembers();
+        other.Canonical = null;
+        other.CanonicalItemId = null;
+    }
+    
+    public void ClearCluster()
+    {
+        RemoveAllMembers();
+        Canonical = null;
+        CanonicalItemId = null;
+    }
+    
+    public List<Item> GetAllNonCanonicals()
+        {
+            return ClusterItems
+                .Where(ci => ci.ItemId != Canonical.Id)
+                .Select(ci => ci.Item)
+                .ToList();
+        }
+    
 }

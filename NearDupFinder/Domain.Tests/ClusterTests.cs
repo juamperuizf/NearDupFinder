@@ -367,6 +367,78 @@ public class ClusterTests
         Assert.AreEqual(42, cluster.Id);
     }
 
+    [TestMethod]
+    public void MergeWith_TransfersItemsAndResetsOtherCluster()
+    {
+        // Arrange
+        var catalogue = new Catalogue();
+        
+        var canonical = new Item("Titulo Canonico 1 ", "Descripcion Canonica", catalogue, 1.0, 8, "BrandX", "ModelX", "CategoryX");
+        var item1 = new Item("Titulo", "Descripcion", catalogue, 1.0, 4 , "BrandY", "ModelY", "CategoryY");
+        var cluster1 = new Cluster(canonical, item1);
+        var canonical2 = new Item("Titulo Canonico 2", "Descripcion Canonica", catalogue, 1.0, 8, "BrandX", "ModelX", "CategoryX");
+        var item2 = new Item("Titulo", "Descripcion", catalogue, 1.0, 4 , "BrandY", "ModelY", "CategoryY");
+        var cluster2 = new Cluster(canonical2, item2);
+
+        // Act
+        cluster1.MergeWith(cluster2);
+
+        // Assert
+        CollectionAssert.IsSubsetOf(cluster2.ClusterItems.Select(ci => ci.Item).ToList(), cluster1.ClusterItems.Select(ci => ci.Item).ToList());
+        
+        Assert.AreEqual(0, cluster2.ClusterItems.Count);
+        Assert.IsNull(cluster2.Canonical);
+        Assert.IsNull(cluster2.CanonicalItemId);
+        
+        Assert.IsNotNull(cluster1.Canonical);
+        Assert.IsTrue(cluster1.ClusterItems.Contains(cluster1.ClusterItems.First(ci => ci.Item == cluster1.Canonical)));
+    }
+    
+    [TestMethod]
+    public void ClearCluster_RemovesAllMembersAndResetsCanonical()
+    {
+        // Arrange: Crear items
+        var catalogue = new Catalogue();
+        var itemA = new Item("Titulo Canonico 1 ", "Descripcion Canonica", catalogue, 1.0, 8, "BrandX", "ModelX", "CategoryX");
+        var itemB = new Item("Titulo", "Descripcion", catalogue, 1.0, 4 , "BrandY", "ModelY", "CategoryY");
+        var cluster = new Cluster(itemA, itemB);
+
+        Assert.AreEqual(2, cluster.ClusterItems.Count);
+        Assert.IsNotNull(cluster.Canonical);
+
+        // Act
+        cluster.ClearCluster();
+
+        // Assert
+        Assert.AreEqual(0, cluster.ClusterItems.Count);
+        Assert.IsNull(cluster.Canonical);
+        Assert.IsNull(cluster.CanonicalItemId);
+    }
+    
+    [TestMethod]
+    public void GetAllNonCanonicals_ReturnsAllExceptCanonical()
+    {
+        // Arrange
+        var catalogue = new Catalogue();
+        var item1 = new Item("Item 1", "Desc 1 canonic", catalogue, 10, 5);
+        var item2 = new Item("Item 2", "Desc 2", catalogue, 20, 3);
+        var item3 = new Item("Item 3", "Desc 3", catalogue, 15, 8);
+        item1.Id = 1;
+        item2.Id = 2;
+        item3.Id = 3;
+        var cluster = new Cluster(item1, item2); 
+        cluster.AddMember(item3);
+
+        // Act
+        var nonCanonicals = cluster.GetAllNonCanonicals();
+
+        // Assert
+        Assert.AreEqual(2, nonCanonicals.Count);
+        CollectionAssert.DoesNotContain(nonCanonicals, cluster.Canonical);
+        CollectionAssert.Contains(nonCanonicals, item2);
+        CollectionAssert.Contains(nonCanonicals, item3);
+    }
     
 }
+
 

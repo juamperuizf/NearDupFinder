@@ -45,7 +45,6 @@ public class CatalogueServices
         ValidateNotNull(dto, "Catalogue to delete cant be null.");
         var catalogue = GetCatalogueByTitle(dto.Title)
                         ?? throw new NullReferenceException("Catalogue does not exist.");
-        //catalogue.DeleteCatalogueRelations();
         _repository.DeleteCatalogue(catalogue.Title);
     }
 

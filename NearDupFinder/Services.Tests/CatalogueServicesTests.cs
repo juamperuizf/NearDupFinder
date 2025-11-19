@@ -1331,6 +1331,20 @@ namespace ServicesTests
             Assert.IsTrue(ex.Message.Contains("User"));
         }
 
+        [TestMethod]
+        public void AssignUmbralCreator_ShouldThrow_WhenCatalogueNotFound()
+        {
+            var item = new Item("Titulo", "Descripcion", _catalogue, 10, 5);
+            _catalogue.Items.Add(item);
+            _repo.SaveChanges();
+
+            var itemId = item.Id;
+
+            var ex = Assert.ThrowsException<ArgumentException>(() =>
+                _service.AssignUmbralCreator(itemId, "CATALOGO_INEXISTENTE", "actingUser@mail.com"));
+
+            Assert.IsTrue(ex.Message.Contains("Catalogue"));
+        }
 
     }
 }

@@ -414,6 +414,31 @@ public class ClusterTests
         Assert.IsNull(cluster.Canonical);
         Assert.IsNull(cluster.CanonicalItemId);
     }
+    
+    [TestMethod]
+    public void GetAllNonCanonicals_ReturnsAllExceptCanonical()
+    {
+        // Arrange
+        var catalogue = new Catalogue();
+        var item1 = new Item("Item 1", "Desc 1 canonic", catalogue, 10, 5);
+        var item2 = new Item("Item 2", "Desc 2", catalogue, 20, 3);
+        var item3 = new Item("Item 3", "Desc 3", catalogue, 15, 8);
+        item1.Id = 1;
+        item2.Id = 2;
+        item3.Id = 3;
+        var cluster = new Cluster(item1, item2); 
+        cluster.AddMember(item3);
+
+        // Act
+        var nonCanonicals = cluster.GetAllNonCanonicals();
+
+        // Assert
+        Assert.AreEqual(2, nonCanonicals.Count);
+        CollectionAssert.DoesNotContain(nonCanonicals, cluster.Canonical);
+        CollectionAssert.Contains(nonCanonicals, item2);
+        CollectionAssert.Contains(nonCanonicals, item3);
+    }
+    
 }
 
 

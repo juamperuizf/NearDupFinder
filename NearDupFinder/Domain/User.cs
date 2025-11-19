@@ -191,10 +191,10 @@ public class User
         if (parts.Length != 2) return false;
         if (parts[0].Contains('.')) return false;
         var domainParts = parts[1].Split('.');
-        return domainParts.Length == 2 &&
-               !string.IsNullOrWhiteSpace(domainParts[0]) &&
-               !string.IsNullOrWhiteSpace(domainParts[1]);
+        return domainParts.Length >= 2 &&
+               domainParts.All(p => !string.IsNullOrWhiteSpace(p));
     }
+
 
     private static bool ExceedsMaxLength(string email)
     {

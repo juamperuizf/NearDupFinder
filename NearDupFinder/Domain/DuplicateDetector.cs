@@ -13,6 +13,8 @@ public class DuplicateDetector
     private const double WeightDescription = 0.35;
     private const double WeightBrand = 0.10;
     private const double WeightModel = 0.10;
+    private readonly SnowballAnalyzer _analyzer = new SnowballAnalyzer(LuceneVersion.LUCENE_48, "Spanish");
+
     
     private static readonly HashSet<string> Stopwords = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -92,13 +94,12 @@ public class DuplicateDetector
     
     public List<string> ApplyStemming(List<string> tokens)
     {
-        var analyzer = new SnowballAnalyzer(LuceneVersion.LUCENE_48, "Spanish");
         var stemmedTokens  = new List<string>();
 
         foreach (var token in tokens)
         {
             using var textReader = new StringReader(token);
-            using var tokenStream = analyzer.GetTokenStream("", textReader );
+            using var tokenStream = _analyzer.GetTokenStream("", textReader );
             var currentTerm  = tokenStream.AddAttribute<ICharTermAttribute>();
             tokenStream.Reset();
             
@@ -159,7 +160,7 @@ public class DuplicateDetector
         if (score >= 0.75)
             return "DUPLICATE SUGGESTED";
         
-        return "POSIBLE DUPLICATE";
+        return "POSSIBLE DUPLICATE";
     }
     
     private static void ValidateItems(Item itemA, Item itemB)

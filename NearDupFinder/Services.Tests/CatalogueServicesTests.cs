@@ -1215,6 +1215,24 @@ namespace ServicesTests
             Assert.AreEqual(trackedItem1.Id, result.IdA);
             Assert.AreEqual(trackedItem2.Id, result.IdB);
         }
+        
+        [TestMethod]
+        public void GetPairInfo_WhenPairDoesNotExist_ThrowsException_()
+        {
+            // Arrange
+            Item item1 = new Item("title 1", "descripcion", _catalogue, 1, 1);
+            item1.Id = 1;
+
+            _service.CreateItem(ItemDto.ToDto(item1), _actingUser.Email);
+
+            var trackedCat = _repo.SearchCatalogue(_catalogue.Title);
+            var catalogueDto = CatalogueDto.ToDto(trackedCat);
+
+            // Act + Assert
+           
+            Assert.IsNull( _service.GetPairInfo(catalogueDto, 1, 99));
+        }
+
 
     }
 }

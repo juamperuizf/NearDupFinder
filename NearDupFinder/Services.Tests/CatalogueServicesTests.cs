@@ -1186,6 +1186,35 @@ namespace ServicesTests
                         
         }
 
-        
+        [TestMethod]
+        public void GetPairInfo_ReturnsPairInfo_WhenPairExists()
+        {
+            // Arrange
+            Item item1 = new Item("title 1", "descripcion", _catalogue, 1, 1);
+            item1.Id = 1;
+            Item item2 = new Item("title 2", "descripcion", _catalogue, 1, 1);
+            item2.Id = 2;
+            
+            _service.CreateItem(ItemDto.ToDto(item1), _actingUser.Email);
+            _service.CreateItem(ItemDto.ToDto(item2), _actingUser.Email);
+
+            
+            var trackedCat = _repo.SearchCatalogue(_catalogue.Title);
+
+            
+            var trackedItem1 = trackedCat.Items.First(i => i.Title == "title 1");
+            var trackedItem2 = trackedCat.Items.First(i => i.Title == "title 2");
+
+            var catalogueDto = CatalogueDto.ToDto(trackedCat);
+
+            // Act
+            var result = _service.GetPairInfo(catalogueDto, trackedItem1.Id, trackedItem2.Id);
+
+            // Assert
+            Assert.IsNotNull(result, "Expected PairInfoDto but got null.");
+            Assert.AreEqual(trackedItem1.Id, result.IdA);
+            Assert.AreEqual(trackedItem2.Id, result.IdB);
+        }
+
     }
 }

@@ -850,7 +850,28 @@ public class CatalogueTests
             Assert.AreEqual(0, catalogue.Pairs.Count);
         }
 
-        
+        [TestMethod]
+        public void DetectPossibleDuplicatesIgnoreItem_ShouldCreatePairsWithOthersButNotIgnoredItem()
+        {
+            var catalogue = new Catalogue("Phones", "Desc");
+
+            var ignore = new Item("iPhone 13", "Apple", catalogue,1,1,"Apple","13","Phones") { Id = 1 };
+            var a = new Item("iPhone 13 128GB", "Apple", catalogue,1,1,"Apple","13","Phones") { Id = 2 };
+            var b = new Item("iPhone 13 Pro", "Apple", catalogue,1,1,"Apple","13","Phones") { Id = 3 };
+
+            catalogue.AddItem(ignore);
+            catalogue.AddItem(a);
+            catalogue.AddItem(b);
+
+            catalogue.DetectPossibleDuplicatesIgnoreItem(a, ignore.Id);
+
+            
+            Assert.IsFalse(catalogue.Pairs.Any(p => p.IdA == ignore.Id || p.IdB == ignore.Id));
+
+             
+            Assert.AreEqual(catalogue.Pairs.Count, 1);
+        }
+
 }
 
 

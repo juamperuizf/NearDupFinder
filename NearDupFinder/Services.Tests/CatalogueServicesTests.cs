@@ -1275,6 +1275,28 @@ namespace ServicesTests
             Assert.AreEqual("No duplicate candidates", state);
         }
 
+        [TestMethod]
+        public void ItemDtoState_WhenItemHasUnconfirmedDuplicate_ReturnsWithDuplicateCandidates()
+        {
+            // Arrange
+            Item item1 = new Item("title 1", "desc", _catalogue, 1, 1) { Id = 1 };
+            Item item2 = new Item("title 2", "desc", _catalogue, 1, 1) { Id = 2 };
+
+            _service.CreateItem(ItemDto.ToDto(item1), _actingUser.Email);
+            _service.CreateItem(ItemDto.ToDto(item2), _actingUser.Email);
+
+            var trackedCat = _repo.SearchCatalogue(_catalogue.Title);
+            var trackedPair = trackedCat.Pairs.First(p =>
+                (p.IdA == 1 && p.IdB == 2) ||
+                (p.IdA == 2 && p.IdB == 1));
+
+            // Act
+            string state = _service.ItemDtoState(1, _catalogue.Title);
+
+            // Assert
+            Assert.AreEqual("With duplicate candidates", state);
+        }
+
         
     }
 }

@@ -319,7 +319,8 @@ public class CatalogueServices
         {
             return null; 
         }
-        Cluster foundCluster = catalogue.SearchClusterWithCanonicId(canonicalId);
+        Cluster foundCluster = catalogue.SearchClusterWithCanonicId(canonicalId)
+                                    ?? throw new NullReferenceException("CanonicId is not a canonic member.");
         return ClusterDto.ToDto(foundCluster);
     }
 

@@ -845,7 +845,7 @@ public class CatalogueTests
             catalogue.AddItem(a);
             catalogue.AddItem(ignore);
 
-            catalogue.DetectPossibleDuplicatesIgnoreItem(a, ignore.Id);
+            catalogue.DetectPossibleDuplicates(a, ignore.Id);
             
             Assert.AreEqual(0, catalogue.Pairs.Count);
         }
@@ -863,7 +863,7 @@ public class CatalogueTests
             catalogue.AddItem(a);
             catalogue.AddItem(b);
 
-            catalogue.DetectPossibleDuplicatesIgnoreItem(a, ignore.Id);
+            catalogue.DetectPossibleDuplicates(a, ignore.Id);
 
             
             Assert.IsFalse(catalogue.Pairs.Any(p => p.IdA == ignore.Id || p.IdB == ignore.Id));

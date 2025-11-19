@@ -310,6 +310,31 @@ public class ClusterTests
         Assert.AreEqual("Test details", cluster.Entry.Details); 
     }
 
+    [TestMethod]
+    public void ClusterItemsProperty_GetAndSet_ShouldWorkCorrectly()
+    {
+        // Arrange
+        var cluster = new Cluster();
+
+        // Act 
+        var initialList = cluster.ClusterItems;
+
+        var newList = new List<ClusterItem>
+        {
+            new ClusterItem { ItemId = 1 },
+            new ClusterItem { ItemId = 2 }
+        };
+        cluster.ClusterItems = newList;
+
+        // Assert
+        Assert.IsNotNull(initialList);
+        Assert.AreEqual(0, initialList.Count);   
+
+        Assert.AreSame(newList, cluster.ClusterItems);  
+        Assert.AreEqual(2, cluster.ClusterItems.Count);
+    }
+
+
     
 }
 

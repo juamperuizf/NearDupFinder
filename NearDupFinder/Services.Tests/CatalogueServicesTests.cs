@@ -1260,6 +1260,21 @@ namespace ServicesTests
             Assert.AreEqual("In cluster", state);
         }
 
+        [TestMethod]
+        public void ItemDtoState_WhenItemIsAlone_ReturnsNoDuplicateCandidates()
+        {
+            // Arrange
+            Item item1 = new Item("title solo", "desc", _catalogue, 1, 1) { Id = 1 };
 
+            _service.CreateItem(ItemDto.ToDto(item1), _actingUser.Email);
+
+            // Act
+            string state = _service.ItemDtoState(1, _catalogue.Title);
+
+            // Assert
+            Assert.AreEqual("No duplicate candidates", state);
+        }
+
+        
     }
 }

@@ -1341,10 +1341,24 @@ namespace ServicesTests
             var itemId = item.Id;
 
             var ex = Assert.ThrowsException<ArgumentException>(() =>
-                _service.AssignUmbralCreator(itemId, "CATALOGO_INEXISTENTE", "actingUser@mail.com"));
+                _service.AssignUmbralCreator(itemId, "Smartphones broken", "actingUser@mail.com"));
 
             Assert.IsTrue(ex.Message.Contains("Catalogue"));
         }
+        
+        [TestMethod]
+        public void AssignUmbralCreator_ShouldThrow_WhenItemNotFound()
+        {
+            _repo.SaveChanges();
+
+            int dontExistItem = 9999;
+
+            var ex = Assert.ThrowsException<ArgumentException>(() =>
+                _service.AssignUmbralCreator(dontExistItem, "_title", "actingUser@mail.com"));
+
+            Assert.IsTrue(ex.Message.Contains("Item"));
+        }
+
 
     }
 }

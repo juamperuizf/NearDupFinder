@@ -334,6 +334,24 @@ public class ClusterTests
         Assert.AreEqual(2, cluster.ClusterItems.Count);
     }
 
+    [TestMethod]
+    public void CatalogueIdProperty_GetAndSet_ShouldWorkCorrectly()
+    {
+        // Arrange
+        var cluster = new Cluster();
+
+        // Act
+        cluster.CatalogueId = 42;
+
+        // Assert 
+        Assert.AreEqual(42, cluster.CatalogueId);
+
+        // Act – cambiar valor
+        cluster.CatalogueId = null;
+
+        // Assert 
+        Assert.IsNull(cluster.CatalogueId);
+    }
 
     
 }

@@ -393,6 +393,27 @@ public class ClusterTests
         Assert.IsNotNull(cluster1.Canonical);
         Assert.IsTrue(cluster1.ClusterItems.Contains(cluster1.ClusterItems.First(ci => ci.Item == cluster1.Canonical)));
     }
+    
+    [TestMethod]
+    public void ClearCluster_RemovesAllMembersAndResetsCanonical()
+    {
+        // Arrange: Crear items
+        var catalogue = new Catalogue();
+        var itemA = new Item("Titulo Canonico 1 ", "Descripcion Canonica", catalogue, 1.0, 8, "BrandX", "ModelX", "CategoryX");
+        var itemB = new Item("Titulo", "Descripcion", catalogue, 1.0, 4 , "BrandY", "ModelY", "CategoryY");
+        var cluster = new Cluster(itemA, itemB);
+
+        Assert.AreEqual(2, cluster.ClusterItems.Count);
+        Assert.IsNotNull(cluster.Canonical);
+
+        // Act
+        cluster.ClearCluster();
+
+        // Assert
+        Assert.AreEqual(0, cluster.ClusterItems.Count);
+        Assert.IsNull(cluster.Canonical);
+        Assert.IsNull(cluster.CanonicalItemId);
+    }
 }
 
 

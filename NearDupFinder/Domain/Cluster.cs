@@ -237,4 +237,13 @@ public class Cluster
         Canonical = null;
         CanonicalItemId = null;
     }
+    
+    public List<Item> GetAllNonCanonicals()
+        {
+            return ClusterItems
+                .Where(ci => ci.ItemId != Canonical.Id)
+                .Select(ci => ci.Item)
+                .ToList();
+        }
+    
 }

@@ -356,10 +356,7 @@ public class Catalogue
     private void RemoveRedundantPairsAfterConfirm(Cluster cluster)
     {
         var canonical = cluster.Canonical;
-        var nonCanonicals = cluster.ClusterItems
-            .Where(ci => ci.ItemId != canonical.Id)
-            .Select(ci => ci.Item)
-            .ToList();
+        var nonCanonicals = GetAllNonCanonicals(cluster);
         
 
         var pairsToDelete = _pairs
@@ -378,10 +375,13 @@ public class Catalogue
         
 
         DeletePairsList(pairsToDelete);
-        
-        
     }
 
+    private List<Item> GetAllNonCanonicals(Cluster cluster)
+    {
+        return cluster.GetAllNonCanonicals();
+    }
+    
     private void AddItemToCluster(Cluster cluster, Item item)
     {
         cluster.AddMember(item);

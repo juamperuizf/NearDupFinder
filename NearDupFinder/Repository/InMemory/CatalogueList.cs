@@ -4,7 +4,7 @@ using Domain;
 
 public class CatalogueList : ICatalogueList
 {
-    private List<Catalogue> _catalogues; 
+    private List<Catalogue> _catalogues;
 
     public List<Catalogue> Catalogues
     {
@@ -62,7 +62,7 @@ public class CatalogueList : ICatalogueList
     {
         Catalogues = new List<Catalogue>();
     }
-    
+
     public int GetNextInternalId()
     {
         if (!Catalogues.Any() || !Catalogues.SelectMany(c => c.Items).Any())
@@ -73,5 +73,9 @@ public class CatalogueList : ICatalogueList
     public void UpdateCatalogue(Catalogue catalogue)
     {
         throw new NotImplementedException();
+    }
+
+    public void SaveChanges()
+    {
     }
 }

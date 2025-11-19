@@ -59,6 +59,7 @@ public class CatalogueRepository : ICatalogueList
 
     }
     
+    public void SaveChanges() => _context.SaveChanges();
     
 }
 

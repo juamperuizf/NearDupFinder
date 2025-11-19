@@ -1,3 +1,4 @@
+using DocumentFormat.OpenXml.Wordprocessing;
 using Domain;
 using Microsoft.EntityFrameworkCore;
 using Repository;
@@ -1296,7 +1297,26 @@ namespace ServicesTests
             // Assert
             Assert.AreEqual("With duplicate candidates", state);
         }
-
         
+        [TestMethod]
+        public void AssignUmbralCreator_ShouldAssignUserCorrectly()
+        {
+            var item = new Item("Titulo", "Descripcion", _catalogue, 10, 5);
+            _catalogue.Items.Add(item);
+
+            _repo.SaveChanges();
+
+            var itemId = item.Id;
+
+            _service.AssignUmbralCreator(itemId, "_title", "actingUser@mail.com");
+
+            var updatedCatalogue = _repo.Catalogues.First(c => c.Title == "_title");
+            var updatedItem = updatedCatalogue.Items.First(i => i.Id == itemId);
+
+            Assert.IsNotNull(updatedItem.CreatedBy);
+            Assert.AreEqual("actingUser@mail.com", updatedItem.CreatedBy.Email);
+        }
+
+
     }
 }

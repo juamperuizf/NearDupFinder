@@ -114,8 +114,6 @@ public class CatalogueServices
             catalogue.Entrys.Clear();
         }
         
-        result.CreatedBy = creator;
-        
         return result;
     }
 
@@ -328,7 +326,7 @@ public class CatalogueServices
         cluster.ReserveItem(selectedItemToReserveId, quantityToReserve);
         _repository.UpdateCatalogue(catalogue);
 
-    EvaluateStockThreshold(catalogueTitle, selectedItemToReserveId);
+        EvaluateStockThreshold(catalogueTitle, selectedItemToReserveId);
     }
 
     public void EvaluateStockThreshold(string catalogueTitle, int itemId)
@@ -350,4 +348,22 @@ public class CatalogueServices
             _userRepository.UpdateUser(supervisor);
         }
     }
+
+    public void AssignUmbralCreator(int itemId, string catalogueTitle, string currentUserEmail)
+    {
+        var user = _userRepository.SearchUser(currentUserEmail)
+                   ?? throw new ArgumentException("User not found.");
+
+        var catalogue = _repository.SearchCatalogue(catalogueTitle)
+                        ?? throw new ArgumentException("Catalogue not found.");
+
+        var item = catalogue.Items.FirstOrDefault(i => i.Id == itemId)
+                    ?? throw new ArgumentException("Item not found.");
+
+        item.CreatedBy = user;
+
+        _repository.SaveChanges();
+
+    }
+
 }

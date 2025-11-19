@@ -11,11 +11,11 @@
 
     @if (notifications == null)
     {
-        <p>Cargando...</p>
+        <p>Loading...</p>
     }
     else if (notifications.Count == 0)
     {
-        <p>No tienes notificaciones</p>
+        <p>You do not have notifications</p>
     }
     else
     {
@@ -32,7 +32,7 @@
                     @if (!n.IsRead)
                     {
                         <button class="mark-btn" @onclick="() => MarkAsRead(n.Id)">
-                            Marcar como leída
+                            Mark as read
                         </button>
                     }
                 </li>

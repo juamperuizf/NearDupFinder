@@ -102,7 +102,7 @@ public class Cluster
     public void UpdateCanonicalAttributes()
     {
         var details = new List<string>();
-        if (_canonical.Brand == null)
+        if (string.IsNullOrWhiteSpace(_canonical.Brand))
         {
             _canonical.Brand = GetLongestValue(i => i.Brand);
             if (_canonical.Brand != null)
@@ -111,7 +111,7 @@ public class Cluster
             }
         }
 
-        if (_canonical.Model == null)
+        if (string.IsNullOrWhiteSpace(_canonical.Model))
         {
             _canonical.Model = GetLongestValue(i => i.Model);
             if (_canonical.Model != null)
@@ -120,7 +120,7 @@ public class Cluster
             }
         }
 
-        if (_canonical.Category == null)
+        if (string.IsNullOrWhiteSpace(_canonical.Category))
         {
                 _canonical.Category = GetLongestValue(i => i.Category);
                 if (_canonical.Category != null)

@@ -8,4 +8,6 @@ public interface ICatalogueList
     void DeleteCatalogue(string name);
     List<Catalogue> Catalogues { get; }
     void UpdateCatalogue(Catalogue catalogue);
+
+    void SaveChanges();
 }

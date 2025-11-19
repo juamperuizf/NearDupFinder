@@ -1,3 +1,4 @@
+using DocumentFormat.OpenXml.Wordprocessing;
 using Domain;
 using Microsoft.EntityFrameworkCore;
 using Repository;
@@ -1296,7 +1297,68 @@ namespace ServicesTests
             // Assert
             Assert.AreEqual("With duplicate candidates", state);
         }
-
         
+        [TestMethod]
+        public void AssignUmbralCreator_ShouldAssignUserCorrectly()
+        {
+            var item = new Item("Titulo", "Descripcion", _catalogue, 10, 5);
+            _catalogue.Items.Add(item);
+
+            _repo.SaveChanges();
+
+            var itemId = item.Id;
+
+            _service.AssignUmbralCreator(itemId, "_title", "actingUser@mail.com");
+
+            var updatedCatalogue = _repo.Catalogues.First(c => c.Title == "_title");
+            var updatedItem = updatedCatalogue.Items.First(i => i.Id == itemId);
+
+            Assert.IsNotNull(updatedItem.CreatedBy);
+            Assert.AreEqual("actingUser@mail.com", updatedItem.CreatedBy.Email);
+        }
+        
+        [TestMethod]
+        public void AssignUmbralCreator_ShouldThrow_WhenUserNotFound()
+        {
+            var item = new Item("Titulo", "Descripcion", _catalogue, 10, 5);
+            _catalogue.Items.Add(item);
+            _repo.SaveChanges();
+
+            var itemId = item.Id;
+
+            var ex = Assert.ThrowsException<ArgumentException>(() => _service.AssignUmbralCreator(itemId, "_title", "noexiste@mail.com"));
+
+            Assert.IsTrue(ex.Message.Contains("User"));
+        }
+
+        [TestMethod]
+        public void AssignUmbralCreator_ShouldThrow_WhenCatalogueNotFound()
+        {
+            var item = new Item("Titulo", "Descripcion", _catalogue, 10, 5);
+            _catalogue.Items.Add(item);
+            _repo.SaveChanges();
+
+            var itemId = item.Id;
+
+            var ex = Assert.ThrowsException<ArgumentException>(() =>
+                _service.AssignUmbralCreator(itemId, "Smartphones broken", "actingUser@mail.com"));
+
+            Assert.IsTrue(ex.Message.Contains("Catalogue"));
+        }
+        
+        [TestMethod]
+        public void AssignUmbralCreator_ShouldThrow_WhenItemNotFound()
+        {
+            _repo.SaveChanges();
+
+            int dontExistItem = 9999;
+
+            var ex = Assert.ThrowsException<ArgumentException>(() =>
+                _service.AssignUmbralCreator(dontExistItem, "_title", "actingUser@mail.com"));
+
+            Assert.IsTrue(ex.Message.Contains("Item"));
+        }
+
+
     }
 }

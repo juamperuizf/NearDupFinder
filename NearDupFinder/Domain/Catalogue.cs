@@ -51,7 +51,7 @@ public class Catalogue
         string? brand = null, string? model = null, string? category = null, string? imageBase64 = null)
     {
         var item = new Item(title, description, catalogue, price, stock, brand, model, category, imageBase64);
-
+        item.Validate();
         AddItem(item);
 
         return item;
@@ -71,6 +71,8 @@ public class Catalogue
         item.Category = category;
         item.ImageBase64 = imageBase64;
         item.StockUmbral = stockUmbral;
+        
+        item.Validate();
 
         Cluster cluster = FindCluster(item);
         if (cluster != null)
@@ -270,14 +272,6 @@ public class Catalogue
         cluster.Canonical = null;
         cluster.CanonicalItemId = null;
     }
-
-    public void RemoveClusterRelations()
-    {
-        foreach (var cluster in _clusters)
-        {
-            cluster.RemoveAllMembers();
-        }
-    }
     
     public void AddItem(Item item)
     {
@@ -357,36 +351,8 @@ public class Catalogue
             }
         }
     }
-   
-    private static void ValidateTitle(string value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-            throw new ArgumentException("Title cant be empty.");
-
-        if (value.Length > 120)
-            throw new ArgumentException("Title cant have more than 120 characters.");
-    }
-
-    private static void ValidateDescription(string value)
-    {
-        if (value.Length > 400)
-            throw new ArgumentException("Description cant have more than 400 characters.");
-    }
-
-
-    private static void ValidateItemNotNull(Item itemA, Item itemB)
-    {
-        if (itemA == null || itemB == null)
-            throw new ArgumentException("Items cant be null.");
-    }
-
-    private static void ValidateSameCatalogue(Item itemA, Item itemB)
-    {
-        if (itemA.Catalogue != itemB.Catalogue)
-            throw new ArgumentException("Items need to belong to the same catalogue.");
-    }
-
-    private void  CreateClusterForItems(Item a, Item b)
+    
+     private void  CreateClusterForItems(Item a, Item b)
     {
         var cluster = new Cluster(a, b);
        
@@ -503,5 +469,35 @@ public class Catalogue
         return pair;
     }
     
+   
+    private static void ValidateTitle(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            throw new ArgumentException("Title cant be empty.");
+
+        if (value.Length > 120)
+            throw new ArgumentException("Title cant have more than 120 characters.");
+    }
+
+    private static void ValidateDescription(string value)
+    {
+        if (value.Length > 400)
+            throw new ArgumentException("Description cant have more than 400 characters.");
+    }
+
+
+    private static void ValidateItemNotNull(Item itemA, Item itemB)
+    {
+        if (itemA == null || itemB == null)
+            throw new ArgumentException("Items cant be null.");
+    }
+
+    private static void ValidateSameCatalogue(Item itemA, Item itemB)
+    {
+        if (itemA.Catalogue != itemB.Catalogue)
+            throw new ArgumentException("Items need to belong to the same catalogue.");
+    }
+
+   
 }
 

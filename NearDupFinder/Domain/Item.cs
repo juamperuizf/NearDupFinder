@@ -4,6 +4,13 @@ public class Item
 {
     private static int _domainNextId = 1;
 
+    private readonly List<IItemValidator> _validators;
+
+    public Item(List<IItemValidator> validators)
+    {
+        _validators = validators;
+    }
+    
     private string _title = string.Empty;
     private string _description = string.Empty;
     private Catalogue _catalogue;
@@ -31,8 +38,8 @@ public class Item
         get => _title;
         set
         {
-            ValidateRequired(value, "Title cant be empty.");
-            ValidateMaxLength(value, 120, "Title cant have more than 120 characters.");
+            //ValidateRequired(value, "Title cant be empty.");
+            //ValidateMaxLength(value, 120, "Title cant have more than 120 characters.");
             _title = value;
         }
     }
@@ -41,8 +48,8 @@ public class Item
         get => _description;
         set
         {
-            ValidateRequired(value, "Description cant be empty.");
-            ValidateMaxLength(value, 400, "Description cant have more than 400 characters.");
+            //ValidateRequired(value, "Description cant be empty.");
+            //ValidateMaxLength(value, 400, "Description cant have more than 400 characters.");
             _description = value;
         }
     }
@@ -51,16 +58,16 @@ public class Item
         get => _brand;
         set
         {
-            ValidateOptionalLength(value, 60, "Brand cant have more than 60 characters.");
+            //ValidateOptionalLength(value, 60, "Brand cant have more than 60 characters.");
             _brand = value;
         }
     }
     public string? Model
     {
         get => _model;
-        set
-        {
-            ValidateOptionalLength(value, 60, "Model cant have more than 60 characters.");
+        set{
+        
+            //ValidateOptionalLength(value, 60, "Model cant have more than 60 characters.");
             _model = value;
         }
     }
@@ -68,7 +75,7 @@ public class Item
         get => _category;
         set
         {
-            ValidateOptionalLength(value, 40, "Category cant have more than 40 characters.");
+            //ValidateOptionalLength(value, 40, "Category cant have more than 40 characters.");
             _category = value;
         }
     }
@@ -81,7 +88,7 @@ public class Item
         get => _price;
         set
         {
-            ValidatePrice(value, 1, "Price cant be lower than 1.");
+            //ValidatePrice(value, 1, "Price cant be lower than 1.");
             _price = value;
         }
     }
@@ -90,7 +97,7 @@ public class Item
         get => _stock;
         set
         {
-            ValidateStock(value, 0, "Stock cant be lower than 0.");
+            //ValidateStock(value, 0, "Stock cant be lower than 0.");
             _stock = value;
         }
     }
@@ -101,7 +108,7 @@ public class Item
         get => _stockUmbral;
         set
         {
-            ValidateStockUmbral(value, 0, "Stock umbral cant be lower than 0.");
+            //ValidateStockUmbral(value, 0, "Stock umbral cant be lower than 0.");
             _stockUmbral = value;
         }
     }
@@ -169,5 +176,10 @@ public class Item
             throw new ArgumentException(message);
     }
     
+    public void Validate()
+    {
+        foreach (var validator in _validators)
+            validator.Validate(this);
+    }
 
 }

@@ -15,9 +15,17 @@
 }
 else
 {
+    
+    @if (_alertVisible)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong>@_alertMessage</strong>
+            <button type="button" class="btn-close" aria-label="Close" @onclick="ToggleAlertVisibility"></button>
+        </div>
+    }
+    
     <EditForm Model="@itemDto" OnValidSubmit="OnSubmit">
         <DataAnnotationsValidator/>
-        <ValidationSummary/>
 
         <div class="form-group">
             <label>Id: </label>
@@ -99,6 +107,8 @@ else
     private List<CatalogueDto> catalogues = new();
     private string oldCatalogue; 
     private long maxFileSize = 1024 * 1024 * 5;
+    private bool _alertVisible = false;
+    private string _alertMessage = "";
 
     protected override void OnInitialized()
     {
@@ -116,7 +126,8 @@ else
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error at loading item: {ex.Message}");
+            _alertVisible = true;
+            _alertMessage = "Error at loading item.";
         }
     }
     private void LoadCatalogues()
@@ -127,7 +138,9 @@ else
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error at loading catalogues: {ex.Message}");
+            _alertVisible = true;
+            _alertMessage = "Error at loading catalogues.";
+            catalogues = new List<CatalogueDto>();
         }
     }
 
@@ -137,7 +150,8 @@ else
 
         if (file.Size > maxFileSize)
         {
-            Console.WriteLine($"File is to heavy. Macimum size permited: 5 MB.");
+            _alertVisible = true;
+            _alertMessage = "File is to heavy. Maximum size permited: 5 MB.";
             itemDto.ImageBase64 = null; 
             return;
         }
@@ -150,8 +164,8 @@ else
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error at reading file: {ex.Message}");
-            itemDto.ImageBase64 = null;
+            _alertVisible = true;
+            _alertMessage = "Error at loading file.";
         }
     }
     
@@ -162,9 +176,16 @@ else
            CatalogueServicesInjected.EditItem(itemDto, oldCatalogue, currentUserEmail); 
             Navigation.NavigateTo("/ItemList");
         }
-        catch (Exception ex)
+        catch (ArgumentException e)
         {
-            Console.WriteLine($"Error at storing item: {ex.Message}");
+            _alertVisible = true;
+            _alertMessage = $"Error at editing item. {e.Message}";
+        }
+        catch (Exception e)
+        {
+            _alertVisible = true;
+            _alertMessage = "An unenxpected error occurred. Please try again.";
+            Console.WriteLine(e);
         }
     }
 
@@ -172,4 +193,9 @@ else
     {
         Navigation.NavigateTo("/ItemList");
     }
+
+private void ToggleAlertVisibility()
+{
+_alertVisible = !_alertVisible;
+}
 }

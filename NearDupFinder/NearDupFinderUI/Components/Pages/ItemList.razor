@@ -11,6 +11,13 @@
 <RoleGuard RequireSupervisor="true">
     <h3>Items</h3>
 
+    @if (_alertVisible)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong>@_alertMessage</strong>
+            <button type="button" class="btn-close" aria-label="Close" @onclick="ToggleAlertVisibility"></button>
+        </div>
+    }
 
     <div class="mb-3 d-flex gap-3 align-items-end">
         <div>
@@ -112,6 +119,9 @@
 
     private string _searchText = string.Empty;
     private string _selectedCategory = string.Empty;
+    
+    private bool _alertVisible;
+    private string _alertMessage = "";
 
 
     protected override void OnInitialized()
@@ -157,7 +167,8 @@
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error at eliminating: {ex.Message}");
+            _alertVisible = true;
+            _alertMessage = $"Error at eliminating. {ex.Message}";
         }
     }
 
@@ -169,6 +180,11 @@
     private void GoBack()
     {
         Navigation.NavigateTo("/Home");
+    }
+    
+    private void ToggleAlertVisibility()
+    {
+        _alertVisible = !_alertVisible;
     }
 }
 

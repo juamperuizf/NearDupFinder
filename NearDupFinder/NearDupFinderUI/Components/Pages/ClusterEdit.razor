@@ -18,9 +18,16 @@
     {
         <h4>Actual canonic item: @_cluster.Canonical.Id - @_canonical.Title</h4>
     
+        @if (_alertVisible)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <strong>@_alertMessage</strong>
+                <button type="button" class="btn-close" aria-label="Close" @onclick="ToggleAlertVisibility"></button>
+            </div>
+        }
+    
         <EditForm Model="@_canonical" OnValidSubmit="OnSubmit">
             <DataAnnotationsValidator/>
-            <ValidationSummary/>
             
             <div class="card mb-4 p-3 shadow-sm bg-light">
                 <h5>Canonic properties</h5>
@@ -124,6 +131,8 @@
     private ItemDto? _canonical;
     private string _catalogueTitle;
     private bool _savedSuccessfully = false;
+    private bool _alertVisible;
+    private string _alertMessage = "";
 
 
     protected override async Task OnInitializedAsync()
@@ -144,9 +153,15 @@
             StateHasChanged();
             GoBack();
         }
-        catch (Exception ex)
+        catch (ArgumentException e)
         {
-            Console.WriteLine($"Error in storing item: {ex.Message}");
+            _alertVisible = true;
+            _alertMessage = $"Error at editing item. {e.Message}";
+        }
+        catch (Exception e)
+        {
+            _alertVisible = true;
+            _alertMessage = "An unenxpected error occurred. Please try again.";
         }
     }
     
@@ -158,13 +173,23 @@
             _canonical.ImageBase64 = image;
             CatalogueServicesInjected.EditItem(_canonical, _catalogueTitle, currentUserEmail); 
         }
-        catch (Exception ex)
+        catch (ArgumentException e)
         {
-            Console.WriteLine($"Error fusing the image: {ex.Message}");
+            _alertVisible = true;
+            _alertMessage = $"Error at asigning image. {e.Message}";
         }
+        catch (Exception e)
+        {
+            _alertVisible = true;
+            _alertMessage = "An unenxpected error occurred. Please try again.";
+        }
+
     }
     
-    
+    private void ToggleAlertVisibility()
+    {
+        _alertVisible = !_alertVisible;
+    }
 
     private void GoBack() => Navigation.NavigateTo("/ClusterList");
 }

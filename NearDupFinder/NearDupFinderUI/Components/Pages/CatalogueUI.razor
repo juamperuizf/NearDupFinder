@@ -19,8 +19,6 @@
 
 <EditForm Model="@_catalogue" OnValidSubmit="OnSubmit">
     <DataAnnotationsValidator />
-    <ValidationSummary />
-
     <div class="form-group">
         <label for="title">Title</label>
         <InputText id="title" class="form-control" @bind-Value="_catalogue.Title" />
@@ -56,7 +54,13 @@
         catch (ArgumentException e)
         {
             _alertVisible = true;
-            _alertMessage = e.Message;
+            _alertMessage = $"Error at creating catalogue. {e.Message}";
+        }
+        catch (Exception e)
+        {
+            _alertVisible = true;
+            _alertMessage = "An unenxpected error occurred. Please try again.";
+            Console.WriteLine(e);
         }
     }
     

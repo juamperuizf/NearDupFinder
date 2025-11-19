@@ -8,16 +8,24 @@
 
 <RoleGuard RequireSupervisor="true">
     <h3>Update Catalogue</h3>
+    @if (_alertVisible)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong>@_alertMessage</strong>
+            <button type="button" class="btn-close" aria-label="Close" @onclick="ToggleAlertVisibility"></button>
+        </div>
+    }
 
     <EditForm Model="@_catalogueDto" OnValidSubmit="OnSubmit">
+        <DataAnnotationsValidator />
         <div class="form-group">
             <label>Title</label>
-            <InputText @bind-Value="_catalogueDto.Title" class="form-control" />
+            <InputText @bind-Value="_catalogueDto.Title" class="form-control"/>
         </div>
 
         <div class="form-group mt-2">
             <label>Description</label>
-            <InputText @bind-Value="_catalogueDto.Description" class="form-control" />
+            <InputText @bind-Value="_catalogueDto.Description" class="form-control"/>
         </div>
 
         <button type="submit" class="btn btn-success mt-3">Save</button>
@@ -33,6 +41,8 @@
 
         private CatalogueDto _catalogueDto = new();
         private string? _oldTitle;
+        private bool _alertVisible = false;
+        private string _alertMessage = "";
 
         protected override void OnInitialized()
         {
@@ -46,13 +56,32 @@
 
         private void OnSubmit()
         {
+            try
+            {
             CatalogueServicesInjected.EditCatalogue(_catalogueDto, _oldTitle!);
             Navigation.NavigateTo("/GetCatalogues");
+            }
+            catch (ArgumentException e)
+            {
+                _alertVisible = true;
+                _alertMessage = $"Error at editing catalogue. {e.Message}";
+            }
+            catch (Exception e)
+            {
+                _alertVisible = true;
+                _alertMessage = "An unenxpected error occurred. Please try again.";
+                Console.WriteLine(e);
+            }
         }
 
         private void GoBack()
         {
             Navigation.NavigateTo("/GetCatalogues");
+        }
+        
+        private void ToggleAlertVisibility()
+        {
+            _alertVisible = !_alertVisible;
         }
     }
 }

@@ -515,14 +515,5 @@ public class Catalogue
         return pair;
     }
     
-    private PairInfo? FindItemPairInfo(int id)
-    {
-        var pair = Pairs.Find(p =>
-            (p.IdA == id) ||
-            (p.IdB == id));
-        return pair;
-    }
-    
-    
 }
 

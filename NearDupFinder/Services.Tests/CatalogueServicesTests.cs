@@ -1316,6 +1316,20 @@ namespace ServicesTests
             Assert.IsNotNull(updatedItem.CreatedBy);
             Assert.AreEqual("actingUser@mail.com", updatedItem.CreatedBy.Email);
         }
+        
+        [TestMethod]
+        public void AssignUmbralCreator_ShouldThrow_WhenUserNotFound()
+        {
+            var item = new Item("Titulo", "Descripcion", _catalogue, 10, 5);
+            _catalogue.Items.Add(item);
+            _repo.SaveChanges();
+
+            var itemId = item.Id;
+
+            var ex = Assert.ThrowsException<ArgumentException>(() => _service.AssignUmbralCreator(itemId, "_title", "noexiste@mail.com"));
+
+            Assert.IsTrue(ex.Message.Contains("User"));
+        }
 
 
     }

@@ -469,5 +469,35 @@ public class UserTests
         Assert.IsTrue(user.IsOperator());
     }
 
+    [TestMethod]
+    public void UpdateUser_ShouldRemoveRoles_AndNotChangePassword()
+    {
+        // Arrange
+        var user = new User();
+        user.BirthDate = new DateTime(1995, 1, 1);
+        user.AddRole(UserRoles.Admin);
+        user.AddRole(UserRoles.Supervisor);
+        user.AddRole(UserRoles.Operator);
+
+        // Act
+        user.UpdateUser(
+            "A",
+            "B",
+            user.BirthDate,
+            "ignoredPass",
+            passwordChanged: false,
+            dtoIsAdmin: false,
+            dtoIsSupervisor: false,
+            dtoIsOperator: false
+        );
+
+        // Assert
+        Assert.IsFalse(user.MustChangePassword);
+
+        Assert.IsFalse(user.IsAdmin());
+        Assert.IsFalse(user.IsSupervisor());
+        Assert.IsFalse(user.IsOperator());
+    }
+
 
 }

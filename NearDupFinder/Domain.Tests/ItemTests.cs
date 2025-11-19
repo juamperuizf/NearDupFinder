@@ -376,4 +376,34 @@ public class ItemTests
         // Assert
         Assert.AreEqual("Stock umbral cant be lower than 0.", ex.Message);
     }
+    
+    [TestMethod]
+    public void CatalogueId_SetterAssignsCorrectValue()
+    {
+        // Arrange
+        Catalogue cat = new Catalogue("CAT", "desc");
+        Item item = new Item("t", "desc", cat, 1, 1);
+
+        // Act
+        item.CatalogueId = 99;
+
+        // Assert
+        Assert.AreEqual(99, item.CatalogueId);
+    }
+    
+    [TestMethod]
+    public void CatalogueId_GetterReturnsAssignedValue()
+    {
+        // Arrange
+        Catalogue cat = new Catalogue("CAT", "desc");
+        Item item = new Item("t", "desc", cat, 1, 1);
+        item.CatalogueId = 42;
+
+        // Act
+        int result = item.CatalogueId;
+
+        // Assert
+        Assert.AreEqual(42, result);
+    }
+
 }

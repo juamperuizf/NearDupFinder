@@ -294,5 +294,79 @@ public class ClusterTests
         Assert.AreEqual(4, canonical.Stock);
     }
 
+    [TestMethod]
+    public void ClusterEntry_GetAndSet_ShouldWorkCorrectly()
+    {
+        // Arrange
+        var cluster = new Cluster();
+        var newEntry = new AuditLogEntry { Details = "Test details" };
+
+        // Act
+        var defaultEntry = cluster.Entry;  
+        cluster.Entry = newEntry;          
+
+        // Assert
+        Assert.IsNotNull(defaultEntry);                 
+        Assert.AreEqual("Test details", cluster.Entry.Details); 
+    }
+
+    [TestMethod]
+    public void ClusterItemsProperty_GetAndSet_ShouldWorkCorrectly()
+    {
+        // Arrange
+        var cluster = new Cluster();
+
+        // Act 
+        var initialList = cluster.ClusterItems;
+
+        var newList = new List<ClusterItem>
+        {
+            new ClusterItem { ItemId = 1 },
+            new ClusterItem { ItemId = 2 }
+        };
+        cluster.ClusterItems = newList;
+
+        // Assert
+        Assert.IsNotNull(initialList);
+        Assert.AreEqual(0, initialList.Count);   
+
+        Assert.AreSame(newList, cluster.ClusterItems);  
+        Assert.AreEqual(2, cluster.ClusterItems.Count);
+    }
+
+    [TestMethod]
+    public void CatalogueIdProperty_GetAndSet_ShouldWorkCorrectly()
+    {
+        // Arrange
+        var cluster = new Cluster();
+
+        // Act
+        cluster.CatalogueId = 42;
+
+        // Assert 
+        Assert.AreEqual(42, cluster.CatalogueId);
+
+        // Act
+        cluster.CatalogueId = null;
+
+        // Assert 
+        Assert.IsNull(cluster.CatalogueId);
+    }
+
+    [TestMethod]
+    public void IdProperty_GetAndSet_ShouldWorkCorrectly()
+    {
+        // Arrange
+        var cluster = new Cluster();
+
+        // Act
+        int defaultId = cluster.Id;   
+        cluster.Id = 42;              
+        // Assert
+        Assert.AreEqual(0, defaultId);    
+        Assert.AreEqual(42, cluster.Id);
+    }
+
+    
 }
 

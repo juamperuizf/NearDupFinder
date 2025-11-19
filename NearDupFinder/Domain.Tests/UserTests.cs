@@ -438,5 +438,66 @@ public class UserTests
         Assert.IsFalse(userWithTwoRoles.HasRole(UserRoles.Operator));
         Assert.IsFalse(userWithoutRoles.HasRole(UserRoles.Supervisor));
     }
+    
+    [TestMethod]
+    public void UpdateUser_ShouldUpdateData_AddRoles_AndChangePassword()
+    {
+        // Arrange
+        var user = new User();
+    
+        // Act
+        user.UpdateUser(
+            "NewName",
+            "NewSurname",
+            new DateTime(1995, 1, 1),
+            "newPass1.",
+            passwordChanged: true,
+            dtoIsAdmin: true,
+            dtoIsSupervisor: true,
+            dtoIsOperator: true
+        );
+
+        // Assert
+        Assert.AreEqual("NewName", user.Name);
+        Assert.AreEqual("NewSurname", user.Surname);
+        Assert.AreEqual(new DateTime(1995, 1, 1), user.BirthDate);
+        Assert.AreEqual(User.HashPassword("newPass1."), user.Password);
+        Assert.IsTrue(user.MustChangePassword);
+
+        Assert.IsTrue(user.IsAdmin());
+        Assert.IsTrue(user.IsSupervisor());
+        Assert.IsTrue(user.IsOperator());
+    }
+
+    [TestMethod]
+    public void UpdateUser_ShouldRemoveRoles_AndNotChangePassword()
+    {
+        // Arrange
+        var user = new User();
+        user.BirthDate = new DateTime(1995, 1, 1);
+        user.AddRole(UserRoles.Admin);
+        user.AddRole(UserRoles.Supervisor);
+        user.AddRole(UserRoles.Operator);
+
+        // Act
+        user.UpdateUser(
+            "A",
+            "B",
+            user.BirthDate,
+            "ignoredPass",
+            passwordChanged: false,
+            dtoIsAdmin: false,
+            dtoIsSupervisor: false,
+            dtoIsOperator: false
+        );
+
+        // Assert
+        Assert.IsFalse(user.MustChangePassword);
+
+        Assert.IsFalse(user.IsAdmin());
+        Assert.IsFalse(user.IsSupervisor());
+        Assert.IsFalse(user.IsOperator());
+    }
+
 
 }

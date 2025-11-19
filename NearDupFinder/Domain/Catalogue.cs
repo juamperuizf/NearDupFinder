@@ -88,11 +88,10 @@ public class Catalogue
 
     public void DeleteItem(int itemId)
     {
-        Console.WriteLine($"Items loaded: {_items.Count}");
         var item = GetItemOrThrow(itemId);
-        Console.WriteLine($"=== tiene item ===  {item.Id}" );
+        
         RemoveItemRelations(item);
-        Console.WriteLine($"=== removerelations ===  {item.Id}" );
+        
         _items.Remove(item);
     }
 
@@ -232,13 +231,13 @@ public class Catalogue
     {
         int deletedItemId = item.Id;
         var cluster = FindCluster(item);
-        Console.WriteLine($"=== busco cluster === " );
+       
         if (cluster == null)
             return;
-        Console.WriteLine($"=== encontro cluster===  {cluster.Id}" );
+      
         
         bool wasCanonical = cluster.Canonical?.Id == item.Id;
-        Console.WriteLine($"wascanoncial — A{wasCanonical}");
+        
 
         cluster.RemoveMember(item);
         
@@ -246,7 +245,7 @@ public class Catalogue
 
         if (count < 2)
         {
-            Console.WriteLine($"borrar cluster — A{count}");
+           
             DeleteCluster(cluster);
             
             return;
@@ -256,7 +255,7 @@ public class Catalogue
         {
             cluster.SelectCanonicalItem();
             DetectPossibleDuplicatesIgnoreItem(cluster.Canonical, deletedItemId);
-            Console.WriteLine($"canonico nuevo — A{cluster.Canonical}");
+          
         }
     }
 
@@ -304,11 +303,11 @@ public class Catalogue
 
     private void RemoveItemRelations(Item item)
     {
-        Console.WriteLine($"=== entro removerelationsm ===  {item.Id}" );
+      
         DeleteItemFromPairInfoList(item);
-        Console.WriteLine($"=== saco relations de pair ===  {item.Id}" );
+        
         RemoveItemFromCluster(item);
-        Console.WriteLine($"=== saco relations de cluster ===  {item.Id}" );
+        
     }
 
     private void EnsurePairIsUnique(PairInfo pair)
@@ -401,9 +400,9 @@ public class Catalogue
     private void  CreateClusterForItems(Item a, Item b)
     {
         var cluster = new Cluster(a, b);
-        Console.WriteLine($"creo el clsuter — A{cluster.Id}");
+       
         AddCluster(cluster);
-        Console.WriteLine($"agrego a la lista el cluster — A{cluster.CanonicalItemId}");
+       
         RemoveRedundantPairsAfterConfirm(cluster);
     }
     private void RemoveRedundantPairsAfterConfirm(Cluster cluster)
@@ -413,7 +412,7 @@ public class Catalogue
             .Where(ci => ci.ItemId != canonical.Id)
             .Select(ci => ci.Item)
             .ToList();
-        Console.WriteLine($"tiene canonical y la lista de noncanonicall — A{canonical.Id} B {nonCanonicals.Count}");
+        
 
         var pairsToDelete = _pairs
             .Where(p =>
@@ -428,10 +427,10 @@ public class Catalogue
                 );
             })
             .ToList();
-        Console.WriteLine($"Consiguio lista a borrar {pairsToDelete.Count}");
+        
 
         DeletePairsList(pairsToDelete);
-        Console.WriteLine($"pudo borrar {pairsToDelete.Count}");
+        
         
     }
 
@@ -442,7 +441,7 @@ public class Catalogue
 
     public void ConfirmDuplicate(int idA, int idB)
     {
-        Console.WriteLine($"Entro a catalogue — A:{idA} B:{idB}");
+        
         var itemA = SearchItem(idA)
                     ?? throw new ArgumentException("ItemA has not been found on the catalogue.");
         var itemB = SearchItem(idB)
@@ -460,7 +459,7 @@ public class Catalogue
         var pair = FindPairInfo(idA, idB)
             ?? throw new ArgumentException("Pair does not belong to catalogue.");
         
-        Console.WriteLine($"abajo de pair {pair.Id}");
+        
 
 
         if (clusterA == null && clusterB == null){
@@ -485,9 +484,9 @@ public class Catalogue
         DeleteItemFromPairInfoListSameCluster(clusterA);
         }
         if (Pairs.Contains(pair)){
-            Console.WriteLine($"El par sigue — A:{idA} B:{idB}");
+            
             DeletePairInfo(pair);
-             Console.WriteLine($"Se Borro el par — A:{idA} B:{idB}");
+             
         }
         
     }
@@ -514,15 +513,6 @@ public class Catalogue
             (p.IdA == idB && p.IdB == idA));
         return pair;
     }
-    
-    private PairInfo? FindItemPairInfo(int id)
-    {
-        var pair = Pairs.Find(p =>
-            (p.IdA == id) ||
-            (p.IdB == id));
-        return pair;
-    }
-    
     
 }
 

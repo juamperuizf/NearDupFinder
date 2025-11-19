@@ -139,11 +139,8 @@ public class CatalogueServices
 
     public void DeleteItem(int id, string catalogueTitle, string actingUserEmail)
     {
-        Console.WriteLine(">>> ENTERING APPLICATION DELETE ITEM <<<");
         var catalogue = GetCatalogueByTitle(catalogueTitle)
                         ?? throw new NullReferenceException("Catalogue does not exist in database.");
-        
-        Console.WriteLine($"Catalogue Items from DB: {catalogue.Items.Count}");
 
         catalogue.DeleteItem(id);
         _auditService.Log(
@@ -319,7 +316,8 @@ public class CatalogueServices
         {
             return null; 
         }
-        Cluster foundCluster = catalogue.SearchClusterWithCanonicId(canonicalId);
+        Cluster foundCluster = catalogue.SearchClusterWithCanonicId(canonicalId)
+                                    ?? throw new NullReferenceException("CanonicId is not a canonic member.");
         return ClusterDto.ToDto(foundCluster);
     }
 

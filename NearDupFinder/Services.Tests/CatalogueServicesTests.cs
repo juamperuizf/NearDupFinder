@@ -1077,5 +1077,226 @@ namespace ServicesTests
 
             Assert.AreEqual("No author recorded for the item.", ex.Message);
         }
+        
+        [TestMethod]
+        public void SearchClusterDtoWithCanonicalId_ReturnsClusterDto_WhenClusterExists()
+        {
+            Item item1 = new Item("title 1", "descripcion", _catalogue,1,1);
+            item1.Id = 1;
+            ItemDto dto1 = ItemDto.ToDto(item1);
+            Item item2 = new Item("title 2", "descripcion", _catalogue,1,1);
+            item2.Id = 2;
+            ItemDto dto2 = ItemDto.ToDto(item2);
+            
+
+           
+            // Act
+            _service.CreateItem(dto1, _actingUser.Email);
+            _service.CreateItem(dto2, _actingUser.Email);
+            
+            var trackedCat = _repo.SearchCatalogue(_catalogue.Title);
+            var trackedItem1 = trackedCat.Items.First(i => i.Title == "title 1");
+            var trackedItem2 = trackedCat.Items.First(i => i.Title == "title 2");
+           
+            var pair1 = trackedCat.Pairs.Find(p => (p.IdA == trackedItem1.Id && p.IdB == trackedItem2.Id)||(p.IdA == trackedItem2.Id && p.IdB == trackedItem1.Id));
+            var catalogueDto = CatalogueDto.ToDto(trackedCat);
+            var pairDto1 = catalogueDto.Pairs.Find(p => p.IdA == pair1.IdA && p.IdB == pair1.IdB);
+            
+            
+            _service.ConfirmDuplicate(catalogueDto, pairDto1, _actingUser.Email);
+
+
+            // Act
+            var result = _service.SearchClusterDtoWithCanonicalId(_catalogue.Title, 1);
+
+            // Assert
+            Assert.IsNotNull(result);
+            Assert.AreEqual("title 1", result.Canonical.Title);
+
+            Assert.AreEqual(2, result.Items.Count);
+        }
+
+        [TestMethod]
+        public void SearchClusterDtoWithCanonicalId_WhenClusterDoesNotExist_ShouldReturnNull()
+        {
+            // Arrange
+            Item item1 = new Item("title 1", "descripcion", _catalogue, 1, 1);
+            item1.Id = 1;
+            ItemDto dto1 = ItemDto.ToDto(item1);
+
+            Item item2 = new Item("title 2", "descripcion", _catalogue, 1, 1);
+            item2.Id = 2;
+            ItemDto dto2 = ItemDto.ToDto(item2);
+
+             
+            _service.CreateItem(dto1, _actingUser.Email);
+            _service.CreateItem(dto2, _actingUser.Email);
+
+            var trackedCat = _repo.SearchCatalogue(_catalogue.Title);
+            var trackedItem1 = trackedCat.Items.First(i => i.Title == "title 1");
+            var trackedItem2 = trackedCat.Items.First(i => i.Title == "title 2");
+
+            
+            var pair1 = trackedCat.Pairs.Find(p =>
+                (p.IdA == trackedItem1.Id && p.IdB == trackedItem2.Id) ||
+                (p.IdA == trackedItem2.Id && p.IdB == trackedItem1.Id));
+
+            var catalogueDto = CatalogueDto.ToDto(trackedCat);
+            var pairDto1 = catalogueDto.Pairs.Find(p => p.IdA == pair1.IdA && p.IdB == pair1.IdB);
+
+            
+            _service.ConfirmDuplicate(catalogueDto, pairDto1, _actingUser.Email);
+
+            // Act
+            // Assert
+            var ex = Assert.ThrowsException<NullReferenceException>(() =>  _service.SearchClusterDtoWithCanonicalId(_catalogue.Title, 99));
+
+            Assert.AreEqual(ex.Message, "CanonicId is not a canonic member.");
+        }
+        
+        [TestMethod]
+        public void SearchItem_WhenItemExists_ReturnsItemDto()
+        {
+            // Arrange
+            Item item1 = new Item("title 1", "descripcion", _catalogue, 1, 1);
+            item1.Id = 1;
+            ItemDto dto1 = ItemDto.ToDto(item1);
+            
+            _service.CreateItem(dto1, _actingUser.Email);
+
+            // Act
+            var result = _service.SearchItem(1);
+
+            // Assert
+            Assert.IsNotNull(result);
+            Assert.AreEqual(1, result.Id);
+            Assert.AreEqual("title 1", result.Title);
+        }
+        
+        [TestMethod]
+        public void SearchItem_WhenItemDoesNotExist_ReturnsNull()
+        {
+            // Arrange
+
+            // Act
+              // Assert
+            var ex = Assert.ThrowsException<NullReferenceException>(() =>  _service.SearchItem(99));
+            
+                        Assert.AreEqual(ex.Message, "Object reference not set to an instance of an object.");
+                        
+        }
+
+        [TestMethod]
+        public void GetPairInfo_WhenPairExists_ReturnsPairInfo()
+        {
+            // Arrange
+            Item item1 = new Item("title 1", "descripcion", _catalogue, 1, 1);
+            item1.Id = 1;
+            Item item2 = new Item("title 2", "descripcion", _catalogue, 1, 1);
+            item2.Id = 2;
+            
+            _service.CreateItem(ItemDto.ToDto(item1), _actingUser.Email);
+            _service.CreateItem(ItemDto.ToDto(item2), _actingUser.Email);
+
+            
+            var trackedCat = _repo.SearchCatalogue(_catalogue.Title);
+
+            
+            var trackedItem1 = trackedCat.Items.First(i => i.Title == "title 1");
+            var trackedItem2 = trackedCat.Items.First(i => i.Title == "title 2");
+
+            var catalogueDto = CatalogueDto.ToDto(trackedCat);
+
+            // Act
+            var result = _service.GetPairInfo(catalogueDto, trackedItem1.Id, trackedItem2.Id);
+
+            // Assert
+            Assert.IsNotNull(result, "Expected PairInfoDto but got null.");
+            Assert.AreEqual(trackedItem1.Id, result.IdA);
+            Assert.AreEqual(trackedItem2.Id, result.IdB);
+        }
+        
+        [TestMethod]
+        public void GetPairInfo_WhenPairDoesNotExist_ThrowsException_()
+        {
+            // Arrange
+            Item item1 = new Item("title 1", "descripcion", _catalogue, 1, 1);
+            item1.Id = 1;
+
+            _service.CreateItem(ItemDto.ToDto(item1), _actingUser.Email);
+
+            var trackedCat = _repo.SearchCatalogue(_catalogue.Title);
+            var catalogueDto = CatalogueDto.ToDto(trackedCat);
+
+            // Act + Assert
+           
+            Assert.IsNull( _service.GetPairInfo(catalogueDto, 1, 99));
+        }
+
+        [TestMethod]
+        public void ItemDtoState_WhenItemIsClustered_ReturnsInCluster()
+        {
+            // Arrange
+            Item item1 = new Item("title 1", "descripcion", _catalogue, 1, 1) { Id = 1 };
+            Item item2 = new Item("title 2", "descripcion", _catalogue, 1, 1) { Id = 2 };
+
+            _service.CreateItem(ItemDto.ToDto(item1), _actingUser.Email);
+            _service.CreateItem(ItemDto.ToDto(item2), _actingUser.Email);
+
+            var trackedCat = _repo.SearchCatalogue(_catalogue.Title);
+            
+            var catDto = CatalogueDto.ToDto(trackedCat);
+
+            var pair = catDto.Pairs.First(p =>
+                (p.IdA == 1 && p.IdB == 2) ||
+                (p.IdA == 2 && p.IdB == 1));
+            
+            _service.ConfirmDuplicate(catDto, pair, _actingUser.Email);
+
+            // Act
+            string state = _service.ItemDtoState(1, _catalogue.Title);
+
+            // Assert
+            Assert.AreEqual("In cluster", state);
+        }
+
+        [TestMethod]
+        public void ItemDtoState_WhenItemIsAlone_ReturnsNoDuplicateCandidates()
+        {
+            // Arrange
+            Item item1 = new Item("title solo", "desc", _catalogue, 1, 1) { Id = 1 };
+
+            _service.CreateItem(ItemDto.ToDto(item1), _actingUser.Email);
+
+            // Act
+            string state = _service.ItemDtoState(1, _catalogue.Title);
+
+            // Assert
+            Assert.AreEqual("No duplicate candidates", state);
+        }
+
+        [TestMethod]
+        public void ItemDtoState_WhenItemHasUnconfirmedDuplicate_ReturnsWithDuplicateCandidates()
+        {
+            // Arrange
+            Item item1 = new Item("title 1", "desc", _catalogue, 1, 1) { Id = 1 };
+            Item item2 = new Item("title 2", "desc", _catalogue, 1, 1) { Id = 2 };
+
+            _service.CreateItem(ItemDto.ToDto(item1), _actingUser.Email);
+            _service.CreateItem(ItemDto.ToDto(item2), _actingUser.Email);
+
+            var trackedCat = _repo.SearchCatalogue(_catalogue.Title);
+            var trackedPair = trackedCat.Pairs.First(p =>
+                (p.IdA == 1 && p.IdB == 2) ||
+                (p.IdA == 2 && p.IdB == 1));
+
+            // Act
+            string state = _service.ItemDtoState(1, _catalogue.Title);
+
+            // Assert
+            Assert.AreEqual("With duplicate candidates", state);
+        }
+
+        
     }
 }

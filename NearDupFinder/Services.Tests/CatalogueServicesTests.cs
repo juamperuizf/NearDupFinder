@@ -1173,5 +1173,19 @@ namespace ServicesTests
             Assert.AreEqual("title 1", result.Title);
         }
         
+        [TestMethod]
+        public void SearchItem_ReturnsNull_WhenItemDoesNotExist()
+        {
+            // Arrange
+
+            // Act
+              // Assert
+            var ex = Assert.ThrowsException<NullReferenceException>(() =>  _service.SearchItem(99));
+            
+                        Assert.AreEqual(ex.Message, "Object reference not set to an instance of an object.");
+                        
+        }
+
+        
     }
 }

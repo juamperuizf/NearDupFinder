@@ -294,5 +294,22 @@ public class ClusterTests
         Assert.AreEqual(4, canonical.Stock);
     }
 
+    [TestMethod]
+    public void ClusterEntry_GetAndSet_ShouldWorkCorrectly()
+    {
+        // Arrange
+        var cluster = new Cluster();
+        var newEntry = new AuditLogEntry { Details = "Test details" };
+
+        // Act
+        var defaultEntry = cluster.Entry;  
+        cluster.Entry = newEntry;          
+
+        // Assert
+        Assert.IsNotNull(defaultEntry);                 
+        Assert.AreEqual("Test details", cluster.Entry.Details); 
+    }
+
+    
 }
 

@@ -1155,7 +1155,7 @@ namespace ServicesTests
         }
         
         [TestMethod]
-        public void SearchItem_ReturnsItemDto_WhenItemExists()
+        public void SearchItem_WhenItemExists_ReturnsItemDto()
         {
             // Arrange
             Item item1 = new Item("title 1", "descripcion", _catalogue, 1, 1);
@@ -1174,7 +1174,7 @@ namespace ServicesTests
         }
         
         [TestMethod]
-        public void SearchItem_ReturnsNull_WhenItemDoesNotExist()
+        public void SearchItem_WhenItemDoesNotExist_ReturnsNull()
         {
             // Arrange
 
@@ -1187,7 +1187,7 @@ namespace ServicesTests
         }
 
         [TestMethod]
-        public void GetPairInfo_ReturnsPairInfo_WhenPairExists()
+        public void GetPairInfo_WhenPairExists_ReturnsPairInfo()
         {
             // Arrange
             Item item1 = new Item("title 1", "descripcion", _catalogue, 1, 1);
@@ -1231,6 +1231,33 @@ namespace ServicesTests
             // Act + Assert
            
             Assert.IsNull( _service.GetPairInfo(catalogueDto, 1, 99));
+        }
+
+        [TestMethod]
+        public void ItemDtoState_WhenItemIsClustered_ReturnsInCluster()
+        {
+            // Arrange
+            Item item1 = new Item("title 1", "descripcion", _catalogue, 1, 1) { Id = 1 };
+            Item item2 = new Item("title 2", "descripcion", _catalogue, 1, 1) { Id = 2 };
+
+            _service.CreateItem(ItemDto.ToDto(item1), _actingUser.Email);
+            _service.CreateItem(ItemDto.ToDto(item2), _actingUser.Email);
+
+            var trackedCat = _repo.SearchCatalogue(_catalogue.Title);
+            
+            var catDto = CatalogueDto.ToDto(trackedCat);
+
+            var pair = catDto.Pairs.First(p =>
+                (p.IdA == 1 && p.IdB == 2) ||
+                (p.IdA == 2 && p.IdB == 1));
+            
+            _service.ConfirmDuplicate(catDto, pair, _actingUser.Email);
+
+            // Act
+            string state = _service.ItemDtoState(1, _catalogue.Title);
+
+            // Assert
+            Assert.AreEqual("In cluster", state);
         }
 
 

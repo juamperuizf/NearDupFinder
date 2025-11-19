@@ -390,13 +390,11 @@ public class Catalogue
     public void ConfirmDuplicate(int idA, int idB)
     {
         
-        var itemA = SearchItem(idA)
-                    ?? throw new ArgumentException("ItemA has not been found on the catalogue.");
-        var itemB = SearchItem(idB)
-                    ?? throw new ArgumentException("ItemB has not been found on the catalogue.");
+        var itemA = GetItemOrThrow(idA);
+        var itemB = GetItemOrThrow(idB);
+                   
         Cluster clusterA = null;
         Cluster clusterB = null;
-        
         
         if (_clusters.Count > 0)
         {
@@ -407,37 +405,51 @@ public class Catalogue
         var pair = FindPairInfo(idA, idB)
             ?? throw new ArgumentException("Pair does not belong to catalogue.");
         
-        
+        HandleClusterActions(clusterA, clusterB, itemA, itemB);
 
+        RemovePairIfExists(pair);
 
+    }
+
+    private void HandleClusterActions(Cluster? clusterA, Cluster? clusterB, Item itemA, Item itemB)
+    {
         if (clusterA == null && clusterB == null){
             CreateClusterForItems(itemA, itemB);
         }
         else if (clusterA != null && clusterB == null)
         {
-            AddItemToCluster(clusterA, itemB);
-            RemoveRedundantPairsAfterConfirm(clusterA);
-            DeleteItemFromPairInfoListSameCluster(clusterA);
+            AddItemToClusterAndCleanup(clusterA, itemB);
         }
         else if (clusterA == null && clusterB != null)
         {
-            AddItemToCluster(clusterB, itemA);
-            RemoveRedundantPairsAfterConfirm(clusterB);
-            DeleteItemFromPairInfoListSameCluster(clusterB);
+            AddItemToClusterAndCleanup(clusterB, itemA);
         }
         else if (clusterA != clusterB)
         {
-            MergeCluster(clusterA!, clusterB!);
+            MergeClustersAndCleanup(clusterA, clusterB);
+        }
+    }
+    
+    private void AddItemToClusterAndCleanup(Cluster cluster, Item item)
+    {
+        AddItemToCluster(cluster, item);
+        RemoveRedundantPairsAfterConfirm(cluster);
+        DeleteItemFromPairInfoListSameCluster(cluster);
+    }
+
+    private void MergeClustersAndCleanup(Cluster clusterA, Cluster clusterB)
+    {
+        MergeCluster(clusterA, clusterB);
         RemoveRedundantPairsAfterConfirm(clusterA);
         DeleteItemFromPairInfoListSameCluster(clusterA);
-        }
-        if (Pairs.Contains(pair)){
-            
-            DeletePairInfo(pair);
-             
-        }
-        
     }
+    
+    private void RemovePairIfExists(PairInfo pair)
+    {
+        if (Pairs.Contains(pair))
+            DeletePairInfo(pair);
+    }
+    
 
     public void DiscardDuplicate(int idA, int idB)
     {

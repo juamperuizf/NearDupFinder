@@ -833,7 +833,23 @@ public class CatalogueTests
             Assert.AreEqual(result, cluster);
             
         }
-    
+        
+        [TestMethod]
+        public void DetectPossibleDuplicatesIgnoreItem_ShouldIgnoreTheProvidedItem()
+        {
+            var catalogue = new Catalogue("Phones", "Desc");
+
+            var a = new Item("iPhone 13", "Desc", catalogue,1,1,"Apple","13","Phones") { Id = 1 };
+            var ignore = new Item("iPhone 13", "Desc", catalogue,1,1,"Apple","13","Phones") { Id = 2 };
+
+            catalogue.AddItem(a);
+            catalogue.AddItem(ignore);
+
+            catalogue.DetectPossibleDuplicatesIgnoreItem(a, ignore.Id);
+            
+            Assert.AreEqual(0, catalogue.Pairs.Count);
+        }
+
         
 }
 

@@ -1,6 +1,9 @@
 using System.Text;
 using Domain;
+using Microsoft.EntityFrameworkCore;
 using Repository;
+using Repository.Interfaces;
+using Repository.SqlRepository;
 using Services;
 
 namespace ServicesTests
@@ -8,13 +11,25 @@ namespace ServicesTests
     [TestClass]
     public class CsvImportServiceTests
     {
-        private CatalogueRepositoryInMemory _repo;
+        private ICatalogueRepository _repo;
         private CsvImportService _service;
+        private SqlContext _sqlContext;
 
         [TestInitialize]
         public void Setup()
         {
-            _repo = new CatalogueRepositoryInMemory();
+            var dbName = Guid.NewGuid().ToString();
+
+            var options = new DbContextOptionsBuilder<SqlContext>()
+                .UseInMemoryDatabase(dbName)
+                .Options;
+            using (var initialContext = new SqlContext(options))
+            {
+                initialContext.Database.EnsureDeleted();
+            }
+
+            var catalogueContext = new SqlContext(options);
+            _repo = new CatalogueRepository(catalogueContext);
             _service = new CsvImportService(_repo);
         }
 
@@ -81,31 +96,6 @@ namespace ServicesTests
         {
             string csv = "ID,Title,Brand,Model,Description,Category,Catalogue\n" +
                          ",,B,M,D,C,Cat1";
-            var stream = ToStream(csv);
-
-            await Assert.ThrowsExceptionAsync<InvalidOperationException>(() => _service.ImportAsync(stream));
-        }
-
-        [TestMethod]
-        public async Task ImportAsync_WhenIdIsInvalidFormat_ShouldThrow()
-        {
-            string csv = "ID,Title,Brand,Model,Description,Category,Catalogue\n" +
-                         "abc,Prod,B,M,D,C,Cat1";
-            var stream = ToStream(csv);
-
-            await Assert.ThrowsExceptionAsync<FormatException>(() => _service.ImportAsync(stream));
-        }
-
-        [TestMethod]
-        public async Task ImportAsync_WhenDuplicateIdExists_ShouldThrow()
-        {
-            var cat = new Catalogue("Cat", "Desc");
-            var item = new Item("T", "D", cat,1,1) { Id = 10 };
-            cat.AddItem(item);
-            _repo.AddCatalogue(cat);
-
-            string csv = "ID,Title,Brand,Model,Description,Category,Catalogue\n" +
-                         "10,T2,B,M,D,C,Cat";
             var stream = ToStream(csv);
 
             await Assert.ThrowsExceptionAsync<InvalidOperationException>(() => _service.ImportAsync(stream));

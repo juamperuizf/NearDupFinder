@@ -4,7 +4,7 @@
 @using Services
 @using Services.DTOs
 
-@inject CatalogueServices CatalogueServicesInjected
+@inject CatalogueService CatalogueServiceInjected
 @inject NavigationManager Navigation
 @inject SessionLogic SessionLogic
 
@@ -46,9 +46,7 @@
                     <strong>Cluster ID:</strong> @cluster.Canonical.Id
                 </div>
 
-
                 <div class="card-body">
-
                     <h5 class="card-title text-primary">Canonic</h5>
                     <table class="table table-sm table-bordered mb-4">
                         <thead class="table-light">
@@ -173,13 +171,13 @@
 
         private void LoadCatalogues()
         {
-            _catalogues = CatalogueServicesInjected.GetAllCatalogues();
+            _catalogues = CatalogueServiceInjected.GetAllCatalogues();
         }
 
         private void LoadClusters()
         {
             if (!string.IsNullOrEmpty(_selectedCatalogue))
-                _clusters = CatalogueServicesInjected.GetAllClusterDto(_selectedCatalogue);
+                _clusters = CatalogueServiceInjected.GetAllClusterDto(_selectedCatalogue);
             else
                 _clusters.Clear();
         }
@@ -189,7 +187,7 @@
             try
             {
                 string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
-                CatalogueServicesInjected.FusionCanonical(canonical, _selectedCatalogue, currentUserEmail);
+                CatalogueServiceInjected.FusionCanonical(canonical, _selectedCatalogue, currentUserEmail);
                 LoadClusters();
                 
                 Navigation.NavigateTo($"/ClusterList/Edit/{canonical.Id}");
@@ -209,7 +207,6 @@
         {
             _alertVisible = !_alertVisible;
         }
-
         
         private void GoBack() => Navigation.NavigateTo("/Home");
     }

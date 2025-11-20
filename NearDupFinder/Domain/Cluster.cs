@@ -21,11 +21,10 @@ public class Cluster
     public List<ClusterItem> ClusterItems { get; set; } = new();
 
     private AuditLogEntry _entry;
+    
     public AuditLogEntry Entry { get; set; } = new AuditLogEntry();
 
-    public Cluster()
-    {
-    }
+    public Cluster() { }
 
     private int? _catalogueId;
 
@@ -34,7 +33,6 @@ public class Cluster
         get => _catalogueId;
         set => _catalogueId = value;
     }
-
 
     private int _stock;
 
@@ -47,8 +45,6 @@ public class Cluster
                 .Sum(ci => ci.Item.Stock) ?? 0;
         }
     }
-
-
 
     public Cluster(Item itemA, Item itemB)
     {
@@ -80,9 +76,6 @@ public class Cluster
         if (wasCanonical)
             SelectCanonicalItem();
     }
-
-
-
 
     public void SelectCanonicalItem()
     {
@@ -140,12 +133,11 @@ public class Cluster
             : "No changes in attributes.";
     }
 
-
     private bool IsCanonical(Item item)
     {
         return item == _canonical;
     }
-
+    
     private static void ValidateSameCatalogue(Item a, Item b)
     {
         if (a.Catalogue != b.Catalogue)
@@ -198,7 +190,7 @@ public class Cluster
 
     }
 
-    public void RemoveAllMembers()
+    private void RemoveAllMembers()
     {
         var items = ClusterItems.Select(ci => ci.Item).ToList();
 
@@ -222,8 +214,7 @@ public class Cluster
                     ClusterId = this.Id
                 });
         }
-
-       
+        
         SelectCanonicalItem();
         
         other.RemoveAllMembers();

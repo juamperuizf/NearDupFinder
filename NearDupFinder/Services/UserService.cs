@@ -7,11 +7,10 @@ using Domain;
 
 public class UserService
 {
-    private readonly IUserList _repository;
+    private readonly IUserRepository _repository;
     private readonly AuditService _auditService;
-
-
-    public UserService(IUserList repository, AuditService auditService)
+    
+    public UserService(IUserRepository repository, AuditService auditService)
     {
         if (repository == null)
             throw new ArgumentException("Repository cant be null.");
@@ -77,6 +76,7 @@ public class UserService
             throw new InvalidOperationException("Can not eliminate the last admin registrated.");
         }
     }
+    
     public void DeleteUser(string email,string actingUserEmail)
     {
         var actingUser = SearchUser(actingUserEmail);
@@ -88,8 +88,6 @@ public class UserService
         _repository.DeleteUser(user);
 
     }
-    
-    
     
     public User Login(string email, string password, bool checkedChangePassword)
     {
@@ -121,29 +119,28 @@ public class UserService
 
     }
     
-    
-    
     public List<UserDto> GetAllUserDto()
     {
         return UserDto.GetAllUserDto(GetAll());
     }
+    
     public List<User> GetAll()
     {
-        return _repository.Users;
+        return _repository.GetUsers();
     }
-
-    
     
     private void ValidateAdminPrivileges(User actingUser, string action)
     {
         if (!actingUser.IsAdmin())
             throw new UnauthorizedAccessException($"Only a admin can {action}.");
     }
+    
     private void ValidateNullUser(User user)
     {
         if (user == null)
             throw new ArgumentException("User cant be null.");
     }
+    
     private void ValidateDuplicateUser(User user)
     {
         User userNull = SearchUser(user.Email);
@@ -151,6 +148,7 @@ public class UserService
         if (userNull != null)
             throw new ArgumentException("User already in database.");
     }
+    
     private User ValidateReturnUserExistsWithEmail(string email)
     {
         User user = SearchUser(email)
@@ -158,6 +156,7 @@ public class UserService
         
         return user;   
     }
+    
     private User GetExistingUser(UserDto dto)
     {
         var existingUser = SearchUser(dto.Email)
@@ -165,6 +164,7 @@ public class UserService
         
         return existingUser;
     }
+    
     private void EnsureAdminRoleIsNotRemoved(User existingUser, UserDto dto)
     {
         bool isAdmin = existingUser.IsAdmin();
@@ -176,16 +176,18 @@ public class UserService
         if (totalAdmins == 1 && isRemovingAdminRole)
             throw new InvalidOperationException("Cant take away last admin role.");
     }
+    
     private int GetAdminCount()
     {
         return GetAll()
             .Count(u => u.IsAdmin());
     }
+    
     private static void UpdateUserFields(User existingUser, UserDto dto, string password, bool passwordChanged)
     {
         existingUser.UpdateUser(dto.Name, dto.Surname, dto.BirthDate, password, passwordChanged, dto.IsAdmin, dto.IsSupervisor, dto.IsOperator);
-
     }
+    
     public User SearchUser(string email)
     {
         return _repository.SearchUser(email);
@@ -216,7 +218,6 @@ public class UserService
                     ?? throw new ArgumentException("Notification not found.");
 
         notif.MarkAsRead();
-
         _repository.UpdateUser(user);
     }
 
@@ -227,9 +228,8 @@ public class UserService
         {
             return false;
         }
-
+        
         return true;
     }
-
     
 }

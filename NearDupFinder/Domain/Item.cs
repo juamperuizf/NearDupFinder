@@ -19,10 +19,10 @@ public class Item
     private string? _brand;
     private string? _model;
     private string? _category;
-    
     private int _catalogueId;
-    
     private string? _imageBase64;
+    private int? _stockUmbral;
+    
     public int CatalogueId 
     {
         get => _catalogueId;
@@ -30,55 +30,62 @@ public class Item
     }
     
     public int DomainId { get; set; }
+    
     public int Id { get; set; }
+    
     public User? CreatedBy { get; set; } 
-
+    
     public string Title 
     {
         get => _title;
         set
         {
-            //ValidateRequired(value, "Title cant be empty.");
-            //ValidateMaxLength(value, 120, "Title cant have more than 120 characters.");
+            ValidateRequired(value, "Title cant be empty.");
+            ValidateMaxLength(value, 120, "Title cant have more than 120 characters.");
             _title = value;
         }
     }
+    
     public string Description
     {
         get => _description;
         set
         {
-            //ValidateRequired(value, "Description cant be empty.");
-            //ValidateMaxLength(value, 400, "Description cant have more than 400 characters.");
+            ValidateRequired(value, "Description cant be empty.");
+            ValidateMaxLength(value, 400, "Description cant have more than 400 characters.");
             _description = value;
         }
     }
+    
     public string? Brand
     {
         get => _brand;
         set
         {
-            //ValidateOptionalLength(value, 60, "Brand cant have more than 60 characters.");
+            ValidateOptionalLength(value, 60, "Brand cant have more than 60 characters.");
             _brand = value;
         }
     }
+    
     public string? Model
     {
         get => _model;
         set{
         
-            //ValidateOptionalLength(value, 60, "Model cant have more than 60 characters.");
+            ValidateOptionalLength(value, 60, "Model cant have more than 60 characters.");
             _model = value;
         }
     }
+    
     public string? Category {
         get => _category;
         set
         {
-            //ValidateOptionalLength(value, 40, "Category cant have more than 40 characters.");
+            ValidateOptionalLength(value, 40, "Category cant have more than 40 characters.");
             _category = value;
         }
     }
+    
     public Catalogue Catalogue { 
         get => _catalogue;
         set => _catalogue = value ?? throw new ArgumentException("Item must belong to a catalogue.");
@@ -88,7 +95,7 @@ public class Item
         get => _price;
         set
         {
-            //ValidatePrice(value, 1, "Price cant be lower than 1.");
+            ValidatePrice(value, 1, "Price cant be lower than 1.");
             _price = value;
         }
     }
@@ -97,24 +104,23 @@ public class Item
         get => _stock;
         set
         {
-            //ValidateStock(value, 0, "Stock cant be lower than 0.");
+            ValidateStock(value, 0, "Stock cant be lower than 0.");
             _stock = value;
         }
     }
+    
     public string? ImageBase64 { get; set; }
     
-    private int? _stockUmbral;
     public int? StockUmbral {
         get => _stockUmbral;
         set
         {
-            //ValidateStockUmbral(value, 0, "Stock umbral cant be lower than 0.");
+            ValidateStockUmbral(value, 0, "Stock umbral cant be lower than 0.");
             _stockUmbral = value;
         }
     }
     
     public List<ClusterItem> ClusterItems { get; set; } = new();
-
     
     public Item() { }
 

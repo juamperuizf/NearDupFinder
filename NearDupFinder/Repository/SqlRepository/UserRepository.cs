@@ -4,7 +4,7 @@ using Repository.Interfaces;
 
 namespace Repository.SqlRepository;
 
-public class UserRepository : IUserList
+public class UserRepository : IUserRepository
 {
     private SqlContext _context;
     
@@ -13,11 +13,14 @@ public class UserRepository : IUserList
         _context = context;
     }
 
-    public List<User> Users => _context.Users
-        .Include(u => u.Notifications)
-        .ToList();
+    public List<User> GetUsers()
+    {
+        return _context.Users
+            .Include(u => u.Notifications)
+                .ThenInclude(n => n.Item)
+            .ToList();
+    }
 
-    
     public void AddUser(User u)
     {
         if (u == null) throw new ArgumentException("User cant be null.");
@@ -32,9 +35,9 @@ public class UserRepository : IUserList
     {
         return _context.Users
             .Include(u => u.Notifications)
+                .ThenInclude(n => n.Item)
             .FirstOrDefault(u => u.Email == email);
     }
-
 
     public void DeleteUser(User user)
     {

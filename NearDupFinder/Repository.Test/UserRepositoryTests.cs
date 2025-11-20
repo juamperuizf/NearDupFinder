@@ -7,9 +7,9 @@ using Repository;
 using Domain;
 
 [TestClass]
-public class UserListTests
+public class UserRepositoryTests
 {
-    private IUserList _list;
+    private IUserRepository _repository;
     private SqlContext _sqlContext;
 
     [TestInitialize]
@@ -19,7 +19,7 @@ public class UserListTests
         optionBuilder.UseInMemoryDatabase("TestDb");
         _sqlContext = new SqlContext(optionBuilder.Options);
         _sqlContext.Database.EnsureDeleted();
-        _list = new UserRepository(_sqlContext);
+        _repository = new SqlRepository.UserRepository(_sqlContext);
         
     }
     
@@ -33,8 +33,8 @@ public class UserListTests
 
 
         // Assert
-        Assert.IsNotNull(_list);
-        CollectionAssert.AreEqual(_list.Users, new List<User>());
+        Assert.IsNotNull(_repository);
+        CollectionAssert.AreEqual(_repository.GetUsers(), new List<User>());
 
     }
     
@@ -54,10 +54,10 @@ public class UserListTests
         };
 
         // Act
-        _list.AddUser(user);
+        _repository.AddUser(user);
 
         // Assert
-        CollectionAssert.AreEqual(_list.Users, new List<User> { user });
+        CollectionAssert.AreEqual(_repository.GetUsers(), new List<User> { user });
 
     }
     
@@ -95,16 +95,16 @@ public class UserListTests
             Roles = {UserRoles.Admin,  UserRoles.Supervisor}
         };
 
-        _list.AddUser(u1);
-        _list.AddUser(u2);
-        _list.AddUser(u3);
+        _repository.AddUser(u1);
+        _repository.AddUser(u2);
+        _repository.AddUser(u3);
 
         // Act
 
         // Assert
-        Assert.AreEqual(u1, _list.SearchUser(u1.Email));
-        Assert.AreEqual(u2, _list.SearchUser(u2.Email));
-        Assert.AreEqual(u3, _list.SearchUser(u3.Email));
+        Assert.AreEqual(u1, _repository.SearchUser(u1.Email));
+        Assert.AreEqual(u2, _repository.SearchUser(u2.Email));
+        Assert.AreEqual(u3, _repository.SearchUser(u3.Email));
 
     }
     
@@ -121,17 +121,17 @@ public class UserListTests
             BirthDate = new DateTime(2000, 1, 1),
             Roles = {UserRoles.Admin,  UserRoles.Supervisor}
         };
-        _list.AddUser(user);
+        _repository.AddUser(user);
 
         // Act
         // Assert
-        Assert.IsNull(_list.SearchUser("EsteEmailNoExiste@mail.com"));
+        Assert.IsNull(_repository.SearchUser("EsteEmailNoExiste@mail.com"));
     }
     
     [TestMethod]
     public void SearchUser_WhenListIsEmpty_ShouldReturnNull()
     {
-        Assert.IsNull(_list.SearchUser("EsteNombreNoExiste"));
+        Assert.IsNull(_repository.SearchUser("EsteNombreNoExiste"));
     }
     
     [TestMethod]
@@ -167,19 +167,19 @@ public class UserListTests
             Roles = {UserRoles.Admin,  UserRoles.Supervisor}
         };
 
-        _list.AddUser(u1);
-        _list.AddUser(u2);
-        _list.AddUser(u3);
+        _repository.AddUser(u1);
+        _repository.AddUser(u2);
+        _repository.AddUser(u3);
 
 
         // Act
-        _list.DeleteUser(u1);
+        _repository.DeleteUser(u1);
 
         // Assert
-        Assert.AreNotEqual(u1, _list.SearchUser(u1.Email));
-        Assert.AreEqual(u2, _list.SearchUser(u2.Email));
-        Assert.AreEqual(u3, _list.SearchUser(u3.Email));
-        Assert.AreEqual(2, _list.Users.Count);
+        Assert.AreNotEqual(u1, _repository.SearchUser(u1.Email));
+        Assert.AreEqual(u2, _repository.SearchUser(u2.Email));
+        Assert.AreEqual(u3, _repository.SearchUser(u3.Email));
+        Assert.AreEqual(2, _repository.GetUsers().Count);
     }
     
     
@@ -207,13 +207,13 @@ public class UserListTests
         };
         
 
-        _list.AddUser(u1);
-        _list.AddUser(u2);
+        _repository.AddUser(u1);
+        _repository.AddUser(u2);
 
-        _list.DeleteUser(u1);
-        _list.DeleteUser(u2);
+        _repository.DeleteUser(u1);
+        _repository.DeleteUser(u2);
 
-        Assert.AreEqual(0, _list.Users.Count);
+        Assert.AreEqual(0, _repository.GetUsers().Count);
     }
     
     [TestMethod]
@@ -221,7 +221,7 @@ public class UserListTests
     {
         // Arrange 
         //Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.DeleteUser(null));
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => _repository.DeleteUser(null));
         //Assert
         Assert.AreEqual("No user exists with that email.", ex.Message);
     }
@@ -239,18 +239,18 @@ public class UserListTests
             BirthDate = new DateTime(2000, 1, 1),
             Roles = {UserRoles.Admin,  UserRoles.Supervisor}
         };
-        _list.AddUser(user);
+        _repository.AddUser(user);
         
         string newName = "nuevo";
         user.Name = newName; 
 
         // Act
-        _list.UpdateUser(user);
+        _repository.UpdateUser(user);
 
         // Assert
-        User updated = _list.SearchUser("test@mail.com");
+        User updated = _repository.SearchUser("test@mail.com");
         Assert.AreEqual(newName, updated.Name);
-        Assert.AreEqual(1, _list.Users.Count);
+        Assert.AreEqual(1, _repository.GetUsers().Count);
     }
     
     [TestMethod]
@@ -258,7 +258,7 @@ public class UserListTests
     {
         //Arrange
         // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.UpdateUser(null));
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => _repository.UpdateUser(null));
 
         // Assert
         Assert.AreEqual("User cant be null.", ex.Message);
@@ -280,10 +280,10 @@ public class UserListTests
         Item item = new Item("itemA", "desc", new Catalogue(), 10.0, 5);
         user.AddNotification(new Notification(user, item));
         
-        _list.AddUser(user); 
+        _repository.AddUser(user); 
         
         // Act
-        var result = _list.SearchUser("test@mail.com");
+        var result = _repository.SearchUser("test@mail.com");
 
         // Assert
         Assert.IsNotNull(result);

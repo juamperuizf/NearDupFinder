@@ -6,8 +6,8 @@ using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using Microsoft.EntityFrameworkCore;
 using Repository.SqlRepository;
 using Services.Audit;
-
-
+using CatalogueRepository = Repository.SqlRepository.CatalogueRepository;
+using UserRepository = Repository.SqlRepository.UserRepository;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -27,14 +27,14 @@ builder.Services.AddDbContext<SqlContext>(options =>
 });
 
 // Repositorios y servicios de dominio
-builder.Services.AddScoped<IUserList, UserRepository>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
 builder.Services.AddScoped<AuditService>();
 
 
-builder.Services.AddScoped<ICatalogueList, CatalogueRepository>();
-builder.Services.AddScoped<CatalogueServices>();
+builder.Services.AddScoped<ICatalogueRepository, CatalogueRepository>();
+builder.Services.AddScoped<CatalogueService>();
 
 //COMENTADO TEMPORALMENTE
 //builder.Services.AddSingleton<CsvImportService>();
@@ -53,17 +53,14 @@ using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<SqlContext>();
     context.Database.Migrate();
-    
-      
+           
 }
 
 /*
-     
-         var userService = scope.ServiceProvider.GetRequiredService<UserService>();
-         userService.CreateFirstUser("FirstUser", "AllPriviliges", "admin@mail.com", new DateTime(1988, 7, 10), "Admin.123");
-                      
- 
-*/
+ var userService = scope.ServiceProvider.GetRequiredService<UserService>();
+                           userService.CreateFirstUser("FirstUser", "AllPriviliges", "admin@mail.com", new DateTime(1988, 7, 10), "Admin.123");                  
+
+  */
 // Middleware estándar
 if (!app.Environment.IsDevelopment())
 {

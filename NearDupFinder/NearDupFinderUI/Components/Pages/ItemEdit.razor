@@ -2,7 +2,7 @@
 @using NearDupFinderUI.Data
 @using Services
 @using Services.DTOs
-@inject CatalogueServices CatalogueServicesInjected
+@inject CatalogueService CatalogueServiceInjected
 @inject NavigationManager Navigation
 @inject SessionLogic SessionLogic
 
@@ -120,7 +120,7 @@ else
     {
         try
         {
-            itemDto = CatalogueServicesInjected.SearchItem(id);
+            itemDto = CatalogueServiceInjected.SearchItem(id);
             oldCatalogue = itemDto.CatalogueTitle;
 
         }
@@ -134,7 +134,7 @@ else
     {
         try
         {
-            catalogues = CatalogueServicesInjected.GetAllCatalogues();
+            catalogues = CatalogueServiceInjected.GetAllCatalogues();
         }
         catch (Exception ex)
         {
@@ -173,7 +173,7 @@ else
     {
        try{
            string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
-           CatalogueServicesInjected.EditItem(itemDto, oldCatalogue, currentUserEmail); 
+           CatalogueServiceInjected.EditItem(itemDto, oldCatalogue, currentUserEmail); 
             Navigation.NavigateTo("/ItemList");
         }
         catch (ArgumentException e)

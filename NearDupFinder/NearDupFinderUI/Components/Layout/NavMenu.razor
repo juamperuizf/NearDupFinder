@@ -12,22 +12,23 @@ else
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3">
         <a class="navbar-brand" href="/">NearDupFinder</a>
 
-
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
                 aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
-
-
+        
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                 @if (_isLogged)
                 {
                     @if (_isAdmin || _isSupervisor || _isOperator)
                     {
-                    <li class="nav-item">
-                        <NavLink class="nav-link" href="/Home" Match="NavLinkMatch.All">Home</NavLink>
-                    </li>
+                        <li class="nav-item">
+                            <NavLink class="nav-link" href="/Home" Match="NavLinkMatch.All">Home</NavLink>
+                        </li>
+                        <li class="nav-item">
+                            <NavLink class="nav-link" href="/Notifications">Notifications</NavLink>
+                        </li>
                 }
                 @if (_isAdmin)
                     {
@@ -38,7 +39,6 @@ else
                             <NavLink class="nav-link" href="/ExportAudit">Export Logs</NavLink>
                         </li>
                     }
-
 
                     @if (_isSupervisor)
                     {
@@ -68,8 +68,7 @@ else
                 }
             </ul>
         </div>
-
-
+        
         @if (_isLogged)
         {
 
@@ -80,7 +79,6 @@ else
         }
     </nav>
 }
-
 
 @code {
     private bool _isLogged;
@@ -104,6 +102,7 @@ else
         _isSupervisor = AuthService.IsSupervisor();
         _isOperator = AuthService.IsOperator();
     }
+    
     private void UpdateStateAndRender()
     {
         UpdateState();
@@ -114,6 +113,7 @@ else
     {
         await AuthService.LogoutAsync();
     }
+    
     public void Dispose()
     {
         AuthService.OnChange -= UpdateStateAndRender;

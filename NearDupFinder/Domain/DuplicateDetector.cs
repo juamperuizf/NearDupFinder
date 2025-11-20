@@ -14,7 +14,6 @@ public class DuplicateDetector
     private const double WeightBrand = 0.10;
     private const double WeightModel = 0.10;
     private readonly SnowballAnalyzer _analyzer = new SnowballAnalyzer(LuceneVersion.LUCENE_48, "Spanish");
-
     
     private static readonly HashSet<string> Stopwords = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -91,7 +90,6 @@ public class DuplicateDetector
         return tokens.Where(token => !Stopwords.Contains(token)).ToList();
     }
     
-    
     public List<string> ApplyStemming(List<string> tokens)
     {
         var stemmedTokens  = new List<string>();
@@ -119,7 +117,6 @@ public class DuplicateDetector
 
         return tokensA.Intersect(tokensB).ToList();
     }
-
     
     public double CalculateJaccard(List<string> tokensA, List<string> tokensB)
     {

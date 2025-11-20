@@ -5,7 +5,7 @@
 
 
 @inject NavigationManager Navigation
-@inject CatalogueServices CatalogueServicesInjected
+@inject CatalogueService CatalogueServiceInjected
 @inject SessionLogic SessionLogic
 
 <RoleGuard RequireSupervisor="true">
@@ -24,8 +24,7 @@
             <label class="form-label">Search</label>
             <input class="form-control" @bind="_searchText" placeholder="Title or description..." />
         </div>
-
-
+        
         <div>
             <label class="form-label">Categoría</label>
             <select class="form-select" @bind="_selectedCategory">
@@ -37,14 +36,12 @@
             </select>
         </div>
 
-
         <button class="btn btn-primary" @onclick="ApplyFilters">Search</button>
         <button type="button" class="btn btn-success" @onclick="CreateItem">
             Create
         </button>
     </div>
-
-
+    
     @if (_filteredItems.Count == 0)
     {
         <p>No items found.</p>
@@ -92,7 +89,7 @@
                             <span>No Image</span>
                         }
                     </td>
-                    <td>@CatalogueServicesInjected.ItemDtoState(i.Id, i.CatalogueTitle)</td>
+                    <td>@CatalogueServiceInjected.ItemDtoState(i.Id, i.CatalogueTitle)</td>
                     <td>
                         <button class="btn btn-sm btn-primary me-1" @onclick="() => EditItem(i.Id)">
                             Edit
@@ -105,8 +102,7 @@
             }
             </tbody>
         </table>
-
-
+        
         <button class="btn btn-secondary mt-2" @onclick="GoBack">Back to Home</button>
     }
 
@@ -123,16 +119,14 @@
     private bool _alertVisible;
     private string _alertMessage = "";
 
-
     protected override void OnInitialized()
     {
         LoadItems();
     }
-
-
+    
     private void LoadItems()
     {
-        _items = CatalogueServicesInjected.GetAllItemsFromAllCatalogues();
+        _items = CatalogueServiceInjected.GetAllItemsFromAllCatalogues();
 
 
         _categories = _items
@@ -148,7 +142,7 @@
     
     private void ApplyFilters()
     {
-        _filteredItems = CatalogueServicesInjected.FilterItems(_searchText, _selectedCategory);
+        _filteredItems = CatalogueServiceInjected.FilterItems(_searchText, _selectedCategory);
     }
 
     private void CreateItem()
@@ -161,7 +155,7 @@
         try
         {
             string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
-            CatalogueServicesInjected.DeleteItem(id, catalogue, currentUserEmail);
+            CatalogueServiceInjected.DeleteItem(id, catalogue, currentUserEmail);
             LoadItems();
             ApplyFilters(); 
         }

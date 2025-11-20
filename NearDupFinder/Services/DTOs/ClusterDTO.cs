@@ -7,9 +7,7 @@ using Domain;
  {
      public ItemDto Canonical { get; set; } = null!;
      public List<ItemDto> Items { get; set; } = new();
-     
      public int Stock { get; set; }
-
      public static ClusterDto ToDto(Cluster cluster)
      {
          return new ClusterDto

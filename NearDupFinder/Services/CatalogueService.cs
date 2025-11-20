@@ -6,19 +6,18 @@ using Services.DTOs;
 
 namespace Services;
 
-public class CatalogueServices
+public class CatalogueService
 {
-    private readonly ICatalogueList _repository;
+    private readonly ICatalogueRepository _repository;
     private readonly AuditService _auditService;
-    private readonly IUserList _userRepository;
+    private readonly IUserRepository _userRepository;
 
-    public CatalogueServices(ICatalogueList repository, IUserList userRepository, AuditService auditService)
+    public CatalogueService(ICatalogueRepository repository, IUserRepository userRepository, AuditService auditService)
     {
         _repository = repository;
         _userRepository = userRepository;
         _auditService = auditService;
     }
-
     
     public void CreateCatalogue(CatalogueDto dto)
     {
@@ -50,7 +49,7 @@ public class CatalogueServices
 
     public List<CatalogueDto> GetAllCatalogues()
     {
-        return _repository.Catalogues
+        return _repository.GetCatalogues()
             .Select(CatalogueDto.ToDto)
             .ToList();
     }
@@ -71,26 +70,25 @@ public class CatalogueServices
 
         var normalizedSearch = Normalize(searchText);
 
-        return _repository.Catalogues
+        return _repository.GetCatalogues()
             .Select(CatalogueDto.ToDto)
             .Where(c =>
                 Normalize(c.Title).Contains(normalizedSearch) ||
                 Normalize(c.Description).Contains(normalizedSearch))
             .ToList();
     }
-
-
     
     public Item CreateItem(ItemDto dto, string actingUserEmail)
     {
         var catalogue = GetCatalogueByTitle(dto.CatalogueTitle)
                         ?? throw new NullReferenceException("Catalogue does not exist.");
 
-        var creator = _userRepository.Users.FirstOrDefault(u => u.Email == actingUserEmail);
+        var creator = _userRepository.GetUsers().FirstOrDefault(u => u.Email == actingUserEmail);
         
         DateTimeOffset startDet = DateTimeOffset.UtcNow;
         Item result = catalogue.CreateItem(dto.Title, dto.Description, catalogue, dto.Price, dto.Stock,
             dto.Brand, dto.Model, dto.Category, dto.ImageBase64);
+        //result.CreatedBy = creator;
         
         _repository.UpdateCatalogue(catalogue);
         catalogue.DetectPossibleDuplicates(result);
@@ -160,7 +158,7 @@ public class CatalogueServices
 
     public List<ItemDto> GetAllItemsFromAllCatalogues()
     {
-        var allItems = _repository.Catalogues.SelectMany(c => c.Items).ToList();
+        var allItems = _repository.GetCatalogues().SelectMany(c => c.Items).ToList();
         return ItemDto.GetAllItemDto(allItems);
     }
 
@@ -183,11 +181,10 @@ public class CatalogueServices
     public ItemDto SearchItem(int id)
     {
         return ItemDto.ToDto(_repository
-            .Catalogues
+            .GetCatalogues()
             .SelectMany(c => c.Items)
             .FirstOrDefault(item => item.Id == id));
     }
-
 
     public List<PairInfoDto> GetAllPairInfos(CatalogueDto dto)
     {
@@ -228,8 +225,6 @@ public class CatalogueServices
         _repository.UpdateCatalogue(catalogue);
     }
 
-
-
     public void DiscardDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto, string actingUserEmail)
     {
         ValidateNotNull(catalogueDto, "Catalogue cant be null.");
@@ -248,7 +243,6 @@ public class CatalogueServices
 
     }
     
-
     public List<ClusterDto> GetAllClusterDto(string title)
     {
         Catalogue catalogue = GetCatalogueByTitle(title);
@@ -272,14 +266,11 @@ public class CatalogueServices
             );
         }
     }
-
-    
     
     private Catalogue GetCatalogueByTitle(string? title)
     {
         return _repository.SearchCatalogue(title);
     }
-    
     
     private static string Normalize(string? text)
     {

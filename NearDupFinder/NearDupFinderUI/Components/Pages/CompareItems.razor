@@ -1,12 +1,10 @@
 @page "/compare/{CatalogueTitle}/{IdA:int}/{IdB:int}"
 @using Services
 @using Services.DTOs
-@inject CatalogueServices CatalogueServices
+@inject CatalogueService CatalogueService
 @inject NavigationManager NavigationManager
 
-
 <h3>Compare Items</h3>
-
 
 @if (_pairInfo == null)
 {
@@ -18,7 +16,6 @@ else
         <button class="btn btn-secondary" @onclick="GoBack">← Back to detections</button>
     </div>
 
-
     <div class="card p-3 mb-4">
         <h5>Catalogue: @CatalogueTitle</h5>
         <p><strong>Score:</strong> @_pairInfo.Score.ToString("0.00")</p>
@@ -27,8 +24,7 @@ else
         <p><strong>Brand:</strong> @(_pairInfo.BrandEq == 1 ? "Same" : "Different")</p>
         <p><strong>Model:</strong> @(_pairInfo.ModelEq == 1 ? "Same" : "Different")</p>
     </div>
-
-
+    
     <div class="row">
         <div class="col-md-6">
             <div class="card p-3 mb-3">
@@ -39,7 +35,6 @@ else
                 <p>@(RenderHighlightedTokens(_pairInfo.TokensDescriptionA, _pairInfo.TokensDescriptionShared))</p>
             </div>
         </div>
-
 
         <div class="col-md-6">
             <div class="card p-3 mb-3">
@@ -53,34 +48,28 @@ else
     </div>
 }
 
-
 @code {
     [Parameter] public string CatalogueTitle { get; set; } = string.Empty;
     [Parameter] public int IdA { get; set; }
     [Parameter] public int IdB { get; set; }
 
-
     private PairInfoDto? _pairInfo;
-
 
     protected override void OnInitialized()
     {
         LoadPairInfo();
     }
 
-
     private void LoadPairInfo()
     {
-       var catDto = CatalogueServices.SearchCatalogueDto(CatalogueTitle);
+       var catDto = CatalogueService.SearchCatalogueDto(CatalogueTitle);
        if (catDto != null)  
-           _pairInfo = CatalogueServices.GetPairInfo(catDto, IdA, IdB);
+           _pairInfo = CatalogueService.GetPairInfo(catDto, IdA, IdB);
     }
-
-
+    
     private MarkupString RenderHighlightedTokens(List<string> tokens, List<string> shared)
     {
         var html = new System.Text.StringBuilder();
-
 
         foreach (var t in tokens)
         {
@@ -93,11 +82,9 @@ else
                 html.Append($"<span class='badge bg-light text-dark border me-1'>{t}</span>");
             }
         }
-
-
+        
         return new MarkupString(html.ToString());
     }
-
 
     private void GoBack()
     {

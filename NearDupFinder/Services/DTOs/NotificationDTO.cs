@@ -5,8 +5,7 @@ namespace Services.DTOs
     public class NotificationDto
     {
         public int Id { get; set; }
-
-        // Mensaje generado dinámicamente
+        
         public string Message { get; set; } = null!;
 
         public bool IsRead { get; set; }
@@ -34,7 +33,7 @@ namespace Services.DTOs
         
         public static List<NotificationDto> GetAllNotificationDto(List<Notification> notifications)
         {
-            return notifications.Select(ToDto).ToList();
+            return notifications.Select((n => ToDto(n))).ToList();
         }
     }
 }

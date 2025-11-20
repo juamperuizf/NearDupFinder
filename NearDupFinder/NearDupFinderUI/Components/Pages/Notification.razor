@@ -1,11 +1,12 @@
-@page "/notification"
+@page "/Notifications"
 @using NearDupFinderUI.Data
 @using Services
 @using Services.DTOs
 @inject AuthService Auth
 @inject UserService UserService
+@inject SessionLogic SessionLogic
 
-<h3>Notificaciones</h3>
+<h3>Notifications</h3>
 
 <div class="notifications-container">
 
@@ -47,20 +48,15 @@
     protected override async Task OnInitializedAsync()
     {
         await Auth.InitializeAsync();
-
         if (!Auth.IsLogged) return;
-
-        var email = Auth._currentUser!.Email;
-
-        notifications = UserService.GetNotificationsForUser(email);
+        string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
+        notifications = UserService.GetNotificationsForUser(currentUserEmail);
     }
 
-    private void MarkAsRead(int id)
+    private async Task MarkAsRead(int id)
     {
-        var email = Auth._currentUser!.Email;
-
-        UserService.MarkNotificationAsRead(id, email);
-
+        string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
+        UserService.MarkNotificationAsRead(id, currentUserEmail);
         notifications!.First(n => n.Id == id).IsRead = true;
     }
 }

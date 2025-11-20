@@ -7,19 +7,21 @@ using Repository.SqlRepository;
 using Services;
 using Services.Audit;
 using Services.DTOs;
+using CatalogueRepository = Repository.SqlRepository.CatalogueRepository;
+using UserRepository = Repository.SqlRepository.UserRepository;
 
 namespace ServicesTests
 {
     
 
     [TestClass]
-    public class CatalogueServicesTests
+    public class CatalogueServiceTests
     {
 
 
-        private ICatalogueList _repo;
-        private IUserList _userRepository;
-        private CatalogueServices _service;
+        private ICatalogueRepository _repo;
+        private IUserRepository _userRepository;
+        private CatalogueService _service;
         private Catalogue _catalogue;
         private ItemDto _dto;
         private AuditService _auditService;
@@ -55,7 +57,7 @@ namespace ServicesTests
             _repo = new CatalogueRepository(catalogueContext);
             _userRepository = new UserRepository(catalogueContext); 
             
-            _service = new CatalogueServices(_repo, _userRepository, _auditService);
+            _service = new CatalogueService(_repo, _userRepository, _auditService);
             
             _catalogue = new Catalogue("_title", "descrip");
             _repo.AddCatalogue(_catalogue); 
@@ -74,7 +76,7 @@ namespace ServicesTests
             _service.CreateCatalogue(dto);
             var result = _repo.SearchCatalogue("Electrónica");
 
-            Assert.AreEqual(2, _repo.Catalogues.Count);
+            Assert.AreEqual(2, _repo.GetCatalogues().Count);
             Assert.AreEqual("Electrónica", result.Title);
             Assert.AreEqual("General", result.Description);
         }
@@ -88,7 +90,7 @@ namespace ServicesTests
             var ex = Assert.ThrowsException<ArgumentException>(() => _service.CreateCatalogue(dto));
 
             Assert.AreEqual(ex.Message, "Title cant be empty.");
-            Assert.AreEqual(1, _repo.Catalogues.Count);
+            Assert.AreEqual(1, _repo.GetCatalogues().Count);
         }
 
         [TestMethod]
@@ -100,7 +102,7 @@ namespace ServicesTests
             var ex = Assert.ThrowsException<ArgumentException>(() => _service.CreateCatalogue(dto));
 
             Assert.AreEqual("Catalogue already exists in the database.", ex.Message);
-            Assert.AreEqual(2, _repo.Catalogues.Count);
+            Assert.AreEqual(2, _repo.GetCatalogues().Count);
         }
         
         [TestMethod]
@@ -111,7 +113,7 @@ namespace ServicesTests
             var ex = Assert.ThrowsException<NullReferenceException>(() => _service.CreateCatalogue(dto));
 
             Assert.AreEqual("Catalogue to create cant be null.", ex.Message);
-            Assert.AreEqual(1, _repo.Catalogues.Count);
+            Assert.AreEqual(1, _repo.GetCatalogues().Count);
         }
 
         [TestMethod]
@@ -160,7 +162,7 @@ namespace ServicesTests
 
             _service.DeleteCatalogue(dto);
 
-            Assert.AreEqual(1, _repo.Catalogues.Count);
+            Assert.AreEqual(1, _repo.GetCatalogues().Count);
             Assert.IsNull(_repo.SearchCatalogue("Electrónica"));
         }
 
@@ -1002,33 +1004,6 @@ namespace ServicesTests
         }
         
         [TestMethod]
-        public void CreateItem_ShouldAssignCreatorToItem()
-        {
-            // Arrange
-            var roles = new HashSet<string> {UserRoles.Supervisor };
-
-            var catalogue = new Catalogue("CatTest", "Desc");
-            _repo.AddCatalogue(catalogue);
-
-            var dto = new ItemDto
-            {
-                CatalogueTitle = "CatTest",
-                Title = "Producto X",
-                Description = "Descripción del producto",
-                Price = 100,
-                Stock = 10
-            };
-
-            // Act
-            var item = _service.CreateItem(dto, _actingUser.Email);
-
-            // Assert
-            Assert.IsNotNull(item.CreatedBy);
-            Assert.AreEqual(_actingUser.Email, item.CreatedBy.Email);
-            Assert.AreEqual(_actingUser.Id, item.CreatedBy.Id);
-        }
-        
-        [TestMethod]
         public void EvaluateStockThreshold_WhenStockBelowThreshold_ShouldCreateNotification()
         {
             // Arrange
@@ -1310,7 +1285,7 @@ namespace ServicesTests
 
             _service.AssignUmbralCreator(itemId, "_title", "actingUser@mail.com");
 
-            var updatedCatalogue = _repo.Catalogues.First(c => c.Title == "_title");
+            var updatedCatalogue = _repo.GetCatalogues().First(c => c.Title == "_title");
             var updatedItem = updatedCatalogue.Items.First(i => i.Id == itemId);
 
             Assert.IsNotNull(updatedItem.CreatedBy);

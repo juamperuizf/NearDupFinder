@@ -12,7 +12,6 @@ public class AuthService
     public bool IsLogged => _currentUser != null;
     public event Action? OnChange;
     
-
     public AuthService(SessionLogic session, UserService service,NavigationManager navigation)
     {
         _session = session;
@@ -31,7 +30,6 @@ public class AuthService
         }
     }
 
-
     public async Task LoginAsync(string email)
     {
         var user = _service.SearchUser(email);
@@ -42,10 +40,8 @@ public class AuthService
         NotifyStateChanged();
 }
 
-
     public async Task LogoutAsync()
     {
-        
         await _session.LogoutAsync();
         _currentUser = null;
         NotifyStateChanged();
@@ -56,14 +52,17 @@ public class AuthService
     {
         return _currentUser?.IsAdmin ?? false;
     }
+    
     public bool IsSupervisor()
     {
         return _currentUser?.IsSupervisor ?? false;
     }
+    
     public bool IsOperator()
     {
         return _currentUser?.IsOperator ?? false;
     }
+    
     private void NotifyStateChanged() => OnChange?.Invoke();
 }
 

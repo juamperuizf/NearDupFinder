@@ -3,7 +3,7 @@
 @using Services
 @using Services.DTOs
 
-@inject CatalogueServices CatalogueServicesInjected
+@inject CatalogueService CatalogueServiceInjected
 @inject NavigationManager Navigation
 
 <RoleGuard RequireSupervisor="true">
@@ -33,8 +33,6 @@
     </EditForm>
 </RoleGuard>
 
-
-
     @code {
         [Parameter]
         public string CatalogueTitle { get; set; } = string.Empty;
@@ -46,7 +44,7 @@
 
         protected override void OnInitialized()
         {
-            var originalCatalogue = CatalogueServicesInjected.SearchCatalogueDto(CatalogueTitle);
+            var originalCatalogue = CatalogueServiceInjected.SearchCatalogueDto(CatalogueTitle);
     
             _catalogueDto.Title = originalCatalogue?.Title;
             _catalogueDto.Description = originalCatalogue?.Description;
@@ -58,7 +56,7 @@
         {
             try
             {
-            CatalogueServicesInjected.EditCatalogue(_catalogueDto, _oldTitle!);
+            CatalogueServiceInjected.EditCatalogue(_catalogueDto, _oldTitle!);
             Navigation.NavigateTo("/GetCatalogues");
             }
             catch (ArgumentException e)

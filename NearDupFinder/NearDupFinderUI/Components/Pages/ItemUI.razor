@@ -5,7 +5,7 @@
 
 
 @inject NavigationManager Navigation
-@inject CatalogueServices CatalogueServicesInjected
+@inject CatalogueService CatalogueServiceInjected
 @inject SessionLogic SessionLogic
 
 <RoleGuard RequireSupervisor="true">
@@ -101,7 +101,7 @@
     {
         try
         {
-            catalogues = CatalogueServicesInjected.GetAllCatalogues();
+            catalogues = CatalogueServiceInjected.GetAllCatalogues();
         }
         catch (Exception ex)
         {
@@ -141,7 +141,7 @@
     {
         try{
             string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
-            CatalogueServicesInjected.CreateItem(_item, currentUserEmail);
+            CatalogueServiceInjected.CreateItem(_item, currentUserEmail);
             Navigation.NavigateTo("/ItemList");
         }
         catch (ArgumentException e)
@@ -152,16 +152,14 @@
         catch (Exception e)
         {
             _alertVisible = true;
-            _alertMessage = "An unenxpected error occurred. Please try again.";
+            _alertMessage = "An unexpected error occurred. Please try again.";
         }
-       
     }
 
     public void OnCancel()
     {
         Navigation.NavigateTo("/ItemList");
     }
-
     
     private void ToggleAlertVisibility()
     {

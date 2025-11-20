@@ -4,7 +4,7 @@
 @using Services
 @using Services.DTOs
 @inject SessionLogic SessionLogic
-@inject CatalogueServices CatalogueServicesInjected
+@inject CatalogueService CatalogueServiceInjected
 @inject NavigationManager Navigation
 
 <RoleGuard RequireSupervisor="true">
@@ -138,9 +138,9 @@
     protected override async Task OnInitializedAsync()
     {
 
-        _canonical = CatalogueServicesInjected.SearchItem(Id);
+        _canonical = CatalogueServiceInjected.SearchItem(Id);
         _catalogueTitle = _canonical.CatalogueTitle;
-        _cluster = CatalogueServicesInjected.SearchClusterDtoWithCanonicalId(_catalogueTitle, _canonical.Id);
+        _cluster = CatalogueServiceInjected.SearchClusterDtoWithCanonicalId(_catalogueTitle, _canonical.Id);
         
     }
     
@@ -148,10 +148,9 @@
     {
         try{
             string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
-            CatalogueServicesInjected.EditItem(_canonical, _catalogueTitle, currentUserEmail);
+            CatalogueServiceInjected.EditItem(_canonical, _catalogueTitle, currentUserEmail);
             
-            //Agregado para Notificacion
-            CatalogueServicesInjected.AssignUmbralCreator(_canonical, _catalogueTitle, currentUserEmail);
+            CatalogueServiceInjected.AssignUmbralCreator(_canonical.Id, _catalogueTitle, currentUserEmail);
             
             _savedSuccessfully = true;  
             StateHasChanged();
@@ -175,7 +174,7 @@
         {
             string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
             _canonical.ImageBase64 = image;
-            CatalogueServicesInjected.EditItem(_canonical, _catalogueTitle, currentUserEmail); 
+            CatalogueServiceInjected.EditItem(_canonical, _catalogueTitle, currentUserEmail); 
         }
         catch (ArgumentException e)
         {

@@ -4,7 +4,7 @@ using Repository.Interfaces;
 
 namespace Repository.SqlRepository;
 
-public class CatalogueRepository : ICatalogueList
+public class CatalogueRepository : ICatalogueRepository
 {
     private SqlContext _context;
     
@@ -13,12 +13,15 @@ public class CatalogueRepository : ICatalogueList
         _context = context;
     }
 
-    public List<Catalogue> Catalogues => _context.Catalogues
-        .AsSplitQuery()
-        .Include(c => c.Items) 
-        .Include(c => c.Clusters) 
-        .Include(c => c.Pairs) 
-        .ToList();
+    public List<Catalogue> GetCatalogues()
+    {
+        return _context.Catalogues
+            .AsSplitQuery()
+            .Include(c => c.Items) 
+            .Include(c => c.Clusters) 
+            .Include(c => c.Pairs) 
+            .ToList();
+    }
     public void AddCatalogue(Catalogue c)
     {
         if (c == null) throw new ArgumentException("Catalogue cant be null.");

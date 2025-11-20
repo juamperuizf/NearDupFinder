@@ -3,7 +3,7 @@
 @using Services
 @using Services.DTOs
 
-@inject CatalogueServices CatalogueServices
+@inject CatalogueService CatalogueService
 @inject NavigationManager Navigation
 @inject SessionLogic SessionLogic
 
@@ -63,8 +63,6 @@
 </table>
 </RoleGuard>
 
-
-
 @code {
     private record PairDisplay(string CatalogueTitle, PairInfoDto Pair);
 
@@ -75,11 +73,11 @@
 
     protected override void OnInitialized()
     {
-        _catalogues = CatalogueServices.GetAllCatalogues();
+        _catalogues = CatalogueService.GetAllCatalogues();
 
         foreach (var cat in _catalogues)
         {
-            var paresDeCat = CatalogueServices.GetAllPairInfos(cat);
+            var paresDeCat = CatalogueService.GetAllPairInfos(cat);
 
             foreach (var p in paresDeCat)
             {
@@ -95,8 +93,8 @@
         string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
         var catDto = _catalogues.FirstOrDefault(c => c.Title == d.CatalogueTitle);
         if (catDto == null) return;
-        CatalogueServices.ConfirmDuplicate(catDto, d.Pair, currentUserEmail);
-        var paresDeCat = CatalogueServices.GetAllPairInfos(catDto);
+        CatalogueService.ConfirmDuplicate(catDto, d.Pair, currentUserEmail);
+        var paresDeCat = CatalogueService.GetAllPairInfos(catDto);
         _pares.Clear();
         foreach (var p in paresDeCat)
         {
@@ -117,7 +115,7 @@
             string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
         var catDto = _catalogues.FirstOrDefault(c => c.Title == d.CatalogueTitle);
         if (catDto == null) return;
-        CatalogueServices.DiscardDuplicate(catDto, d.Pair, currentUserEmail);
+        CatalogueService.DiscardDuplicate(catDto, d.Pair, currentUserEmail);
         _pares.Remove(d);
         }
         catch (Exception ex)

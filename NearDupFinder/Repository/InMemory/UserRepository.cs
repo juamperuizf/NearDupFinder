@@ -2,13 +2,13 @@ namespace Repository;
 using Repository.Interfaces;
 using Domain;
 
-public class UserList : IUserList
+public class UserRepositoryInMemory : IUserRepository
 {
     private List<User> _users;
-    public List<User> Users 
-    { 
-        get => _users; 
-        private set => _users = value; 
+
+    public List<User> GetUsers()
+    {
+        return _users;
     }
 
     public void AddUser(User user)
@@ -41,8 +41,8 @@ public class UserList : IUserList
         throw new NotImplementedException();
     }
     
-    public UserList()
+    public UserRepositoryInMemory()
     {
-        Users = new List<User>();
+        
     }
 }

@@ -31,8 +31,7 @@ public class PairInfoDto
     public List<string> TokensDescriptionShared { get; set; }
 
     public string Type { get; set; }
-
-
+    
     public static PairInfoDto ToDto(PairInfo pairInfo)
     {
         return new PairInfoDto

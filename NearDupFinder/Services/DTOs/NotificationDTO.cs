@@ -5,8 +5,7 @@ namespace Services.DTOs
     public class NotificationDto
     {
         public int Id { get; set; }
-
-        // Mensaje generado dinámicamente
+        
         public string Message { get; set; } = null!;
 
         public bool IsRead { get; set; }

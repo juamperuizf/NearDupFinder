@@ -21,15 +21,12 @@ namespace Services.Audit {
                 Action = action,
                 Details = details
             };
-
-
+            
             _entries.Add(entry);
         }
-
-
+        
         public IEnumerable<AuditLogEntry> GetAll() => _entries.GetAllLogs();
-
-
+        
         public IEnumerable<AuditLogEntry> GetByDate(DateTimeOffset start, DateTimeOffset end)
         {
             return _entries.GetAllLogs()
@@ -40,6 +37,7 @@ namespace Services.Audit {
         {
             _entries.Add(entry);
         }
+        
         public void ExportToCsv(string path, DateTimeOffset start, DateTimeOffset end)
         {
             var filteredEntries = GetByDate(start, end);

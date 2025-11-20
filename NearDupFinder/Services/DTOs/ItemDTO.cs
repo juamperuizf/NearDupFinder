@@ -8,18 +8,19 @@ public class ItemDto
 
     [Required(ErrorMessage = "Title is required.")]
     public string Title { get; set; }
-
+    
     [Required(ErrorMessage = "Description is required.")]
     public string Description { get; set; }
-
+    
     [Required(ErrorMessage = "You must select a catalogue.")]
     public string CatalogueTitle { get; set; }
-
+    
     [Range(0.01, double.MaxValue, ErrorMessage = "Price must be greater than 0.")]
     public double Price { get; set; }
-
+    
     [Range(0, int.MaxValue, ErrorMessage = "Stock cannot be negative.")]
     public int Stock { get; set; }
+    
     public string? Brand { get; set; }
     public string? Model { get; set; }
     public string? Category { get; set; }
@@ -59,12 +60,11 @@ public class ItemDto
                 ImageBase64,
                 StockUmbral
             );
-
+            
             if (Id != 0)
             {
                 item.Id = Id;
             }
-
             return item;
     }
     public static List<ItemDto> GetAllItemDto(List<Item> items)

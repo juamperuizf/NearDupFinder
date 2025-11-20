@@ -69,8 +69,7 @@ public class CsvImportService
                 };
                 _catalogueRepo.AddCatalogue(catalogue);
             }
-
-        
+            
             var item = new Item
             {
                 Id = id,

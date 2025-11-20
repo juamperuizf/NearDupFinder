@@ -47,12 +47,10 @@ namespace Services.DTOs
            {
                roles.Add(UserRoles.Admin);
            }
-
            if (IsSupervisor)
            {
                roles.Add(UserRoles.Supervisor);
            }
-           
            if (IsOperator)
            {
                roles.Add(UserRoles.Operator);

@@ -18,7 +18,6 @@ public class CatalogueServices
         _userRepository = userRepository;
         _auditService = auditService;
     }
-
     
     public void CreateCatalogue(CatalogueDto dto)
     {
@@ -78,8 +77,6 @@ public class CatalogueServices
                 Normalize(c.Description).Contains(normalizedSearch))
             .ToList();
     }
-
-
     
     public Item CreateItem(ItemDto dto, string actingUserEmail)
     {
@@ -189,7 +186,6 @@ public class CatalogueServices
             .FirstOrDefault(item => item.Id == id));
     }
 
-
     public List<PairInfoDto> GetAllPairInfos(CatalogueDto dto)
     {
         ValidateNotNull(dto, "Catalogue cant be null.");
@@ -229,8 +225,6 @@ public class CatalogueServices
         _repository.UpdateCatalogue(catalogue);
     }
 
-
-
     public void DiscardDuplicate(CatalogueDto catalogueDto, PairInfoDto pairDto, string actingUserEmail)
     {
         ValidateNotNull(catalogueDto, "Catalogue cant be null.");
@@ -249,7 +243,6 @@ public class CatalogueServices
 
     }
     
-
     public List<ClusterDto> GetAllClusterDto(string title)
     {
         Catalogue catalogue = GetCatalogueByTitle(title);
@@ -273,14 +266,11 @@ public class CatalogueServices
             );
         }
     }
-
-    
     
     private Catalogue GetCatalogueByTitle(string? title)
     {
         return _repository.SearchCatalogue(title);
     }
-    
     
     private static string Normalize(string? text)
     {

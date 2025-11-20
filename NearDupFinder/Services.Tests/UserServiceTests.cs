@@ -6,6 +6,7 @@ using Services.DTOs;
 using Repository.Interfaces;
 using Repository.SqlRepository;
 using Services.Audit;
+using UserRepository = Repository.UserRepository;
 
 namespace Services.Tests
 {
@@ -13,7 +14,7 @@ namespace Services.Tests
     public class UserServiceTests
     {
 
-        private IUserList _repo;
+        private IUserRepository _repo;
         private UserService _service;
         private UserDto _dto;
         private AuditService _auditService;
@@ -35,7 +36,7 @@ namespace Services.Tests
             _sqlContext.Database.EnsureDeleted();
             var auditLogRepo = new AuditLogRepository(_sqlContext);
             _auditService = new AuditService(auditLogRepo);
-            _repo = new UserRepository(_sqlContext);
+            _repo = new Repository.SqlRepository.UserRepository(_sqlContext);
             _service = new UserService(_repo, _auditService);
             DateTime BirthDate = new DateTime(2004, 1, 1);
             _adminR = new HashSet<string> { UserRoles.Admin };
@@ -483,7 +484,7 @@ namespace Services.Tests
             User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", _adminR);
             _service.AddUser(admin);
                 // Arrange
-                var repo = new UserList();
+                var repo = new UserRepository();
                 var service = new UserService(repo, _auditService);
 
                 var user = new User("Admin", "Admin", "admin@mail.com", new DateTime(1990, 1, 1), "Pass.123", _adminSupervisorR);
@@ -502,7 +503,7 @@ namespace Services.Tests
         public void DeleteUser_WhenIsLastAdmin_ShouldThrowException()
         {
             // Arrange
-            var repo = new UserList();
+            var repo = new UserRepository();
             var service = new UserService(repo, _auditService);
 
 
@@ -524,7 +525,7 @@ namespace Services.Tests
         public void DeleteUser_WhenMultipleAdmins_ShouldDeleteSuccessfully()
         {
             // Arrange
-            var repo = new UserList();
+            var repo = new UserRepository();
             var service = new UserService(repo, _auditService);
 
 
@@ -548,7 +549,7 @@ namespace Services.Tests
             User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", _adminR);
             _service.AddUser(admin);
             // Arrange
-            var repo = new UserList();
+            var repo = new UserRepository();
             var service = new UserService(repo, _auditService);
 
 

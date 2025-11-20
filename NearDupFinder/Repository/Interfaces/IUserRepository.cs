@@ -1,11 +1,11 @@
 namespace Repository.Interfaces;
 using Domain;
 
-public interface IUserList
+public interface IUserRepository
 {
     void AddUser(User user);
     User SearchUser(string email);
     void DeleteUser(User user);
-    List<User> Users{ get; }
+    List<User> GetUsers();
     void UpdateUser(User user);
 }

@@ -8,13 +8,13 @@ namespace ServicesTests
     [TestClass]
     public class CsvImportServiceTests
     {
-        private CatalogueList _repo;
+        private CatalogueRepository _repo;
         private CsvImportService _service;
 
         [TestInitialize]
         public void Setup()
         {
-            _repo = new CatalogueList();
+            _repo = new CatalogueRepository();
             _service = new CsvImportService(_repo);
         }
 
@@ -35,7 +35,7 @@ namespace ServicesTests
             Assert.AreEqual(1, items.Count);
             Assert.AreEqual("Televisor", items[0].Title);
             Assert.AreEqual("Samsung", items[0].Brand);
-            Assert.AreEqual("Cat1", _repo.Catalogues.First().Title);
+            Assert.AreEqual("Cat1", _repo.GetCatalogues().First().Title);
         }
 
         [TestMethod]
@@ -62,7 +62,7 @@ namespace ServicesTests
 
             await _service.ImportAsync(stream);
 
-            Assert.AreEqual(1, _repo.Catalogues.Count);
+            Assert.AreEqual(1, _repo.GetCatalogues().Count);
         }
 
         [TestMethod]

@@ -7,11 +7,11 @@ using Domain;
 
 public class UserService
 {
-    private readonly IUserList _repository;
+    private readonly IUserRepository _repository;
     private readonly AuditService _auditService;
 
 
-    public UserService(IUserList repository, AuditService auditService)
+    public UserService(IUserRepository repository, AuditService auditService)
     {
         if (repository == null)
             throw new ArgumentException("Repository cant be null.");
@@ -129,7 +129,7 @@ public class UserService
     }
     public List<User> GetAll()
     {
-        return _repository.Users;
+        return _repository.GetUsers();
     }
 
     

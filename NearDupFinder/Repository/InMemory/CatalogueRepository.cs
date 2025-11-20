@@ -2,14 +2,13 @@ namespace Repository;
 using Repository.Interfaces;
 using Domain;
 
-public class CatalogueList : ICatalogueList
+public class CatalogueRepository : ICatalogueRepository
 {
     private List<Catalogue> _catalogues;
 
-    public List<Catalogue> Catalogues
+    public List<Catalogue> GetCatalogues()
     {
-        get => _catalogues;
-        private set => _catalogues = value;
+        throw new NotImplementedException();
     }
 
     public void AddCatalogue(Catalogue c)
@@ -58,16 +57,13 @@ public class CatalogueList : ICatalogueList
         _catalogues.Remove(catalogue);
     }
 
-    public CatalogueList()
-    {
-        Catalogues = new List<Catalogue>();
-    }
+    public CatalogueRepository() { }
 
     public int GetNextInternalId()
     {
-        if (!Catalogues.Any() || !Catalogues.SelectMany(c => c.Items).Any())
+        if (!GetCatalogues().Any() || !GetCatalogues().SelectMany(c => c.Items).Any())
             return 1;
-        return Catalogues.SelectMany(c => c.Items).Max(i => i.Id) + 1;
+        return GetCatalogues().SelectMany(c => c.Items).Max(i => i.Id) + 1;
     }
 
     public void UpdateCatalogue(Catalogue catalogue)

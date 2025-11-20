@@ -6,8 +6,8 @@ using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using Microsoft.EntityFrameworkCore;
 using Repository.SqlRepository;
 using Services.Audit;
-
-
+using CatalogueRepository = Repository.SqlRepository.CatalogueRepository;
+using UserRepository = Repository.SqlRepository.UserRepository;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -27,13 +27,13 @@ builder.Services.AddDbContext<SqlContext>(options =>
 });
 
 // Repositorios y servicios de dominio
-builder.Services.AddScoped<IUserList, UserRepository>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
 builder.Services.AddScoped<AuditService>();
 
 
-builder.Services.AddScoped<ICatalogueList, CatalogueRepository>();
+builder.Services.AddScoped<ICatalogueRepository, CatalogueRepository>();
 builder.Services.AddScoped<CatalogueServices>();
 
 //COMENTADO TEMPORALMENTE

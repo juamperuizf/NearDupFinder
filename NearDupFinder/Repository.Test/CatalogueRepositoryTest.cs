@@ -8,9 +8,9 @@ using Repository;
 
 
 [TestClass]
-public class CatalogueListTest
+public class CatalogueRepositoryTest
 {
-    private ICatalogueList _list;
+    private ICatalogueRepository _repository;
     private SqlContext _sqlContext;
     private Catalogue  _catalogue;
 
@@ -21,7 +21,7 @@ public class CatalogueListTest
         optionBuilder.UseInMemoryDatabase("TestDb");
         _sqlContext = new SqlContext(optionBuilder.Options);
         _sqlContext.Database.EnsureDeleted();
-        _list = new CatalogueRepository(_sqlContext);
+        _repository = new SqlRepository.CatalogueRepository(_sqlContext);
         _catalogue = new Catalogue ("t", "d");
     }
     
@@ -35,8 +35,8 @@ public class CatalogueListTest
 
 
         // Assert
-        Assert.IsNotNull(_list);
-        CollectionAssert.AreEquivalent(_list.Catalogues, new List<Catalogue>());
+        Assert.IsNotNull(_repository);
+        CollectionAssert.AreEquivalent(_repository.GetCatalogues(), new List<Catalogue>());
 
     }
     
@@ -46,10 +46,10 @@ public class CatalogueListTest
         // Arrange
 
         // Act
-        _list.AddCatalogue(_catalogue);
+        _repository.AddCatalogue(_catalogue);
 
         // Assert
-        CollectionAssert.AreEquivalent(_list.Catalogues, new List<Catalogue> { _catalogue });
+        CollectionAssert.AreEquivalent(_repository.GetCatalogues(), new List<Catalogue> { _catalogue });
 
     }
     
@@ -59,10 +59,10 @@ public class CatalogueListTest
 
         // Arrange
         
-        _list.AddCatalogue(_catalogue);
+        _repository.AddCatalogue(_catalogue);
 
         // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.AddCatalogue(_catalogue));
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => _repository.AddCatalogue(_catalogue));
 
         // Assert
         Assert.AreEqual("Catalogue already exists in the database.", ex.Message);
@@ -74,7 +74,7 @@ public class CatalogueListTest
     {
         //Arrange
         //Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.AddCatalogue(null));
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => _repository.AddCatalogue(null));
         //Assert
         Assert.AreEqual("Catalogue cant be null.", ex.Message);
     }
@@ -88,16 +88,16 @@ public class CatalogueListTest
         Catalogue c2 = new Catalogue("titulo2", "desc");
         Catalogue c3 = new Catalogue("titulo3", "desc");
 
-        _list.AddCatalogue(c1);
-        _list.AddCatalogue(c2);
-        _list.AddCatalogue(c3);
+        _repository.AddCatalogue(c1);
+        _repository.AddCatalogue(c2);
+        _repository.AddCatalogue(c3);
 
         // Act
 
         // Assert
-        Assert.AreEqual(c1, _list.SearchCatalogue(c1.Title));
-        Assert.AreEqual(c2, _list.SearchCatalogue(c2.Title));
-        Assert.AreEqual(c3, _list.SearchCatalogue(c3.Title));
+        Assert.AreEqual(c1, _repository.SearchCatalogue(c1.Title));
+        Assert.AreEqual(c2, _repository.SearchCatalogue(c2.Title));
+        Assert.AreEqual(c3, _repository.SearchCatalogue(c3.Title));
 
     }
     
@@ -106,17 +106,17 @@ public class CatalogueListTest
     {
         // Arrange
         
-        _list.AddCatalogue(_catalogue);
+        _repository.AddCatalogue(_catalogue);
 
         // Act
         // Assert
-        Assert.IsNull(_list.SearchCatalogue("noExisteEsteTitulo"));
+        Assert.IsNull(_repository.SearchCatalogue("noExisteEsteTitulo"));
     }
     
     [TestMethod]
     public void SearchCatalogue_WhenListIsEmpty_ShouldReturnNull()
     {
-        Assert.IsNull(_list.SearchCatalogue("EsteTituloNoExiste"));
+        Assert.IsNull(_repository.SearchCatalogue("EsteTituloNoExiste"));
     }
     
     [TestMethod]
@@ -129,16 +129,16 @@ public class CatalogueListTest
         Catalogue c2 = new Catalogue("titulo2", "desc");
         Catalogue c3 = new Catalogue("titulo3", "desc");
 
-        _list.AddCatalogue(c1);
-        _list.AddCatalogue(c2);
-        _list.AddCatalogue(c3);
+        _repository.AddCatalogue(c1);
+        _repository.AddCatalogue(c2);
+        _repository.AddCatalogue(c3);
 
         // Act
-        _list.DeleteCatalogue(c1.Title);
+        _repository.DeleteCatalogue(c1.Title);
 
         // Assert
-        Assert.AreNotEqual(c1, _list.SearchCatalogue(c1.Title));
-        Assert.AreEqual(2, _list.Catalogues.Count);
+        Assert.AreNotEqual(c1, _repository.SearchCatalogue(c1.Title));
+        Assert.AreEqual(2, _repository.GetCatalogues().Count);
     }
     
     [TestMethod]
@@ -151,12 +151,12 @@ public class CatalogueListTest
         Catalogue c2 = new Catalogue("titulo2", "desc");
         Catalogue c3 = new Catalogue("titulo3", "desc");
 
-        _list.AddCatalogue(c1);
-        _list.AddCatalogue(c2);
-        _list.AddCatalogue(c3);
+        _repository.AddCatalogue(c1);
+        _repository.AddCatalogue(c2);
+        _repository.AddCatalogue(c3);
 
         // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.DeleteCatalogue("EsteTituloNoExiste"));
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => _repository.DeleteCatalogue("EsteTituloNoExiste"));
 
         // Assert
         Assert.AreEqual("No catalogue exists with that title.", ex.Message);
@@ -167,22 +167,22 @@ public class CatalogueListTest
     {
         Catalogue c1 = new Catalogue("t1", "d1");
         Catalogue c2 = new Catalogue("t2", "d2");
-        _list.AddCatalogue(c1);
-        _list.AddCatalogue(c2);
+        _repository.AddCatalogue(c1);
+        _repository.AddCatalogue(c2);
 
-        _list.DeleteCatalogue(c1.Title);
-        _list.DeleteCatalogue(c2.Title);
+        _repository.DeleteCatalogue(c1.Title);
+        _repository.DeleteCatalogue(c2.Title);
 
-        Assert.AreEqual(0, _list.Catalogues.Count);
+        Assert.AreEqual(0, _repository.GetCatalogues().Count);
     }
     [TestMethod]
     public void SearchCatalogue_ShouldEagerLoadRelatedCollections()
     {
         // Arrange
         
-        _list.AddCatalogue(_catalogue); 
+        _repository.AddCatalogue(_catalogue); 
         
-        var trackedCatalogue = _list.SearchCatalogue("t");
+        var trackedCatalogue = _repository.SearchCatalogue("t");
     
        
         var item = new Item("itemA", "desc", trackedCatalogue, 10.0, 5); 
@@ -190,7 +190,7 @@ public class CatalogueListTest
         _sqlContext.SaveChanges();
     
         // Act
-        var result = _list.SearchCatalogue("t");
+        var result = _repository.SearchCatalogue("t");
 
         // Assert
         Assert.IsNotNull(result);
@@ -204,20 +204,20 @@ public class CatalogueListTest
     public void UpdateCatalogue_WhenCatalogueExists_ShouldUpdateDescription()
     {
         // Arrange
-        _list.AddCatalogue(_catalogue);
+        _repository.AddCatalogue(_catalogue);
 
         string newDescription = "Descripción nueva.";
         _catalogue.Description = newDescription;
 
         // Act
-        _list.UpdateCatalogue(_catalogue);
+        _repository.UpdateCatalogue(_catalogue);
 
         // Assert
        
-       Catalogue updated = _list.SearchCatalogue("t");
+       Catalogue updated = _repository.SearchCatalogue("t");
        
         Assert.AreEqual(newDescription, updated.Description);
-        Assert.AreEqual(1, _list.Catalogues.Count); 
+        Assert.AreEqual(1, _repository.GetCatalogues().Count); 
     }
     
     [TestMethod]
@@ -225,7 +225,7 @@ public class CatalogueListTest
     {
         // Arrange
         // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.UpdateCatalogue(null));
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => _repository.UpdateCatalogue(null));
 
         // Assert
         Assert.AreEqual("Catalogue cant be null.", ex.Message);

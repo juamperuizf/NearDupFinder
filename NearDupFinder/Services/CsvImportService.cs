@@ -8,10 +8,10 @@ namespace Services;
 
 public class CsvImportService
 {
-    private readonly CatalogueList _catalogueRepo;
+    private readonly CatalogueRepository _catalogueRepo;
     private int _nextInternalId;
 
-    public CsvImportService(CatalogueList catalogueRepo)
+    public CsvImportService(CatalogueRepository catalogueRepo)
     {
         _catalogueRepo = catalogueRepo;
         _nextInternalId = _catalogueRepo.GetNextInternalId();
@@ -40,7 +40,7 @@ public class CsvImportService
         if (records.Count > 15)
             throw new InvalidOperationException("Maximum of 15 items allowed per import.");
 
-        var existingIds = new HashSet<int>(_catalogueRepo.Catalogues.SelectMany(c => c.Items).Select(i => i.Id));
+        var existingIds = new HashSet<int>(_catalogueRepo.GetCatalogues().SelectMany(c => c.Items).Select(i => i.Id));
 
         foreach (var row in records)
         {
@@ -58,7 +58,7 @@ public class CsvImportService
             existingIds.Add(id);
 
         
-            var catalogue = _catalogueRepo.Catalogues
+            var catalogue = _catalogueRepo.GetCatalogues()
             .FirstOrDefault(c => c.Title.Equals(row.Catalogue, StringComparison.OrdinalIgnoreCase));
 
             if (catalogue == null)

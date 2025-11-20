@@ -6,7 +6,6 @@ using Services.DTOs;
 using Repository.Interfaces;
 using Repository.SqlRepository;
 using Services.Audit;
-using UserRepository = Repository.UserRepository;
 
 namespace Services.Tests
 {
@@ -22,9 +21,11 @@ namespace Services.Tests
         private HashSet<string> _adminR;
         private HashSet<string> _supervisorR;
         private HashSet<string> _adminSupervisorR;
+        private User _user;
         private User _user1;
         private User _user2;
         private User _user3;
+        private User _user4;
 
         [TestInitialize]
         public void Setup()
@@ -36,18 +37,19 @@ namespace Services.Tests
             _sqlContext.Database.EnsureDeleted();
             var auditLogRepo = new AuditLogRepository(_sqlContext);
             _auditService = new AuditService(auditLogRepo);
-            _repo = new Repository.SqlRepository.UserRepository(_sqlContext);
+            _repo = new UserRepository(_sqlContext);
             _service = new UserService(_repo, _auditService);
             DateTime BirthDate = new DateTime(2004, 1, 1);
             _adminR = new HashSet<string> { UserRoles.Admin };
             _supervisorR = new HashSet<string> { UserRoles.Supervisor };
             _adminSupervisorR = new HashSet<string> { UserRoles.Admin, UserRoles.Supervisor };
-            User user = new User("Jane", "Smith", "jane@mail.com", BirthDate , "Passs456.", _adminR);
-            _service.AddUser(user);
-            _dto = UserDto.ToDto(user);
+            _user = new User("Jane", "Smith", "jane@mail.com", BirthDate , "Passs456.", _adminR);
+            _service.AddUser(_user);
+            _dto = UserDto.ToDto(_user);
             _user1 = new User("Jane", "Smith", "otra1@mail.com", BirthDate , "Passs456.", _adminR);
             _user2 = new User("Jane", "Smith", "otra2@mail.com", BirthDate , "Passs456.", _adminR);
             _user3 = new User("Jane", "Smith", "otra3@mail.com", BirthDate , "Passs456.", _adminR);
+            _user4 = new User("Jane", "Smith", "otra3@mail.com", BirthDate , "Passs456.", _supervisorR);
         }
 
         [TestMethod]
@@ -481,18 +483,12 @@ namespace Services.Tests
         [TestMethod]
         public void DeleteUser_WhenIsLastUser_ShouldThrowException()
         {
-            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", _adminR);
-            _service.AddUser(admin);
+           
                 // Arrange
-                var repo = new UserRepository();
-                var service = new UserService(repo, _auditService);
-
-                var user = new User("Admin", "Admin", "admin@mail.com", new DateTime(1990, 1, 1), "Pass.123", _adminSupervisorR);
-                repo.AddUser(user);
 
                 // Act
                 Exception ex = Assert.ThrowsException<InvalidOperationException>(
-                    () => service.DeleteUser(user.Email,admin.Email)
+                    () => _service.DeleteUser(_user.Email,_user.Email)
                 );
 
                 // Assert
@@ -503,18 +499,12 @@ namespace Services.Tests
         public void DeleteUser_WhenIsLastAdmin_ShouldThrowException()
         {
             // Arrange
-            var repo = new UserRepository();
-            var service = new UserService(repo, _auditService);
-
-
-            var admin = new User("Admin", "Admin", "admin@mail.com", new DateTime(1990, 1, 1), "Pass.123", _adminSupervisorR);
-            var supervisor = new User("Sup", "Sup", "sup@mail.com", new DateTime(1995, 5, 5), "Pass.123", _supervisorR);
-            repo.AddUser(admin);
-            repo.AddUser(supervisor);
+            
+            _repo.AddUser(_user4);
 
             // Act
             Exception ex = Assert.ThrowsException<InvalidOperationException>(
-                () => service.DeleteUser(admin.Email,admin.Email)
+                () => _service.DeleteUser(_user.Email,_user.Email)
             );
 
             // Assert
@@ -525,46 +515,32 @@ namespace Services.Tests
         public void DeleteUser_WhenMultipleAdmins_ShouldDeleteSuccessfully()
         {
             // Arrange
-            var repo = new UserRepository();
-            var service = new UserService(repo, _auditService);
-
-
-            var admin1 = new User("Admin", "Admin", "a1@mail.com", new DateTime(1990, 1, 1), "Pass.123", _adminSupervisorR);
-            var admin2 = new User("Admin", "Admin", "a2@mail.com", new DateTime(1992, 1, 1), "Pass.123", _adminSupervisorR);
-            repo.AddUser(admin1);
-            repo.AddUser(admin2);
+            
+            _repo.AddUser(_user1);
 
             // Act
-            service.DeleteUser(admin1.Email,admin2.Email);
+            _service.DeleteUser(_user.Email,_user1.Email);
 
             // Assert
-            var remaining = service.GetAll().ToList();
+            var remaining = _service.GetAll().ToList();
             Assert.AreEqual(1, remaining.Count);
-            Assert.AreEqual(admin2.Email, remaining[0].Email);
+            Assert.AreEqual(_user1.Email, remaining[0].Email);
         }
 
         [TestMethod]
         public void DeleteUser_WhenSupervisorAndAdminExist_ShouldDeleteSupervisor()
         {
-            User admin = new User("Jane", "Smith", "admin@mail.com", new DateTime(2004, 1, 1), "Passs456.", _adminR);
-            _service.AddUser(admin);
+           
             // Arrange
-            var repo = new UserRepository();
-            var service = new UserService(repo, _auditService);
-
-
-            var admin1 = new User("Admin", "Admin", "admin@mail.com", new DateTime(1990, 1, 1), "Pass.123", _adminSupervisorR);
-            var supervisor = new User("Sup", "Sup", "sup@mail.com", new DateTime(1995, 5, 5), "Pass.123", _supervisorR);
-            repo.AddUser(admin1);
-            repo.AddUser(supervisor);
+            _repo.AddUser(_user4);
 
             // Act
-            service.DeleteUser(supervisor.Email,admin.Email);
+            _service.DeleteUser(_user4.Email,_user.Email);
 
             // Assert
-            var remaining = service.GetAll().ToList();
+            var remaining = _service.GetAll().ToList();
             Assert.AreEqual(1, remaining.Count);
-            Assert.AreEqual(admin.Email, remaining[0].Email);
+            Assert.AreEqual(_user.Email, remaining[0].Email);
         }
         
         [TestMethod]

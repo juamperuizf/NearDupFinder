@@ -89,7 +89,7 @@ namespace ServicesTests
 
             var ex = Assert.ThrowsException<ArgumentException>(() => _service.CreateCatalogue(dto));
 
-            Assert.AreEqual(ex.Message, "GetCatalogues() cant be empty.");
+            Assert.AreEqual(ex.Message, "Title cant be empty.");
             Assert.AreEqual(1, _repo.GetCatalogues().Count);
         }
 

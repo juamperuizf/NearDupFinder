@@ -15,12 +15,10 @@ public class UserRepository : IUserRepository
 
     public List<User> GetUsers()
     {
-        
         return _context.Users
             .Include(u => u.Notifications)
             .ToList();
     }
-
 
     public void AddUser(User u)
     {
@@ -38,7 +36,6 @@ public class UserRepository : IUserRepository
             .Include(u => u.Notifications)
             .FirstOrDefault(u => u.Email == email);
     }
-
 
     public void DeleteUser(User user)
     {

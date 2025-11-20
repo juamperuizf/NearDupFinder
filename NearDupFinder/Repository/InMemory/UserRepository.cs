@@ -2,7 +2,7 @@ namespace Repository;
 using Repository.Interfaces;
 using Domain;
 
-public class UserRepository : IUserRepository
+public class UserRepositoryInMemory : IUserRepository
 {
     private List<User> _users;
 
@@ -41,7 +41,7 @@ public class UserRepository : IUserRepository
         throw new NotImplementedException();
     }
     
-    public UserRepository()
+    public UserRepositoryInMemory()
     {
         
     }

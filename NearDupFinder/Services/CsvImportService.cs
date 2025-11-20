@@ -8,10 +8,10 @@ namespace Services;
 
 public class CsvImportService
 {
-    private readonly CatalogueRepository _catalogueRepo;
+    private readonly CatalogueRepositoryInMemory _catalogueRepo;
     private int _nextInternalId;
 
-    public CsvImportService(CatalogueRepository catalogueRepo)
+    public CsvImportService(CatalogueRepositoryInMemory catalogueRepo)
     {
         _catalogueRepo = catalogueRepo;
         _nextInternalId = _catalogueRepo.GetNextInternalId();

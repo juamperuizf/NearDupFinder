@@ -2,7 +2,7 @@ namespace Repository;
 using Repository.Interfaces;
 using Domain;
 
-public class CatalogueRepository : ICatalogueRepository
+public class CatalogueRepositoryInMemory : ICatalogueRepository
 {
     private List<Catalogue> _catalogues;
 
@@ -57,7 +57,7 @@ public class CatalogueRepository : ICatalogueRepository
         _catalogues.Remove(catalogue);
     }
 
-    public CatalogueRepository() { }
+    public CatalogueRepositoryInMemory() { }
 
     public int GetNextInternalId()
     {

@@ -8,13 +8,13 @@ namespace ServicesTests
     [TestClass]
     public class CsvImportServiceTests
     {
-        private CatalogueRepository _repo;
+        private CatalogueRepositoryInMemory _repo;
         private CsvImportService _service;
 
         [TestInitialize]
         public void Setup()
         {
-            _repo = new CatalogueRepository();
+            _repo = new CatalogueRepositoryInMemory();
             _service = new CsvImportService(_repo);
         }
 

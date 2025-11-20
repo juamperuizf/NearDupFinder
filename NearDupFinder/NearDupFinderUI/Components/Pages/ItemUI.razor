@@ -5,7 +5,7 @@
 
 
 @inject NavigationManager Navigation
-@inject CatalogueServices CatalogueServicesInjected
+@inject CatalogueService CatalogueServiceInjected
 @inject SessionLogic SessionLogic
 
 <RoleGuard RequireSupervisor="true">
@@ -101,7 +101,7 @@
     {
         try
         {
-            catalogues = CatalogueServicesInjected.GetAllCatalogues();
+            catalogues = CatalogueServiceInjected.GetAllCatalogues();
         }
         catch (Exception ex)
         {
@@ -141,7 +141,7 @@
     {
         try{
             string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
-            CatalogueServicesInjected.CreateItem(_item, currentUserEmail);
+            CatalogueServiceInjected.CreateItem(_item, currentUserEmail);
             Navigation.NavigateTo("/ItemList");
         }
         catch (ArgumentException e)

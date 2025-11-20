@@ -5,7 +5,7 @@
 
 
 @inject NavigationManager Navigation
-@inject CatalogueServices CatalogueServicesInjected
+@inject CatalogueService CatalogueServiceInjected
 @inject SessionLogic SessionLogic
 
 <RoleGuard RequireSupervisor="true">
@@ -89,7 +89,7 @@
                             <span>No Image</span>
                         }
                     </td>
-                    <td>@CatalogueServicesInjected.ItemDtoState(i.Id, i.CatalogueTitle)</td>
+                    <td>@CatalogueServiceInjected.ItemDtoState(i.Id, i.CatalogueTitle)</td>
                     <td>
                         <button class="btn btn-sm btn-primary me-1" @onclick="() => EditItem(i.Id)">
                             Edit
@@ -126,7 +126,7 @@
     
     private void LoadItems()
     {
-        _items = CatalogueServicesInjected.GetAllItemsFromAllCatalogues();
+        _items = CatalogueServiceInjected.GetAllItemsFromAllCatalogues();
 
 
         _categories = _items
@@ -142,7 +142,7 @@
     
     private void ApplyFilters()
     {
-        _filteredItems = CatalogueServicesInjected.FilterItems(_searchText, _selectedCategory);
+        _filteredItems = CatalogueServiceInjected.FilterItems(_searchText, _selectedCategory);
     }
 
     private void CreateItem()
@@ -155,7 +155,7 @@
         try
         {
             string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
-            CatalogueServicesInjected.DeleteItem(id, catalogue, currentUserEmail);
+            CatalogueServiceInjected.DeleteItem(id, catalogue, currentUserEmail);
             LoadItems();
             ApplyFilters(); 
         }

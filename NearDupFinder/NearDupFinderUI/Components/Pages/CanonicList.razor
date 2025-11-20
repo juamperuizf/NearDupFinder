@@ -4,7 +4,7 @@
 @using Services
 @using Services.DTOs
 
-@inject CatalogueServices CatalogueServicesInjected
+@inject CatalogueService CatalogueServiceInjected
 @inject NavigationManager Navigation
 @inject SessionLogic SessionLogic
 
@@ -147,13 +147,13 @@
 
         private void LoadCatalogues()
         {
-            _catalogues = CatalogueServicesInjected.GetAllCatalogues();
+            _catalogues = CatalogueServiceInjected.GetAllCatalogues();
         }
 
         private void LoadClusters()
         {
             if (!string.IsNullOrEmpty(_selectedCatalogue))
-                _clusters = CatalogueServicesInjected.GetAllClusterDto(_selectedCatalogue);
+                _clusters = CatalogueServiceInjected.GetAllClusterDto(_selectedCatalogue);
             else
                 _clusters.Clear();
         }
@@ -183,7 +183,7 @@
                 }
                 if (_selectedItemToReserve != null && _quantityToReserve > 0)
                 {
-                    CatalogueServicesInjected.ReserveItem(_selectedItemToReserve.Id, _quantityToReserve, _selectedCatalogue);
+                    CatalogueServiceInjected.ReserveItem(_selectedItemToReserve.Id, _quantityToReserve, _selectedCatalogue);
                     CloseReserveModal();
                     LoadClusters();
                 }

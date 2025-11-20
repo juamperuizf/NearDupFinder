@@ -6,13 +6,13 @@ using Services.DTOs;
 
 namespace Services;
 
-public class CatalogueServices
+public class CatalogueService
 {
     private readonly ICatalogueRepository _repository;
     private readonly AuditService _auditService;
     private readonly IUserRepository _userRepository;
 
-    public CatalogueServices(ICatalogueRepository repository, IUserRepository userRepository, AuditService auditService)
+    public CatalogueService(ICatalogueRepository repository, IUserRepository userRepository, AuditService auditService)
     {
         _repository = repository;
         _userRepository = userRepository;

@@ -34,7 +34,7 @@ builder.Services.AddScoped<AuditService>();
 
 
 builder.Services.AddScoped<ICatalogueRepository, CatalogueRepository>();
-builder.Services.AddScoped<CatalogueServices>();
+builder.Services.AddScoped<CatalogueService>();
 
 //COMENTADO TEMPORALMENTE
 //builder.Services.AddSingleton<CsvImportService>();

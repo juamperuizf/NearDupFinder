@@ -1,7 +1,7 @@
 @page "/compare/{CatalogueTitle}/{IdA:int}/{IdB:int}"
 @using Services
 @using Services.DTOs
-@inject CatalogueServices CatalogueServices
+@inject CatalogueService CatalogueService
 @inject NavigationManager NavigationManager
 
 <h3>Compare Items</h3>
@@ -62,9 +62,9 @@ else
 
     private void LoadPairInfo()
     {
-       var catDto = CatalogueServices.SearchCatalogueDto(CatalogueTitle);
+       var catDto = CatalogueService.SearchCatalogueDto(CatalogueTitle);
        if (catDto != null)  
-           _pairInfo = CatalogueServices.GetPairInfo(catDto, IdA, IdB);
+           _pairInfo = CatalogueService.GetPairInfo(catDto, IdA, IdB);
     }
     
     private MarkupString RenderHighlightedTokens(List<string> tokens, List<string> shared)

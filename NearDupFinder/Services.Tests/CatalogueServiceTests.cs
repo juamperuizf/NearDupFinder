@@ -15,13 +15,13 @@ namespace ServicesTests
     
 
     [TestClass]
-    public class CatalogueServicesTests
+    public class CatalogueServiceTests
     {
 
 
         private ICatalogueRepository _repo;
         private IUserRepository _userRepository;
-        private CatalogueServices _service;
+        private CatalogueService _service;
         private Catalogue _catalogue;
         private ItemDto _dto;
         private AuditService _auditService;
@@ -57,7 +57,7 @@ namespace ServicesTests
             _repo = new CatalogueRepository(catalogueContext);
             _userRepository = new UserRepository(catalogueContext); 
             
-            _service = new CatalogueServices(_repo, _userRepository, _auditService);
+            _service = new CatalogueService(_repo, _userRepository, _auditService);
             
             _catalogue = new Catalogue("_title", "descrip");
             _repo.AddCatalogue(_catalogue); 

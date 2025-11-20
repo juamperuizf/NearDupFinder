@@ -170,21 +170,10 @@ public class Cluster
 
         foreach (var item in itemsByLowestStock)
         {
+            remainingQuantity = item.ReserveItem(remainingQuantity);
             if (remainingQuantity <= 0)
             {
                 break;
-            }
-
-            if (item.Stock >= remainingQuantity)
-            {
-                item.Stock -= remainingQuantity;
-                remainingQuantity = 0;
-                break;
-            }
-            else
-            {
-                remainingQuantity -= item.Stock;
-                item.Stock = 0;
             }
         }
 

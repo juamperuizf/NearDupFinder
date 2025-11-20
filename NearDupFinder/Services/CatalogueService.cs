@@ -88,7 +88,6 @@ public class CatalogueService
         DateTimeOffset startDet = DateTimeOffset.UtcNow;
         Item result = catalogue.CreateItem(dto.Title, dto.Description, catalogue, dto.Price, dto.Stock,
             dto.Brand, dto.Model, dto.Category, dto.ImageBase64);
-        //result.CreatedBy = creator;
         
         _repository.UpdateCatalogue(catalogue);
         catalogue.DetectPossibleDuplicates(result);

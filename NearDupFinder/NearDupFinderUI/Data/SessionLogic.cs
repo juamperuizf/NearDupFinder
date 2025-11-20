@@ -8,7 +8,6 @@ namespace NearDupFinderUI.Data
         private readonly ProtectedSessionStorage _sessionStorage;
         private const string CURRENT_USER_KEY = "currentUserEmail";
 
-
         public SessionLogic(ProtectedSessionStorage sessionStorage)
         {
             _sessionStorage = sessionStorage;
@@ -19,13 +18,11 @@ namespace NearDupFinderUI.Data
                 var result = await _sessionStorage.GetAsync<string>(CURRENT_USER_KEY);
                 return result.Success ? result.Value : null;
         }
-
-
+        
         public async Task SetCurrentUserAsync(string email)
         {
                 await _sessionStorage.SetAsync(CURRENT_USER_KEY, email);
         }
-
 
         public async Task LogoutAsync()
         {

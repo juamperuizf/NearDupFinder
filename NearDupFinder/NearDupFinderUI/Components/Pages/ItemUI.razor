@@ -152,16 +152,14 @@
         catch (Exception e)
         {
             _alertVisible = true;
-            _alertMessage = "An unenxpected error occurred. Please try again.";
+            _alertMessage = "An unexpected error occurred. Please try again.";
         }
-       
     }
 
     public void OnCancel()
     {
         Navigation.NavigateTo("/ItemList");
     }
-
     
     private void ToggleAlertVisibility()
     {

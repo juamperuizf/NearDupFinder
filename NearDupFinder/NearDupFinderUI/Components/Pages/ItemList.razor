@@ -24,8 +24,7 @@
             <label class="form-label">Search</label>
             <input class="form-control" @bind="_searchText" placeholder="Title or description..." />
         </div>
-
-
+        
         <div>
             <label class="form-label">Categoría</label>
             <select class="form-select" @bind="_selectedCategory">
@@ -37,14 +36,12 @@
             </select>
         </div>
 
-
         <button class="btn btn-primary" @onclick="ApplyFilters">Search</button>
         <button type="button" class="btn btn-success" @onclick="CreateItem">
             Create
         </button>
     </div>
-
-
+    
     @if (_filteredItems.Count == 0)
     {
         <p>No items found.</p>
@@ -105,8 +102,7 @@
             }
             </tbody>
         </table>
-
-
+        
         <button class="btn btn-secondary mt-2" @onclick="GoBack">Back to Home</button>
     }
 
@@ -123,13 +119,11 @@
     private bool _alertVisible;
     private string _alertMessage = "";
 
-
     protected override void OnInitialized()
     {
         LoadItems();
     }
-
-
+    
     private void LoadItems()
     {
         _items = CatalogueServicesInjected.GetAllItemsFromAllCatalogues();

@@ -87,8 +87,6 @@ public record RoleBadge(string Name, string CssClass);
         users = UserServiceInjected.GetAllUserDto();
     }
 
-    
-
     private List<RoleBadge> GetUserBadges(UserDto user)
     {
         var badges = new List<RoleBadge>();

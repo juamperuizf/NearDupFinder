@@ -48,20 +48,15 @@
     protected override async Task OnInitializedAsync()
     {
         await Auth.InitializeAsync();
-
         if (!Auth.IsLogged) return;
-
         string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
-
         notifications = UserService.GetNotificationsForUser(currentUserEmail);
     }
 
     private void MarkAsRead(int id)
     {
         var email = Auth._currentUser!.Email;
-
         UserService.MarkNotificationAsRead(id, email);
-
         notifications!.First(n => n.Id == id).IsRead = true;
     }
 }

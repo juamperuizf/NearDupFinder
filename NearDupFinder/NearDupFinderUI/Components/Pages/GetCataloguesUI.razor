@@ -72,7 +72,6 @@ else
 
     protected override void OnInitialized() => LoadCatalogues();
 
-
     private void LoadCatalogues()
     {
         _filteredCatalogues = CatalogueService.GetAllCatalogues();
@@ -93,8 +92,7 @@ else
     {
         Navigation.NavigateTo($"/UpdateCatalogue/{Uri.EscapeDataString(title)}");
     }
-
-
+    
     private void DeleteCatalogue(CatalogueDto dto)
     {
         try

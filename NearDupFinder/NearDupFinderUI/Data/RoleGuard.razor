@@ -2,7 +2,6 @@
 @inject AuthService AuthService
 @inject NavigationManager Navigation
 
-
 @if (!_checked)
 {
     <p>Loading...</p>
@@ -16,17 +15,14 @@ else
     <p class="text-danger">You do not have access to this page.</p>
 }
 
-
 @code {
     [Parameter] public bool RequireAdmin { get; set; }
     [Parameter] public bool RequireSupervisor { get; set; }
     [Parameter] public bool RequireOperator { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
-
-
+    
     private bool _hasAccess;
     private bool _checked;
-
 
     protected override async Task OnInitializedAsync()
     {

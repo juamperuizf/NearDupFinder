@@ -86,7 +86,6 @@
 
     public async Task OnSubmit()
     {
-        
         try
         {
             if (!_user.IsAdmin && !_user.IsSupervisor && !_user.IsOperator)
@@ -95,7 +94,6 @@
                 _alertMessage = "You must select at least one role.";
                 return;
             }
-            
             string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
             UserServiceInjected.CreateUser(_user, _password, currentUserEmail);
             Navigation.NavigateTo("/UserList");
@@ -111,9 +109,8 @@
             _alertMessage = "An unenxpected error occurred. Please try again.";
             Console.WriteLine(e);
         }
-       
     }
-
+    
     public void OnCancel()
     {
         Navigation.NavigateTo("/UserList");

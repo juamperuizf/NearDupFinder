@@ -190,10 +190,6 @@ public class Item
 
     public int ReserveItem(int remainingQuantity)
     {
-        if (remainingQuantity <= 0)
-        {
-        }
-
         if (Stock >= remainingQuantity)
         {
             Stock -= remainingQuantity;

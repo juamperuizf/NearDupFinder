@@ -2,19 +2,17 @@ using System.Globalization;
 using CsvHelper;
 using CsvHelper.Configuration;
 using Domain;
-using Repository;
+using Repository.Interfaces;
 
 namespace Services;
 
 public class CsvImportService
 {
-    private readonly CatalogueList _catalogueRepo;
-    private int _nextInternalId;
+    private readonly ICatalogueList _catalogueRepo;
 
-    public CsvImportService(CatalogueList catalogueRepo)
+    public CsvImportService(ICatalogueList catalogueRepo)
     {
         _catalogueRepo = catalogueRepo;
-        _nextInternalId = _catalogueRepo.GetNextInternalId();
     }
 
     public async Task<List<Item>> ImportAsync(Stream csvStream)
@@ -22,7 +20,6 @@ public class CsvImportService
         var results = new List<Item>();
 
         using var reader = new StreamReader(csvStream);
-        
         using var csv = new CsvReader(reader, new CsvConfiguration(CultureInfo.InvariantCulture)
         {
             HasHeaderRecord = true,
@@ -33,47 +30,43 @@ public class CsvImportService
         var records = new List<CsvItemRow>();
 
         await foreach (var record in csv.GetRecordsAsync<CsvItemRow>())
-        {
             records.Add(record);
-        }
-        
+
         if (records.Count > 15)
             throw new InvalidOperationException("Maximum of 15 items allowed per import.");
 
-        var existingIds = new HashSet<int>(_catalogueRepo.Catalogues.SelectMany(c => c.Items).Select(i => i.Id));
+        // obtener catálogos + items
+        var existingIds = _catalogueRepo
+            .GetAllCatalogues()
+            .SelectMany(c => c.Items)
+            .Select(i => i.Id)
+            .ToHashSet();
 
         foreach (var row in records)
         {
             ValidateRow(row);
 
-            int id;
-            if (string.IsNullOrWhiteSpace(row.ID))
-                id = _nextInternalId++;
-            else if (!int.TryParse(row.ID, out id))
+            // ⚠️ Id del item se IGNORA, EF lo genera
+            if (!string.IsNullOrWhiteSpace(row.ID) && !int.TryParse(row.ID, out _))
                 throw new FormatException($"Invalid ID format: {row.ID}");
 
-            if (existingIds.Contains(id))
-                throw new InvalidOperationException($"Duplicate ID detected: {id}");
+            // buscar catálogo
+            var catalogue = _catalogueRepo.SearchCatalogue(row.Catalogue.Trim());
 
-            existingIds.Add(id);
-
-        
-            var catalogue = _catalogueRepo.Catalogues
-            .FirstOrDefault(c => c.Title.Equals(row.Catalogue, StringComparison.OrdinalIgnoreCase));
-
+            // si no existe → crearlo
             if (catalogue == null)
             {
                 catalogue = new Catalogue
                 {
                     Title = row.Catalogue.Trim()
                 };
+
                 _catalogueRepo.AddCatalogue(catalogue);
             }
 
-        
+            // crear item sin Id manual: ef se encarga de asignar automaticamente los id's
             var item = new Item
             {
-                Id = id,
                 Title = row.Title.Trim(),
                 Brand = row.Brand?.Trim(),
                 Model = row.Model?.Trim(),
@@ -82,7 +75,8 @@ public class CsvImportService
                 Catalogue = catalogue
             };
 
-            catalogue.Items.Add(item);
+            _catalogueRepo.AddItemToCatalogue(catalogue, item);
+
             results.Add(item);
         }
 
@@ -98,7 +92,6 @@ public class CsvImportService
         if (string.IsNullOrWhiteSpace(row.Catalogue))
             throw new InvalidOperationException("Field 'Catalogue' is required.");
     }
-
 
     public class CsvItemRow
     {

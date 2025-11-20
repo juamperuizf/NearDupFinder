@@ -14,8 +14,6 @@ public class CatalogueList : ICatalogueList
 
     public void AddCatalogue(Catalogue c)
     {
-
-
         if (c == null)
         {
             throw new ArgumentException("El catalogue no puede ser nulo");
@@ -73,5 +71,20 @@ public class CatalogueList : ICatalogueList
     public void UpdateCatalogue(Catalogue catalogue)
     {
         throw new NotImplementedException();
+    }
+    
+    public void DeleteCatalogue(Catalogue catalogue)
+    {
+        _catalogues.Remove(catalogue);
+    }
+    
+    public List<Catalogue> GetAllCatalogues()
+    {
+        return _catalogues;
+    }
+
+    public void AddItemToCatalogue(Catalogue catalogue, Item item)
+    {
+        catalogue.Items.Add(item);
     }
 }

@@ -2,63 +2,84 @@ using Domain;
 using Microsoft.EntityFrameworkCore;
 using Repository.Interfaces;
 
-namespace Repository.SqlRepository;
+namespace Repository;
 
 public class CatalogueRepository : ICatalogueList
 {
-    private SqlContext _context;
-    
+    private readonly SqlContext _context;
+
     public CatalogueRepository(SqlContext context)
     {
         _context = context;
     }
 
-    public List<Catalogue> Catalogues => _context.Catalogues
-        .AsSplitQuery()
-        .Include(c => c.Items) 
-        .Include(c => c.Clusters) 
-        .Include(c => c.Pairs) 
-        .ToList();
-    public void AddCatalogue(Catalogue c)
+    // =============================================
+    // 1) Obtener todos los catálogos con sus items
+    // =============================================
+    public List<Catalogue> GetAllCatalogues()
     {
-        if (c == null) throw new ArgumentException("Catalogue cant be null.");
-        if (_context.Catalogues.Any(cat => cat.Title == c.Title))
-            throw new ArgumentException("Catalogue already exists in the database.");
-        
-        _context.Catalogues.Add(c);
-        _context.SaveChanges();
+        return _context.Catalogues
+            .Include(c => c.Items)
+            .ToList();
     }
-    
+
+    // =============================================
+    // 2) Buscar catálogo por título
+    // =============================================
     public Catalogue? SearchCatalogue(string title)
     {
         return _context.Catalogues
-            .AsSplitQuery()
             .Include(c => c.Items)
-            .Include(c => c.Clusters)
-            .ThenInclude(cl => cl.ClusterItems)
-            .ThenInclude(ci => ci.Item)
-            .Include(c => c.Pairs)
-            .FirstOrDefault(c => c.Title == title);
+            .FirstOrDefault(c => c.Title.ToLower() == title.ToLower());
     }
 
-    public void DeleteCatalogue(string title)
+    // =============================================
+    // 3) Crear catálogo nuevo
+    // =============================================
+    public void AddCatalogue(Catalogue catalogue)
     {
-        var catalogue = SearchCatalogue(title);
-        if (catalogue == null)
-            throw new ArgumentException("No catalogue exists with that title.");
-        
+        _context.Catalogues.Add(catalogue);
+        _context.SaveChanges();
+    }
+
+    // =============================================
+    // 4) Guardar item dentro de catálogo
+    // =============================================
+    public void AddItemToCatalogue(Catalogue catalogue, Item item)
+    {
+        // Asociar explícitamente para evitar problemas con EF
+        item.CatalogueId = catalogue.Id;
+        _context.Items.Add(item);
+
+        _context.SaveChanges();
+    }
+
+    // =============================================
+    // 5) Obtener siguiente ID interno (en DB)
+    // =============================================
+    public int GetNextInternalId()
+    {
+        if (!_context.Items.Any())
+            return 1;
+
+        return _context.Items.Max(i => i.Id) + 1;
+    }
+
+    // =============================================
+    // 6) Actualizar catálogo
+    // =============================================
+    public void UpdateCatalogue(Catalogue catalogue)
+    {
+        _context.Catalogues.Update(catalogue);
+        _context.SaveChanges();
+    }
+
+    // =============================================
+    // 7) Eliminar catálogo completo
+    // =============================================
+    public void DeleteCatalogue(Catalogue catalogue)
+    {
         _context.Catalogues.Remove(catalogue);
         _context.SaveChanges();
-        _context.ChangeTracker.Clear();
     }
-    
-    public void UpdateCatalogue(Catalogue c)
-    {
-        if (c == null) throw new ArgumentException("Catalogue cant be null.");
-        _context.SaveChanges();
-
-    }
-    
-    
 }
-

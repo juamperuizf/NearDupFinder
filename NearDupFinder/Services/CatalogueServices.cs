@@ -46,12 +46,12 @@ public class CatalogueServices
         var catalogue = GetCatalogueByTitle(dto.Title)
                         ?? throw new NullReferenceException("Catalogue does not exist.");
         //catalogue.DeleteCatalogueRelations();
-        _repository.DeleteCatalogue(catalogue.Title);
+        _repository.DeleteCatalogue(catalogue);
     }
 
     public List<CatalogueDto> GetAllCatalogues()
     {
-        return _repository.Catalogues
+        return _repository.GetAllCatalogues()
             .Select(CatalogueDto.ToDto)
             .ToList();
     }
@@ -72,7 +72,7 @@ public class CatalogueServices
 
         var normalizedSearch = Normalize(searchText);
 
-        return _repository.Catalogues
+        return _repository.GetAllCatalogues()
             .Select(CatalogueDto.ToDto)
             .Where(c =>
                 Normalize(c.Title).Contains(normalizedSearch) ||
@@ -165,7 +165,7 @@ public class CatalogueServices
 
     public List<ItemDto> GetAllItemsFromAllCatalogues()
     {
-        var allItems = _repository.Catalogues.SelectMany(c => c.Items).ToList();
+        var allItems = _repository.GetAllCatalogues().SelectMany(c => c.Items).ToList();
         return ItemDto.GetAllItemDto(allItems);
     }
 
@@ -188,7 +188,7 @@ public class CatalogueServices
     public ItemDto SearchItem(int id)
     {
         return ItemDto.ToDto(_repository
-            .Catalogues
+            .GetAllCatalogues()
             .SelectMany(c => c.Items)
             .FirstOrDefault(item => item.Id == id));
     }

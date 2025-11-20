@@ -36,7 +36,7 @@ public class CatalogueListTest
 
         // Assert
         Assert.IsNotNull(_list);
-        CollectionAssert.AreEquivalent(_list.Catalogues, new List<Catalogue>());
+        CollectionAssert.AreEquivalent(_list.GetAllCatalogues(), new List<Catalogue>());
 
     }
     
@@ -49,7 +49,7 @@ public class CatalogueListTest
         _list.AddCatalogue(_catalogue);
 
         // Assert
-        CollectionAssert.AreEquivalent(_list.Catalogues, new List<Catalogue> { _catalogue });
+        CollectionAssert.AreEquivalent(_list.GetAllCatalogues(), new List<Catalogue> { _catalogue });
 
     }
     
@@ -134,11 +134,11 @@ public class CatalogueListTest
         _list.AddCatalogue(c3);
 
         // Act
-        _list.DeleteCatalogue(c1.Title);
+        _list.DeleteCatalogue(c1);
 
         // Assert
         Assert.AreNotEqual(c1, _list.SearchCatalogue(c1.Title));
-        Assert.AreEqual(2, _list.Catalogues.Count);
+        Assert.AreEqual(2, _list.GetAllCatalogues().Count);
     }
     
     [TestMethod]
@@ -156,7 +156,7 @@ public class CatalogueListTest
         _list.AddCatalogue(c3);
 
         // Act
-        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.DeleteCatalogue("EsteTituloNoExiste"));
+        Exception ex = Assert.ThrowsException<ArgumentException>(() => _list.DeleteCatalogue(null));
 
         // Assert
         Assert.AreEqual("No catalogue exists with that title.", ex.Message);
@@ -170,10 +170,10 @@ public class CatalogueListTest
         _list.AddCatalogue(c1);
         _list.AddCatalogue(c2);
 
-        _list.DeleteCatalogue(c1.Title);
-        _list.DeleteCatalogue(c2.Title);
+        _list.DeleteCatalogue(c1);
+        _list.DeleteCatalogue(c2);
 
-        Assert.AreEqual(0, _list.Catalogues.Count);
+        Assert.AreEqual(0, _list.GetAllCatalogues().Count);
     }
     [TestMethod]
     public void SearchCatalogue_ShouldEagerLoadRelatedCollections()
@@ -217,7 +217,7 @@ public class CatalogueListTest
        Catalogue updated = _list.SearchCatalogue("t");
        
         Assert.AreEqual(newDescription, updated.Description);
-        Assert.AreEqual(1, _list.Catalogues.Count); 
+        Assert.AreEqual(1, _list.GetAllCatalogues().Count); 
     }
     
     [TestMethod]

@@ -73,7 +73,7 @@ namespace ServicesTests
             _service.CreateCatalogue(dto);
             var result = _repo.SearchCatalogue("Electrónica");
 
-            Assert.AreEqual(2, _repo.Catalogues.Count);
+            Assert.AreEqual(2, _repo.GetAllCatalogues().Count);
             Assert.AreEqual("Electrónica", result.Title);
             Assert.AreEqual("General", result.Description);
         }
@@ -87,7 +87,7 @@ namespace ServicesTests
             var ex = Assert.ThrowsException<ArgumentException>(() => _service.CreateCatalogue(dto));
 
             Assert.AreEqual(ex.Message, "Title cant be empty.");
-            Assert.AreEqual(1, _repo.Catalogues.Count);
+            Assert.AreEqual(1, _repo.GetAllCatalogues().Count);
         }
 
         [TestMethod]
@@ -99,7 +99,7 @@ namespace ServicesTests
             var ex = Assert.ThrowsException<ArgumentException>(() => _service.CreateCatalogue(dto));
 
             Assert.AreEqual("Catalogue already exists in the database.", ex.Message);
-            Assert.AreEqual(2, _repo.Catalogues.Count);
+            Assert.AreEqual(2, _repo.GetAllCatalogues().Count);
         }
         
         [TestMethod]
@@ -110,7 +110,7 @@ namespace ServicesTests
             var ex = Assert.ThrowsException<NullReferenceException>(() => _service.CreateCatalogue(dto));
 
             Assert.AreEqual("Catalogue to create cant be null.", ex.Message);
-            Assert.AreEqual(1, _repo.Catalogues.Count);
+            Assert.AreEqual(1, _repo.GetAllCatalogues().Count);
         }
 
         [TestMethod]
@@ -159,7 +159,7 @@ namespace ServicesTests
 
             _service.DeleteCatalogue(dto);
 
-            Assert.AreEqual(1, _repo.Catalogues.Count);
+            Assert.AreEqual(1, _repo.GetAllCatalogues().Count);
             Assert.IsNull(_repo.SearchCatalogue("Electrónica"));
         }
 

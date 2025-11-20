@@ -8,7 +8,7 @@ using Repository;
 
 
 [TestClass]
-public class CatalogueRepositoryTest
+public class CatalogueRepositoryTests
 {
     private ICatalogueRepository _repository;
     private SqlContext _sqlContext;

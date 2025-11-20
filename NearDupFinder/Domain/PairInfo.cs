@@ -6,17 +6,14 @@ public class PairInfo
 
     public int IdA { get; private set; }
     public int IdB { get; private set; }
-    
     public double JaccardTitle { get; private set; }
     public double JaccardDescription { get; private set; }
     public double BrandSimilarity { get; private set; }
     public double ModelSimilarity { get; private set; }
     public double Score { get; private set; }
-    
     public List<string>? TokensTitleA { get; }
     public List<string>? TokensTitleB { get; }
     public List<string>? TokensTitleShared { get; }
-    
     public List<string>? TokensDescriptionA { get; }
     public List<string>? TokensDescriptionB { get; }
     public List<string>? TokensDescriptionShared { get; }

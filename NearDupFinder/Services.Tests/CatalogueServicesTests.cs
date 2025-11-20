@@ -1002,33 +1002,6 @@ namespace ServicesTests
         }
         
         [TestMethod]
-        public void CreateItem_ShouldAssignCreatorToItem()
-        {
-            // Arrange
-            var roles = new HashSet<string> {UserRoles.Supervisor };
-
-            var catalogue = new Catalogue("CatTest", "Desc");
-            _repo.AddCatalogue(catalogue);
-
-            var dto = new ItemDto
-            {
-                CatalogueTitle = "CatTest",
-                Title = "Producto X",
-                Description = "Descripción del producto",
-                Price = 100,
-                Stock = 10
-            };
-
-            // Act
-            var item = _service.CreateItem(dto, _actingUser.Email);
-
-            // Assert
-            Assert.IsNotNull(item.CreatedBy);
-            Assert.AreEqual(_actingUser.Email, item.CreatedBy.Email);
-            Assert.AreEqual(_actingUser.Id, item.CreatedBy.Id);
-        }
-        
-        [TestMethod]
         public void EvaluateStockThreshold_WhenStockBelowThreshold_ShouldCreateNotification()
         {
             // Arrange

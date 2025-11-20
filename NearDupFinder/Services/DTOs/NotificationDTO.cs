@@ -34,7 +34,7 @@ namespace Services.DTOs
         
         public static List<NotificationDto> GetAllNotificationDto(List<Notification> notifications)
         {
-            return notifications.Select(ToDto).ToList();
+            return notifications.Select((n => ToDto(n))).ToList();
         }
     }
 }

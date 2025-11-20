@@ -47,12 +47,11 @@ namespace Domain;
             if (value < minStock)
                 throw new ArgumentException(message);
         }
+        
         private static void ValidateStockUmbral(int? value, int minStock, string message)
         {
             if (value < minStock)
                 throw new ArgumentException(message);
         }
-
-        
         
     }

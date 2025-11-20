@@ -223,7 +223,7 @@ public class CatalogueTests
         string result = detector.GetPairType(0.65);         
 
         // Assert
-        Assert.AreEqual("POSIBLE DUPLICATE",result);  
+        Assert.AreEqual("POSSIBLE DUPLICATE",result);  
         
     }
     

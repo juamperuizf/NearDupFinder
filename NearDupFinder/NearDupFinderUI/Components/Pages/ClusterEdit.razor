@@ -150,8 +150,7 @@
             string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
             CatalogueServicesInjected.EditItem(_canonical, _catalogueTitle, currentUserEmail);
             
-            //Agregado para Notificacion
-            CatalogueServicesInjected.AssignUmbralCreator(_canonical, _catalogueTitle, currentUserEmail);
+            CatalogueServicesInjected.AssignUmbralCreator(_canonical.Id, _catalogueTitle, currentUserEmail);
             
             _savedSuccessfully = true;  
             StateHasChanged();

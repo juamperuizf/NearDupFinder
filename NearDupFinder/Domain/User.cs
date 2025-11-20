@@ -15,7 +15,6 @@ public class User
     private DateTime _birthDate;
     private string _password;
     private HashSet<string> _roles;
-    
     private List<Notification> _notifications;
     
     public string Name
@@ -27,6 +26,7 @@ public class User
             _name = value;
         }
     }
+    
     public string Surname
     {
         get => _surname;
@@ -46,6 +46,7 @@ public class User
             _email = value;
         }
     }
+    
     public DateTime BirthDate
     {
         get => _birthDate;
@@ -55,6 +56,7 @@ public class User
             _birthDate = value;
         }
     }
+    
     public string Password
     {
         get => _password;
@@ -66,7 +68,7 @@ public class User
     }
     
     public List<Notification> Notifications { get; set; } = new();
-
+    
     public HashSet<string> Roles { get; set; } = new HashSet<string>();
     
     public bool MustChangePassword { get; set; } = false;
@@ -75,6 +77,7 @@ public class User
         Notifications.Add(notification);
     
     public User() { }
+    
     public User(string name, string surname, string email, DateTime birthDate, string password, HashSet<string> roles )
     {
         Name = name;
@@ -108,14 +111,12 @@ public class User
 
         if (ExceedsMaxLength(value))
             throw new ArgumentException("Email cant have more than 50 characters.");
-        
     }
     
     private static void ValidateBirthday(DateTime value)
     {
         if (value > DateTime.Today || value < DateTime.Today.AddYears(-100))
             throw new ArgumentException("Birth date is not valid.");
-        
     }
     private static void ValidatePassword(string value)
     {
@@ -132,16 +133,19 @@ public class User
         if (string.IsNullOrWhiteSpace(value))
             throw new ArgumentNullException(field, $"{field} cant be empty.");
     }
+    
     private static void EnsureNotDigits(string value, string field)
     {
         if (Regex.IsMatch(value, @"\d"))
             throw new ArgumentException($"{field} cant have numbers.");
     }
+    
     private static void EnsureNoSpecialChars(string value, string field)
     {
         if (!Regex.IsMatch(value, @"^[\p{L}\s]+$"))
             throw new ArgumentException($"{field} cant have special characters.");
     }
+    
     private static void EnsureMinLength(string value, string field)
     {
         if (value.Length > 30)
@@ -153,21 +157,25 @@ public class User
         if (!value.Any(ch => !char.IsLetterOrDigit(ch)))
             throw new ArgumentException("Password must contain at least one special character.");
     }
+    
     private static void EnsureContainsNumber(string value)
     {
         if (!value.Any(char.IsNumber))
             throw new ArgumentException("Password must contain at least one number.");
     }
+    
     private static void EnsureContainsLowercase(string value)
     {
         if (!value.Any(char.IsLower))
             throw new ArgumentException("Password must contain at least one lowercase.");
     }
+    
     private static void EnsureContainsUppercase(string value)
     {
         if (!value.Any(char.IsUpper))
             throw new ArgumentException("Password must contain at least one uppercase.");
     }
+    
     private static void EnsureMinLength(string value)
     {
         if (value.Length < 8)
@@ -195,12 +203,10 @@ public class User
                domainParts.All(p => !string.IsNullOrWhiteSpace(p));
     }
 
-
     private static bool ExceedsMaxLength(string email)
     {
         return email.Length > 50;
     }
-
     
     public static string HashPassword(string password)
     {
@@ -209,14 +215,17 @@ public class User
         var hash = sha256.ComputeHash(bytes);
         return Convert.ToBase64String(hash);
     }
+    
     public void AddRole(string role)
     {
         this.Roles.Add(role); 
     }
+    
     public void RemoveRole(string role)
     {
         this.Roles.Remove(role); 
     }
+    
     public bool HasRole(string role) => Roles.Contains(role);
     public bool IsAdmin() => HasRole(UserRoles.Admin);
     public bool IsSupervisor() => HasRole(UserRoles.Supervisor);
@@ -265,6 +274,5 @@ public class User
         Password = newPassword;
         MustChangePassword = false;
     }
-    
     
 }

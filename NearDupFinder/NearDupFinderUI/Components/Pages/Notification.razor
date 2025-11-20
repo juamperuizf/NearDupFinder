@@ -1,11 +1,12 @@
-@page "/notification"
+@page "/Notifications"
 @using NearDupFinderUI.Data
 @using Services
 @using Services.DTOs
 @inject AuthService Auth
 @inject UserService UserService
+@inject SessionLogic SessionLogic
 
-<h3>Notificaciones</h3>
+<h3>Notifications</h3>
 
 <div class="notifications-container">
 
@@ -50,9 +51,9 @@
 
         if (!Auth.IsLogged) return;
 
-        var email = Auth._currentUser!.Email;
+        string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
 
-        notifications = UserService.GetNotificationsForUser(email);
+        notifications = UserService.GetNotificationsForUser(currentUserEmail);
     }
 
     private void MarkAsRead(int id)

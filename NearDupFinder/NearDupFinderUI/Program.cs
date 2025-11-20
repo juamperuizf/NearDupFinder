@@ -36,7 +36,7 @@ builder.Services.AddScoped<AuditService>();
 builder.Services.AddScoped<ICatalogueRepository, CatalogueRepository>();
 builder.Services.AddScoped<CatalogueService>();
 
-builder.Services.AddSingleton<CsvImportService>();
+builder.Services.AddScoped<CsvImportService>();
 
 // Session storage + SessionLogic
 builder.Services.AddScoped<SessionLogic>();

@@ -17,6 +17,7 @@ public class UserRepository : IUserRepository
     {
         return _context.Users
             .Include(u => u.Notifications)
+                .ThenInclude(n => n.Item)
             .ToList();
     }
 
@@ -34,6 +35,7 @@ public class UserRepository : IUserRepository
     {
         return _context.Users
             .Include(u => u.Notifications)
+                .ThenInclude(n => n.Item)
             .FirstOrDefault(u => u.Email == email);
     }
 

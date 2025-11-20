@@ -53,10 +53,10 @@
         notifications = UserService.GetNotificationsForUser(currentUserEmail);
     }
 
-    private void MarkAsRead(int id)
+    private async Task MarkAsRead(int id)
     {
-        var email = Auth._currentUser!.Email;
-        UserService.MarkNotificationAsRead(id, email);
+        string currentUserEmail = await SessionLogic.GetCurrentUserAsync();
+        UserService.MarkNotificationAsRead(id, currentUserEmail);
         notifications!.First(n => n.Id == id).IsRead = true;
     }
 }

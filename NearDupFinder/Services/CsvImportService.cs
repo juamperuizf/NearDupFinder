@@ -25,7 +25,8 @@ public class CsvImportService
         {
             HasHeaderRecord = true,
             MissingFieldFound = null,
-            BadDataFound = null
+            BadDataFound = null,
+            IgnoreBlankLines = true
         });
 
         var records = new List<CsvItemRow>();
@@ -54,7 +55,7 @@ public class CsvImportService
                 _catalogueRepository.AddCatalogue(catalogue);
             }
 
-            // ef se encarga de asignar id del item
+            // ID NO SE USA — EF lo asigna automáticamente
             var item = new Item
             {
                 Title = row.Title.Trim(),
@@ -86,12 +87,12 @@ public class CsvImportService
 
     public class CsvItemRow
     {
-        public string ID { get; set; } = "";
         public string Title { get; set; } = "";
-        public string Brand { get; set; } = "";
-        public string Model { get; set; } = "";
+        public string? Brand { get; set; }
+        public string? Model { get; set; }
         public string Description { get; set; } = "";
-        public string Category { get; set; } = "";
+        public string? Category { get; set; }
         public string Catalogue { get; set; } = "";
     }
 }
+

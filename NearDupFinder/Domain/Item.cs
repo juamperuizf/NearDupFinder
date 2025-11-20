@@ -188,4 +188,23 @@ public class Item
             validator.Validate(this);
     }
 
+    public int ReserveItem(int remainingQuantity)
+    {
+        if (remainingQuantity <= 0)
+        {
+        }
+
+        if (Stock >= remainingQuantity)
+        {
+            Stock -= remainingQuantity;
+            remainingQuantity = 0;
+        }
+        else
+        {
+            remainingQuantity -= Stock;
+            Stock = 0;
+        }
+        return remainingQuantity;
+    }
+    
 }

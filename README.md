@@ -55,7 +55,7 @@ dotnet test NearDupFinder/NearDupFinder.sln
 
 ## Documentation
 
-The project report will be attached as a PDF on the [Releases](https://github.com/juamperuizf/NearDupFinder/releases) page. It covers the UML diagrams, data model, and rationale for the main design decisions.
+The reports for the [first submission](https://github.com/juamperuizf/NearDupFinder/releases/tag/entrega1) and [second submission](https://github.com/juamperuizf/NearDupFinder/releases/tag/entrega2) are available as PDF attachments. The second report covers the UML diagrams, data model, and rationale for the main design decisions.
 
 ## Team
 
